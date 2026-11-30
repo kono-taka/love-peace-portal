@@ -20,7 +20,7 @@ export async function crawl(run) {
   const visible = new Set(entries.filter((e) => e.status !== "hidden").map((e) => e.id));
   console.log(`entries total=${entries.length} visible=${visible.size} withWikidata=${entries.filter((e) => e.wikidata_id).length} ogChecked=${entries.filter((e) => e.ogimage_checked).length}`);
 
-  const assets = await all("assets", "entry_id, license, rights_status, file_url");
+  const assets = await all("assets", "entry_id, license, rights_status, file_url, original_url, author");
   const byLic = {};
   for (const a of assets) { const k = `${a.license === "og:image" ? "og" : "free"}:${a.rights_status}`; byLic[k] = (byLic[k] ?? 0) + 1; }
   const withImg = new Set(assets.filter((a) => a.rights_status === "ok" && visible.has(a.entry_id)).map((a) => a.entry_id));
@@ -37,7 +37,8 @@ export async function crawl(run) {
 
   // All current link previews, for prototyping the display.
   const ogs = assets.filter((a) => a.license === "og:image" && a.rights_status === "ok" && visible.has(a.entry_id));
-  for (const a of ogs) console.log(`OG\t${a.file_url}`);
+  for (const a of ogs) console.log(`OG\t${a.file_url}\t${a.author ?? ""}\t${a.original_url}`);
+  await probeGdelt(true); return; // quick pass: previews with their pages, and one news call
   await probeGdelt();
   await probeExtlinks(entries.filter((e) => e.status !== "hidden" && e.wikidata_id), run);
   if (process.env.REPORT_SKIP_SAMPLE !== "0") return;
@@ -74,9 +75,9 @@ export async function crawl(run) {
 }
 
 // GDELT DOC API: news articles matching peace/love, each with its socialimage (og:image).
-async function probeGdelt() {
-  for (const q of ["peace", "love", "(peace OR love)"]) {
-    for (const span of ["24h", "7d"]) {
+async function probeGdelt(one) {
+  for (const q of one ? ["(peace OR love)"] : ["peace", "love", "(peace OR love)"]) {
+    for (const span of one ? ["24h"] : ["24h", "7d"]) {
       try {
         const u = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(q)}&mode=artlist&format=json&maxrecords=250&timespan=${span}&sort=datedesc`;
         const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
