@@ -160,7 +160,7 @@ export async function collect(run = { fetched: 0 }) {
         const cur = byUrl.get(url);
         if (cur) cur.w |= w;
         // Copies, so the kept strings do not hold the whole 40 MB file in memory.
-        else byUrl.set(url, { t: own(title.slice(0, 300)), l: ISO[lang] ?? lang, u: own(url), s: own(c[1] ?? ""), w });
+        else byUrl.set(url, { t: own(title.slice(0, 300)), l: own(ISO[lang] ?? lang), u: own(url), s: own(c[1] ?? ""), w });
       }
     }
   }
