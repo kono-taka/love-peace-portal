@@ -4,10 +4,11 @@ import fs from "node:fs";
 import vm from "node:vm";
 import { startRun, finishRun, upsertEntry } from "../crawler/lib.mjs";
 
-const src = fs.readFileSync(new URL("../seed/prototype-data.js", import.meta.url), "utf8");
+const read = (f) => fs.readFileSync(new URL(`../seed/${f}`, import.meta.url), "utf8");
 const ctx = {};
-vm.runInNewContext(src + "\n;globalThis.__RAW = RAW;", ctx);
+vm.runInNewContext(read("prototype-data.js") + "\n" + read("prototype-dates.js") + "\n;globalThis.__RAW = RAW; globalThis.__DATES = DATES;", ctx);
 const RAW = ctx.__RAW;
+const DATES = ctx.__DATES; // 0-based row index -> "YYYY-MM-DD"
 
 const run = await startRun("seed:prototype", "full", "Hand-made rows from the prototype (all unverified)");
 try {
@@ -19,6 +20,7 @@ try {
       media: media === "text" || !media ? "text" : media,
       category: cat,
       year_start: year,
+      date_iso: DATES[i] ?? String(year),
       approx: !!approx,
       lat, lon,
       texts: [

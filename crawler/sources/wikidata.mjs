@@ -28,16 +28,22 @@ async function ids(sparql) {
   return r.results.bindings.map((b) => b.item.value.split("/").pop());
 }
 
+const KIND = { P585: "point_in_time", P580: "start", P571: "founded", P569: "born", P577: "published" };
 const claim = (ent, p) => ent.claims?.[p]?.[0]?.mainsnak?.datavalue?.value;
 function year(ent) {
   for (const p of ["P585", "P580", "P571", "P569", "P577"]) {
     const v = claim(ent, p);
     if (v?.time) {
       const m = v.time.match(/^([+-]\d+)-(\d\d)-(\d\d)/);
-      return { year: parseInt(m[1], 10), precise: v.precision >= 11 ? `${m[1].replace("+", "")}-${m[2]}-${m[3]}` : null, approx: v.precision < 9 };
+      // Wikidata stores BCE as proleptic Gregorian with no year 0 ("-0480" = 480 BCE);
+      // convert to astronomical numbering (480 BCE = -479) to match date_iso.
+      let y = parseInt(m[1], 10);
+      if (y < 0) y += 1;
+      const iso = v.precision >= 11 ? `${y}-${m[2]}-${m[3]}` : v.precision === 10 ? `${y}-${m[2]}` : v.precision === 9 ? `${y}` : null;
+      return { year: y, iso, approx: v.precision < 9, kind: KIND[p] };
     }
   }
-  return { year: null, precise: null, approx: false };
+  return { year: null, iso: null, approx: false, kind: null };
 }
 
 function toEntry(ent, category) {
@@ -56,7 +62,8 @@ function toEntry(ent, category) {
     media: category === "person" ? (isHuman ? "person" : "org") : "text",
     category,
     year_start: t.year,
-    date_start: t.precise && t.year > 0 ? t.precise : null,
+    date_iso: t.iso,
+    date_kind: t.kind,
     approx: t.approx,
     lat: coord?.latitude ?? null,
     lon: coord?.longitude ?? null,
