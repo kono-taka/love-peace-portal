@@ -431,3 +431,12 @@ fr:(n,a,b,u)=>`Un point, une fiche. Les ${n}, de la plus ancienne à la plus ré
 pt:(n,a,b,u)=>`Cada ponto é um registro. Todos os ${n}, do mais antigo ao mais recente (${a}–${b}).${u?` Os ${u} sem ano conhecido ficam no fim, em cinza.`:""}`,
 ar:(n,a,b,u)=>`كل نقطة سجل واحد. جميع السجلات ${n} من الأقدم إلى الأحدث (${a}–${b}).${u?` السجلات ${u} مجهولة السنة في النهاية بلون باهت.`:""}`};
 Object.keys(MASSN).forEach(k=>P[k].massNote=MASSN[k]);
+const DUSTN={ja:n=>`背景の細かな点は、年がわかる全${n}件の記録。1点が1件で、年の輪の位置と、その分野の塊のまわりに置いている。`,
+en:n=>`The fine grains behind are all ${n} records with a known year, one grain each, placed at their year's ring around their field's cluster.`,
+zh:n=>`背景中的细点是已知年份的全部${n}条记录，一点一条，位于其年份的圆环上、所属领域的聚集周围。`,
+ko:n=>`배경의 작은 점은 연도를 아는 전체 ${n}건의 기록. 한 점이 한 건이며, 해당 연도의 고리 위, 그 분야 덩어리 주변에 두었다.`,
+es:n=>`Los granos finos del fondo son los ${n} registros con año conocido, uno por registro, en el anillo de su año y alrededor del grupo de su campo.`,
+fr:n=>`Les grains fins à l'arrière-plan sont les ${n} fiches dont l'année est connue, un grain chacune, sur l'anneau de leur année autour du groupe de leur domaine.`,
+pt:n=>`Os grãos finos ao fundo são os ${n} registros com ano conhecido, um grão cada, no anel do seu ano em torno do grupo do seu campo.`,
+ar:n=>`الحبيبات الدقيقة في الخلفية هي جميع السجلات ${n} المعروفة السنة، حبيبة لكل سجل، على حلقة سنتها حول تجمّع مجالها.`};
+Object.keys(DUSTN).forEach(k=>P[k].dustNote=DUSTN[k]);

@@ -982,6 +982,15 @@ fr:(n,a,b,u)=>`Un point, une fiche. Les ${n}, de la plus ancienne à la plus ré
 pt:(n,a,b,u)=>`Cada ponto é um registro. Todos os ${n}, do mais antigo ao mais recente (${a}–${b}).${u?` Os ${u} sem ano conhecido ficam no fim, em cinza.`:""}`,
 ar:(n,a,b,u)=>`كل نقطة سجل واحد. جميع السجلات ${n} من الأقدم إلى الأحدث (${a}–${b}).${u?` السجلات ${u} مجهولة السنة في النهاية بلون باهت.`:""}`};
 Object.keys(MASSN).forEach(k=>P[k].massNote=MASSN[k]);
+const DUSTN={ja:n=>`背景の細かな点は、年がわかる全${n}件の記録。1点が1件で、年の輪の位置と、その分野の塊のまわりに置いている。`,
+en:n=>`The fine grains behind are all ${n} records with a known year, one grain each, placed at their year's ring around their field's cluster.`,
+zh:n=>`背景中的细点是已知年份的全部${n}条记录，一点一条，位于其年份的圆环上、所属领域的聚集周围。`,
+ko:n=>`배경의 작은 점은 연도를 아는 전체 ${n}건의 기록. 한 점이 한 건이며, 해당 연도의 고리 위, 그 분야 덩어리 주변에 두었다.`,
+es:n=>`Los granos finos del fondo son los ${n} registros con año conocido, uno por registro, en el anillo de su año y alrededor del grupo de su campo.`,
+fr:n=>`Les grains fins à l'arrière-plan sont les ${n} fiches dont l'année est connue, un grain chacune, sur l'anneau de leur année autour du groupe de leur domaine.`,
+pt:n=>`Os grãos finos ao fundo são os ${n} registros com ano conhecido, um grão cada, no anel do seu ano em torno do grupo do seu campo.`,
+ar:n=>`الحبيبات الدقيقة في الخلفية هي جميع السجلات ${n} المعروفة السنة، حبيبة لكل سجل، على حلقة سنتها حول تجمّع مجالها.`};
+Object.keys(DUSTN).forEach(k=>P[k].dustNote=DUSTN[k]);
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1024,7 +1033,12 @@ function initNet(){
  NET.xl=xl;
  const adj=new Map(ents.map(d=>[d,[]]));xl.forEach(l=>{adj.get(l.a).push(l);adj.get(l.b).push(l)});
  let W=0,H=0,CX=0,CY=0,R=0,R0=0,small=false;const dpr=Math.min(2,window.devicePixelRatio||1);
- const YS=E.map(e=>e.year).sort((a,b)=>a-b),NY=YS.length;
+ // Dust: every record the site holds (DBSTATS.byYearCat), one grain each. Radius = its year; it gathers around its field.
+ // The sampled records above it carry the lines and the motion. Without byYearCat there is no dust.
+ const mix=(i,y,c)=>{let h=Math.imul(i^0x9e3779b9,0x85ebca6b)^Math.imul(y+40000,0xc2b2ae35);for(let k=0;k<c.length;k++)h=Math.imul(h^c.charCodeAt(k),0x27d4eb2d);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return (h>>>0)/4294967296};
+ const BYC=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat)||null,DUST=[];
+ if(BYC)for(const c in BYC){const m=BYC[c];for(const y in m){if(y==="?")continue;const k=m[y]|0;for(let i=0;i<k;i++)DUST.push({cat:c,year:+y,h:mix(i,+y,c)})}}
+ const YS=(DUST.length?DUST.map(d=>d.year):E.map(e=>e.year)).sort((a,b)=>a-b),NY=YS.length;
  const F=y=>{let lo=0,hi=NY;while(lo<hi){const m=(lo+hi)>>1;if(YS[m]<y)lo=m+1;else hi=m}let eq=lo;while(eq<NY&&YS[eq]===y)eq++;return (lo+(eq-lo)/2)/NY};
  const RAD=y=>R0+(R-R0)*Math.sqrt(F(y));
  const RINGS=[-500,0,1000,1500,1800,1900,1945,1970,1990,2000,2010];
@@ -1037,6 +1051,14 @@ function initNet(){
  const GROW=Math.min(26000,Math.max(9000,ents.length*9)),HOLD=9000,FADE=1600,BIRTH=GROW/Math.max(1,ents.length);
  // the field of each record pulls it toward the current mean angle of its own field (no fixed sectors)
  const fieldOf=new Map(hubs.map(h=>[h.cat,{h,cx:0,cy:0,n:0}]));
+ const share=new Map();if(DUST.length){const cnt={};DUST.forEach(d=>cnt[d.cat]=(cnt[d.cat]||0)+1);for(const c in cnt)share.set(c,cnt[c]/DUST.length)}
+ const dustCv=document.createElement("canvas"),dctx=dustCv.getContext("2d");let dustFrame=0,dustYear=null;
+ function paintDust(upto,fade){ // offscreen, repainted every few frames: grains sit at their year's radius, spread over an arc around their field
+  dustCv.width=cv.width;dustCv.height=cv.height;dctx.setTransform(dpr,0,0,dpr,0,0);dctx.fillStyle=INK;
+  const ang=new Map();fieldOf.forEach((f,c)=>{if(f.n)ang.set(c,Math.atan2(f.cy,f.cx))});
+  const s=small?.9:1.1;dctx.globalAlpha=Math.min(.6,Math.max(.18,8000/DUST.length*.6))*fade;
+  for(const d of DUST){if(d.year>upto)continue;let a=ang.get(d.cat);if(a===undefined)a=d.h*7;const w=Math.PI*2*(share.get(d.cat)||.02)*.9;
+   const h2=(d.h*7919)%1,th=a+(d.h-.5)*w,r=RAD(d.year)+(h2-.5)*4;dctx.fillRect(CX+Math.cos(th)*r-s/2,CY+Math.sin(th)*r-s/2,s,s)}}
  function layout(){
   W=box.clientWidth;small=W<640;H=Math.round(small?W*1.02:Math.min(860,Math.max(560,W*.74)));
   cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1092,6 +1114,7 @@ function initNet(){
   const now_year=phase==="grow"&&!RM2?(order[Math.max(0,lastBorn)]||order[0]).year:Infinity;let ly=-1e9;
   for(const y of RINGS){if(y<YS[0]||y>YS[NY-1])continue;const r=RAD(y);ctx.globalAlpha=(y<=now_year?.9:.25)*fade;ctx.beginPath();ctx.arc(CX,CY,r,0,Math.PI*2);ctx.stroke();
    const yy=CY-r;if(Math.abs(yy-ly)>12){ly=yy;ctx.fillStyle=PAPER;ctx.fillRect(CX-18,yy-6,36,12);ctx.fillStyle=MUTE;ctx.fillText(y<0?`${-y} BCE`:String(y),CX,yy)}}
+  if(DUST.length){const up=now_year;if(++dustFrame%6===1||dustYear!==up&&dustFrame%2===0){paintDust(up,1);dustYear=up}ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=fade;ctx.drawImage(dustCv,0,0);ctx.restore()}
   // lines: grow from the older record to the newer one at birth, then carry grains in that direction
   const hl=hover?new Set(adj.get(hover)):null;
   ctx.lineWidth=1;
@@ -1135,7 +1158,7 @@ function initNet(){
  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();ents.forEach(d=>{if(d.alive){const a=Math.atan2(d.y-CY,d.x-CX);d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r}});if(RM2)requestAnimationFrame(draw)},150)});
  const PLOT=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.plottable)||0;
  const LINKED=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.linked)||0,HASREL=typeof RELS!=="undefined"&&Array.isArray(RELS)&&RELS.length>0;
- NET.caption=()=>(PLOT&&PLOT>E.length?(HASREL&&LINKED?L().netSampleL(n(PLOT),n(LINKED),n(E.length)):L().netSample(n(PLOT),n(E.length)))+" ":SAMPLED?sampleNote()+" ":"")+L().netCap(n(E.length),CATS.length,n(xl.length),HASREL);
+ NET.caption=()=>(DUST.length?L().dustNote(n(DUST.length))+" ":"")+(PLOT&&PLOT>E.length?(HASREL&&LINKED?L().netSampleL(n(PLOT),n(LINKED),n(E.length)):L().netSample(n(PLOT),n(E.length)))+" ":SAMPLED?sampleNote()+" ":"")+L().netCap(n(E.length),CATS.length,n(xl.length),HASREL);
  $("net-cap").textContent=NET.caption();
 }
 
