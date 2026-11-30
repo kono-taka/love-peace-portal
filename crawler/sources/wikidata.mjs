@@ -138,7 +138,22 @@ export function toEntry(ent, fallbackCategory = null) {
   };
 }
 
-async function ingest(run, ids, fallbackCategory) {
+// People found only because their name contains a search word (Paz, Lyubov, 和平 …) are
+// not collected (たか 2026-11-30). A human (P31 Q5) is kept when Wikidata ties them to
+// peace or love: Nobel Peace Prize (P166 Q35637), main subject peace/love (P921), or a
+// description in a site language that names peace or love (e.g. "peace activist").
+const HUMAN_REASON = /peace|pacifis|nonviolen|non-violen|reconcil|\blove\b|平和|非暴力|和解|和平|평화|사랑|\bpaz\b|\bamor\b|\bpaix\b|\bamour\b|سلام|حب/i;
+export function isHuman(ent) {
+  return (ent.claims?.P31 ?? []).some((c) => c.mainsnak?.datavalue?.value?.id === "Q5");
+}
+export function humanHasReason(ent) {
+  const ids = (p) => (ent.claims?.[p] ?? []).map((c) => c.mainsnak?.datavalue?.value?.id);
+  if (ids("P166").includes("Q35637")) return true;
+  if (ids("P921").some((q) => q === "Q454" || q === "Q316")) return true;
+  return Object.values(ent.descriptions ?? {}).some((d) => HUMAN_REASON.test(d.value ?? ""));
+}
+
+async function ingest(run, ids, fallbackCategory, { nameSearch = false } = {}) {
   for (let i = 0; i < ids.length; i += 50) {
     const batch = ids.slice(i, i + 50);
     const r = await getJSON(`${API}?action=wbgetentities&format=json&props=labels|descriptions|claims&languages=${LANGS.join("|")}&ids=${batch.join("|")}`);
@@ -146,6 +161,7 @@ async function ingest(run, ids, fallbackCategory) {
     for (const ent of Object.values(r.entities ?? {})) {
       if (ent.missing !== undefined) continue;
       run.fetched++;
+      if (nameSearch && isHuman(ent) && !humanHasReason(ent)) continue;
       const e = toEntry(ent, fallbackCategory);
       if (e) rows.push(e);
     }
@@ -164,8 +180,10 @@ export async function crawlSparql(run, key, { limit } = {}) {
 export async function crawlSearch(run, key, { limit } = {}) {
   const q = SEARCH_SOURCES[key];
   let n = 0;
+  // Label searches match words inside names; subject (P921) searches do not.
+  const nameSearch = !/haswbstatement/.test(q.query);
   for await (const ids of searchIds(q.query)) {
-    await ingest(run, ids, null);
+    await ingest(run, ids, null, { nameSearch });
     n += ids.length;
     if (limit && n >= limit) break;
   }
