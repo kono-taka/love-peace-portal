@@ -85,18 +85,20 @@ export async function crawl(run) {
   if (process.env.YOUTUBE_API_KEY) {
     const end = `${TODAY}T00:00:00Z`;
     const start = `${new Date(Date.parse(end) - 864e5).toISOString().slice(0, 10)}T00:00:00Z`;
-    for (const w of ["peace", "love"]) {
-      await tryPush("youtube:videos_title_day", w, async () => {
-        const r = await getJSON(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50&q=${encodeURIComponent(`intitle:${w}`)}&publishedAfter=${start}&publishedBefore=${end}&key=${process.env.YOUTUBE_API_KEY}`);
+    // "*" = love OR peace in one search (たか 2026-11-30: one figure for both), so a title
+    // with both words is counted once. The single words are kept for reference.
+    for (const [subject, q, re] of [["*", "intitle:love|intitle:peace", /\b(love|peace)/i], ["peace", "intitle:peace", /\bpeace/i], ["love", "intitle:love", /\blove/i]]) {
+      await tryPush("youtube:videos_title_day", subject, async () => {
+        const r = await getJSON(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50&q=${encodeURIComponent(q)}&publishedAfter=${start}&publishedBefore=${end}&key=${process.env.YOUTUBE_API_KEY}`);
         const n = r.pageInfo.totalResults;
         // How many of the first results really have the word in the title (a check on what the total counts).
         const titles = (r.items ?? []).map((i) => i.snippet?.title ?? "");
-        console.log(`youtube ${w}: ${titles.filter((t) => new RegExp(`\\b${w}`, "i").test(t)).length} of ${titles.length} first results have "${w}" in the title`);
+        console.log(`youtube ${subject}: ${titles.filter((t) => re.test(t)).length} of ${titles.length} first results have it in the title`);
         if (n >= 1e6) throw new Error(`totalResults at the cap (${n})`);
         // The estimate moves by about 30% between calls for the same day (たか 2026-11-30:
         // show it rounded, as 約76万本), so only two significant digits are stored.
         const p = 10 ** Math.max(0, Math.floor(Math.log10(n || 1)) - 1);
-        console.log(`youtube ${w}: totalResults ${n}, stored ${Math.round(n / p) * p}`);
+        console.log(`youtube ${subject}: totalResults ${n}, stored ${Math.round(n / p) * p}`);
         return Math.round(n / p) * p;
       });
     }
