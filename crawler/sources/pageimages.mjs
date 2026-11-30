@@ -46,19 +46,29 @@ export async function crawl(run, _key, { mode, limit } = {}) {
       if (lang) (byWiki.get(lang) ?? byWiki.set(lang, []).get(lang)).push({ r, title: links[`${lang}wiki`].title });
     }
     const found = new Map(); // entry id -> [file, lang]
+    const failed = new Set(); // entries whose wiki refused (e.g. 429): left unchecked for the next run
     for (const [lang, items] of byWiki) {
-      const imgs = await leadImages(lang, items.map((x) => x.title));
-      for (const x of items) if (imgs.get(x.title)) found.set(x.r.id, [imgs.get(x.title), lang]);
+      try {
+        const imgs = await leadImages(lang, items.map((x) => x.title));
+        for (const x of items) if (imgs.get(x.title)) found.set(x.r.id, [imgs.get(x.title), lang]);
+      } catch (e) {
+        console.warn(`skip ${lang}.wikipedia batch: ${e.message.slice(0, 80)}`);
+        for (const x of items) failed.add(x.r.id);
+        await sleep(30000);
+      }
+      await sleep(500);
     }
-    const rows = batch.map((r) => {
+    const rows = batch.filter((r) => !failed.has(r.id)).map((r) => {
       run.fetched++;
       const f = found.get(r.id);
       const raw = { ...(r.raw ?? {}), pageimage_checked: today };
       if (f) { raw.image = f[0].replace(/_/g, " "); raw.image_via = `wikipedia:${f[1]}`; run.updated++; }
       return { id: r.id, source_key: r.source_key, media: r.media, raw };
     });
-    const { error } = await db.from("entries").upsert(rows, { onConflict: "id" });
-    if (error) throw error;
+    if (rows.length) {
+      const { error } = await db.from("entries").upsert(rows, { onConflict: "id" });
+      if (error) throw error;
+    }
     await sleep(300);
   }
 }
