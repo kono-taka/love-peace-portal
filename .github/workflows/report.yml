@@ -1,0 +1,27 @@
+name: report
+# Read-only reports (sources whose key starts with "report:"). No concurrency group,
+# so they never cancel or wait for crawl runs.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "report source key"
+        required: true
+        default: "report:people"
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Report
+        if: startsWith(inputs.only, 'report:')
+        env:
+          SUPABASE_URL: https://jkdcaykjyxnstvkcqukb.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node crawler/run.mjs --only "${{ inputs.only }}"
