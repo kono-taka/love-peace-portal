@@ -16,7 +16,6 @@ import * as dates from "./sources/dates.mjs";
 import * as nativenames from "./sources/nativenames.mjs";
 import * as namematches from "./sources/namematches.mjs";
 import * as translate from "./sources/translate.mjs";
-import * as probeQuotes from "./sources/probe-quotes.mjs";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), [])
@@ -39,7 +38,6 @@ const SOURCES = [
   // After the Commons check: only entries that still have no image at all.
   { key: "web:og-image", description: "Link-preview image (og:image) of the entry's official website, shown from the site itself with its source", run: ogimage.crawl },
   { key: "wikidata:relations", description: "Links between entries stated on Wikidata (influence, participation, award, creator, place …)", run: relations.crawl },
-  { key: "probe:quotes", description: "Temporary: dump the quotes endpoint", run: probeQuotes.crawl, enabled: false },
   { key: "deepl:quotes", description: "Machine translation of quotations within the DeepL Free quota", run: translate.crawl },
   { key: "wikidata:native-names", description: "Names of people in their own language and script (P1559)", run: nativenames.crawl },
   // Last, so the site's own totals include today's collection.
