@@ -87,7 +87,12 @@ export async function upsertEntry(run, e) {
 // Use for large sources. Duplicate source_keys inside a batch are merged (last wins).
 export async function upsertMany(run, list) {
   const byKey = new Map(list.map((e) => [e.source_key, e]));
-  const items = [...byKey.values()];
+  const all = [...byKey.values()];
+  // Keep each request small: the existence check puts keys in the URL.
+  for (let i = 0; i < all.length; i += 100) await upsertChunk(run, all.slice(i, i + 100));
+}
+
+async function upsertChunk(run, items) {
   if (!items.length) return;
   const keys = items.map((e) => e.source_key);
   const { data: before, error: be } = await db.from("entries").select("source_key").in("source_key", keys);
