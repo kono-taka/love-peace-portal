@@ -8,7 +8,7 @@ import { getJSON, sleep, upsertMany } from "../lib.mjs";
 import { LANGS, toEntry } from "./wikidata.mjs";
 
 const WORDS = [
-  "peace", "love", "paix", "amour", "paz", "amor", "frieden", "liebe", "pace", "pax", "caritas", "amor",
+  "peace", "love", "paix", "amour", "paz", "amor", "frieden", "liebe", " pace", "pace ", "pax", "caritas", "amor",
   "vrede", "liefde", "мир", "любовь", "平和", "愛", "和平", "爱", "평화", "사랑", "سلام", "حب", "שלום", "אהבה",
   "शांति", "प्रेम", "barış", "sevgi", "hòa bình", "damai", "cinta", "amani", "upendo",
 ];
