@@ -11,6 +11,7 @@ import * as commons from "./sources/commons.mjs";
 import * as pageimages from "./sources/pageimages.mjs";
 import * as ogimage from "./sources/ogimage.mjs";
 import * as relations from "./sources/relations.mjs";
+import * as news from "./sources/news.mjs";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), [])
@@ -23,6 +24,7 @@ const SOURCES = [
   ...Object.entries(wikidata.SEARCH_SOURCES).map(([key, q]) => ({ key, description: q.description, run: wikidata.crawlSearch })),
   { key: "wikiquote:themes", description: "Quotations on Wikiquote theme pages (peace, love, nonviolence …) with speaker and source", run: wikiquote.crawl },
   { key: "wikidata:mottos", description: "Mottos (P1451) of organisations, universities, cities … that name peace or love", run: mottos.crawl },
+  { key: "news:headlines", description: "News whose headline names peace or love (UN News, ReliefWeb): headline, date and link only", run: news.crawl },
   // Off by default until the database plan is decided (hundreds of thousands of rows).
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
   { key: "wikipedia:page-images", description: "Free lead image of the Wikipedia article, for items with no Wikidata image", run: pageimages.crawl },
