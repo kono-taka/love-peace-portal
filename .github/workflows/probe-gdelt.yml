@@ -2,14 +2,19 @@ name: probe-gdelt
 on:
   push:
     branches: [claude/project-thread-2j4j5m]
-    paths: [.github/workflows/probe-gdelt.yml, scripts/probe-gkg.mjs]
+    paths: [.github/workflows/probe-gdelt.yml, crawler/sources/news-gdelt.mjs]
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/probe-gkg.mjs
+      - run: npm ci
+      - run: node -e 'import("./crawler/sources/news-gdelt.mjs").then(async m=>{const d=await m.collect();require("fs").writeFileSync("gdelt.json",JSON.stringify(d))})'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gdelt
+          path: gdelt.json
