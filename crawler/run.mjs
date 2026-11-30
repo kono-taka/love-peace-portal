@@ -4,6 +4,7 @@
 import { startRun, finishRun } from "./lib.mjs";
 import * as wikidata from "./sources/wikidata.mjs";
 import * as wikiquote from "./sources/wikiquote.mjs";
+import * as mottos from "./sources/mottos.mjs";
 import * as openalex from "./sources/openalex.mjs";
 import * as commons from "./sources/commons.mjs";
 
@@ -17,6 +18,7 @@ const SOURCES = [
   ...Object.entries(wikidata.SPARQL_SOURCES).map(([key, q]) => ({ key, description: q.description, run: wikidata.crawlSparql })),
   ...Object.entries(wikidata.SEARCH_SOURCES).map(([key, q]) => ({ key, description: q.description, run: wikidata.crawlSearch })),
   { key: "wikiquote:themes", description: "Quotations on Wikiquote theme pages (peace, love, nonviolence …) with speaker and source", run: wikiquote.crawl },
+  { key: "wikidata:mottos", description: "Mottos (P1451) of organisations, universities, cities … that name peace or love", run: mottos.crawl },
   // Off by default until the database plan is decided (hundreds of thousands of rows).
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
   { key: "commons:image-rights", description: "Licence and credit for images named on Wikidata items", run: commons.crawl },
