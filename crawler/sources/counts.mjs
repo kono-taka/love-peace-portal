@@ -70,9 +70,10 @@ export async function crawl(run) {
 
   // GDELT: news articles worldwide (about 65 languages, searched in translation) published
   // in the last 24 hours that mention the word. Interest in the news, day by day.
-  for (const w of ["peace", "love"]) {
+  // "either" = one query for peace OR love, so an article naming both is counted once.
+  for (const [w, q] of [["peace", "peace"], ["love", "love"], ["either", "(peace OR love)"]]) {
     await tryPush("gdelt:news_articles_24h", w, async () => {
-      const j = await getJSON(`https://api.gdeltproject.org/api/v2/doc/doc?query=${w}&mode=timelinevolraw&timespan=24h&format=json`);
+      const j = await getJSON(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(q)}&mode=timelinevolraw&timespan=24h&format=json`);
       return (j.timeline?.[0]?.data ?? []).reduce((n, x) => n + (x.value ?? 0), 0);
     });
     await new Promise((r) => setTimeout(r, 6000)); // GDELT asks for one request every 5 seconds
