@@ -1,14 +1,20 @@
-// Wikidata crawler. Each query in QUERIES is one crawl source. A query returns
-// item ids; details (labels in every language, dates, coordinates, image) are
-// fetched with wbgetentities, so adding a language needs no query change.
-//
-// Add more queries here as the collection grows — this list is meant to keep growing.
-import { getJSON, sleep, upsertEntry } from "../lib.mjs";
+// Wikidata crawler. Two kinds of source:
+//   * SPARQL sources: a query returning item ids (exact sets, e.g. laureates).
+//   * Search sources: Wikidata full-text search (CirrusSearch), e.g. every item
+//     whose label contains "peace"/"平和"/… in a language, or every item whose
+//     main subject is peace or love. Search pages stop at 10,000 per query, so
+//     sources are split by language/term.
+// Details (labels in every language, dates, coordinates, image) come from
+// wbgetentities, so adding a site language needs no query change.
+// Add sources freely: collection is meant to keep growing.
+import { getJSON, sleep, upsertMany } from "../lib.mjs";
 
-export const QUERIES = {
+export const LANGS = ["ja", "en", "zh", "ko", "es", "fr", "pt", "ar"];
+
+export const SPARQL_SOURCES = {
   "wikidata:nobel-peace-laureates": {
     description: "Nobel Peace Prize laureates (people and organisations)",
-    category: "person",
+    category: null,
     sparql: `SELECT DISTINCT ?item WHERE { ?item wdt:P166 wd:Q35637 . }`,
   },
   "wikidata:peace-treaties": {
@@ -18,25 +24,69 @@ export const QUERIES = {
   },
 };
 
-export const LANGS = ["ja", "en", "zh", "ko", "es", "fr", "pt", "ar"];
+const LABEL_TERMS = {
+  en: ["peace", "love", "nonviolence", "pacifism", "reconciliation", "harmony"],
+  ja: ["平和", "愛", "非暴力", "和解"],
+  zh: ["和平", "爱", "愛"],
+  ko: ["평화", "사랑"],
+  es: ["paz", "amor"],
+  fr: ["paix", "amour"],
+  pt: ["paz", "amor"],
+  ar: ["سلام", "حب"],
+  de: ["Frieden", "Liebe"],
+  ru: ["мир", "любовь"],
+  hi: ["शांति", "प्रेम"],
+};
+
+export const SEARCH_SOURCES = {
+  "wikidata:subject-peace": { description: "Items whose main subject (P921) is peace", query: "haswbstatement:P921=Q454" },
+  "wikidata:subject-love": { description: "Items whose main subject (P921) is love", query: "haswbstatement:P921=Q316" },
+  ...Object.fromEntries(
+    Object.entries(LABEL_TERMS).flatMap(([lang, terms]) =>
+      terms.map((t) => [`wikidata:label:${lang}:${t}`, { description: `Items whose ${lang} label contains “${t}”`, query: `inlabel:${t}@${lang}` }])
+    )
+  ),
+};
+
+// Wikimedia-internal or out-of-scope item types (scholarly articles come from OpenAlex instead).
+const SKIP_TYPES = new Set(["Q4167836", "Q4167410", "Q11266439", "Q13406463", "Q17633526", "Q13442814", "Q15184295", "Q19842659"]);
+const TYPE_MAP = {
+  Q5: ["person", "person"],
+  Q7366: ["music", "audio"], Q134556: ["music", "audio"], Q482994: ["music", "audio"], Q105543609: ["music", "audio"],
+  Q11424: ["art", "video"], Q5398426: ["art", "video"],
+  Q3305213: ["art", "image"], Q860861: ["art", "image"],
+  Q7725634: ["art", "text"], Q571: ["art", "text"],
+  Q131569: ["treaty", "text"], Q625298: ["treaty", "text"],
+  Q43229: ["org", "org"], Q163740: ["org", "org"], Q79913: ["org", "org"],
+};
 
 const SPARQL = "https://query.wikidata.org/sparql";
 const API = "https://www.wikidata.org/w/api.php";
 
-async function ids(sparql) {
+async function sparqlIds(sparql) {
   const r = await getJSON(`${SPARQL}?format=json&query=${encodeURIComponent(sparql)}`);
   return r.results.bindings.map((b) => b.item.value.split("/").pop());
 }
 
+async function* searchIds(query) {
+  for (let offset = 0; offset < 10000; ) {
+    const r = await getJSON(`${API}?action=query&format=json&list=search&srnamespace=0&srlimit=500&srprop=&sroffset=${offset}&srsearch=${encodeURIComponent(query)}`);
+    const ids = (r.query?.search ?? []).map((x) => x.title);
+    if (ids.length) yield ids;
+    if (!r.continue?.sroffset) return;
+    offset = r.continue.sroffset;
+    await sleep(300);
+  }
+}
+
 const KIND = { P585: "point_in_time", P580: "start", P571: "founded", P569: "born", P577: "published" };
 const claim = (ent, p) => ent.claims?.[p]?.[0]?.mainsnak?.datavalue?.value;
-function year(ent) {
+function when(ent) {
   for (const p of ["P585", "P580", "P571", "P569", "P577"]) {
     const v = claim(ent, p);
     if (v?.time) {
       const m = v.time.match(/^([+-]\d+)-(\d\d)-(\d\d)/);
-      // Wikidata stores BCE as proleptic Gregorian with no year 0 ("-0480" = 480 BCE);
-      // convert to astronomical numbering (480 BCE = -479) to match date_iso.
+      // Wikidata BCE has no year 0 ("-0480" = 480 BCE) → astronomical numbering (-479).
       let y = parseInt(m[1], 10);
       if (y < 0) y += 1;
       const iso = v.precision >= 11 ? `${y}-${m[2]}-${m[3]}` : v.precision === 10 ? `${y}-${m[2]}` : v.precision === 9 ? `${y}` : null;
@@ -46,20 +96,25 @@ function year(ent) {
   return { year: null, iso: null, approx: false, kind: null };
 }
 
-function toEntry(ent, category) {
-  const isHuman = ent.claims?.P31?.some((c) => c.mainsnak?.datavalue?.value?.id === "Q5");
-  const t = year(ent);
+export function toEntry(ent, fallbackCategory = null) {
+  const types = (ent.claims?.P31 ?? []).map((c) => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
+  if (types.some((t) => SKIP_TYPES.has(t))) return null;
+  const mapped = types.map((t) => TYPE_MAP[t]).find(Boolean);
   const coord = claim(ent, "P625");
+  const category = mapped?.[0] ?? fallbackCategory ?? (coord ? "place" : null);
+  const media = mapped?.[1] ?? (coord ? "place" : "text");
+  const t = when(ent);
   const image = claim(ent, "P18");
   const texts = LANGS.flatMap((lang) => {
     const title = ent.labels?.[lang]?.value;
-    if (!title) return [];
-    return [{ lang, title, summary: ent.descriptions?.[lang]?.value ?? null, is_original: false }];
+    return title ? [{ lang, title, summary: ent.descriptions?.[lang]?.value ?? null, is_original: false }] : [];
   });
+  // Items with no label in any site language wait until that language is added.
+  if (!texts.length) return null;
   return {
     source_key: `wikidata:${ent.id}`,
     wikidata_id: ent.id,
-    media: category === "person" ? (isHuman ? "person" : "org") : "text",
+    media,
     category,
     year_start: t.year,
     date_iso: t.iso,
@@ -67,24 +122,41 @@ function toEntry(ent, category) {
     approx: t.approx,
     lat: coord?.latitude ?? null,
     lon: coord?.longitude ?? null,
-    raw: { image: image ?? null },
+    raw: { image: image ?? null, types },
     texts,
-    sources: [{ url: `https://www.wikidata.org/wiki/${ent.id}`, publisher: "Wikidata", kind: "dataset", method: "crawler:wikidata" }],
+    sources: [{ url: `https://www.wikidata.org/wiki/${ent.id}`, publisher: "Wikidata (CC0)", kind: "dataset", method: "crawler:wikidata" }],
   };
 }
 
-export async function crawl(run, key, { limit } = {}) {
-  const q = QUERIES[key];
-  let list = await ids(q.sparql);
-  if (limit) list = list.slice(0, limit);
-  for (let i = 0; i < list.length; i += 50) {
-    const batch = list.slice(i, i + 50);
+async function ingest(run, ids, fallbackCategory) {
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50);
     const r = await getJSON(`${API}?action=wbgetentities&format=json&props=labels|descriptions|claims&languages=${LANGS.join("|")}&ids=${batch.join("|")}`);
-    for (const ent of Object.values(r.entities)) {
+    const rows = [];
+    for (const ent of Object.values(r.entities ?? {})) {
       if (ent.missing !== undefined) continue;
       run.fetched++;
-      await upsertEntry(run, toEntry(ent, q.category));
+      const e = toEntry(ent, fallbackCategory);
+      if (e) rows.push(e);
     }
-    await sleep(500); // be polite
+    await upsertMany(run, rows);
+    await sleep(300);
+  }
+}
+
+export async function crawlSparql(run, key, { limit } = {}) {
+  const q = SPARQL_SOURCES[key];
+  let ids = await sparqlIds(q.sparql);
+  if (limit) ids = ids.slice(0, limit);
+  await ingest(run, ids, q.category);
+}
+
+export async function crawlSearch(run, key, { limit } = {}) {
+  const q = SEARCH_SOURCES[key];
+  let n = 0;
+  for await (const ids of searchIds(q.query)) {
+    await ingest(run, ids, null);
+    n += ids.length;
+    if (limit && n >= limit) break;
   }
 }

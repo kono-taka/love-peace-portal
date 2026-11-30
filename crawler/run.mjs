@@ -1,7 +1,10 @@
-// Entry point: node crawler/run.mjs [--mode full|incremental] [--only key] [--limit n]
-// Runs every registered source in order, logging each run to crawl_runs.
+// Entry point: node crawler/run.mjs [--mode full|incremental] [--only key|prefix] [--limit n]
+// Runs every enabled source in order, logging each run to crawl_runs.
+// --only matches a key exactly or as a prefix (e.g. --only wikidata:label).
 import { startRun, finishRun } from "./lib.mjs";
 import * as wikidata from "./sources/wikidata.mjs";
+import * as wikiquote from "./sources/wikiquote.mjs";
+import * as openalex from "./sources/openalex.mjs";
 import * as commons from "./sources/commons.mjs";
 
 const args = Object.fromEntries(
@@ -11,17 +14,21 @@ const mode = args.mode === "full" ? "full" : "incremental";
 const limit = args.limit ? Number(args.limit) : undefined;
 
 const SOURCES = [
-  ...Object.entries(wikidata.QUERIES).map(([key, q]) => ({ key, description: q.description, run: wikidata.crawl })),
+  ...Object.entries(wikidata.SPARQL_SOURCES).map(([key, q]) => ({ key, description: q.description, run: wikidata.crawlSparql })),
+  ...Object.entries(wikidata.SEARCH_SOURCES).map(([key, q]) => ({ key, description: q.description, run: wikidata.crawlSearch })),
+  { key: "wikiquote:themes", description: "Quotations on Wikiquote theme pages (peace, love, nonviolence …) with speaker and source", run: wikiquote.crawl },
+  // Off by default until the database plan is decided (hundreds of thousands of rows).
+  { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
   { key: "commons:image-rights", description: "Licence and credit for images named on Wikidata items", run: commons.crawl },
 ];
 
 let failed = 0;
 for (const s of SOURCES) {
-  if (args.only && s.key !== args.only) continue;
+  if (args.only ? !(s.key === args.only || s.key.startsWith(args.only)) : s.enabled === false) continue;
   const run = await startRun(s.key, mode, s.description);
   try {
-    await s.run(run, s.key, { limit, mode });
-    await finishRun(run, null);
+    const cursor = await s.run(run, s.key, { limit, mode });
+    await finishRun(run, null, cursor);
     console.log(`ok   ${s.key}  fetched=${run.fetched} inserted=${run.inserted} updated=${run.updated}`);
   } catch (e) {
     failed++;

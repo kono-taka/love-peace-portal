@@ -5,12 +5,16 @@ export const UA =
   process.env.CRAWLER_USER_AGENT ??
   "LovePeacePortalBot/0.1 (https://github.com/kono-taka/love-peace-portal)";
 
-export const db = (() => {
+let client;
+function getDb() {
+  if (client) return client;
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
-  return createClient(url, key, { auth: { persistSession: false } });
-})();
+  return (client = createClient(url, key, { auth: { persistSession: false } }));
+}
+// Lazy, so parsers can be imported and tested without credentials.
+export const db = new Proxy({}, { get: (_, k) => getDb()[k] });
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -77,4 +81,45 @@ export async function upsertEntry(run, e) {
     if (ae) throw ae;
   }
   return id;
+}
+
+// --- bulk version: one round trip per table per batch -----------------------------
+// Use for large sources. Duplicate source_keys inside a batch are merged (last wins).
+export async function upsertMany(run, list) {
+  const byKey = new Map(list.map((e) => [e.source_key, e]));
+  const items = [...byKey.values()];
+  if (!items.length) return;
+  const keys = items.map((e) => e.source_key);
+  const { data: before, error: be } = await db.from("entries").select("source_key").in("source_key", keys);
+  if (be) throw be;
+  const existed = new Set(before.map((r) => r.source_key));
+  const now = new Date().toISOString();
+  const rows = items.map(({ texts, sources, assets, ...row }) => ({ ...row, updated_at: now }));
+  const { data, error } = await db.from("entries").upsert(rows, { onConflict: "source_key" }).select("id, source_key");
+  if (error) throw error;
+  const idOf = new Map(data.map((r) => [r.source_key, r.id]));
+  for (const k of keys) {
+    if (existed.has(k)) run.updated++;
+    else run.inserted++;
+  }
+  const texts = [], sources = [], assets = [];
+  for (const e of items) {
+    const id = idOf.get(e.source_key);
+    for (const t of e.texts ?? []) texts.push({ entry_id: id, ...t });
+    for (const x of e.sources ?? []) sources.push({ entry_id: id, ...x });
+    for (const a of e.assets ?? []) assets.push({ entry_id: id, ...a });
+  }
+  const dedupe = (arr, f) => [...new Map(arr.map((x) => [f(x), x])).values()];
+  if (texts.length) {
+    const { error: te } = await db.from("entry_texts").upsert(dedupe(texts, (t) => t.entry_id + t.lang), { onConflict: "entry_id,lang" });
+    if (te) throw te;
+  }
+  if (sources.length) {
+    const { error: se } = await db.from("sources").upsert(dedupe(sources, (x) => x.entry_id + x.url), { onConflict: "entry_id,url" });
+    if (se) throw se;
+  }
+  if (assets.length) {
+    const { error: ae } = await db.from("assets").upsert(dedupe(assets, (a) => a.entry_id + a.original_url), { onConflict: "entry_id,original_url" });
+    if (ae) throw ae;
+  }
 }
