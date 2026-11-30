@@ -1,0 +1,1002 @@
+<title>LOVE &amp; PEACE PORTAL</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500;700&family=IBM+Plex+Sans+KR:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@500;700&family=Noto+Sans+SC:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one white column. Totals first, then time, place and the category index; entries only at the end of a drill-down. Single light theme by design (white paper). */
+:root{
+  --paper:#ffffff; --paper-hover:#f6f6f6; --ink:#111111; --ink-2:#4d4d4d; --ink-3:#6e6e6e; --on-ink:#ffffff;
+  --rule:#e6e6e6; --rule-strong:#111111; --control-border:#8a8a8a; --focus:#111111;
+  --data-1:#111111; --data-2:#7a7a7a; --data-3:#c4c4c4; --data-track:#efefef;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px; --space-12:48px; --space-16:64px; --space-24:96px;
+  --radius-1:2px; --measure:40em; --content-width:1120px; --hairline:1px;
+  --font-sans:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --ease-out:cubic-bezier(0.16,1,0.3,1); --dur-fast:160ms; --dur-base:480ms; --dur-slow:900ms; --dur-count:1400ms;
+  color-scheme:light;
+}
+html,body{background:var(--paper)}
+body{overflow-x:clip;color:var(--ink);font-family:var(--font-sans);font-size:15px;font-weight:500;line-height:1.9;-webkit-font-smoothing:antialiased;font-feature-settings:"palt" 1}
+*{box-sizing:border-box}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:var(--content-width);margin:0 auto;padding-left:max(var(--space-8),env(safe-area-inset-left,0px));padding-right:max(var(--space-8),env(safe-area-inset-right,0px));padding-block:0 var(--space-24)}
+@media (max-width:640px){.wrap{padding-left:max(var(--space-4),env(safe-area-inset-left,0px));padding-right:max(var(--space-4),env(safe-area-inset-right,0px))}}
+a{color:var(--ink)}
+.label{font-size:11px;line-height:1.6;font-weight:700;letter-spacing:.08em;color:var(--ink-3)}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* header */
+.lp-header{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-4);padding-block:var(--space-6) var(--space-2)}
+/* masthead: one line, always the full width of the column; size is fitted by script, vw is the fallback */
+.masthead{margin:0;font-size:10.4vw;font-weight:700;line-height:.86;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;padding-block:.04em}
+.masthead a{color:var(--ink);text-decoration:none;display:inline-block}
+.masthead .mw{display:inline-block}
+.hero-in .masthead .mw{animation:mastIn 1100ms var(--ease-out) both;animation-delay:calc(var(--i)*90ms)}
+@keyframes mastIn{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
+.lp-nav{row-gap:var(--space-1)!important}
+.lp-wordmark{font-size:15px;font-weight:700;letter-spacing:.06em;text-decoration:none}
+.lp-nav{display:flex;flex-wrap:wrap;gap:var(--space-6);font-size:13px}
+.lp-nav a{color:var(--ink-2);text-decoration:none}
+.lp-nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.langbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--space-1) var(--space-4);padding-top:var(--space-3);font-size:12px}
+.langbar button{all:unset;cursor:pointer;color:var(--ink-3);font-weight:500;padding-bottom:2px;border-bottom:var(--hairline) solid transparent;transition:color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.langbar button:hover{color:var(--ink)}
+.langbar button[aria-current="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.langbar button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:640px){.langbar{justify-content:flex-start}}
+.net{position:relative;width:100%;margin:0 0 var(--space-4)}
+.net canvas{display:block;width:100%;touch-action:pan-y}
+.net-tip{position:absolute;background:var(--ink);color:var(--on-ink);font-size:12px;font-weight:500;padding:2px 8px;pointer-events:none;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis}
+.net-cap{font-size:13px;color:var(--ink-3);margin:0 0 var(--space-16)}
+.lede{margin-bottom:var(--space-8)!important}
+.lang-select{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--paper);border:0;border-bottom:var(--hairline) solid var(--ink);border-radius:0;padding:2px 4px;cursor:pointer}
+:lang(ko){--font-sans:"IBM Plex Sans KR","IBM Plex Sans JP",system-ui,sans-serif}
+:lang(zh){--font-sans:"Noto Sans SC","IBM Plex Sans JP",system-ui,sans-serif}
+:lang(ar){--font-sans:"IBM Plex Sans Arabic","IBM Plex Sans JP",system-ui,sans-serif}
+:lang(ar) body,:lang(ar) .label{letter-spacing:0}
+[dir="rtl"] .sh::after{transform-origin:100% 50%}
+[dir="rtl"] .go .hbar .t i{transform-origin:100% 50%}
+.lp-lang button{all:unset;cursor:pointer;color:var(--ink-3)}
+.lp-lang button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.lp-lang button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* hero */
+.hero{padding-block:var(--space-12) var(--space-12)}
+.lede{font-size:28px;line-height:1.5;font-weight:700;letter-spacing:.01em;margin:0 0 var(--space-16);max-width:22em;text-wrap:balance}
+.figs{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:var(--space-12) var(--space-8);align-items:end}
+.fig{display:grid;gap:var(--space-2);align-content:start;min-width:0}
+.fig .v{font-weight:700;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fig.xl .v{font-weight:700;font-size:88px;line-height:1;letter-spacing:-.03em}
+.fig .u{font-size:15px;font-weight:500;margin-inline-start:var(--space-1);color:var(--ink-2);letter-spacing:0}
+.fig.yr .v{font-size:32px;white-space:nowrap}
+.fig .note{font-size:13px;line-height:1.8;color:var(--ink-3)}
+@media (max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig.xl{grid-column:1/-1}.fig.yr .v{font-size:24px;white-space:normal}.lede{font-size:22px;margin-bottom:var(--space-12)}}
+.status-line{font-size:13px;color:var(--ink-3);margin:var(--space-12) 0 0;max-width:var(--measure)}
+
+/* sections */
+.sec{padding-top:var(--space-24)}
+@media (max-width:640px){.sec{padding-top:var(--space-16)}}
+.sh{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--space-2) var(--space-6);padding-bottom:var(--space-3);margin:0 0 var(--space-8)}
+.sh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--hairline);background:var(--rule-strong);transform-origin:0 50%}
+.sh h2{margin:0;font-size:17px;line-height:1.6;font-weight:700}
+.sh .note{font-size:13px;color:var(--ink-3)}
+
+/* charts */
+.chart{width:100%;overflow-x:auto}
+.chart svg{display:block;width:100%;height:auto;min-width:560px}
+.chart .axis{font-family:var(--font-mono);font-size:11px;fill:var(--ink-3)}
+.chart .value{font-family:var(--font-mono);font-size:11px;fill:var(--ink)}
+.chart .grid{stroke:var(--rule);stroke-width:1}
+.chart .base{stroke:var(--ink);stroke-width:1}
+.chart .bar{fill:var(--data-1)}
+.place{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--space-12)}
+@media (max-width:760px){.place{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;aspect-ratio:2.2/1;max-width:100%;position:relative}
+#map svg{width:100%;height:100%;display:block}
+#map .jvm-region{fill:var(--data-track)!important;stroke:var(--data-track)!important;stroke-width:1}
+#map .jvm-marker{fill:var(--data-1)!important;stroke:var(--paper)!important;fill-opacity:.85}
+.jvm-tooltip{position:absolute;display:none;background:var(--ink);color:var(--on-ink);font:12px var(--font-sans);padding:2px 8px;pointer-events:none;z-index:20;white-space:nowrap}
+.jvm-zoom-btn{display:none}
+.hbar{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:var(--space-3);align-items:center;font-size:13px;padding-block:var(--space-1)}
+.hbar .t{height:6px;background:var(--data-track)}
+.hbar .t i{display:block;height:100%;background:var(--data-1)}
+.hbar .n{font-family:var(--font-mono);text-align:right;font-variant-numeric:tabular-nums}
+.hbar-head{margin:var(--space-6) 0 var(--space-2)}
+.hbar-head:first-child{margin-top:0}
+
+/* category index */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:var(--space-6);border-top:var(--hairline) solid var(--rule)}
+.cat{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3);padding:var(--space-4) var(--space-2);border-bottom:var(--hairline) solid var(--rule);min-width:0}
+.cat:hover .cn{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.cat:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cat .cn{font-size:14px;font-weight:700}
+.cat .scope{display:block;font-size:11px;color:var(--ink-3);letter-spacing:.04em}
+.cat .cc{font-family:var(--font-mono);font-size:14px;font-variant-numeric:tabular-nums}
+.cat.empty .cn,.cat.empty .cc{color:var(--ink-3)}
+
+/* explore */
+.drill{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-3);font-size:13px;padding-block:var(--space-3);border-bottom:var(--hairline) solid var(--rule)}
+.drill button{all:unset;cursor:pointer;color:var(--ink-2)}
+.drill button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.drill button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.drill .sep{color:var(--ink-3)}
+.drill .n{font-family:var(--font-mono);font-size:12px;color:var(--ink-3);margin-inline-start:var(--space-1)}
+.drill .cur{color:var(--ink);font-weight:700}
+.step{display:grid;gap:var(--space-3);padding-block:var(--space-6) 0}
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);height:32px;padding:0 var(--space-3);font-size:13px;color:var(--ink);border:var(--hairline) solid var(--control-border)}
+.chip .c{font-family:var(--font-mono);font-size:12px;color:var(--ink-3)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.chip[aria-pressed="true"] .c{color:var(--on-ink)}
+.chip:disabled{color:var(--ink-3);border-color:var(--rule);cursor:default}
+.chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:var(--space-6);align-items:end;padding-block:var(--space-6)}
+.field{display:grid;gap:var(--space-1)}
+.input,.select{font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:var(--hairline) solid var(--control-border);border-radius:var(--radius-1);height:40px;padding:0 var(--space-3);min-width:0}
+.input{width:18em;max-width:100%}
+.input::placeholder{color:var(--ink-3)}
+.textbtn{all:unset;cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;height:40px;display:inline-flex;align-items:center}
+.textbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.empty-state{font-size:13px;color:var(--ink-3);padding-block:var(--space-8);max-width:var(--measure)}
+.entries{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule-strong)}
+.entry{display:grid;grid-template-columns:7em minmax(0,1fr) 12em;gap:var(--space-2) var(--space-6);padding:var(--space-6) 0;border-bottom:var(--hairline) solid var(--rule)}
+.entry .yr{unicode-bidi:plaintext;font-family:var(--font-mono);font-size:13px;line-height:1.9;font-variant-numeric:tabular-nums}
+.entry .nm{font-size:15px;font-weight:700;line-height:1.7;margin:0}
+.entry .sm{font-size:13px;line-height:1.8;color:var(--ink-2);margin:var(--space-1) 0 var(--space-2);max-width:var(--measure)}
+.entry .tags{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.tag{display:inline-block;font-size:11px;line-height:1.6;letter-spacing:.04em;color:var(--ink-2);padding:0 var(--space-1);border:var(--hairline) solid var(--rule)}
+.tag.st{border-color:transparent;padding:0;color:var(--ink-3)}
+.entry [dir="ltr"]{max-width:none}
+.entry .meta{font-size:12px;line-height:1.8;color:var(--ink-3);min-width:0}
+.entry .thumb{display:block;width:100%;max-width:12em;height:auto;max-height:8em;aspect-ratio:var(--r);object-fit:cover;background:var(--rule);margin-bottom:var(--space-2)}
+.entry .credit{display:block;font-size:11px;line-height:1.6;color:var(--ink-3);overflow-wrap:anywhere}
+.entry .credit a{color:inherit}
+/* cover: one screen. Images hang from the top edge in a strip of uneven heights and drift right to left; the name sits at the bottom */
+.cover{display:grid;grid-template-rows:auto auto auto;min-height:min(100svh,980px);align-content:space-between;padding-bottom:var(--space-6)}
+.strip{position:relative;width:100vw;margin-inline:calc(50% - 50vw);height:clamp(240px,44svh,520px);overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.strip.drag{cursor:grabbing}
+.strip-track{display:flex;align-items:flex-start;width:max-content;height:100%;will-change:transform}
+.st{all:unset;position:relative;flex:none;height:var(--h);cursor:pointer;display:block}
+.st img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;transition:filter var(--dur-base) var(--ease-out)}
+.st-cap{position:absolute;inset-inline-start:0;top:calc(100% + 10px);width:max-content;max-width:260px;opacity:0;transform:translateY(-4px);transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out);pointer-events:none}
+.st-cap b{display:block;font-size:13px;line-height:1.35;font-weight:700;letter-spacing:.01em}
+.st-cap i{display:block;font-style:normal;font-size:11px;line-height:1.6;color:var(--ink-3);font-weight:500}
+.st-cap .y{font-family:var(--font-mono);unicode-bidi:plaintext}
+.st:hover .st-cap,.st:focus-visible .st-cap{opacity:1;transform:none}
+.st:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.pill{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;transform:translate(14px,14px)}
+.cover-mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-6) var(--space-12);align-items:end;padding-top:var(--space-8)}
+.tagline{margin:0;font-size:clamp(18px,2.2vw,26px);line-height:1.5;font-weight:700;max-width:22em;text-wrap:balance}
+.cover-side{display:grid;gap:var(--space-3);justify-items:end}
+.cover-side .lp-nav{justify-content:flex-end}
+.cover .masthead{margin-top:var(--space-4)}
+.cover{min-height:min(100svh,980px)}
+@media (max-width:760px){.cover-mid{grid-template-columns:1fr}.cover-side{justify-items:start}.cover-side .lp-nav,.cover-side .langbar{justify-content:flex-start}.strip{height:clamp(220px,40svh,360px)}}
+/* images section: white ground like the rest of the page (black band tried and dropped) */
+#images{margin-top:var(--space-24)}
+@media (max-width:640px){#images{margin-top:var(--space-16)}}
+/* image depth field: images drift from far to near, no order; full bleed */
+.depth{position:relative;width:100vw;margin-inline:calc(50% - 50vw);height:clamp(520px,88svh,960px);overflow:hidden}
+.depth canvas{display:block;width:100%;height:100%;cursor:default}
+.depth canvas.hit{cursor:pointer}
+.depth-cap{position:absolute;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;line-height:1.5;font-weight:700;padding:6px 10px;max-width:min(320px,80vw)}
+.depth-cap small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.depth-cap .y{font-family:var(--font-mono);font-weight:500;margin-inline-end:6px;unicode-bidi:plaintext}
+/* image wall: justified rows, each tile keeps its own proportions */
+/* on this day: a small notice, not a feature */
+.otd{border-top:var(--hairline) solid var(--ink);border-bottom:var(--hairline) solid var(--rule);padding:var(--space-3) 0 var(--space-4);margin:0 0 var(--space-12);max-width:44rem}
+.otd-head{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2) var(--space-3)}
+.otd-head .label{margin-inline-end:var(--space-2)}
+.otd-date{font-weight:700;font-size:15px;min-width:6.5em;text-align:center;font-variant-numeric:tabular-nums}
+.otd-nav{all:unset;cursor:pointer;width:28px;height:28px;display:inline-grid;place-items:center;color:var(--ink-3);font-size:14px;transition:color var(--dur-fast) var(--ease-out)}
+.otd-nav:hover{color:var(--ink)}.otd-nav:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[dir="rtl"] .otd-nav{transform:scaleX(-1)}
+.otd-list{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid;gap:var(--space-2)}
+.otd-list li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:var(--space-4);font-size:14px;line-height:1.7;animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*60ms)}
+.otd-list .y{font-family:var(--font-mono);font-size:13px;color:var(--ink-3);unicode-bidi:plaintext}
+.otd-list a{color:var(--ink);text-decoration:none;font-weight:700}
+.otd-list a:hover{text-decoration:underline}
+.otd-list .k{color:var(--ink-3);font-weight:500;font-size:12px;margin-inline-start:var(--space-2)}
+.otd-list .empty{grid-template-columns:1fr;color:var(--ink-3)}
+.otd-today[hidden]{display:none}
+.otd-note{font-size:12px;color:var(--ink-3);margin:var(--space-3) 0 0}
+.wall{display:flex;flex-wrap:wrap;gap:6px}
+.wall::after{content:"";flex-grow:999}
+.tile{all:unset;position:relative;display:block;height:150px;overflow:hidden;cursor:pointer;background:var(--rule)}
+.tile img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 600ms var(--ease-out),filter 600ms var(--ease-out)}
+.tile .cap{position:absolute;inset:auto 0 0 0;padding:28px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:12px;line-height:1.5;font-weight:700;opacity:0;transform:translateY(6px);transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)}
+.tile .cap small{display:block;font-weight:500;font-size:10.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .cap .y{font-family:var(--font-mono);font-weight:500;margin-inline-end:6px;unicode-bidi:plaintext}
+.tile:hover img,.tile:focus-visible img{transform:scale(1.04)}
+.tile:hover .cap,.tile:focus-visible .cap{opacity:1;transform:none}
+.tile:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wall:hover .tile:not(:hover) img{filter:grayscale(1) opacity(.55)}
+.wall-foot{font-size:12px;color:var(--ink-3);margin:var(--space-4) 0 0}
+@keyframes tileIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.go .tile{animation:tileIn 700ms var(--ease-out) both;animation-delay:calc(var(--i,0)*28ms)}
+@media (max-width:640px){.tile{height:96px}.wall{gap:4px}}
+@media (max-width:640px){.entry{grid-template-columns:5.5em minmax(0,1fr)}.entry .meta{grid-column:2}}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-3) var(--space-6);padding-block:var(--space-6);font-size:13px}
+.pager .range{font-family:var(--font-mono);font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.pager .pages{display:flex;gap:var(--space-1)}
+.pager button{all:unset;cursor:pointer;min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;color:var(--ink-2)}
+.pager button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.pager button[aria-current="page"]{background:var(--ink);color:var(--on-ink);text-decoration:none}
+.pager button:disabled{color:var(--rule);cursor:default}
+.pager button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.policy{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule)}
+.policy li{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr);gap:var(--space-2) var(--space-8);padding:var(--space-6) 0;border-bottom:var(--hairline) solid var(--rule)}
+.policy b{font-weight:700;font-size:15px}
+.policy span{color:var(--ink-2);max-width:var(--measure)}
+@media (max-width:640px){.policy li{grid-template-columns:minmax(0,1fr)}}
+.policy-note{font-size:13px;line-height:1.9;color:var(--ink-2);max-width:var(--measure);margin:var(--space-8) 0 0}
+.go .policy li{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*60ms)}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-8) var(--space-12);font-size:13px;line-height:1.8;color:var(--ink-2)}
+.defs b{color:var(--ink);font-weight:700;display:block;margin-bottom:var(--space-1)}
+footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--hairline) solid var(--rule);font-size:12px;color:var(--ink-3)}
+/* motion: README「動き」. Resting state is the final state; .go starts each one once. */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.go .sh::after{animation:growX var(--dur-slow) var(--ease-out) both}
+.go .sh h2,.go .sh .note{animation:rise var(--dur-base) var(--ease-out) both}
+.go .sh .note{animation-delay:120ms}
+.hero.go .lede{animation:rise var(--dur-slow) var(--ease-out) both}
+.hero.go .fig{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(200ms + var(--i,0)*60ms)}
+.go .chart .bar{transform-box:fill-box;transform-origin:50% 100%;animation:growY var(--dur-slow) var(--ease-out) both;animation-delay:calc(var(--i,0)*40ms)}
+.go .chart .value{animation:fade var(--dur-fast) linear both;animation-delay:calc(var(--dur-slow) + var(--i,0)*40ms)}
+.go .hbar .t i{transform-origin:0 50%;animation:growX var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*40ms)}
+.go #map .jvm-marker,.go #map circle{transform-box:fill-box;transform-origin:center;animation:pop var(--dur-base) var(--ease-out) both;animation-delay:var(--d,0ms)}
+.go .cat{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*24ms)}
+.entry.in{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*24ms)}
+.step.in{animation:rise var(--dur-base) var(--ease-out) both}
+.lp-nav a,.drill button,.textbtn{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);text-decoration:none!important}
+.lp-nav a:hover,.drill button:hover{background-size:100% 1px}
+.textbtn{background-size:100% 1px}
+.chip,.cat,.pager button{transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.cat:hover{background:var(--paper-hover)}
+.cat:hover .cn{text-decoration:none!important}
+.chip:not(:disabled):not([aria-pressed="true"]):hover{background:var(--paper-hover)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="cover" id="cover">
+    <div class="strip" id="strip" aria-label="images"><div class="strip-track" id="wall"></div></div>
+    <div class="pill" id="pill" hidden></div>
+    <div class="cover-mid">
+      <p class="tagline" id="tagline" data-i="lede"></p>
+      <div class="cover-side">
+        <nav class="langbar" id="langbar" aria-label="Language / 言語 / 语言 / Idioma / Langue / اللغة"></nav>
+        <nav class="lp-nav">
+          <a href="#images" data-i="navImg"></a><a href="#time" data-i="navTime"></a><a href="#place" data-i="navPlace"></a><a href="#categories" data-i="navCat"></a><a href="#explore" data-i="navExplore"></a><a href="#policy" data-i="navPolicy"></a><a href="#method" data-i="navMethod"></a>
+        </nav>
+      </div>
+    </div>
+    <h1 class="masthead" dir="ltr"><a href="#top" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
+  </div>
+
+  <section class="hero" id="top">
+    <aside class="otd" id="otd" aria-labelledby="otd-h">
+      <div class="otd-head"><span class="label" id="otd-h" data-i="hDay"></span><button type="button" class="otd-nav" id="otd-prev">←</button><time class="otd-date" id="otd-date"></time><button type="button" class="otd-nav" id="otd-next">→</button><button type="button" class="textbtn otd-today" id="otd-today" data-i="dayToday" hidden></button></div>
+      <ol class="otd-list" id="otd-list" aria-live="polite"></ol>
+      <p class="otd-note" id="otd-note"></p>
+    </aside>
+    <div class="net" id="net"><canvas role="img" aria-label="network"></canvas><div class="net-tip" id="net-tip" hidden></div></div>
+    <p class="net-cap" id="net-cap"></p>
+    <div class="figs">
+      <div class="fig xl"><span class="label" data-i="kTotal"></span><span class="v"><span id="k-total"></span><span class="u" data-i="uItems"></span></span><span class="note" id="asof"></span></div>
+      <div class="fig" style="--i:1"><span class="label" data-i="kSpan"></span><span class="v"><span id="k-span"></span><span class="u" data-i="uYears"></span></span></div>
+      <div class="fig yr" style="--i:2"><span class="label" data-i="kOldest"></span><span class="v" id="k-oldest"></span><span class="note" id="k-oldest-n"></span></div>
+      <div class="fig yr" style="--i:3"><span class="label" data-i="kNewest"></span><span class="v" id="k-newest"></span><span class="note" id="k-newest-n"></span></div>
+    </div>
+    <p class="status-line" data-i="note"></p>
+  </section>
+
+  <section class="sec" id="images" aria-labelledby="h-img">
+    <div class="sh"><h2 id="h-img" data-i="hImg"></h2><span class="note" id="m-img"></span></div>
+    <div class="depth" id="depth"><canvas id="depth-cv" role="img"></canvas><div class="depth-cap" id="depth-cap" hidden></div></div>
+    <p class="wall-foot" data-i="imgFoot"></p>
+  </section>
+
+  <section class="sec" id="time" aria-labelledby="h-time">
+    <div class="sh"><h2 id="h-time" data-i="hTime"></h2><span class="note" data-i="mTime"></span></div>
+    <div class="chart" id="timeline"></div>
+  </section>
+
+  <section class="sec" id="place" aria-labelledby="h-place">
+    <div class="sh"><h2 id="h-place" data-i="hPlace"></h2><span class="note" data-i="mPlace"></span></div>
+    <div id="map" role="img"></div>
+  </section>
+
+  <section class="sec" id="categories" aria-labelledby="h-cat">
+    <div class="sh"><h2 id="h-cat" data-i="hCat"></h2><span class="note" data-i="mCat"></span></div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section class="sec" id="explore" aria-labelledby="h-exp">
+    <div class="sh"><h2 id="h-exp" data-i="hExp"></h2><span class="note" data-i="mExp"></span></div>
+    <nav class="drill" id="drill" aria-label="path"></nav>
+    <div id="steps"></div>
+    <div class="tools">
+      <label class="field" for="f-q"><span class="label" data-i="search"></span><input class="input" type="search" id="f-q" autocomplete="off"></label>
+      <label class="field" for="f-sort"><span class="label" data-i="sort"></span><select class="select" id="f-sort"></select></label>
+      <button type="button" class="textbtn" id="f-reset" data-i="reset"></button>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <section class="sec" id="policy" aria-labelledby="h-pol">
+    <div class="sh"><h2 id="h-pol" data-i="hPol"></h2></div>
+    <ol class="policy" id="policy-list"></ol>
+    <p class="policy-note" data-i="polNote"></p>
+  </section>
+
+  <section class="sec" id="method" aria-labelledby="h-def">
+    <div class="sh"><h2 id="h-def" data-i="hDef"></h2></div>
+    <div class="defs" id="defs"></div>
+  </section>
+
+  <footer data-i="foot"></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js"></script>
+<script>
+// [cat, year, approx, lat, lon, country, media, tags, nameJa, nameEn, sumJa, sumEn, src]
+// tags: p=平和 l=愛
+const RAW = [
+// 思想・宗教・神話
+["thought",-430,1,35.4,116.6,"CN","text","p","墨子『兼愛』『非攻』","Mozi: Universal Love and Against Aggression","戦国時代の思想家墨子が、区別なく人を愛すること（兼愛）と侵略戦争の否定（非攻）を説いた。","Mozi, a Warring States thinker, argued for impartial care for all people and against wars of aggression.","https://en.wikipedia.org/wiki/Mozi"],
+["thought",-300,1,24.7,84.99,"IN","text","pl","法句経「怨みは怨みによって息むことがない」","Dhammapada: hatred is never appeased by hatred","仏教の経典『法句経』第5偈。怨みは怨みを捨てることによって息む、と記す。","Verse 5 of the Buddhist Dhammapada states that hatred ceases only through non-hatred.","https://en.wikipedia.org/wiki/Dhammapada"],
+["thought",30,1,32.88,35.55,"IL","text","pl","山上の垂訓「平和をつくる者は幸いである」","Sermon on the Mount: Blessed are the peacemakers","新約聖書マタイによる福音書5章。平和をつくる者、敵を愛することについて述べる。","Matthew 5 in the New Testament, including the blessing on peacemakers and the teaching to love one's enemies.","https://en.wikipedia.org/wiki/Sermon_on_the_Mount"],
+["thought",604,0,34.47,135.82,"JP","text","p","十七条憲法「和を以て貴しと為す」","Seventeen-article constitution: harmony is to be valued","『日本書紀』によれば604年に制定。第一条で和を重んじることを定める。","According to the Nihon Shoki, enacted in 604. Article 1 states that harmony is to be valued.","https://en.wikipedia.org/wiki/Seventeen-article_constitution"],
+["thought",1517,0,47.56,7.59,"CH","text","p","エラスムス『平和の訴え』","Erasmus: The Complaint of Peace","人文主義者エラスムスがバーゼルで刊行。擬人化された「平和」が戦争を嘆く形式の論考。","Published in Basel by the humanist Erasmus. Peace, personified, speaks against war.","https://en.wikipedia.org/wiki/Querela_Pacis"],
+["thought",1713,0,52.09,5.12,"NL","text","p","サン＝ピエール『永久平和論』","Abbé de Saint-Pierre: Project for Perpetual Peace","ユトレヒト講和会議の時期に発表。欧州諸国の連合による恒久平和を構想した。","Written around the Peace of Utrecht. Proposed a European union of states to secure lasting peace.","https://en.wikipedia.org/wiki/Charles-Ir%C3%A9n%C3%A9e_Castel_de_Saint-Pierre"],
+["thought",1795,0,54.71,20.51,"DE","text","p","カント『永遠平和のために』","Kant: Perpetual Peace","哲学者カントがケーニヒスベルクで刊行。常備軍の廃止や国家間の連合などを条項として示した。","Published by Immanuel Kant in Königsberg. Sets out articles including the abolition of standing armies and a federation of states.","https://en.wikipedia.org/wiki/Perpetual_Peace:_A_Philosophical_Sketch"],
+["thought",1894,0,54.07,37.52,"RU","text","pl","トルストイ『神の国は汝らのうちにあり』","Tolstoy: The Kingdom of God Is Within You","非暴力・無抵抗を説いた著作。若き日のガンディーに影響を与えたとされる。","A treatise on non-violent resistance, credited with influencing the young Gandhi.","https://en.wikipedia.org/wiki/The_Kingdom_of_God_Is_Within_You"],
+["thought",1993,0,41.88,-87.63,"US","text","p","世界倫理宣言","Towards a Global Ethic","シカゴの世界宗教会議で採択。ハンス・キュングが起草し、多数の宗教伝統の代表が署名した。","Adopted at the Parliament of the World's Religions in Chicago. Drafted by Hans Küng and signed by representatives of many traditions.","https://en.wikipedia.org/wiki/Towards_a_Global_Ethic:_An_Initial_Declaration"],
+["thought",1450,1,43.0,-76.1,"US","text","p","大いなる平和の法（ハウデノサウニー）","Great Law of Peace (Haudenosaunee)","イロコイ連邦の口承の憲法。成立年代は12世紀から15世紀まで諸説ある。","The oral constitution of the Iroquois Confederacy. Proposed dates range from the 12th to the 15th century.","https://en.wikipedia.org/wiki/Great_Law_of_Peace"],
+// 人物
+["person",1889,0,48.21,16.37,"AT","person","p","ベルタ・フォン・ズットナー","Bertha von Suttner","小説『武器を捨てよ！』を1889年に刊行。1905年に女性として初めてノーベル平和賞を受賞。","Published the novel Lay Down Your Arms in 1889. First woman to receive the Nobel Peace Prize, in 1905.","https://en.wikipedia.org/wiki/Bertha_von_Suttner"],
+["person",1931,0,41.87,-87.65,"US","person","p","ジェーン・アダムズ","Jane Addams","シカゴのハル・ハウス創設者。婦人国際平和自由連盟の初代会長。1931年ノーベル平和賞。","Founder of Hull House in Chicago and first president of WILPF. Nobel Peace Prize 1931.","https://en.wikipedia.org/wiki/Jane_Addams"],
+["person",1930,0,21.33,72.62,"IN","person","p","マハトマ・ガンディー（塩の行進）","Mahatma Gandhi (Salt March)","1930年、非暴力による抵抗として約390kmを歩きダーンディーの海岸で塩をつくった。","In 1930 walked about 390 km to Dandi and made salt as an act of non-violent resistance.","https://en.wikipedia.org/wiki/Salt_March"],
+["person",1940,0,54.9,23.89,"LT","person","pl","杉原千畝","Chiune Sugihara","在カウナス日本領事館の領事代理として、1940年に避難民へ通過査証を発給した。","As acting consul in Kaunas in 1940, issued transit visas to refugees.","https://en.wikipedia.org/wiki/Chiune_Sugihara"],
+["person",1963,0,38.89,-77.05,"US","person","pl","マーティン・ルーサー・キング・ジュニア","Martin Luther King Jr.","1963年のワシントン大行進で演説「私には夢がある」。1964年ノーベル平和賞。","Delivered \"I Have a Dream\" at the 1963 March on Washington. Nobel Peace Prize 1964.","https://en.wikipedia.org/wiki/Martin_Luther_King_Jr."],
+["person",1993,0,-25.75,28.19,"ZA","person","p","ネルソン・マンデラ","Nelson Mandela","アパルトヘイト撤廃に向けた交渉により、1993年にデクラークとともにノーベル平和賞。","Shared the 1993 Nobel Peace Prize with F. W. de Klerk for ending apartheid through negotiation.","https://en.wikipedia.org/wiki/Nelson_Mandela"],
+["person",2003,0,34.43,70.45,"AF","person","p","中村哲","Tetsu Nakamura","医師。2003年からアフガニスタンで灌漑用水路の建設を進めた。同年マグサイサイ賞。","Physician who from 2003 built irrigation canals in Afghanistan. Ramon Magsaysay Award 2003.","https://en.wikipedia.org/wiki/Tetsu_Nakamura"],
+["person",2004,0,-1.29,36.82,"KE","person","p","ワンガリ・マータイ","Wangari Maathai","グリーンベルト運動の創設者。2004年にアフリカの女性として初めてノーベル平和賞。","Founder of the Green Belt Movement. In 2004 became the first African woman to receive the Nobel Peace Prize.","https://en.wikipedia.org/wiki/Wangari_Maathai"],
+["person",2014,0,34.77,72.36,"PK","person","p","マララ・ユスフザイ","Malala Yousafzai","女子教育を求める活動により、2014年に17歳でノーベル平和賞。","Received the Nobel Peace Prize in 2014, at 17, for her advocacy of girls' education.","https://en.wikipedia.org/wiki/Malala_Yousafzai"],
+// 音楽
+["music",1824,0,48.21,16.37,"AT","audio","pl","ベートーヴェン 交響曲第9番「歓喜の歌」","Beethoven: Symphony No. 9, Ode to Joy","ウィーンで初演。シラーの詩「すべての人々は兄弟となる」を合唱で歌う。","Premiered in Vienna. The choral finale sets Schiller's line \"all men become brothers.\"","https://en.wikipedia.org/wiki/Symphony_No._9_(Beethoven)"],
+["music",1950,0,48.86,2.35,"FR","audio","l","エディット・ピアフ「愛の讃歌」","Édith Piaf: Hymne à l'amour","ピアフが作詞し、マルグリット・モノーが作曲した恋愛の歌。","A love song with lyrics by Piaf and music by Marguerite Monnot.","https://en.wikipedia.org/wiki/Hymne_%C3%A0_l%27amour"],
+["music",1955,0,40.73,-74.0,"US","audio","p","ピート・シーガー「花はどこへ行った」","Pete Seeger: Where Have All the Flowers Gone?","1955年に書かれ、のちに多くの言語で歌われた反戦歌。","An anti-war song written in 1955 and later sung in many languages.","https://en.wikipedia.org/wiki/Where_Have_All_the_Flowers_Gone%3F"],
+["music",1961,0,34.05,-118.24,"US","audio","l","エルヴィス・プレスリー「好きにならずにいられない」","Elvis Presley: Can't Help Falling in Love","映画『ブルー・ハワイ』のために録音された恋愛の歌。","A love song recorded for the film Blue Hawaii.","https://en.wikipedia.org/wiki/Can%27t_Help_Falling_in_Love"],
+["music",1963,0,40.73,-74.0,"US","audio","p","ボブ・ディラン「風に吹かれて」","Bob Dylan: Blowin' in the Wind","アルバム『フリーホイーリン』収録。公民権運動や反戦運動で歌われた。","From The Freewheelin' Bob Dylan. Sung in the civil rights and anti-war movements.","https://en.wikipedia.org/wiki/Blowin%27_in_the_Wind"],
+["music",1967,0,51.51,-0.13,"GB","audio","pl","ビートルズ「愛こそはすべて」","The Beatles: All You Need Is Love","衛星中継番組『アワ・ワールド』で世界同時に放送された。","Broadcast worldwide on the satellite programme Our World.","https://en.wikipedia.org/wiki/All_You_Need_Is_Love"],
+["music",1967,1,26.21,127.68,"JP","audio","p","寺島尚彦「さとうきび畑」","Naohiko Terashima: Satokibi Batake","沖縄戦を背景に作詞作曲された歌。森山良子らが歌った。","A song written with the Battle of Okinawa as its backdrop, sung by Ryoko Moriyama and others.","https://ja.wikipedia.org/wiki/%E3%81%95%E3%81%A8%E3%81%86%E3%81%8D%E3%81%B3%E7%95%91"],
+["music",1969,0,45.5,-73.57,"CA","audio","p","プラスティック・オノ・バンド「平和を我等に」","Plastic Ono Band: Give Peace a Chance","モントリオールのホテルでのベッド・インの最中に録音された。","Recorded during the Bed-In at a hotel in Montreal.","https://en.wikipedia.org/wiki/Give_Peace_a_Chance"],
+["music",1970,0,35.68,139.69,"JP","audio","p","ジローズ「戦争を知らない子供たち」","The Zeros: Children Who Don't Know War","北山修作詞、杉田二郎作曲。","Lyrics by Osamu Kitayama, music by Jiro Sugita.","https://ja.wikipedia.org/wiki/%E6%88%A6%E4%BA%89%E3%82%92%E7%9F%A5%E3%82%89%E3%81%AA%E3%81%84%E5%AD%90%E4%BE%9B%E3%81%9F%E3%81%A1"],
+["music",1970,0,42.33,-83.05,"US","audio","p","エドウィン・スター「黒い戦争」","Edwin Starr: War","モータウンから発表された反戦歌。","An anti-war song released by Motown.","https://en.wikipedia.org/wiki/War_(The_Temptations_song)"],
+["music",1971,0,42.33,-83.05,"US","audio","pl","マーヴィン・ゲイ「ホワッツ・ゴーイン・オン」","Marvin Gaye: What's Going On","ベトナム戦争から帰還した兄の体験などをもとにした曲。","Informed in part by his brother's experience returning from the Vietnam War.","https://en.wikipedia.org/wiki/What%27s_Going_On_(Marvin_Gaye_song)"],
+["music",1971,0,51.4,-0.65,"GB","audio","p","ジョン・レノン「イマジン」","John Lennon: Imagine","国境や宗教のない世界を想像する、という歌詞の曲。","A song asking the listener to imagine a world without countries or religion.","https://en.wikipedia.org/wiki/Imagine_(John_Lennon_song)"],
+["music",1977,0,17.99,-76.79,"JM","audio","pl","ボブ・マーリー「ワン・ラヴ」","Bob Marley: One Love/People Get Ready","アルバム『エクソダス』収録。翌1978年にキングストンでワン・ラヴ・ピース・コンサートが開かれた。","From the album Exodus. The One Love Peace Concert was held in Kingston the following year.","https://en.wikipedia.org/wiki/One_Love/People_Get_Ready"],
+["music",1985,0,34.05,-118.24,"US","audio","pl","USAフォー・アフリカ「ウィ・アー・ザ・ワールド」","USA for Africa: We Are the World","エチオピアの飢饉救済のためのチャリティー曲。","A charity single for famine relief in Ethiopia.","https://en.wikipedia.org/wiki/We_Are_the_World"],
+// 場所
+["place",1904,0,-32.82,-70.07,"AR","place","p","アンデスのキリスト像","Christ of the Andes","アルゼンチンとチリの国境紛争の平和的解決を記念して国境に建てられた像。","A statue on the Argentina–Chile border marking the peaceful settlement of a boundary dispute.","https://en.wikipedia.org/wiki/Christ_of_the_Andes"],
+["place",1913,0,52.09,4.3,"NL","place","p","平和宮","Peace Palace","ハーグに完成。常設仲裁裁判所、のちに国際司法裁判所が置かれる。","Completed in The Hague. Houses the Permanent Court of Arbitration and later the International Court of Justice.","https://en.wikipedia.org/wiki/Peace_Palace"],
+["place",1932,0,48.99,-100.05,"US","place","p","国際平和庭園","International Peace Garden","アメリカとカナダの国境をまたいでつくられた庭園。","A garden straddling the border between the United States and Canada.","https://en.wikipedia.org/wiki/International_Peace_Garden"],
+["place",1954,0,40.75,-73.97,"US","place","p","国連本部の日本の平和の鐘","Japanese Peace Bell, UN Headquarters","世界各国の硬貨を溶かしてつくられ、日本国際連合協会から国連に贈られた鐘。","Cast from coins donated by many countries and presented to the UN by the UN Association of Japan.","https://en.wikipedia.org/wiki/Japanese_Peace_Bell"],
+["place",1955,0,34.39,132.45,"JP","place","p","広島平和記念資料館","Hiroshima Peace Memorial Museum","平和記念公園内に開館。","Opened in Hiroshima Peace Memorial Park.","https://en.wikipedia.org/wiki/Hiroshima_Peace_Memorial_Museum"],
+["place",1955,0,32.77,129.86,"JP","place","p","長崎平和公園・平和祈念像","Nagasaki Peace Park and Peace Statue","北村西望による平和祈念像が1955年に完成。","The Peace Statue by Seibo Kitamura was completed in 1955.","https://en.wikipedia.org/wiki/Nagasaki_Peace_Park"],
+["place",1987,0,31.37,130.44,"JP","place","p","知覧特攻平和会館","Chiran Peace Museum","第二次世界大戦末期、陸軍の特攻作戦の基地があった知覧に建つ。出撃した隊員の遺書や写真を保存・展示し、その記憶を平和への願いとして伝えている。","Stands at Chiran, site of an army base for special attack (kamikaze) missions at the end of the Second World War. Preserves the pilots' letters and photographs and passes their memory on as a wish for peace.","https://en.wikipedia.org/wiki/Chiran_Peace_Museum_for_Kamikaze_Pilots"],
+["place",1992,0,35.03,135.73,"JP","place","p","立命館大学国際平和ミュージアム","Kyoto Museum for World Peace, Ritsumeikan University","大学が設立した平和博物館。平和博物館国際ネットワークの事務局が置かれる。","A university-founded peace museum. Hosts the secretariat of the International Network of Museums for Peace.","https://en.wikipedia.org/wiki/Kyoto_Museum_for_World_Peace"],
+["place",1995,0,26.1,127.73,"JP","place","p","平和の礎","Cornerstone of Peace","沖縄戦で亡くなった人々の名前を国籍や軍民の別なく刻む。","Inscribes the names of those who died in the Battle of Okinawa regardless of nationality or military status.","https://en.wikipedia.org/wiki/Cornerstone_of_Peace"],
+["place",2005,0,59.91,10.73,"NO","place","p","ノーベル平和センター","Nobel Peace Center","オスロに開館。ノーベル平和賞と受賞者を紹介する。","Opened in Oslo. Presents the Nobel Peace Prize and its laureates.","https://en.wikipedia.org/wiki/Nobel_Peace_Center"],
+["place",2007,0,64.17,-21.83,"IS","place","pl","イマジン・ピース・タワー","Imagine Peace Tower","オノ・ヨーコがレイキャビク沖のヴィズエイ島に設置した光の塔。","A tower of light installed by Yoko Ono on Viðey island off Reykjavík.","https://en.wikipedia.org/wiki/Imagine_Peace_Tower"],
+// 条約・合意・宣言
+["treaty",-1259,1,34.56,36.52,"SY","text","p","エジプト・ヒッタイト平和条約","Egyptian–Hittite peace treaty","ラムセス2世とハットゥシリ3世が結んだ条約。現存する最古級の平和条約とされる。","Concluded between Ramesses II and Hattusili III. Often cited as one of the oldest surviving peace treaties.","https://en.wikipedia.org/wiki/Egyptian%E2%80%93Hittite_peace_treaty"],
+["treaty",1648,0,51.96,7.63,"DE","text","p","ウェストファリア条約","Peace of Westphalia","三十年戦争を終結させた一連の講和条約。","The series of peace treaties that ended the Thirty Years' War.","https://en.wikipedia.org/wiki/Peace_of_Westphalia"],
+["treaty",1928,0,48.86,2.35,"FR","text","p","不戦条約（ケロッグ＝ブリアン条約）","Kellogg–Briand Pact","国際紛争解決の手段としての戦争の放棄を定めた条約。パリで署名。","Signed in Paris. Renounced war as an instrument for settling international disputes.","https://en.wikipedia.org/wiki/Kellogg%E2%80%93Briand_Pact"],
+["treaty",1945,0,37.78,-122.42,"US","text","p","国際連合憲章","Charter of the United Nations","サンフランシスコで署名。「われら連合国の人民は」で始まる。","Signed in San Francisco. Begins \"We the peoples of the United Nations.\"","https://en.wikipedia.org/wiki/Charter_of_the_United_Nations"],
+["treaty",1948,0,48.86,2.29,"FR","text","p","世界人権宣言","Universal Declaration of Human Rights","パリの国連総会で採択。前文で人権の承認を世界の平和の基礎と位置づける。","Adopted by the UN General Assembly in Paris. Its preamble names recognition of human rights as the foundation of peace.","https://en.wikipedia.org/wiki/Universal_Declaration_of_Human_Rights"],
+["treaty",1968,0,38.9,-77.04,"US","text","p","核兵器不拡散条約（NPT）","Treaty on the Non-Proliferation of Nuclear Weapons","ロンドン、モスクワ、ワシントンで署名のため開放された。","Opened for signature in London, Moscow and Washington.","https://en.wikipedia.org/wiki/Treaty_on_the_Non-Proliferation_of_Nuclear_Weapons"],
+["treaty",1997,0,45.42,-75.7,"CA","text","p","対人地雷禁止条約（オタワ条約）","Ottawa Treaty (Mine Ban Treaty)","オタワで署名のため開放された、対人地雷の使用・生産などを禁じる条約。","Opened for signature in Ottawa. Bans the use and production of anti-personnel landmines.","https://en.wikipedia.org/wiki/Ottawa_Treaty"],
+["treaty",1998,0,54.6,-5.93,"GB","text","p","ベルファスト合意","Good Friday Agreement","北アイルランド紛争の和平合意。","The peace agreement for the conflict in Northern Ireland.","https://en.wikipedia.org/wiki/Good_Friday_Agreement"],
+["treaty",2000,0,52.09,4.29,"NL","text","p","地球憲章","Earth Charter","6年間の世界的協議を経て、ハーグの平和宮で発表された。","Launched at the Peace Palace in The Hague after six years of worldwide consultation.","https://en.wikipedia.org/wiki/Earth_Charter"],
+["treaty",2016,0,4.71,-74.07,"CO","text","p","コロンビア和平合意","Colombian peace agreement","コロンビア政府とFARCの和平合意。改定版がボゴタで署名された。","The peace agreement between the Colombian government and FARC. The revised text was signed in Bogotá.","https://en.wikipedia.org/wiki/Colombian_peace_process"],
+["treaty",2017,0,40.75,-73.97,"US","text","p","核兵器禁止条約","Treaty on the Prohibition of Nuclear Weapons","ニューヨークの国連会議で採択。2021年発効。","Adopted at a UN conference in New York. Entered into force in 2021.","https://en.wikipedia.org/wiki/Treaty_on_the_Prohibition_of_Nuclear_Weapons"],
+// 活動・組織
+["org",1863,0,46.2,6.14,"CH","org","pl","赤十字国際委員会","International Committee of the Red Cross","アンリ・デュナンらがジュネーヴで設立。","Founded in Geneva by Henry Dunant and others.","https://en.wikipedia.org/wiki/International_Committee_of_the_Red_Cross"],
+["org",1915,0,52.08,4.31,"NL","org","p","婦人国際平和自由連盟（WILPF）","Women's International League for Peace and Freedom","第一次世界大戦中にハーグで開かれた国際女性会議から生まれた。","Grew out of the International Congress of Women held in The Hague during the First World War.","https://en.wikipedia.org/wiki/Women%27s_International_League_for_Peace_and_Freedom"],
+["org",1920,0,46.2,6.14,"CH","org","p","国際連盟","League of Nations","第一次世界大戦後、ジュネーヴを本部として発足した国際機関。","An international organisation founded after the First World War, headquartered in Geneva.","https://en.wikipedia.org/wiki/League_of_Nations"],
+["org",1945,0,51.51,-0.13,"GB","org","p","ユネスコ","UNESCO","ロンドンで憲章採択。前文で平和のとりでを人の心の中に築くことを掲げる。","Constitution adopted in London. Its preamble speaks of building the defences of peace in the minds of men.","https://en.wikipedia.org/wiki/UNESCO"],
+["org",1948,0,31.77,35.21,"IL","org","p","国連休戦監視機構（UNTSO）","UN Truce Supervision Organization","国連による最初の平和維持活動とされる。","Regarded as the first UN peacekeeping operation.","https://en.wikipedia.org/wiki/United_Nations_Truce_Supervision_Organization"],
+["org",1956,0,35.68,139.69,"JP","org","p","日本原水爆被害者団体協議会（日本被団協）","Nihon Hidankyo","被爆者の全国組織。2024年ノーベル平和賞。","The nationwide organisation of atomic bomb survivors. Nobel Peace Prize 2024.","https://en.wikipedia.org/wiki/Nihon_Hidankyo"],
+["org",1957,0,45.85,-63.66,"CA","org","p","パグウォッシュ会議","Pugwash Conferences","ラッセル＝アインシュタイン宣言を受け、カナダのパグウォッシュで第1回会議。1995年ノーベル平和賞。","First held in Pugwash, Canada, following the Russell–Einstein Manifesto. Nobel Peace Prize 1995.","https://en.wikipedia.org/wiki/Pugwash_Conferences_on_Science_and_World_Affairs"],
+["org",1959,0,59.92,10.73,"NO","org","p","オスロ国際平和研究所（PRIO）","Peace Research Institute Oslo","ヨハン・ガルトゥングらが設立した平和研究機関。","A peace research institute founded by Johan Galtung and others.","https://en.wikipedia.org/wiki/Peace_Research_Institute_Oslo"],
+["org",1971,0,48.86,2.35,"FR","org","pl","国境なき医師団","Médecins Sans Frontières","パリで設立された医療・人道援助団体。1999年ノーベル平和賞。","A medical humanitarian organisation founded in Paris. Nobel Peace Prize 1999.","https://en.wikipedia.org/wiki/M%C3%A9decins_Sans_Fronti%C3%A8res"],
+["org",1982,0,34.39,132.45,"JP","org","p","平和首長会議","Mayors for Peace","広島市長の提唱で設立された、世界の都市の連帯組織。","An association of cities worldwide, founded at the proposal of the Mayor of Hiroshima.","https://en.wikipedia.org/wiki/Mayors_for_Peace"],
+["org",2007,0,-37.81,144.96,"AU","org","p","核兵器廃絶国際キャンペーン（ICAN）","International Campaign to Abolish Nuclear Weapons","メルボルンで発足。2017年ノーベル平和賞。","Launched in Melbourne. Nobel Peace Prize 2017.","https://en.wikipedia.org/wiki/International_Campaign_to_Abolish_Nuclear_Weapons"],
+// 歴史
+["history",-260,1,25.61,85.14,"IN","event","p","アショーカ王の法勅","Edicts of Ashoka","カリンガ戦争の後、アショーカ王が武力による征服を悔い、法（ダルマ）による統治を岩や石柱に刻ませた。","After the Kalinga War, Ashoka expressed remorse for conquest and had rule by dharma inscribed on rocks and pillars.","https://en.wikipedia.org/wiki/Edicts_of_Ashoka"],
+["history",-221,0,34.33,108.71,"CN","event","p","秦の中華統一","Qin unification of China","秦王政（始皇帝）が戦国時代の諸国を征服して統一した。統一は戦乱を終わらせるものとされた。","King Zheng of Qin (later the First Emperor) conquered the warring states. Unification was presented as ending the age of war.","https://en.wikipedia.org/wiki/Qin%27s_wars_of_unification"],
+["history",-27,0,41.9,12.5,"IT","event","p","パクス・ロマーナ","Pax Romana","アウグストゥスの時代から約200年続いたとされるローマの相対的な平和の時期。","A period of relative peace in the Roman Empire, conventionally dated from Augustus and lasting about two centuries.","https://en.wikipedia.org/wiki/Pax_Romana"],
+["history",989,0,46.14,0.4,"FR","event","p","神の平和","Peace and Truce of God","シャルー教会会議に始まる、教会による私闘の制限の運動。","A church movement to limit private warfare, beginning with the Council of Charroux.","https://en.wikipedia.org/wiki/Peace_and_Truce_of_God"],
+["history",1603,0,35.68,139.69,"JP","event","p","江戸時代の長期の平和","Tokugawa peace (Pax Tokugawa)","江戸幕府の成立から約260年、大規模な戦乱の少ない時期が続いた。","For about 260 years after the Tokugawa shogunate was established, Japan saw few large-scale wars.","https://en.wikipedia.org/wiki/Edo_period"],
+["history",1914,0,50.85,2.88,"BE","event","pl","クリスマス休戦","Christmas truce","第一次世界大戦の西部戦線で、兵士たちが自発的に戦闘を止めた。","Soldiers on the Western Front of the First World War stopped fighting of their own accord.","https://en.wikipedia.org/wiki/Christmas_truce"],
+["history",1989,0,56.95,24.11,"LV","event","p","バルトの道","Baltic Way","エストニア、ラトビア、リトアニアの約200万人が手をつないで約600kmの人間の鎖をつくった。","About two million people in Estonia, Latvia and Lithuania joined hands in a human chain of about 600 km.","https://en.wikipedia.org/wiki/Baltic_Way"],
+// アート・カルチャー
+["art",-411,0,37.97,23.73,"GR","text","pl","アリストパネス『女の平和』","Aristophanes: Lysistrata","女性たちが戦争をやめさせるために団結する喜劇。アテネで上演。","A comedy in which women unite to end a war. Staged in Athens.","https://en.wikipedia.org/wiki/Lysistrata"],
+["art",1597,1,51.51,-0.13,"GB","text","l","シェイクスピア『ロミオとジュリエット』","Shakespeare: Romeo and Juliet","対立する両家の若者の恋愛を描き、結末で両家が和解する悲劇。","A tragedy of two lovers from feuding houses, ending in the families' reconciliation.","https://en.wikipedia.org/wiki/Romeo_and_Juliet"],
+["art",1869,0,55.75,37.62,"RU","text","pl","トルストイ『戦争と平和』","Tolstoy: War and Peace","ナポレオン戦争期のロシア社会を描いた長編小説。","A novel of Russian society during the Napoleonic Wars.","https://en.wikipedia.org/wiki/War_and_Peace"],
+["art",1937,0,48.86,2.35,"FR","image","p","ピカソ「ゲルニカ」","Picasso: Guernica","スペイン内戦中のゲルニカ爆撃を主題に、パリ万博のために描かれた。","Painted for the Paris International Exposition in response to the bombing of Guernica.","https://en.wikipedia.org/wiki/Guernica_(Picasso)"],
+["art",1950,0,35.68,139.69,"JP","image","p","丸木位里・俊「原爆の図」","Iri and Toshi Maruki: The Hiroshima Panels","1950年から32年をかけて描かれた15部の連作。","A series of 15 panels painted over 32 years from 1950.","https://en.wikipedia.org/wiki/Hiroshima_Panels"],
+["art",1973,0,35.68,139.69,"JP","image","p","中沢啓治『はだしのゲン』","Keiji Nakazawa: Barefoot Gen","作者の被爆体験をもとにした漫画。","A manga based on the author's experience of the Hiroshima bombing.","https://en.wikipedia.org/wiki/Barefoot_Gen"],
+["art",2016,0,34.24,132.57,"JP","video","pl","片渕須直『この世界の片隅に』","Sunao Katabuchi: In This Corner of the World","戦時下の呉で暮らす女性の日常を描いたアニメ映画。","An animated film about a young woman's daily life in wartime Kure.","https://en.wikipedia.org/wiki/In_This_Corner_of_the_World_(film)"],
+// シンボル
+["symbol",1949,0,48.86,2.35,"FR","image","p","ピカソの平和の鳩","Picasso's Dove of peace","パリの世界平和会議のポスターに採用されたリトグラフ。","A lithograph chosen for the poster of the World Peace Congress in Paris.","https://en.wikipedia.org/wiki/Doves_as_symbols#Picasso"],
+["symbol",1955,0,34.39,132.45,"JP","image","p","千羽鶴と佐々木禎子","Paper cranes and Sadako Sasaki","白血病で入院中の禎子が鶴を折り続けた。原爆の子の像のもとになった。","Sadako folded cranes while hospitalised with leukaemia. Her story led to the Children's Peace Monument.","https://en.wikipedia.org/wiki/Sadako_Sasaki"],
+["symbol",1958,0,51.51,-0.13,"GB","image","p","ピースマーク","Peace symbol","ジェラルド・ホルトムが核軍縮キャンペーン（CND）のためにデザインした。","Designed by Gerald Holtom for the Campaign for Nuclear Disarmament.","https://en.wikipedia.org/wiki/Peace_symbols"],
+// 記念日・祭り・儀式
+["day",-776,1,37.64,21.63,"GR","event","p","エケケイリア（古代オリンピックの休戦）","Ekecheiria (Olympic truce)","古代オリンピックの期間中、選手や観客の往来のために休戦を定めた慣習。","An ancient custom of truce so that athletes and spectators could travel to the Olympic Games.","https://en.wikipedia.org/wiki/Olympic_Truce"],
+["day",1947,0,34.39,132.45,"JP","event","p","広島平和記念式典","Hiroshima Peace Memorial Ceremony","1947年に平和祭として始まり、毎年8月6日に行われる。","Began in 1947 as a Peace Festival and is held every 6 August.","https://en.wikipedia.org/wiki/Hiroshima_Peace_Memorial_Ceremony"],
+["day",1981,0,40.75,-73.97,"US","event","p","国際平和デー","International Day of Peace","国連総会決議で制定。2001年に毎年9月21日と定められた。","Established by UN General Assembly resolution. Fixed to 21 September each year from 2001.","https://en.wikipedia.org/wiki/International_Day_of_Peace"],
+["day",2007,0,40.75,-73.97,"US","event","p","国際非暴力デー","International Day of Non-Violence","ガンディーの誕生日である10月2日を国連総会が国際デーとした。","The UN General Assembly made 2 October, Gandhi's birthday, an international day.","https://en.wikipedia.org/wiki/International_Day_of_Non-Violence"],
+// 学術研究
+["research",1969,0,59.92,10.73,"NO","text","p","ガルトゥング「暴力、平和、平和研究」","Galtung: Violence, Peace, and Peace Research","Journal of Peace Research掲載。構造的暴力と積極的平和の概念を示した論文。","Published in the Journal of Peace Research. Introduced structural violence and positive peace.","https://en.wikipedia.org/wiki/Johan_Galtung"],
+// スポーツ
+["sport",1993,0,40.75,-73.97,"US","text","p","国連「オリンピック休戦」決議","UN resolution on the Olympic Truce","国連総会が大会期間中の休戦の遵守を加盟国に呼びかけた。以後大会ごとに採択されている。","The General Assembly called on member states to observe a truce during the Games. Adopted before each Games since.","https://en.wikipedia.org/wiki/Olympic_Truce"],
+// 法制度・政策
+["law",1946,0,35.68,139.69,"JP","text","p","日本国憲法第9条","Article 9 of the Japanese Constitution","1946年公布。戦争の放棄を定める。","Promulgated in 1946. Renounces war.","https://en.wikipedia.org/wiki/Article_9_of_the_Japanese_Constitution"],
+["law",1949,0,9.93,-84.08,"CR","text","p","コスタリカ憲法第12条（常備軍の廃止）","Costa Rica: abolition of the army","1948年の常備軍廃止を1949年憲法で定めた。","The 1949 constitution codified the 1948 abolition of the standing army.","https://en.wikipedia.org/wiki/Military_of_Costa_Rica"],
+// 日常と近い平和
+["everyday",1974,0,43.45,-80.49,"CA","event","p","エルマイラ事件と修復的司法","Elmira case and restorative justice","オンタリオ州で加害少年が被害者と直接会って償った事例。現代の修復的司法の起点の一つとされる。","In Ontario, young offenders met their victims to make amends. Often cited as a starting point of modern restorative justice.","https://en.wikipedia.org/wiki/Restorative_justice"],
+];
+
+// Additional languages. Order of CATK, REGK, CTRK, MEDK must match the keys below.
+const LANGS=[["ja","日本語"],["en","English"],["zh","中文"],["ko","한국어"],["es","Español"],["fr","Français"],["pt","Português"],["ar","العربية"]];
+const CATK=["research","history","thought","person","music","art","place","org","treaty","day","words","symbol","edu","sport","law","everyday","survey","observe"];
+const REGK=["AS","ME","EU","AF","NA","LA","OC"];
+const CTRK=["CN","IN","IL","JP","CH","NL","DE","RU","US","AT","LT","ZA","AF","KE","PK","FR","GB","CA","JM","AR","NO","IS","SY","CO","AU","IT","BE","LV","GR","CR"];
+const MEDK=["text","person","audio","place","org","event","image","video"];
+const X={
+zh:{
+ cats:["学术研究","历史","思想·宗教·神话","人物","音乐","艺术·文化","场所","活动·组织","条约·协议·宣言","纪念日·节日·仪式","词语·谚语·问候","象征","教育·儿童","体育","法律·政策","日常中的和平","舆论·意识调查","定点观测（新闻·社交媒体）"],
+ regs:["亚洲","中东","欧洲","非洲","北美","拉丁美洲","大洋洲"],
+ ctry:["中国","印度","以色列","日本","瑞士","荷兰","德国","俄罗斯","美国","奥地利","立陶宛","南非","阿富汗","肯尼亚","巴基斯坦","法国","英国","加拿大","牙买加","阿根廷","挪威","冰岛","叙利亚","哥伦比亚","澳大利亚","意大利","比利时","拉脱维亚","希腊","哥斯达黎加"],
+ media:["文本","人物","音乐","场所","组织","事件","图像","影像"],
+ locale:"zh-CN",year:(y,a)=>(a?"约":"")+(y<0?`公元前${-y}`:`${y}`)+"年",bce:"公元前",
+ T:{navTime:"时间",navPlace:"地区",navCat:"类别",navExplore:"探索",navPolicy:"编辑方针",navMethod:"计数方法",
+  lede:"汇集人类对「LOVE & PEACE」的关注。",
+  note:"试用版。条目为根据公开资料（主要是维基百科）手工整理的样本，全部未经核实。",
+  kTotal:"收录条目",uItems:"条",kPeace:"标签「和平」",kLove:"标签「爱」",kCountries:"国家·地区",
+  hTime:"时间",mTime:"按代表年份计数。区间宽度不等。",hPlace:"地区",mPlace:"按代表地点计数。分布偏差也包含收集的偏差。",
+  regions:"按地区",countries:"按国家·地区（前8）",hCat:"类别",mCat:"共18类。0表示尚未收集。",mvp:"MVP范围",
+  hExp:"探索",mExp:"依次按类别、年代、地区筛选。每页50条。",all:"全部",pickCat:"类别",pickPeriod:"年代",pickRegion:"地区",
+  search:"搜索",searchPh:"搜索名称和摘要",sort:"排序",reset:"清除条件",
+  sorts:{year:"年份从早到晚",yearDesc:"年份从晚到早",name:"名称"},
+  prompt:"选择类别或进行搜索后将显示列表。",none:"没有符合条件的条目。",range:(a,b,t)=>`${a}–${b} / 共${t}条`,
+  tagP:"和平",tagL:"爱",unverified:"未核实",source:"出处",fallback:"英文原文",
+  hPol:"编辑方针",polNote:"以积极的一面为中心，并不等于排除不便的事实。例如介绍知览时，不隐藏战争的惨烈与历史背景，而是关注这段记忆如何作为走向和平的意志被传承下来。",
+  pol:[["以对和平的渴望为中心","主角不是战争本身，而是人类希望、思考并实践和平的种种努力。"],["积累事实","与其寻求对思想的认同，不如提供可供查证的事实。"],["跨越时代与国界","不偏向特定的国家、宗教或思想。"],["横跨学术与文化","论文、音乐、电影和市民活动都在收录范围内。"],["确保可验证性","明示出处、原典、调查方法和权利信息。"],["承认和平的多样性","非暴力、威慑、共存、公正、对话等不同的和平观都予以收录。"]],
+  hDef:"计数方法",defs:[["条目","思想、作品、场所、协议、组织、人物、事件等，每一项面向和平或爱的努力计为1条。"],["标签","「和平」与「爱」（包括恋爱、家庭之爱、邻人之爱）。两者兼有时分别计数。"],["代表年份","作品为发表年，人物为代表性活动之年，场所为开放年，组织为成立年。古代为推定值。"],["代表地点","发表、成立或事件发生的地点。国名按现今国界表示。"],["核实状态","未核实指编辑尚未确认出处与媒体类型。内容的好坏不在核实范围内。"],["不收录的内容","仅限垃圾信息、违法内容和含有个人信息的内容。"]],
+  foot:"LOVE & PEACE PORTAL 试用版 0.3",asof:d=>`截至 ${d}`}},
+ko:{
+ cats:["학술 연구","역사","사상·종교·신화","인물","음악","예술·문화","장소","활동·조직","조약·합의·선언","기념일·축제·의식","말·속담·인사","상징","교육·어린이","스포츠","법·정책","일상 속의 평화","여론·의식 조사","정점 관측(뉴스·SNS)"],
+ regs:["아시아","중동","유럽","아프리카","북미","중남미","오세아니아"],
+ ctry:["중국","인도","이스라엘","일본","스위스","네덜란드","독일","러시아","미국","오스트리아","리투아니아","남아프리카 공화국","아프가니스탄","케냐","파키스탄","프랑스","영국","캐나다","자메이카","아르헨티나","노르웨이","아이슬란드","시리아","콜롬비아","오스트레일리아","이탈리아","벨기에","라트비아","그리스","코스타리카"],
+ media:["문서","인물","음악","장소","조직","사건","이미지","영상"],
+ locale:"ko-KR",year:(y,a)=>(y<0?`기원전 ${-y}`:`${y}`)+"년"+(a?"경":""),bce:"기원전",
+ T:{navTime:"시간",navPlace:"지역",navCat:"카테고리",navExplore:"찾기",navPolicy:"편집 방침",navMethod:"집계 방법",
+  lede:"인류가 「LOVE & PEACE」에 보내 온 관심을 모은다.",
+  note:"시험판. 항목은 공개 자료(주로 위키백과)를 바탕으로 직접 만든 견본이며 모두 미확인 상태입니다.",
+  kTotal:"수록 항목",uItems:"건",kPeace:"태그 「평화」",kLove:"태그 「사랑」",kCountries:"국가·지역",
+  hTime:"시간",mTime:"대표 연도로 집계. 구간 폭은 일정하지 않음.",hPlace:"지역",mPlace:"대표 지점으로 집계. 편중에는 수집의 편중도 포함됨.",
+  regions:"지역별",countries:"국가·지역별(상위 8)",hCat:"카테고리",mCat:"18개 카테고리. 0건은 미수집.",mvp:"MVP 대상",
+  hExp:"찾기",mExp:"카테고리, 연대, 지역 순으로 좁혀 들어간다. 1페이지 50건.",all:"전체",pickCat:"카테고리",pickPeriod:"연대",pickRegion:"지역",
+  search:"검색",searchPh:"이름·요약 검색",sort:"정렬",reset:"조건 해제",
+  sorts:{year:"오래된 순",yearDesc:"최신 순",name:"이름 순"},
+  prompt:"카테고리를 고르거나 검색하면 목록이 표시됩니다.",none:"해당하는 항목이 없습니다.",range:(a,b,t)=>`${a}–${b} / 전체 ${t}건`,
+  tagP:"평화",tagL:"사랑",unverified:"미확인",source:"출처",fallback:"영어 원문",
+  hPol:"편집 방침",polNote:"긍정적인 측면을 중심에 두는 것과 불편한 사실을 배제하는 것은 다르다. 예를 들어 지란을 다룬다면 전쟁의 참상이나 역사적 배경을 감추지 않고, 그 기억이 어떻게 평화를 향한 의지로 이어지고 있는지에 주목한다.",
+  pol:[["평화에 대한 희구를 중심에 둔다","전쟁 그 자체가 아니라 평화를 바라고, 생각하고, 실천한 인류의 활동을 주인공으로 삼는다."],["사실을 축적한다","사상에 대한 찬동을 구하기보다 참조 가능한 사실을 제시한다."],["시대와 국경을 넘는다","특정 국가, 종교, 사상에 치우치지 않는다."],["학문과 문화를 가로지른다","논문도 음악도 영화도 시민 활동도 다룬다."],["검증 가능성을 담보한다","출처·원전·조사 방법·권리 정보를 명시한다."],["평화의 다양성을 인정한다","비폭력, 억지, 공존, 공정, 대화 등 서로 다른 평화관도 다룬다."]],
+  hDef:"집계 방법",defs:[["항목","사상, 작품, 장소, 합의, 조직, 인물, 사건 등 평화나 사랑을 향한 활동 하나를 1건으로 센다."],["태그","「평화」와 「사랑」(연애·가족애·이웃 사랑 포함). 둘 다 붙은 항목은 양쪽에 센다."],["대표 연도","작품은 발표 연도, 인물은 대표적인 활동 연도, 장소는 개설 연도, 조직은 설립 연도. 고대는 추정치."],["대표 지점","발표·설립·사건이 일어난 장소. 국가명은 현재 국경 기준."],["확인 상태","미확인은 편집자가 출처와 미디어 종류를 아직 확인하지 않은 것. 내용의 좋고 나쁨은 확인하지 않는다."],["수록하지 않는 것","스팸, 불법인 것, 개인정보를 포함한 것뿐."]],
+  foot:"LOVE & PEACE PORTAL 시험판 0.3",asof:d=>`${d} 기준`}},
+es:{
+ cats:["Investigación","Historia","Pensamiento, religión y mito","Personas","Música","Arte y cultura","Lugares","Movimientos y organizaciones","Tratados y declaraciones","Días y ceremonias","Palabras y saludos","Símbolos","Educación e infancia","Deporte","Leyes y políticas","Paz cotidiana","Encuestas","Observación diaria"],
+ regs:["Asia","Oriente Medio","Europa","África","América del Norte","América Latina","Oceanía"],
+ ctry:["China","India","Israel","Japón","Suiza","Países Bajos","Alemania","Rusia","Estados Unidos","Austria","Lituania","Sudáfrica","Afganistán","Kenia","Pakistán","Francia","Reino Unido","Canadá","Jamaica","Argentina","Noruega","Islandia","Siria","Colombia","Australia","Italia","Bélgica","Letonia","Grecia","Costa Rica"],
+ media:["Texto","Persona","Música","Lugar","Organización","Hecho","Imagen","Vídeo"],
+ locale:"es-ES",year:(y,a)=>(a?"c. ":"")+(y<0?`${-y} a. C.`:`${y}`),bce:"a. C.",
+ T:{navTime:"Tiempo",navPlace:"Lugar",navCat:"Categorías",navExplore:"Explorar",navPolicy:"Política editorial",navMethod:"Método",
+  lede:"Reunir el interés que la humanidad ha dedicado a LOVE & PEACE.",
+  note:"Prototipo. Las entradas son muestras elaboradas a mano a partir de fuentes públicas (sobre todo Wikipedia). Ninguna está verificada.",
+  kTotal:"Entradas",uItems:"",kPeace:"Etiqueta paz",kLove:"Etiqueta amor",kCountries:"Países",
+  hTime:"Tiempo",mTime:"Se cuenta por año de referencia. Los intervalos no tienen la misma amplitud.",hPlace:"Lugar",mPlace:"Se cuenta por lugar de referencia. El sesgo incluye el sesgo de la recopilación.",
+  regions:"Por región",countries:"Por país (8 primeros)",hCat:"Categorías",mCat:"18 categorías. 0 significa aún no recopilado.",mvp:"Alcance MVP",
+  hExp:"Explorar",mExp:"Filtrar por categoría, periodo y región. 50 por página.",all:"Todo",pickCat:"Categoría",pickPeriod:"Periodo",pickRegion:"Región",
+  search:"Buscar",searchPh:"Buscar nombres y resúmenes",sort:"Orden",reset:"Borrar filtros",
+  sorts:{year:"Más antiguas primero",yearDesc:"Más recientes primero",name:"Nombre"},
+  prompt:"Elige una categoría o busca para ver la lista.",none:"No hay entradas que coincidan.",range:(a,b,t)=>`${a}–${b} de ${t}`,
+  tagP:"Paz",tagL:"Amor",unverified:"Sin verificar",source:"Fuente",fallback:"Original en inglés",
+  hPol:"Política editorial",polNote:"Centrarse en lo positivo no es lo mismo que excluir los hechos incómodos. Al tratar Chiran, por ejemplo, no se oculta el horror de la guerra ni su contexto histórico, sino que se observa cómo esa memoria se transmite como voluntad de paz.",
+  pol:[["Poner en el centro el anhelo de paz","El tema no es la guerra en sí, sino lo que la humanidad hizo para desear, pensar y practicar la paz."],["Acumular hechos","Presentar hechos verificables en lugar de pedir adhesión a una idea."],["Cruzar épocas y fronteras","No favorecer a ninguna nación, religión o ideología."],["Unir ciencia y cultura","Artículos, música, cine y acción ciudadana entran por igual."],["Garantizar la verificabilidad","Indicar fuente, original, método de investigación y derechos."],["Aceptar la diversidad de la paz","No violencia, disuasión, convivencia, justicia, diálogo: se incluyen distintas visiones de la paz."]],
+  hDef:"Método",defs:[["Entrada","Cada obra, idea, lugar, acuerdo, organización, persona o hecho orientado a la paz o al amor cuenta como una."],["Etiquetas","Paz y amor (romántico, familiar y al prójimo). Una entrada con ambas cuenta en las dos."],["Año de referencia","Obras: publicación. Personas: un acto representativo. Lugares: apertura. Organizaciones: fundación. Las fechas antiguas son estimaciones."],["Lugar de referencia","Donde se publicó, fundó u ocurrió. Los países siguen las fronteras actuales."],["Estado","Sin verificar significa que un editor aún no ha comprobado la fuente y el tipo de medio. El contenido nunca se juzga."],["Exclusiones","Solo spam, material ilegal e información personal."]],
+  foot:"LOVE & PEACE PORTAL prototipo 0.3",asof:d=>`A ${d}`}},
+fr:{
+ cats:["Recherche","Histoire","Pensée, religion et mythe","Personnes","Musique","Arts et culture","Lieux","Mouvements et organisations","Traités et déclarations","Journées et cérémonies","Mots et salutations","Symboles","Éducation et enfance","Sport","Droit et politiques","Paix au quotidien","Enquêtes d'opinion","Observation quotidienne"],
+ regs:["Asie","Moyen-Orient","Europe","Afrique","Amérique du Nord","Amérique latine","Océanie"],
+ ctry:["Chine","Inde","Israël","Japon","Suisse","Pays-Bas","Allemagne","Russie","États-Unis","Autriche","Lituanie","Afrique du Sud","Afghanistan","Kenya","Pakistan","France","Royaume-Uni","Canada","Jamaïque","Argentine","Norvège","Islande","Syrie","Colombie","Australie","Italie","Belgique","Lettonie","Grèce","Costa Rica"],
+ media:["Texte","Personne","Musique","Lieu","Organisation","Événement","Image","Vidéo"],
+ locale:"fr-FR",year:(y,a)=>(a?"v. ":"")+(y<0?`${-y} av. J.-C.`:`${y}`),bce:"av. J.-C.",
+ T:{navTime:"Temps",navPlace:"Lieux",navCat:"Catégories",navExplore:"Explorer",navPolicy:"Ligne éditoriale",navMethod:"Méthode",
+  lede:"Rassembler l'intérêt que l'humanité porte à LOVE & PEACE.",
+  note:"Prototype. Les entrées sont des exemples rédigés à la main à partir de sources publiques (surtout Wikipédia). Aucune n'est vérifiée.",
+  kTotal:"Entrées",uItems:"",kPeace:"Étiquette paix",kLove:"Étiquette amour",kCountries:"Pays",
+  hTime:"Temps",mTime:"Compté par année de référence. Les intervalles sont de largeur inégale.",hPlace:"Lieux",mPlace:"Compté par lieu de référence. Le déséquilibre inclut celui de la collecte.",
+  regions:"Par région",countries:"Par pays (8 premiers)",hCat:"Catégories",mCat:"18 catégories. 0 signifie pas encore collecté.",mvp:"Périmètre MVP",
+  hExp:"Explorer",mExp:"Affiner par catégorie, période puis région. 50 par page.",all:"Tout",pickCat:"Catégorie",pickPeriod:"Période",pickRegion:"Région",
+  search:"Rechercher",searchPh:"Rechercher noms et résumés",sort:"Ordre",reset:"Effacer",
+  sorts:{year:"Plus anciennes d'abord",yearDesc:"Plus récentes d'abord",name:"Nom"},
+  prompt:"Choisissez une catégorie ou lancez une recherche pour afficher la liste.",none:"Aucune entrée ne correspond.",range:(a,b,t)=>`${a}–${b} sur ${t}`,
+  tagP:"Paix",tagL:"Amour",unverified:"Non vérifié",source:"Source",fallback:"Original en anglais",
+  hPol:"Ligne éditoriale",polNote:"Mettre l'accent sur le positif ne signifie pas écarter les faits dérangeants. Pour Chiran, par exemple, on ne cache ni l'horreur de la guerre ni son contexte historique ; on regarde comment cette mémoire se transmet comme une volonté de paix.",
+  pol:[["Placer l'aspiration à la paix au centre","Le sujet n'est pas la guerre elle-même, mais ce que l'humanité a fait pour souhaiter, penser et pratiquer la paix."],["Accumuler des faits","Présenter des faits vérifiables plutôt que demander l'adhésion à une idée."],["Dépasser les époques et les frontières","Ne favoriser aucune nation, religion ou idéologie."],["Croiser savoirs et cultures","Articles, musique, cinéma et action citoyenne sont tous concernés."],["Garantir la vérifiabilité","Indiquer source, original, méthode d'enquête et droits."],["Reconnaître la diversité de la paix","Non-violence, dissuasion, coexistence, justice, dialogue : les différentes visions de la paix sont incluses."]],
+  hDef:"Méthode",defs:[["Entrée","Chaque œuvre, idée, lieu, accord, organisation, personne ou événement tourné vers la paix ou l'amour compte pour un."],["Étiquettes","Paix et amour (amoureux, familial et envers le prochain). Une entrée avec les deux compte dans les deux."],["Année de référence","Œuvres : parution. Personnes : un acte représentatif. Lieux : ouverture. Organisations : fondation. Les dates anciennes sont estimées."],["Lieu de référence","Où l'entrée a été publiée, fondée ou a eu lieu. Les pays suivent les frontières actuelles."],["Statut","Non vérifié : un éditeur n'a pas encore contrôlé la source et le type de média. Le contenu n'est jamais jugé."],["Exclusions","Uniquement le spam, les contenus illégaux et les informations personnelles."]],
+  foot:"LOVE & PEACE PORTAL prototype 0.3",asof:d=>`Au ${d}`}},
+pt:{
+ cats:["Pesquisa","História","Pensamento, religião e mito","Pessoas","Música","Arte e cultura","Lugares","Movimentos e organizações","Tratados e declarações","Datas e cerimônias","Palavras e saudações","Símbolos","Educação e infância","Esporte","Leis e políticas","Paz no cotidiano","Pesquisas de opinião","Observação diária"],
+ regs:["Ásia","Oriente Médio","Europa","África","América do Norte","América Latina","Oceania"],
+ ctry:["China","Índia","Israel","Japão","Suíça","Países Baixos","Alemanha","Rússia","Estados Unidos","Áustria","Lituânia","África do Sul","Afeganistão","Quênia","Paquistão","França","Reino Unido","Canadá","Jamaica","Argentina","Noruega","Islândia","Síria","Colômbia","Austrália","Itália","Bélgica","Letônia","Grécia","Costa Rica"],
+ media:["Texto","Pessoa","Música","Lugar","Organização","Evento","Imagem","Vídeo"],
+ locale:"pt-BR",year:(y,a)=>(a?"c. ":"")+(y<0?`${-y} a.C.`:`${y}`),bce:"a.C.",
+ T:{navTime:"Tempo",navPlace:"Lugar",navCat:"Categorias",navExplore:"Explorar",navPolicy:"Política editorial",navMethod:"Método",
+  lede:"Reunir o interesse que a humanidade dedicou a LOVE & PEACE.",
+  note:"Protótipo. As entradas são amostras feitas à mão a partir de fontes públicas (principalmente a Wikipédia). Nenhuma foi verificada.",
+  kTotal:"Entradas",uItems:"",kPeace:"Etiqueta paz",kLove:"Etiqueta amor",kCountries:"Países",
+  hTime:"Tempo",mTime:"Contado pelo ano de referência. Os intervalos têm larguras diferentes.",hPlace:"Lugar",mPlace:"Contado pelo local de referência. O desequilíbrio inclui o da coleta.",
+  regions:"Por região",countries:"Por país (8 primeiros)",hCat:"Categorias",mCat:"18 categorias. 0 significa ainda não coletado.",mvp:"Escopo do MVP",
+  hExp:"Explorar",mExp:"Filtre por categoria, período e região. 50 por página.",all:"Tudo",pickCat:"Categoria",pickPeriod:"Período",pickRegion:"Região",
+  search:"Buscar",searchPh:"Buscar nomes e resumos",sort:"Ordem",reset:"Limpar filtros",
+  sorts:{year:"Mais antigas primeiro",yearDesc:"Mais recentes primeiro",name:"Nome"},
+  prompt:"Escolha uma categoria ou faça uma busca para ver a lista.",none:"Nenhuma entrada corresponde.",range:(a,b,t)=>`${a}–${b} de ${t}`,
+  tagP:"Paz",tagL:"Amor",unverified:"Não verificado",source:"Fonte",fallback:"Original em inglês",
+  hPol:"Política editorial",polNote:"Dar centralidade ao lado positivo não é o mesmo que excluir fatos incômodos. Ao tratar de Chiran, por exemplo, não se esconde o horror da guerra nem seu contexto histórico; observa-se como essa memória é transmitida como vontade de paz.",
+  pol:[["Pôr o anseio pela paz no centro","O tema não é a guerra em si, mas o que a humanidade fez para desejar, pensar e praticar a paz."],["Acumular fatos","Apresentar fatos verificáveis em vez de pedir adesão a uma ideia."],["Atravessar épocas e fronteiras","Não favorecer nenhuma nação, religião ou ideologia."],["Unir ciência e cultura","Artigos, música, cinema e ação cidadã entram igualmente."],["Garantir a verificabilidade","Indicar fonte, original, método de pesquisa e direitos."],["Reconhecer a diversidade da paz","Não violência, dissuasão, convivência, justiça, diálogo: diferentes visões de paz são incluídas."]],
+  hDef:"Método",defs:[["Entrada","Cada obra, ideia, lugar, acordo, organização, pessoa ou evento voltado à paz ou ao amor conta como um."],["Etiquetas","Paz e amor (romântico, familiar e ao próximo). Uma entrada com as duas conta nas duas."],["Ano de referência","Obras: lançamento. Pessoas: um ato representativo. Lugares: abertura. Organizações: fundação. Datas antigas são estimativas."],["Local de referência","Onde foi lançado, fundado ou ocorreu. Os países seguem as fronteiras atuais."],["Status","Não verificado significa que um editor ainda não conferiu a fonte e o tipo de mídia. O conteúdo nunca é julgado."],["Exclusões","Apenas spam, material ilegal e informações pessoais."]],
+  foot:"LOVE & PEACE PORTAL protótipo 0.3",asof:d=>`Em ${d}`}},
+ar:{
+ cats:["البحث الأكاديمي","التاريخ","الفكر والدين والأساطير","الأشخاص","الموسيقى","الفن والثقافة","الأماكن","الحركات والمنظمات","المعاهدات والاتفاقات والإعلانات","الأيام والاحتفالات والطقوس","الكلمات والأمثال والتحيات","الرموز","التعليم والأطفال","الرياضة","القوانين والسياسات","السلام في الحياة اليومية","استطلاعات الرأي","الرصد اليومي"],
+ regs:["آسيا","الشرق الأوسط","أوروبا","أفريقيا","أمريكا الشمالية","أمريكا اللاتينية","أوقيانوسيا"],
+ ctry:["الصين","الهند","إسرائيل","اليابان","سويسرا","هولندا","ألمانيا","روسيا","الولايات المتحدة","النمسا","ليتوانيا","جنوب أفريقيا","أفغانستان","كينيا","باكستان","فرنسا","المملكة المتحدة","كندا","جامايكا","الأرجنتين","النرويج","آيسلندا","سوريا","كولومبيا","أستراليا","إيطاليا","بلجيكا","لاتفيا","اليونان","كوستاريكا"],
+ media:["نص","شخص","موسيقى","مكان","منظمة","حدث","صورة","فيديو"],
+ locale:"ar-u-nu-latn",dir:"rtl",year:(y,a)=>(a?"حوالي ":"")+(y<0?`${-y} ق.م`:`${y}`),bce:"ق.م",
+ T:{navTime:"الزمن",navPlace:"المكان",navCat:"الفئات",navExplore:"استكشاف",navPolicy:"السياسة التحريرية",navMethod:"طريقة العدّ",
+  lede:"نجمع الاهتمام الذي أولته البشرية لـ LOVE & PEACE.",
+  note:"نسخة تجريبية. المداخل عينات أُعدّت يدويًا من مصادر عامة (ويكيبيديا أساسًا)، ولم يُتحقق من أي منها.",
+  kTotal:"المداخل",uItems:"",kPeace:"وسم السلام",kLove:"وسم الحب",kCountries:"البلدان",
+  hTime:"الزمن",mTime:"العدّ حسب السنة المرجعية. الفترات غير متساوية العرض.",hPlace:"المكان",mPlace:"العدّ حسب الموقع المرجعي. يشمل التفاوت تفاوت الجمع أيضًا.",
+  regions:"حسب المنطقة",countries:"حسب البلد (أعلى 8)",hCat:"الفئات",mCat:"18 فئة. الصفر يعني لم يُجمع بعد.",mvp:"نطاق النسخة الأولى",
+  hExp:"استكشاف",mExp:"التصفية حسب الفئة ثم الفترة ثم المنطقة. 50 في كل صفحة.",all:"الكل",pickCat:"الفئة",pickPeriod:"الفترة",pickRegion:"المنطقة",
+  search:"بحث",searchPh:"ابحث في الأسماء والملخصات",sort:"الترتيب",reset:"مسح الشروط",
+  sorts:{year:"الأقدم أولًا",yearDesc:"الأحدث أولًا",name:"الاسم"},
+  prompt:"اختر فئة أو ابحث لعرض القائمة.",none:"لا توجد مداخل مطابقة.",range:(a,b,t)=>`${a}–${b} من ${t}`,
+  tagP:"سلام",tagL:"حب",unverified:"غير متحقق منه",source:"المصدر",fallback:"الأصل بالإنجليزية",
+  hPol:"السياسة التحريرية",polNote:"التركيز على الجانب الإيجابي لا يعني استبعاد الحقائق غير المريحة. فعند تناول تشيران مثلًا، لا نخفي فظاعة الحرب ولا سياقها التاريخي، بل ننظر في كيفية نقل تلك الذاكرة بوصفها إرادة نحو السلام.",
+  pol:[["وضع التطلع إلى السلام في المركز","الموضوع ليس الحرب ذاتها، بل ما فعله البشر ليتمنوا السلام ويفكروا فيه ويمارسوه."],["تراكم الحقائق","تقديم حقائق يمكن الرجوع إليها بدلًا من طلب تأييد فكرة ما."],["تجاوز العصور والحدود","عدم الانحياز إلى أمة أو دين أو فكر بعينه."],["الجمع بين العلم والثقافة","الأبحاث والموسيقى والأفلام والعمل المدني كلها ضمن النطاق."],["ضمان قابلية التحقق","ذكر المصدر والأصل وطريقة البحث ومعلومات الحقوق."],["الاعتراف بتنوع السلام","اللاعنف والردع والتعايش والعدالة والحوار: تُدرج تصورات السلام المختلفة."]],
+  hDef:"طريقة العدّ",defs:[["المدخل","كل عمل أو فكرة أو مكان أو اتفاق أو منظمة أو شخص أو حدث موجّه نحو السلام أو الحب يُعدّ مدخلًا واحدًا."],["الوسوم","السلام والحب (العاطفي والعائلي وحب الجار). المدخل الذي يحمل الوسمين يُعدّ في كليهما."],["السنة المرجعية","الأعمال: سنة الصدور. الأشخاص: سنة عمل بارز. الأماكن: الافتتاح. المنظمات: التأسيس. التواريخ القديمة تقديرية."],["الموقع المرجعي","مكان الصدور أو التأسيس أو الحدث. أسماء البلدان بحسب الحدود الحالية."],["الحالة","غير متحقق منه تعني أن المحرر لم يراجع المصدر ونوع الوسيط بعد. لا يُحكم على المحتوى أبدًا."],["المستبعد","الرسائل المزعجة والمحتوى غير القانوني والمعلومات الشخصية فقط."]],
+  foot:"LOVE & PEACE PORTAL نسخة تجريبية 0.3",asof:d=>`حتى ${d}`}}
+};
+// 2026-11-30: no counting by country/region, no peace/love tags (LOVE & PEACE is one). Time is the main axis.
+const P={
+ja:{kOldest:"最も古い記録",kNewest:"最も新しい記録",kSpan:"記録がまたぐ時間",uYears:"年",hPlace:"場所",mPlace:"国や地域で区切らず、各エントリの地点だけを示す。",mExp:"カテゴリ、年代の順に絞り込む。1ページ50件。",defLP:["LOVE & PEACE","平和と愛（恋愛・家族愛・隣人愛を含む）は分けずに1つとして扱う。"],defLoc:["地点","発表・設立・出来事の場所を座標で持つ。国や地域で区切って数えない。"]},
+en:{kOldest:"Oldest record",kNewest:"Newest record",kSpan:"Time spanned",uYears:"years",hPlace:"Place",mPlace:"Each entry is shown as a point. Nothing is counted by country or region.",mExp:"Narrow by category, then period. 50 per page.",defLP:["LOVE & PEACE","Peace and love (romantic, family and neighbourly) are treated as one, not split apart."],defLoc:["Location","Where it was released, founded or took place, kept as coordinates. Nothing is counted by country or region."]},
+zh:{kOldest:"最早的记录",kNewest:"最新的记录",kSpan:"跨越的时间",uYears:"年",hPlace:"地点",mPlace:"不按国家或地区划分，只显示各条目的地点。",mExp:"依次按类别、年代筛选。每页50条。",defLP:["LOVE & PEACE","和平与爱（包括恋爱、家庭之爱、邻人之爱）不加区分，视为一体。"],defLoc:["地点","以坐标记录发表、成立或事件发生的地点。不按国家或地区划分计数。"]},
+ko:{kOldest:"가장 오래된 기록",kNewest:"가장 최근 기록",kSpan:"기록이 걸친 시간",uYears:"년",hPlace:"장소",mPlace:"국가나 지역으로 나누지 않고 각 항목의 지점만 보여 준다.",mExp:"카테고리, 연대 순으로 좁혀 들어간다. 1페이지 50건.",defLP:["LOVE & PEACE","평화와 사랑(연애·가족애·이웃 사랑 포함)을 나누지 않고 하나로 다룬다."],defLoc:["지점","발표·설립·사건의 장소를 좌표로 기록한다. 국가나 지역으로 나누어 세지 않는다."]},
+es:{kOldest:"Registro más antiguo",kNewest:"Registro más reciente",kSpan:"Tiempo abarcado",uYears:"años",hPlace:"Lugar",mPlace:"Cada entrada es un punto. No se cuenta por país ni región.",mExp:"Filtrar por categoría y luego por periodo. 50 por página.",defLP:["LOVE & PEACE","La paz y el amor (romántico, familiar y al prójimo) se tratan como una sola cosa."],defLoc:["Ubicación","Dónde se publicó, fundó u ocurrió, guardado como coordenadas. No se cuenta por país ni región."]},
+fr:{kOldest:"Plus ancien",kNewest:"Plus récent",kSpan:"Durée couverte",uYears:"ans",hPlace:"Lieux",mPlace:"Chaque entrée est un point. Rien n'est compté par pays ou région.",mExp:"Affiner par catégorie, puis par période. 50 par page.",defLP:["LOVE & PEACE","La paix et l'amour (amoureux, familial et envers le prochain) sont traités comme un tout."],defLoc:["Lieu","Où l'entrée a été publiée, fondée ou a eu lieu, sous forme de coordonnées. Rien n'est compté par pays ou région."]},
+pt:{kOldest:"Registro mais antigo",kNewest:"Registro mais recente",kSpan:"Tempo abrangido",uYears:"anos",hPlace:"Lugar",mPlace:"Cada entrada é um ponto. Nada é contado por país ou região.",mExp:"Filtre por categoria e depois por período. 50 por página.",defLP:["LOVE & PEACE","Paz e amor (romântico, familiar e ao próximo) são tratados como uma só coisa."],defLoc:["Local","Onde foi lançado, fundado ou ocorreu, guardado como coordenadas. Nada é contado por país ou região."]},
+ar:{kOldest:"أقدم سجل",kNewest:"أحدث سجل",kSpan:"المدة الزمنية",uYears:"سنة",hPlace:"المكان",mPlace:"كل مدخل نقطة على الخريطة. لا يُعدّ شيء حسب البلد أو المنطقة.",mExp:"التصفية حسب الفئة ثم الفترة. 50 في كل صفحة.",defLP:["LOVE & PEACE","يُعامل السلام والحب (العاطفي والعائلي وحب الجار) كشيء واحد دون فصل."],defLoc:["الموقع","مكان الصدور أو التأسيس أو الحدث، محفوظ كإحداثيات. لا يُعدّ شيء حسب البلد أو المنطقة."]}
+};
+const NETCAP={
+ja:(n,c,l)=>`${n}件のエントリと${c}の分野、${l}本のつながり。左が古く、右が新しい。線は同じ分野、同じ場所、同じ出典、ノーベル平和賞、影響関係から引いている。点を押すと一覧へ。`,
+en:(n,c,l)=>`${n} entries, ${c} fields, ${l} connections. Older on the left, newer on the right. Lines join the same field, the same place, the same source, the Nobel Peace Prize and stated influences. Select a point to list it.`,
+zh:(n,c,l)=>`${n}个条目、${c}个领域、${l}条连接。左边较早，右边较新。连线来自相同领域、相同地点、相同出处、诺贝尔和平奖和影响关系。点击节点进入列表。`,
+ko:(n,c,l)=>`${n}개 항목, ${c}개 분야, ${l}개의 연결. 왼쪽이 오래되고 오른쪽이 최근. 선은 같은 분야, 같은 장소, 같은 출처, 노벨 평화상, 영향 관계에서 그었다. 점을 누르면 목록으로.`,
+es:(n,c,l)=>`${n} entradas, ${c} campos, ${l} conexiones. Lo antiguo a la izquierda, lo reciente a la derecha. Las líneas unen el mismo campo, el mismo lugar, la misma fuente, el Premio Nobel de la Paz e influencias documentadas. Pulsa un punto para verlo en la lista.`,
+fr:(n,c,l)=>`${n} entrées, ${c} domaines, ${l} liens. Le plus ancien à gauche, le plus récent à droite. Les lignes relient un même domaine, un même lieu, une même source, le prix Nobel de la paix et les influences attestées. Touchez un point pour l'afficher dans la liste.`,
+pt:(n,c,l)=>`${n} entradas, ${c} campos, ${l} conexões. O mais antigo à esquerda, o mais recente à direita. As linhas ligam o mesmo campo, o mesmo lugar, a mesma fonte, o Prêmio Nobel da Paz e influências registradas. Toque em um ponto para vê-lo na lista.`,
+ar:(n,c,l)=>`${n} مدخلًا و${c} مجالًا و${l} صلة. الأقدم على اليسار والأحدث على اليمين. تربط الخطوط المجال نفسه والمكان نفسه والمصدر نفسه وجائزة نوبل للسلام وعلاقات التأثير. اضغط على نقطة لعرضها في القائمة.`};
+Object.keys(NETCAP).forEach(k=>{P[k].netCap=NETCAP[k]});
+
+Object.assign(P.ja,{"navImg": "画像", "hImg": "画像", "mImg": "全{t}件のうち{n}件に、自由に使える画像がある。", "imgL": "画像", "imgFoot": "画像はWikimedia Commonsから。各画像に作者・ライセンス・原典ページを付けている。", "defImg": ["画像", "パブリックドメイン、CC0、CC BY、CC BY-SAの画像だけを載せる。作者・ライセンス・原典ページを必ず表示する。団体のロゴや紋章は載せない。"]});
+Object.assign(P.en,{"navImg": "Images", "hImg": "Images", "mImg": "{n} of {t} records have an openly licensed image.", "imgL": "Image", "imgFoot": "Images from Wikimedia Commons. Each one carries its author, licence and source page.", "defImg": ["Images", "Only public domain, CC0, CC BY and CC BY-SA images. Author, licence and source page are always shown. No organisation logos or emblems."]});
+Object.assign(P.zh,{"navImg": "图像", "hImg": "图像", "mImg": "{t}条记录中有{n}条附有可自由使用的图像。", "imgL": "图像", "imgFoot": "图像来自Wikimedia Commons，每张均注明作者、许可和原始页面。", "defImg": ["图像", "只收录公有领域、CC0、CC BY、CC BY-SA的图像，并始终注明作者、许可和原始页面。不收录机构标志或徽章。"]});
+Object.assign(P.ko,{"navImg": "이미지", "hImg": "이미지", "mImg": "{t}건 중 {n}건에 자유 이용 가능한 이미지가 있다.", "imgL": "이미지", "imgFoot": "이미지는 Wikimedia Commons에서. 각 이미지에 작성자·라이선스·원본 페이지를 붙인다.", "defImg": ["이미지", "퍼블릭 도메인, CC0, CC BY, CC BY-SA 이미지만 싣는다. 작성자·라이선스·원본 페이지를 반드시 표시한다. 단체 로고나 문장은 싣지 않는다."]});
+Object.assign(P.es,{"navImg": "Imágenes", "hImg": "Imágenes", "mImg": "{n} de {t} registros tienen una imagen con licencia libre.", "imgL": "Imagen", "imgFoot": "Imágenes de Wikimedia Commons. Cada una indica autor, licencia y página de origen.", "defImg": ["Imágenes", "Solo imágenes de dominio público, CC0, CC BY y CC BY-SA. Siempre se indican autor, licencia y página de origen. Sin logotipos ni emblemas de organizaciones."]});
+Object.assign(P.fr,{"navImg": "Images", "hImg": "Images", "mImg": "{n} des {t} entrées ont une image sous licence libre.", "imgL": "Image", "imgFoot": "Images issues de Wikimedia Commons. Chacune indique son auteur, sa licence et sa page source.", "defImg": ["Images", "Uniquement des images du domaine public, CC0, CC BY et CC BY-SA. L'auteur, la licence et la page source sont toujours indiqués. Pas de logos ni d'emblèmes d'organisations."]});
+Object.assign(P.pt,{"navImg": "Imagens", "hImg": "Imagens", "mImg": "{n} de {t} registros têm uma imagem de licença livre.", "imgL": "Imagem", "imgFoot": "Imagens do Wikimedia Commons. Cada uma indica autor, licença e página de origem.", "defImg": ["Imagens", "Apenas imagens em domínio público, CC0, CC BY e CC BY-SA. Autor, licença e página de origem sempre indicados. Sem logotipos ou emblemas de organizações."]});
+Object.assign(P.ar,{"navImg": "صور", "hImg": "صور", "mImg": "{n} من {t} سجلًا لها صورة بترخيص حر.", "imgL": "الصورة", "imgFoot": "الصور من ويكيميديا كومنز. لكل صورة مؤلفها وترخيصها وصفحة مصدرها.", "defImg": ["الصور", "صور الملك العام وCC0 وCC BY وCC BY-SA فقط. يُذكر دائمًا المؤلف والترخيص وصفحة المصدر. لا شعارات أو رموز للمنظمات."]});
+Object.assign(P.ja,{"hDay": "歴史上の今日", "dayNone": "この日の記録はまだない。", "dayNextRec": "次の記録", "dayPrev": "前の日", "dayNext": "次の日", "dayToday": "今日に戻る", "dayNote": "日付まで分かる記録だけを出す。年だけの記録は含まない（{n}件）。"});
+Object.assign(P.en,{"hDay": "On this day", "dayNone": "No record for this day yet.", "dayNextRec": "Next", "dayPrev": "Previous day", "dayNext": "Next day", "dayToday": "Back to today", "dayNote": "Only records with a known day are shown. Year-only records are not included ({n} records)."});
+Object.assign(P.zh,{"hDay": "历史上的今天", "dayNone": "这一天还没有记录。", "dayNextRec": "下一条", "dayPrev": "前一天", "dayNext": "后一天", "dayToday": "回到今天", "dayNote": "仅显示已知具体日期的记录，只有年份的记录不包括（{n}条）。"});
+Object.assign(P.ko,{"hDay": "역사 속 오늘", "dayNone": "이날의 기록은 아직 없다.", "dayNextRec": "다음 기록", "dayPrev": "전날", "dayNext": "다음 날", "dayToday": "오늘로", "dayNote": "날짜까지 아는 기록만 보여 준다. 연도만 있는 기록은 포함하지 않는다({n}건)."});
+Object.assign(P.es,{"hDay": "Un día como hoy", "dayNone": "Aún no hay registros de este día.", "dayNextRec": "Siguiente", "dayPrev": "Día anterior", "dayNext": "Día siguiente", "dayToday": "Volver a hoy", "dayNote": "Solo registros con día conocido; no se incluyen los que solo tienen año ({n})."});
+Object.assign(P.fr,{"hDay": "Ce jour-là", "dayNone": "Aucune entrée pour ce jour pour l'instant.", "dayNextRec": "Suivant", "dayPrev": "Jour précédent", "dayNext": "Jour suivant", "dayToday": "Revenir à aujourd'hui", "dayNote": "Uniquement les entrées dont le jour est connu, pas celles datées à l'année ({n})."});
+Object.assign(P.pt,{"hDay": "Neste dia", "dayNone": "Ainda não há registros deste dia.", "dayNextRec": "Próximo", "dayPrev": "Dia anterior", "dayNext": "Dia seguinte", "dayToday": "Voltar para hoje", "dayNote": "Apenas registros com dia conhecido; os que têm só o ano não entram ({n})."});
+Object.assign(P.ar,{"hDay": "في مثل هذا اليوم", "dayNone": "لا يوجد سجل لهذا اليوم بعد.", "dayNextRec": "التالي", "dayPrev": "اليوم السابق", "dayNext": "اليوم التالي", "dayToday": "العودة إلى اليوم", "dayNote": "السجلات ذات اليوم المعروف فقط، دون التي لها سنة فقط ({n})."});
+P.ja.viewRec="記録を見る";
+P.en.viewRec="View record";
+P.zh.viewRec="查看记录";
+P.ko.viewRec="기록 보기";
+P.es.viewRec="Ver registro";
+P.fr.viewRec="Voir l'entrée";
+P.pt.viewRec="Ver registro";
+P.ar.viewRec="عرض السجل";
+
+// Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
+const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
+const NET={nodes:[],links:[],sim:null,ready:false};
+function buildNet(){
+ const hubs=CATS.map(c=>({id:"c:"+c[0],hub:true,cat:c[0],n:E.filter(e=>e.cat===c[0]).length}));
+ const ents=E.map(e=>({id:"e:"+e.id,e,year:e.year}));
+ const links=[];
+ ents.forEach(d=>links.push({source:"c:"+d.e.cat,target:d.id,type:"cat",year:d.year}));
+ const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t;const h=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+ const tail=u=>u.split("/").pop().split("#")[0];
+ const nobel=E.find(e=>tail(e.src)==="Nobel_Peace_Center");
+ for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];const y=Math.max(a.year,b.year);
+  if(km(a,b)<30)links.push({source:"e:"+a.id,target:"e:"+b.id,type:"place",year:y});
+  else if(tail(a.src)===tail(b.src))links.push({source:"e:"+a.id,target:"e:"+b.id,type:"source",year:y});}
+ if(nobel)E.forEach(e=>{if(e!==nobel&&/ノーベル平和賞/.test(e.sum.ja))links.push({source:"e:"+e.id,target:"e:"+nobel.id,type:"nobel",year:Math.max(e.year,nobel.year)})});
+ REL.forEach(([a,b])=>{const x=E.find(e=>tail(e.src)===a),y=E.find(e=>tail(e.src)===b);if(x&&y)links.push({source:"e:"+x.id,target:"e:"+y.id,type:"influence",year:Math.max(x.year,y.year)})});
+ NET.nodes=[...hubs,...ents];NET.links=links;
+}
+function initNet(){
+ const box=$("net");if(!box)return;
+ if(!window.d3){box.hidden=true;$("net-cap").hidden=true;return}
+ buildNet();
+ const cv=box.querySelector("canvas"),ctx=cv.getContext("2d"),tip=$("net-tip");
+ let W=0,H=0,dpr=Math.min(2,window.devicePixelRatio||1);
+ const TX=y=>{const a=.06*W,b=.94*W,brk=a+(b-a)*.32;return y<1800?a+(y+1300)/3100*(brk-a):brk+(y-1800)/226*(b-brk)};
+ function size(){W=box.clientWidth;H=Math.round(Math.max(360,Math.min(560,W*.52)));cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0)}
+ size();
+ const byId=new Map(NET.nodes.map(n=>[n.id,n]));
+ NET.nodes.forEach(n=>{if(n.hub){const m=NET.links.filter(l=>l.source===n.id).map(l=>byId.get(l.target).year);n.tx=m.length?m.reduce((s,y)=>s+TX(y),0)/m.length:W/2;n.x=n.tx;n.y=H/2+(Math.random()-.5)*H*.6}else{n.x=TX(n.year);n.y=H/2+(Math.random()-.5)*H*.5}});
+ const sim=d3.forceSimulation(NET.nodes)
+  .force("link",d3.forceLink(NET.links).id(d=>d.id).distance(l=>l.type==="cat"?46:70).strength(l=>l.type==="cat"?.22:.04))
+  .force("charge",d3.forceManyBody().strength(d=>d.hub?-160:-22))
+  .force("x",d3.forceX(d=>d.hub?d.tx:TX(d.year)).strength(d=>d.hub?.03:.16))
+  .force("y",d3.forceY(()=>H/2).strength(d=>d.hub&&!d.n?.02:.07))
+  .force("collide",d3.forceCollide(d=>d.hub?22:5))
+  .velocityDecay(.55).stop();
+ for(let i=0;i<260;i++)sim.tick();
+ function clamp(){ctx.font=`700 12px ${getComputedStyle(document.documentElement).getPropertyValue("--font-sans")}`;NET.nodes.forEach(n=>{const hw=n.hub?Math.max(14,ctx.measureText(catName(n.cat)).width/2+4):8;n.x=Math.max(hw,Math.min(W-hw,n.x));n.y=Math.max(n.hub?32:12,Math.min(H-30,n.y))})}
+ clamp();NET.clamp=clamp;
+ NET.sim=sim;
+ const RM2=RM, t0=performance.now(), INTRO=RM2?0:2600;
+ const yMin=Math.min(...E.map(e=>e.year)),yMax=Math.max(...E.map(e=>e.year));
+ const revealAt=y=>{const t=(TX(y)-TX(yMin))/(TX(yMax)-TX(yMin)||1);return t*INTRO};
+ const pulses=[];let hover=null,last=t0;
+ const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+ let INK=css("--ink"),MUTE=css("--ink-3"),RULE=css("--rule"),FONT=css("--font-sans");
+ function neighbors(n){const s=new Set([n]);NET.links.forEach(l=>{if(l.source===n)s.add(l.target);if(l.target===n)s.add(l.source)});return s}
+ function draw(now){
+  const el=now-t0;ctx.clearRect(0,0,W,H);
+  const nb=hover?neighbors(hover):null;
+  // axis
+  ctx.font=`500 10px ${css("--font-mono")}`;ctx.fillStyle=MUTE;ctx.textAlign="center";
+  let lx=-1e9;[-1000,0,1000,1800,1900,2000].forEach(y=>{const x=TX(y);ctx.fillRect(x,H-18,1,4);const t=y<0?fmtYear({year:y,approx:false}):String(y),w=ctx.measureText(t).width;if(x-w/2<lx+8)return;ctx.fillText(t,x,H-4);lx=x+w/2});
+  ctx.fillRect(TX(-1300),H-18,TX(2026)-TX(-1300),1);
+  // links
+  for(const l of NET.links){const a=l.source,b=l.target;const vis=Math.min(1,Math.max(0,(el-revealAt(l.year))/500));if(vis<=0)continue;
+   const on=nb&&nb.has(a)&&nb.has(b);ctx.strokeStyle=on?INK:(l.type==="cat"?"rgba(17,17,17,.10)":"rgba(17,17,17,.22)");ctx.lineWidth=on?1.2:1;
+   ctx.globalAlpha=nb&&!on?.35*vis:vis;ctx.beginPath();ctx.moveTo(a.x,a.y);
+   if(l.type==="cat")ctx.lineTo(a.x+(b.x-a.x)*vis,a.y+(b.y-a.y)*vis);else{const mx=(a.x+b.x)/2,my=(a.y+b.y)/2-Math.abs(a.x-b.x)*.18;ctx.quadraticCurveTo(mx,my,b.x,b.y)}
+   ctx.stroke()}
+  ctx.globalAlpha=1;
+  // pulses
+  if(!RM2&&el>INTRO*.6&&!document.hidden){const dt=now-last;if(Math.random()<dt/90){const l=NET.links[(Math.random()*NET.links.length)|0];pulses.push({l,t:now,dir:Math.random()<.5})}}
+  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i],k=(now-p.t)/1100;if(k>=1){(p.dir?p.l.target:p.l.source).flash=now;pulses.splice(i,1);continue}
+   const e=1-Math.pow(1-k,3),a=p.dir?p.l.source:p.l.target,b=p.dir?p.l.target:p.l.source;let x,y;
+   if(p.l.type==="cat"){x=a.x+(b.x-a.x)*e;y=a.y+(b.y-a.y)*e}else{const mx=(a.x+b.x)/2,my=(a.y+b.y)/2-Math.abs(a.x-b.x)*.18,u=1-e;x=u*u*a.x+2*u*e*mx+e*e*b.x;y=u*u*a.y+2*u*e*my+e*e*b.y}
+   ctx.fillStyle=INK;ctx.globalAlpha=Math.sin(k*Math.PI);ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  // nodes
+  for(const n of NET.nodes){const vis=n.hub?Math.min(1,el/600):Math.min(1,Math.max(0,(el-revealAt(n.year))/400));if(vis<=0)continue;
+   const fl=n.flash?Math.max(0,1-(now-n.flash)/500):0;const dim=nb&&!nb.has(n);ctx.globalAlpha=(dim?.25:1)*vis;
+   if(n.hub){ctx.beginPath();ctx.arc(n.x,n.y,(n.n?5:3.5)+fl*2,0,7);if(n.n){ctx.fillStyle=INK;ctx.fill()}else{ctx.strokeStyle=MUTE;ctx.lineWidth=1;ctx.stroke()}
+   }
+   else{ctx.beginPath();ctx.arc(n.x,n.y,2.4+fl*1.6+(hover===n?2:0),0,7);ctx.fillStyle=INK;ctx.fill()}}
+  // hub labels: most-populated first, skip any that would overlap one already placed
+  {const fs=W<560?11:12;ctx.font=`700 ${fs}px ${FONT}`;ctx.textAlign="center";const placed=[];
+   const hubs=NET.nodes.filter(n=>n.hub).sort((a,b)=>((nb&&nb.has(b))-(nb&&nb.has(a)))||(b.n-a.n));
+   for(const n of hubs){const t=catName(n.cat),w=ctx.measureText(t).width,r={x:n.x-w/2-3,y:n.y-11-fs,w:w+6,h:fs+16};
+    if(placed.some(p=>r.x<p.x+p.w&&p.x<r.x+r.w&&r.y<p.y+p.h&&p.y<r.y+r.h))continue;placed.push(r);
+    ctx.globalAlpha=(nb&&!nb.has(n)?.25:1)*Math.min(1,el/600);ctx.fillStyle=n.n?INK:MUTE;ctx.fillText(t,n.x,n.y-11)}}
+  ctx.globalAlpha=1;last=now;
+  if(!RM2||el<50)requestAnimationFrame(draw);
+ }
+ requestAnimationFrame(draw);
+ function pick(ev){const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=144;for(const n of NET.nodes){const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=n}}return [best,x,y]}
+ cv.addEventListener("pointermove",ev=>{const [n,x,y]=pick(ev);hover=n;cv.style.cursor=n?"pointer":"default";
+  if(n){tip.hidden=false;tip.textContent=n.hub?`${catName(n.cat)} · ${n.n}`:`${fmtYear(n.e)}  ${nameOf(n.e)}`;tip.style.left=Math.min(x+12,W-tip.offsetWidth-4)+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true;
+  if(RM2)requestAnimationFrame(draw)});
+ cv.addEventListener("pointerleave",()=>{hover=null;tip.hidden=true;if(RM2)requestAnimationFrame(draw)});
+ cv.addEventListener("click",ev=>{const [n]=pick(ev);if(!n)return;if(n.hub){Object.assign(st,{cat:n.cat,bin:"",q:"",page:1});$("f-q").value=""}else{Object.assign(st,{cat:"",bin:"",q:nameOf(n.e),page:1});$("f-q").value=st.q}renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+ let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{const ow=W;size();const k=W/ow;NET.nodes.forEach(n=>{n.x*=k;if(n.tx)n.tx*=k});clamp();if(RM2)requestAnimationFrame(draw)},150)});
+ NET.caption=()=>{const c={};NET.links.forEach(l=>c[l.type]=(c[l.type]||0)+1);return L().netCap(E.length,CATS.length,NET.links.length)};
+ $("net-cap").textContent=NET.caption();
+}
+
+const IMGS=[["Symphony No. 9 (Beethoven)", "img/symphony-no-9-beethoven.jpg", "Public domain", "Carl Offterdinger", "https://commons.wikimedia.org/wiki/File:The_Premiere_of_Symphony_No._9.jpg", 1.214], ["Kellogg–Briand Pact", "img/kellogg-briand-pact.jpg", "Public domain", "Unknown photographer possibly Erich Salomon", "https://commons.wikimedia.org/wiki/File:Kellogg%E2%80%93Briand_Pact_(1928).jpg", 0.797], ["Martin Luther King Jr.", "img/martin-luther-king-jr.jpg", "Public domain", "Yoichi Okamoto", "https://commons.wikimedia.org/wiki/File:Martin_Luther_King,_Jr._and_Lyndon_Johnson_(cropped).jpg", 1.333], ["Peace of Westphalia", "img/peace-of-westphalia.jpg", "CC BY-SA 4.0", "Dietmar Rabich", "https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Historisches_Rathaus_--_2014_--_6855.jpg", 1.602], ["Universal Declaration of Human Rights", "img/universal-declaration-of-human-rights.jpg", "CC BY 2.0", "FDR Presidential Library & Museum", "https://commons.wikimedia.org/wiki/File:Eleanor_Roosevelt_UDHR.jpg", 0.784], ["Sermon on the Mount", "img/sermon-on-the-mount.jpg", "Public domain", "Carl Bloch", "https://commons.wikimedia.org/wiki/File:Bloch-SermonOnTheMount.jpg", 1.122], ["Bertha von Suttner", "img/bertha-von-suttner.jpg", "Public domain", "Unknown author", "https://commons.wikimedia.org/wiki/File:Bertha_von_Suttner_nobel.jpg", 1.414], ["Jane Addams", "img/jane-addams.jpg", "Public domain", "Adam Cuerden", "https://commons.wikimedia.org/wiki/File:Jane_Addams_-_Bain_News_Service.jpg", 1.469], ["Mozi", "img/mozi.jpg", "CC0", "Vjacheslav Rublevskiy", "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%B8%D0%BB%D0%BE%D1%81%D0%BE%D1%84_%D0%9C%D0%BE-%D0%A6%D0%B7%D1%8B.jpg", 1.0], ["Great Law of Peace", "img/great-law-of-peace.jpg", "CC0", "SargassoShearwater", "https://commons.wikimedia.org/wiki/File:Hiawatha_Belt_vector.svg", 0.512], ["Dhammapada", "img/dhammapada.jpg", "CC0", "Unknown artist", "https://commons.wikimedia.org/wiki/File:Folios_of_the_Bhikkhuni-patimokkha_(BL_IO_Man.Pali_21).jpg", 0.65], ["Japanese Peace Bell", "img/japanese-peace-bell.jpg", "CC BY-SA 2.5", "The original uploader was Rodsan18 at English Wikipedia.", "https://commons.wikimedia.org/wiki/File:Japanese_Peace_Bell_of_United_Nations.JPG", 0.75], ["The Kingdom of God Is Within You", "img/the-kingdom-of-god-is-within-you.jpg", "CC BY-SA 2.5", "", "https://commons.wikimedia.org/wiki/File:Tolstoi1st.jpg", 0.828], ["International Peace Garden", "img/international-peace-garden.jpg", "CC BY-SA 4.0", "Dig deeper", "https://commons.wikimedia.org/wiki/File:International_Peace_Garden.jpg", 0.664], ["Peace Palace", "img/peace-palace.jpg", "CC BY-SA 3.0 de", "Thomas Wolf, www.foto-tw.de", "https://commons.wikimedia.org/wiki/File:Friedenspalast_Den_Haag_(100MP).jpg", 0.814], ["Chiune Sugihara", "img/chiune-sugihara.jpg", "Public domain", "Unknown author", "https://commons.wikimedia.org/wiki/File:Sugihara_b_(3x4_cropped).jpg", 1.32], ["Charles-Irénée Castel de Saint-Pierre", "img/charles-ir-n-e-castel-de-saint-pierre.jpg", "Public domain", "François de Troy", "https://commons.wikimedia.org/wiki/File:Charles-Ir%C3%A9n%C3%A9e_Castel_de_Saint-Pierre_-_Versailles_MV_2941.png", 1.189], ["Ottawa Treaty", "img/ottawa-treaty.jpg", "CC BY-SA 3.0", "Original File: Teetaweepo; Conversion to SVG: JustMyThoughts", "https://commons.wikimedia.org/wiki/File:Dove_peace.svg", 0.833], ["Salt March", "img/salt-march.jpg", "Public domain", "Yann (talk)", "https://commons.wikimedia.org/wiki/File:Marche_sel.jpg", 0.672], ["Wangari Maathai", "img/wangari-maathai.jpg", "CC BY-SA 2.0", "Kingkongphoto & www.celebrity-photos.com from Laurel Maryland, USA", "https://commons.wikimedia.org/wiki/File:Wangari_Maathai_in_2001.jpg", 1.611], ["Kyoto Museum for World Peace", "img/kyoto-museum-for-world-peace.jpg", "CC BY-SA 3.0", "J o", "https://commons.wikimedia.org/wiki/File:Ritsumeikan-Univ-Kinugasa-04.jpg", 0.667], ["Nobel Peace Center", "img/nobel-peace-center.jpg", "CC BY-SA 3.0", "JZ", "https://commons.wikimedia.org/wiki/File:Oslo_nobel_peace_center.jpg", 0.8], ["Nagasaki Peace Park", "img/nagasaki-peace-park.jpg", "CC BY 2.0", "jimmyweee", "https://commons.wikimedia.org/wiki/File:Nagasaki_(4696131594).jpg", 0.667], ["Cornerstone of Peace", "img/cornerstone-of-peace.jpg", "CC BY-SA 4.0", "Syohei Arai", "https://commons.wikimedia.org/wiki/File:Okinawa_prefectural_Peace_memorial_Museum-2007-06-27_4.jpg", 0.75], ["Hiroshima Peace Memorial Museum", "img/hiroshima-peace-memorial-museum.jpg", "CC BY-SA 3.0", "Wiiii", "https://commons.wikimedia.org/wiki/File:Hiroshima_Peace_Memorial_Museum_2009.jpg", 0.455], ["Christ of the Andes", "img/christ-of-the-andes.jpg", "CC BY-SA 2.0", "Andy Stuardo L.", "https://commons.wikimedia.org/wiki/File:Cristo_Redentor_de_los_Andes.jpg", 1.506], ["Imagine Peace Tower", "img/imagine-peace-tower.jpg", "CC BY 2.0", "McKay Savage from London, UK", "https://commons.wikimedia.org/wiki/File:Imagine_Peace_Tower_19.jpg", 1.5], ["Tetsu Nakamura", "img/tetsu-nakamura.jpg", "CC BY 4.0", "在アフガニスタン日本国大使館", "https://commons.wikimedia.org/wiki/File:Tetsu_Nakamura_cropped_2_Mitsuji_Suzuka_and_Tetsu_Nakamura_20161117.jpg", 1.466], ["Nelson Mandela", "img/nelson-mandela.jpg", "CC BY-SA 2.0", "Kingkongphoto & www.celebrity-photos.com from Laurel", "https://commons.wikimedia.org/wiki/File:Nelson_Mandela_1994.jpg", 1.294], ["Perpetual Peace: A Philosophical Sketch", "img/perpetual-peace-a-philosophical-sketch.jpg", "Public domain", "Kant", "https://commons.wikimedia.org/wiki/File:Kant_titlepage_1795.jpg", 1.641], ["Egyptian–Hittite peace treaty", "img/egyptian-hittite-peace-treaty.jpg", "CC BY 3.0", "Olaf Tausch", "https://commons.wikimedia.org/wiki/File:Karnak_%C3%84gyptisch-Hethitischer_Friedensvertrag_06.jpg", 1.333], ["Chiran Peace Museum for Kamikaze Pilots", "img/chiran-peace-museum-for-kamikaze-pilots.jpg", "CC BY-SA 3.0", "Fuji-s at Japanese Wikipedia", "https://commons.wikimedia.org/wiki/File:TokkouHeiwaKaikan.jpg", 0.75], ["Malala Yousafzai", "img/malala-yousafzai.jpg", "CC BY 2.0", "flowcomm", "https://commons.wikimedia.org/wiki/File:Malala_Yousafzai_2023_portrait_2x3.jpg", 1.498], ["Romeo and Juliet", "img/romeo-and-juliet.jpg", "Public domain", "Ford Madox Brown", "https://commons.wikimedia.org/wiki/File:Romeo_and_juliet_brown.jpg", 1.458], ["War and Peace", "img/war-and-peace.jpg", "Public domain", "Leo Tolstoy", "https://commons.wikimedia.org/wiki/File:Tolstoy_-_War_and_Peace_-_first_edition,_1869.jpg", 1.587], ["Lysistrata", "img/lysistrata.jpg", "Public domain", "Aubrey Beardsley", "https://commons.wikimedia.org/wiki/File:Lysistrata.jpg", 1.473], ["Restorative justice", "img/restorative-justice.jpg", "Public domain", "Joshua Jebb", "https://commons.wikimedia.org/wiki/File:Pentonvilleiso19.jpg", 0.575], ["Peace symbols", "img/peace-symbols.jpg", "CC BY-SA 4.0", "Gerald Holtom (DW: https://github.com/emojione/emojione/graphs/contributors)", "https://commons.wikimedia.org/wiki/File:Emojione_BW_262E.svg", 1.0], ["Johan Galtung", "img/johan-galtung.jpg", "CC BY-SA 3.0", "Niccolò Caranti", "https://commons.wikimedia.org/wiki/File:Johan_Galtung_-_Trento.JPG", 1.252], ["Pugwash Conferences on Science and World Affairs", "img/pugwash-conferences-on-science-and-world.jpg", "CC BY-SA 4.0", "Fralambert", "https://commons.wikimedia.org/wiki/File:Thinkers%27_Lodge_04.jpg", 0.805], ["Sadako Sasaki", "img/sadako-sasaki.jpg", "Public domain", "Unknown photographer", "https://commons.wikimedia.org/wiki/File:Sadako_Sasaki.webp", 1.333], ["Mayors for Peace", "img/mayors-for-peace.jpg", "CC BY 2.0", "The Official CTBTO Photostream", "https://commons.wikimedia.org/wiki/File:Courtesy_visit_by_the_Secretary_General_of_Mayors_for_Peace_(34077990890).jpg", 0.622], ["Peace and Truce of God", "img/peace-and-truce-of-god.jpg", "CC BY-SA 3.0", "Valdavia", "https://commons.wikimedia.org/wiki/File:Revilla_de_Collazos_Church_of_San_Andr%C3%A9s_002_Capitel_del_arco_triunfal_con_la_Tregua_Domini.jpg", 0.969], ["Edicts of Ashoka", "img/edicts-of-ashoka.jpg", "CC BY-SA 3.0", "Sachin kumar tiwary", "https://commons.wikimedia.org/wiki/File:Ashoka_Lauriya_Areraj_inscription.jpg", 1.42], ["Hiroshima Panels", "img/hiroshima-panels.jpg", "Public domain", "JunK", "https://commons.wikimedia.org/wiki/File:Maruki_museum.jpg", 0.667], ["Baltic Way", "img/baltic-way.jpg", "CC BY-SA 4.0", "L. Vasauskas", "https://commons.wikimedia.org/wiki/File:Baltic_Way_in_Moteris_magazine.jpeg", 1.406], ["International Day of Non-Violence", "img/international-day-of-non-violence.jpg", "CC BY-SA 3.0", "Shivamsetu", "https://commons.wikimedia.org/wiki/File:Gandhitalleststatue.jpg", 1.677], ["Doves as symbols", "img/doves-as-symbols.jpg", "CC BY-SA 2.0", "Peretz Partensky from San Francisco, USA", "https://commons.wikimedia.org/wiki/File:White_Doves_at_the_Blue_Mosque_(5778806606).jpg", 0.747], ["Nihon Hidankyo", "img/nihon-hidankyo.jpg", "CC BY-SA 3.0", "Binnette", "https://commons.wikimedia.org/wiki/File:Origami_-_Crane.svg", 0.761]];
+
+// Exact dates (ISO 8601, day precision) for entries whose day is known. Year-only entries are left out.
+const DATES={8:"1993-09-04",12:"1930-03-12",14:"1963-08-28",19:"1824-05-07",24:"1967-06-25",26:"1969-07-04",30:"1971-10-11",32:"1985-03-07",33:"1904-03-13",34:"1913-08-28",35:"1932-07-14",36:"1954-06-08",37:"1955-08-24",38:"1955-08-08",42:"2005-06-11",43:"2007-10-09",45:"1648-10-24",46:"1928-08-27",47:"1945-06-26",48:"1948-12-10",49:"1968-07-01",50:"1997-12-03",51:"1998-04-10",52:"2000-06-29",53:"2016-11-24",54:"2017-07-07",55:"1863-02-17",56:"1915-04-28",57:"1920-01-10",58:"1945-11-16",59:"1948-05-29",60:"1956-08-10",61:"1957-07-07",63:"1971-12-22",64:"1982-06-24",65:"2007-04-30",71:"1914-12-24",72:"1989-08-23",79:"2016-11-12",81:"1955-10-25",82:"1958-04-04",84:"1947-08-06",85:"1981-11-30",86:"2007-06-15",88:"1993-10-25",89:"1946-11-03",90:"1949-11-07"};
+
+const ASOF="2026-11-30", PAGE=50;
+const CATS=[
+ ["research","学術研究","Research",0],["history","歴史","History",0],["thought","思想・宗教・神話","Thought, religion & myth",1],
+ ["person","人物","People",1],["music","音楽","Music",1],["art","アート・カルチャー","Art & culture",0],
+ ["place","場所","Places",1],["org","活動・組織","Movements & organisations",1],["treaty","条約・合意・宣言","Treaties & declarations",1],
+ ["day","記念日・祭り・儀式","Days & ceremonies",0],["words","言葉・ことわざ・あいさつ","Words & greetings",0],["symbol","シンボル","Symbols",0],
+ ["edu","教育・子ども","Education & children",0],["sport","スポーツ","Sport",0],["law","法制度・政策","Law & policy",0],
+ ["everyday","日常と近い平和","Everyday peace",0],["survey","世論・意識調査","Surveys",0],["observe","定点観測（ニュース・SNS）","Daily observation",0]
+];
+const REG={AS:["アジア","Asia"],ME:["中東","Middle East"],EU:["ヨーロッパ","Europe"],AF:["アフリカ","Africa"],NA:["北米","North America"],LA:["中南米","Latin America"],OC:["オセアニア","Oceania"]};
+const CTRY={CN:["中国","China","AS"],IN:["インド","India","AS"],IL:["イスラエル","Israel","ME"],JP:["日本","Japan","AS"],CH:["スイス","Switzerland","EU"],NL:["オランダ","Netherlands","EU"],DE:["ドイツ","Germany","EU"],RU:["ロシア","Russia","EU"],US:["アメリカ","United States","NA"],AT:["オーストリア","Austria","EU"],LT:["リトアニア","Lithuania","EU"],ZA:["南アフリカ","South Africa","AF"],AF:["アフガニスタン","Afghanistan","AS"],KE:["ケニア","Kenya","AF"],PK:["パキスタン","Pakistan","AS"],FR:["フランス","France","EU"],GB:["イギリス","United Kingdom","EU"],CA:["カナダ","Canada","NA"],JM:["ジャマイカ","Jamaica","LA"],AR:["アルゼンチン","Argentina","LA"],NO:["ノルウェー","Norway","EU"],IS:["アイスランド","Iceland","EU"],SY:["シリア","Syria","ME"],CO:["コロンビア","Colombia","LA"],AU:["オーストラリア","Australia","OC"],IT:["イタリア","Italy","EU"],BE:["ベルギー","Belgium","EU"],LV:["ラトビア","Latvia","EU"],GR:["ギリシャ","Greece","EU"],CR:["コスタリカ","Costa Rica","LA"]};
+const MEDIA={text:["文書","Text"],person:["人物","Person"],audio:["音楽","Audio"],place:["場所・建造物","Place"],org:["組織","Organisation"],event:["出来事","Event"],image:["画像・絵","Image"],video:["映像","Video"]};
+const BINS=[["b0",-1e4,-1,"〜前1","–1 BCE"],["b1",0,999,"1–999","1–999"],["b2",1000,1799,"1000–1799","1000–1799"],["b3",1800,1899,"1800–1899","1800–1899"],["b4",1900,1944,"1900–1944","1900–1944"],["b5",1945,1969,"1945–1969","1945–1969"],["b6",1970,1989,"1970–1989","1970–1989"],["b7",1990,2009,"1990–2009","1990–2009"],["b8",2010,2100,"2010–","2010–"]];
+const T={
+ ja:{brand:"LOVE & PEACE PORTAL",navTime:"時間",navPlace:"地域",navCat:"カテゴリ",navExplore:"探す",navMethod:"数え方",navPolicy:"編集方針",hPol:"編集方針",polNote:"ポジティブな側面を中心にすることと、不都合な事実を排除することは違う。例えば知覧を取り上げるなら、戦争の悲惨さや歴史的背景を隠すのではなく、その記憶がどのように平和への意思として継承されているのかに着目する。",pol:[["平和への希求を中心に置く","戦争そのものではなく、平和を望み、考え、実践した人類の営みを主役にする。"],["事実を蓄積する","思想への賛同を求めるより、参照可能な事実を提示する。"],["時代と国境を越える","特定の国家、宗教、思想に偏らない。"],["学問と文化を横断する","論文も音楽も映画も、市民活動も扱う。"],["検証可能性を担保する","出典・原典・調査方法・権利情報を明示する。"],["平和の多様性を認める","非暴力、抑止、共存、公正、対話など、異なる平和観も扱う。"]],
+  lede:"人類が「LOVE & PEACE」へ寄せてきた関心を集める。",
+  note:"試作版。エントリは公開情報（主にWikipedia）をもとに手作業で作成した見本で、すべて未確認。",
+  kTotal:"収録エントリ",uItems:"件",kPeace:"タグ「平和」",kLove:"タグ「愛」",kCountries:"国・地域",
+  hTime:"時間",mTime:"代表年で数える。区間幅は不均等。",hPlace:"地域",mPlace:"代表地点で数える。偏りは収集の偏りを含む。",
+  regions:"地域別",countries:"国・地域別（上位8）",
+  hCat:"カテゴリ",mCat:"18カテゴリ。0件は未収集。",mvp:"MVP対象",
+  hExp:"探す",mExp:"カテゴリ、年代、地域の順に絞り込む。1ページ50件。",
+  all:"すべて",pickCat:"カテゴリ",pickPeriod:"年代",pickRegion:"地域",
+  search:"検索",searchPh:"名前・要約を検索",sort:"並び順",reset:"条件を解除",
+  sorts:{year:"年の古い順",yearDesc:"年の新しい順",name:"名前順"},
+  prompt:"カテゴリを選ぶか、検索すると一覧を表示します。",none:"該当するエントリはありません。",
+  range:(a,b,t)=>`${a}–${b} / 全${t}件`,
+  tagP:"平和",tagL:"愛",unverified:"未確認",source:"出典",
+  hDef:"数え方",defs:[["エントリ","思想、作品、場所、合意、組織、人物、出来事など、平和または愛に向けた営み1つを1件と数える。"],["タグ","「平和」と「愛（恋愛・家族愛・隣人愛を含む）」。両方付くものは両方で数える。"],["代表年","作品は発表年、人物は代表的な活動の年、場所は開設年、組織は設立年。古代は推定値。"],["代表地点","発表・設立・出来事の場所。国名は現在の国境で表す。"],["確認状態","未確認は、出典とメディア種別を編集者がまだ確認していないもの。内容の良し悪しは確認しない。"],["収録しないもの","スパム、違法なもの、個人情報を含むものだけ。"]],
+  foot:"LOVE & PEACE PORTAL 試作版 0.2",asof:d=>`${d.replace(/-/g,".")} 時点`},
+ en:{brand:"LOVE & PEACE PORTAL",navTime:"Time",navPlace:"Place",navCat:"Categories",navExplore:"Explore",navMethod:"Method",navPolicy:"Editorial policy",hPol:"Editorial policy",polNote:"Centring the positive is not the same as excluding inconvenient facts. An entry on Chiran, for example, does not hide the horror of war or its historical background; it looks at how that memory is carried on as a will toward peace.",pol:[["Centre the longing for peace","The subject is not war itself but what people did to wish for, think about and practise peace."],["Accumulate facts","Present facts that can be checked, rather than asking for agreement with an idea."],["Cross eras and borders","Favour no particular nation, religion or ideology."],["Cross scholarship and culture","Papers, music, film and civic action are all in scope."],["Keep everything verifiable","State the source, original, method of research and rights for every entry."],["Accept many kinds of peace","Non-violence, deterrence, coexistence, justice, dialogue: different views of peace are all included."]],
+  lede:"Gathering the interest humanity has shown in LOVE & PEACE.",
+  note:"Prototype. Entries are hand-made samples from public sources (mainly Wikipedia). All unverified.",
+  kTotal:"Entries",uItems:"",kPeace:"Tagged peace",kLove:"Tagged love",kCountries:"Countries",
+  hTime:"Time",mTime:"Counted by reference year. Bins have unequal widths.",hPlace:"Place",mPlace:"Counted by reference location. Skew includes collection bias.",
+  regions:"By region",countries:"By country (top 8)",
+  hCat:"Categories",mCat:"18 categories. 0 means not yet collected.",mvp:"MVP scope",
+  hExp:"Explore",mExp:"Narrow by category, period, then region. 50 per page.",
+  all:"All",pickCat:"Category",pickPeriod:"Period",pickRegion:"Region",
+  search:"Search",searchPh:"Search names and summaries",sort:"Order",reset:"Clear",
+  sorts:{year:"Oldest first",yearDesc:"Newest first",name:"Name"},
+  prompt:"Choose a category or search to list entries.",none:"No matching entries.",
+  range:(a,b,t)=>`${a}–${b} / ${t}`,
+  tagP:"Peace",tagL:"Love",unverified:"Unverified",source:"Source",
+  hDef:"Method",defs:[["Entry","One work, idea, place, agreement, organisation, person or event directed toward peace or love counts as one."],["Tags","Peace, and love (romantic, family and neighbourly). An entry with both is counted in both."],["Reference year","Works: release. People: a representative act. Places: opening. Organisations: founding. Ancient dates are estimates."],["Reference location","Where it was released, founded or took place. Countries use present-day borders."],["Status","Unverified means an editor has not yet checked the source and media type. Content is never judged."],["Excluded","Only spam, illegal material and personal information."]],
+  foot:"LOVE & PEACE PORTAL prototype 0.2",asof:d=>`As of ${d}`}
+};
+const E=RAW.map((r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:CTRY[r[5]][2],bin:BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])[0]}));
+const wpKey=u=>{try{return decodeURIComponent((u.split("/wiki/")[1]||"").split("#")[0]).replace(/_/g," ")}catch(e){return ""}};
+const IMGBY=new Map(IMGS.map(r=>[r[0],{src:r[1],lic:r[2],by:r[3],page:r[4],ratio:r[5]}]));
+E.forEach(e=>{const m=IMGBY.get(wpKey(e.src));if(m)e.img=m});
+const credit=m=>`${L().imgL}: ${esc(m.by||"—")} / <a href="${esc(m.page)}" target="_blank" rel="noopener">${esc(m.lic)} · Wikimedia Commons</a>`;
+Object.entries(DATES).forEach(([i,d])=>{E[+i].date=d;E[+i].md=d.slice(5)});
+const DATED=E.filter(e=>e.md);
+const now0=new Date();let otd=new Date(2000,now0.getMonth(),now0.getDate());
+const mdOf=d=>String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const CODES=LANGS.map(l=>l[0]);
+let lang=null;try{const s=localStorage.getItem("lp-lang");if(CODES.includes(s))lang=s}catch(e){}
+if(!lang){for(const l of (navigator.languages||[navigator.language||"ja"])){const c=String(l).slice(0,2).toLowerCase();if(CODES.includes(c)){lang=c;break}}}
+if(!lang)lang="en";
+const st={cat:"",bin:"",region:"",q:"",sort:"year",page:1};
+const $=id=>document.getElementById(id);
+const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{},P.en,P[lang]);t.navPlace=t.hPlace;t.defs=t.defs.map((d,i)=>i===1?t.defLP:i===3?t.defLoc:d).concat(t.defImg?[t.defImg]:[]);return t};
+const li=()=>lang==="ja"?0:1, isX=()=>!!X[lang];
+const regName=k=>isX()?X[lang].regs[REGK.indexOf(k)]:REG[k][li()];
+const ctryName=c=>isX()?X[lang].ctry[CTRK.indexOf(c)]:CTRY[c][li()];
+const mediaName=m=>isX()?X[lang].media[MEDK.indexOf(m)]:MEDIA[m][li()];
+const nameOf=e=>e.name[lang]||e.name.en, sumOf=e=>e.sum[lang]||e.sum.en, isFallback=e=>!e.name[lang];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const catName=k=>{if(isX())return X[lang].cats[CATK.indexOf(k)];const c=CATS.find(c=>c[0]===k);return lang==="ja"?c[1]:c[2]};
+const binName=k=>{const b=BINS.find(b=>b[0]===k);if(isX())return k==="b0"?"–1 "+X[lang].bce:b[4];return lang==="ja"?b[3]:b[4]};
+const fmtYear=e=>{const y=e.year;if(isX())return X[lang].year(y,e.approx);if(lang==="ja")return (y<0?`前${-y}`:`${y}`)+"年"+(e.approx?"頃":"");return (e.approx?"c. ":"")+(y<0?`${-y} BCE`:`${y}`)};
+const n=v=>v.toLocaleString(isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US");
+
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const seen=new Set();
+function once(el,cb){if(!el)return;if(RM||!("IntersectionObserver" in window)){cb();return}const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();cb()}},{threshold:.2});io.observe(el)}
+function countUp(el,to){if(RM){el.textContent=n(to);return}const t0=performance.now(),ease=t=>1-Math.pow(1-t,4);(function f(now){const t=Math.min(1,(now-t0)/1400);el.textContent=n(Math.round(to*ease(t)));if(t<1)requestAnimationFrame(f)})(t0)}
+function renderStatic(){
+ document.documentElement.lang=lang;document.documentElement.dir=isX()&&X[lang].dir?X[lang].dir:"ltr";
+ $("langbar").innerHTML=LANGS.map(([c,nm])=>`<button type="button" lang="${c}" data-lang="${c}" aria-current="${c===lang}">${nm}</button>`).join("");
+ if(NET.caption)$("net-cap").textContent=NET.caption();
+ document.querySelectorAll("[data-i]").forEach(el=>{const v=L()[el.dataset.i];if(typeof v==="string")el.textContent=v});
+ 
+ $("asof").textContent=L().asof(ASOF);
+ $("f-q").placeholder=L().searchPh;
+ $("f-sort").innerHTML=Object.entries(L().sorts).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");$("f-sort").value=st.sort;
+ $("policy-list").innerHTML=L().pol.map((p,i)=>`<li style="--i:${i}"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join("");
+ $("defs").innerHTML=L().defs.map(d=>`<div><b>${esc(d[0])}</b>${esc(d[1])}</div>`).join("");
+ document.title=L().brand;
+}
+function renderTotals(anim){
+ const ys=E.map(e=>e.year),old=E.find(e=>e.year===Math.min(...ys)),nw=[...E].reverse().find(e=>e.year===Math.max(...ys));
+ const v={"k-total":E.length,"k-span":Math.max(...ys)-Math.min(...ys)};
+ $("k-oldest").textContent=fmtYear(old);$("k-oldest-n").textContent=nameOf(old);$("k-newest").textContent=fmtYear(nw);$("k-newest-n").textContent=nameOf(nw);
+ for(const k in v){if(anim)countUp($(k),v[k]);else $(k).textContent=n(v[k])}
+}
+function renderTimeline(){
+ const W=1040,H=240,pl=32,pt=20,pb=36,nb=BINS.length,bw=(W-pl)/nb;
+ const counts=BINS.map(b=>E.filter(e=>e.bin===b[0]).length);
+ const max=Math.max(4,...counts),step=max>40?20:max>20?10:5,top=Math.ceil(max/step)*step,y=v=>pt+(H-pt-pb)*(1-v/top);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L().hTime)}">`;
+ for(let v=step;v<=top;v+=step)s+=`<line class="grid" x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ counts.forEach((c,i)=>{const x=pl+i*bw+bw*.3,w=bw*.4;s+=`<rect class="bar" style="--i:${i}" x="${x}" y="${y(c)}" width="${w}" height="${y(0)-y(c)}"><title>${binName(BINS[i][0])}: ${c}</title></rect>`;if(c)s+=`<text class="value" style="--i:${i}" x="${x+w/2}" y="${y(c)-6}" text-anchor="middle">${c}</text>`;s+=`<text class="axis" x="${x+w/2}" y="${H-12}" text-anchor="middle">${binName(BINS[i][0])}</text>`});
+ s+=`<line class="base" x1="${pl}" x2="${W}" y1="${y(0)+.5}" y2="${y(0)+.5}"/>`;
+ $("timeline").innerHTML=s+"</svg>";
+}
+let map=null,mapMode="";
+function renderMap(){
+ const pts=E.map(e=>({name:fmtYear(e)+" "+nameOf(e),coords:[e.lat,e.lon]}));
+ $("map").setAttribute("aria-label",L().hPlace);
+ if(window.jsVectorMap&&mapMode!=="fallback"){
+  try{$("map").innerHTML="";map=new jsVectorMap({selector:"#map",map:"world",zoomButtons:false,zoomOnScroll:false,showTooltip:true,markers:pts,markerStyle:{initial:{r:3,fill:"#111",stroke:"#fff",strokeWidth:1},hover:{r:4.5}},regionStyle:{initial:{fill:"#efefef"},hover:{fillOpacity:1}}});mapMode="jvm";stampMap();return}
+  catch(err){console.warn("map fallback",err);mapMode="fallback"}
+ }
+ const W=720,H=360,x=lo=>(lo+180)/360*W,y=la=>(90-la)/180*H;
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ for(let lo=-150;lo<=150;lo+=30)s+=`<line x1="${x(lo)}" x2="${x(lo)}" y1="0" y2="${H}" stroke="var(--rule)"/>`;
+ for(let la=-60;la<=60;la+=30)s+=`<line x1="0" x2="${W}" y1="${y(la)}" y2="${y(la)}" stroke="var(--rule)"/>`;
+ E.forEach(e=>{s+=`<circle cx="${x(e.lon)}" cy="${y(e.lat)}" r="3" fill="var(--data-1)"><title>${esc(fmtYear(e)+" "+nameOf(e))}</title></circle>`});
+ $("map").innerHTML=s+"</svg>";stampMap();
+}
+function stampMap(){const ms=$("map").querySelectorAll(".jvm-marker, circle");const order=E.map((e,i)=>[e.year,i]).sort((a,b)=>a[0]-b[0]);const rank=[];order.forEach(([,i],r)=>rank[i]=r);ms.forEach((m,i)=>{if(rank[i]!==undefined)m.style.setProperty("--d",Math.round(rank[i]/E.length*1600)+"ms")})}
+function renderRegions(){return;
+ const rs=Object.keys(REG).map(k=>[regName(k),E.filter(e=>e.reg===k).length]).sort((a,b)=>b[1]-a[1]);
+ const cs=Object.entries(E.reduce((a,e)=>(a[e.c]=(a[e.c]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8).map(([c,v])=>[ctryName(c),v]);
+ const mx=Math.max(...rs.map(r=>r[1]));
+ const rows=a=>a.map(([k,v],i)=>`<div class="hbar"><span>${esc(k)}</span><span class="t"><i style="--i:${i};width:${v/mx*100}%"></i></span><span class="n">${v}</span></div>`).join("");
+ $("regions").innerHTML=`<div class="label hbar-head">${L().regions}</div>${rows(rs)}<div class="label hbar-head">${L().countries}</div>${rows(cs)}`;
+}
+function renderCats(){
+ $("cats").innerHTML=CATS.map(c=>{const k=E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span>${c[3]?`<span class="scope">${L().mvp}</span>`:""}</span><span class="cc">${k}</span></button>`}).join("");
+}
+// explore
+const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||(e.name.ja+e.name.en+e.sum.ja+e.sum.en).toLowerCase().includes(q)};
+const lvl=(upto)=>E.filter(e=>matchQ(e)&&(upto<1||!st.cat||e.cat===st.cat)&&(upto<2||!st.bin||e.bin===st.bin));
+function renderExplore(){
+ const all=lvl(0),c1=lvl(1),c2=lvl(2),c3=lvl(3);
+ // path
+ let p=`<button type="button" data-go="root">${L().all}<span class="n">${all.length}</span></button>`;
+ const crumbs=[];if(st.cat)crumbs.push(["cat",catName(st.cat),c1.length]);if(st.bin)crumbs.push(["bin",binName(st.bin),c2.length]);
+ crumbs.forEach((c,i)=>{p+=`<span class="sep">/</span>`+(i===crumbs.length-1?`<span class="cur">${esc(c[1])}<span class="n">${c[2]}</span></span>`:`<button type="button" data-go="${c[0]}">${esc(c[1])}<span class="n">${c[2]}</span></button>`)});
+ if(!crumbs.length)p=p.replace('<button type="button" data-go="root">','<span class="cur">').replace(/<\/button>$/,"</span>");
+ $("drill").innerHTML=p;
+ // next step chips
+ const chips=(items,key,cur)=>`<div class="chips">${items.map(([k,label,cnt])=>`<button type="button" class="chip" data-${key}="${k}" aria-pressed="${cur===k}" ${cnt?"":"disabled"}><bdi>${esc(label)}</bdi> <span class="c">${cnt}</span></button>`).join("")}</div>`;
+ let steps="";
+ if(!st.cat){const base=all;steps+=`<div class="step in"><span class="label">${L().pickCat}</span>${chips(CATS.map(c=>[c[0],catName(c[0]),base.filter(e=>e.cat===c[0]).length]).filter(x=>x[2]),"cat",st.cat)}</div>`}
+ else if(!st.bin){steps+=`<div class="step in"><span class="label">${L().pickPeriod}</span>${chips(BINS.map(b=>[b[0],binName(b[0]),c1.filter(e=>e.bin===b[0]).length]),"bin",st.bin)}</div>`}
+
+ $("steps").innerHTML=steps;
+ // results
+ if(!st.cat&&!st.q.trim()){$("results").innerHTML=`<p class="empty-state">${L().prompt}</p>`;return}
+ const list=[...c3];
+ const by={year:(a,b)=>a.year-b.year,yearDesc:(a,b)=>b.year-a.year,name:(a,b)=>nameOf(a).localeCompare(nameOf(b),lang)}[st.sort];
+ list.sort((a,b)=>by(a,b)||a.id-b.id);
+ if(!list.length){$("results").innerHTML=`<p class="empty-state">${L().none}</p>`;return}
+ const pages=Math.ceil(list.length/PAGE);st.page=Math.min(st.page,pages);
+ const a=(st.page-1)*PAGE,slice=list.slice(a,a+PAGE);
+ const pager=()=>{let b=`<button type="button" data-page="${st.page-1}" ${st.page>1?"":"disabled"} aria-label="prev">←</button>`;for(let i=1;i<=pages;i++)b+=`<button type="button" data-page="${i}" ${i===st.page?'aria-current="page"':""}>${i}</button>`;b+=`<button type="button" data-page="${st.page+1}" ${st.page<pages?"":"disabled"} aria-label="next">→</button>`;return `<nav class="pager"><span class="range">${L().range(a+1,a+slice.length,n(list.length))}</span><span class="pages">${b}</span></nav>`};
+ $("results").innerHTML=`<ol class="entries">${slice.map((e,i)=>`<li class="entry${i<20?" in":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`).join("")}</ol>${pager()}`;
+}
+// Strip: images hang from the top edge at uneven heights and drift right to left. Order is shuffled once per visit.
+const SP={off:0,v:0,drag:null,moved:0,hover:false,boost:0,last:0,run:false,w:0,order:null};
+function hash(n){n=Math.imul(n^61,0x2c1b3c6d);n^=n>>>15;return ((n>>>0)%1000)/1000}
+function renderWall(){const xs=E.filter(e=>e.img);
+ if(!SP.order){SP.order=xs.map(e=>e.id);for(let k=SP.order.length-1;k>0;k--){const r=(Math.random()*(k+1))|0;[SP.order[k],SP.order[r]]=[SP.order[r],SP.order[k]]}}
+ const H=$("strip").clientHeight||400;
+ const tile=e=>{const h=Math.round(H*(.58+.42*hash(e.id+7))),w=Math.round(h/e.img.ratio);return [w,`<button type="button" class="st" data-id="${e.id}" style="--h:${h}px;width:${w}px" aria-label="${esc(fmtYear(e)+" "+nameOf(e))}"><img src="${esc(e.img.src)}" alt="" draggable="false"><span class="st-cap"><b${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</b><i><span class="y">${esc(fmtYear(e))}</span> · ${esc(catName(e.cat))}</i><i>${esc(e.img.by||"")} · ${esc(e.img.lic)}</i></span></button>`]};
+ const parts=SP.order.map(id=>tile(E[id]));SP.w=parts.reduce((a,p)=>a+p[0],0);const set=parts.map(p=>p[1]).join("");
+ $("wall").innerHTML=set.repeat(Math.max(2,Math.ceil(innerWidth*2.5/SP.w)+1));
+ if(!SP.run){SP.run=true;requestAnimationFrame(stripTick)}}
+function stripTick(now){const dt=Math.min(.05,(now-(SP.last||now))/1000);SP.last=now;
+ const base=RM?0:38,target=SP.drag?0:(SP.hover?0:base)*(1+SP.boost);SP.boost*=Math.pow(.06,dt);
+ if(!SP.drag){SP.v+=(target-SP.v)*Math.min(1,dt*(SP.hover?6:2.5));SP.off+=SP.v*dt}
+ if(SP.w){let x=SP.off%SP.w;if(x<0)x+=SP.w;$("wall").style.transform=`translate3d(${-x}px,0,0)`}
+ requestAnimationFrame(stripTick)}
+// Text that resolves from shuffled characters of itself (works in any script)
+function scramble(el,text,dur=900){if(RM||!text){el.textContent=text;return}const pool=[...text.replace(/\s/g,"")],chars=[...text],t0=performance.now();
+ (function f(now){const k=Math.min(1,(now-t0)/dur),done=Math.floor(chars.length*k);el.textContent=chars.map((c,i)=>i<done||/\s/.test(c)?c:pool[(Math.random()*pool.length)|0]).join("");if(k<1)requestAnimationFrame(f)})(t0)}
+// Depth field: every image is a card in 3D space drifting toward the viewer. No order; each new card picks a random image.
+const DF={cards:[],imgs:new Map(),pool:[],speed:1,boost:0,hover:null,mx:0,my:0,cx:0,cy:0,run:false,W:0,H:0,last:0};
+function renderDepth(){const xs=E.filter(e=>e.img);
+ $("m-img").textContent=L().mImg.replace("{n}",n(xs.length)).replace("{t}",n(E.length));
+ DF.pool=xs;xs.forEach(e=>{if(!DF.imgs.has(e.id)){const im=new Image();im.src=e.img.src;DF.imgs.set(e.id,im)}});
+ if(!DF.run){DF.run=true;dfSize();const N=innerWidth<640?20:34;for(let k=0;k<N;k++)DF.cards.push(dfSpawn(k/N));DF.bg=[];const NB=innerWidth<640?70:150;for(let k=0;k<NB;k++)DF.bg.push(dfSpawnBg(.25+.75*k/NB));requestAnimationFrame(dfTick)}}
+function dfSpawn(z){const e=DF.pool[(Math.random()*DF.pool.length)|0];let x,y;do{x=(Math.random()*2-1)*.72;y=(Math.random()*2-1)*.54}while(Math.abs(x)<.05&&Math.abs(y)<.05);return {e,x,y,z}}
+function dfSpawnBg(z){const e=DF.pool[(Math.random()*DF.pool.length)|0];return {e,x:(Math.random()*2-1)*4,y:(Math.random()*2-1)*2.6,z}}
+function dfSize(){const cv=$("depth-cv"),r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);DF.W=r.width;DF.H=r.height;cv.width=DF.W*dpr;cv.height=DF.H*dpr;cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}
+function dfProj(c){const d=.035+c.z*4.5,q=Math.pow(d,.6),base=Math.min(DF.H*(innerWidth<640?.075:.085),52),cx=DF.W/2-DF.cx*DF.W*.06/d,cy=DF.H/2-DF.cy*DF.H*.06/d;
+ const h=base/d,w=h/c.e.img.ratio;return {x:cx+c.x*DF.W*.18/q-w/2,y:cy+c.y*DF.H*.18/q-h/2,w,h,d}}
+function dfAlpha(c){return Math.min(1,Math.pow(Math.max(0,1-c.z)/.8,1.3),c.z/.012)} // far cards dissolve into the white like haze
+function dfTick(now){const dt=Math.min(.05,(now-(DF.last||now))/1000);DF.last=now;const cv=$("depth-cv"),ctx=cv.getContext("2d");
+ const target=RM?0:(DF.hover?0:.022)*(1+DF.boost);DF.boost*=Math.pow(.08,dt);DF.speed=DF.hover?0:DF.speed+(target-DF.speed)*Math.min(1,dt*2.5);
+ DF.cx+=(DF.mx-DF.cx)*Math.min(1,dt*2);DF.cy+=(DF.my-DF.cy)*Math.min(1,dt*2);
+ const vis=DF.vis!==false;
+ if(vis){for(const c of DF.cards){c.z-=DF.speed*dt*(.25+c.z*.9);if(c.z<=0)Object.assign(c,dfSpawn(1))}
+  for(const c of DF.bg){c.z-=DF.speed*dt*.5;if(c.z<=.25)Object.assign(c,dfSpawnBg(1))}
+  ctx.clearRect(0,0,DF.W,DF.H);DF.cards.sort((a,b)=>b.z-a.z);DF.bg.sort((a,b)=>b.z-a.z);
+  for(const c of DF.bg){const im=DF.imgs.get(c.e.id);if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c),k=1.5,w=p.w*k,h=p.h*k;
+   ctx.globalAlpha=Math.min(1,(1-c.z)/.25,(c.z-.25)/.12)*(DF.hover?.2:.6);ctx.drawImage(im,p.x+p.w/2-w/2,p.y+p.h/2-h/2,w,h)}
+  for(const c of DF.cards){const im=DF.imgs.get(c.e.id);if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c);c.p=p;
+   if(c===DF.hover)continue;let a=dfAlpha(c);if(DF.hover)a*=.35;ctx.globalAlpha=a;ctx.drawImage(im,p.x,p.y,p.w,p.h)}
+  if(DF.hover){const c=DF.hover,im=DF.imgs.get(c.e.id),p=dfProj(c);c.p=p;ctx.globalAlpha=1;ctx.drawImage(im,p.x,p.y,p.w,p.h)} // hovered card: fully opaque, on top
+  ctx.globalAlpha=1}
+ requestAnimationFrame(dfTick)}
+function dfHit(mx,my){for(let k=DF.cards.length-1;k>=0;k--){const c=DF.cards[k],p=c.p;if(p&&(c===DF.hover||dfAlpha(c)>.25)&&mx>=p.x&&mx<=p.x+p.w&&my>=p.y&&my<=p.y+p.h)return c}return null}
+function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US",md=mdOf(otd);
+ const fmt=d=>new Intl.DateTimeFormat(loc,{month:"long",day:"numeric"}).format(d);
+ $("otd-date").textContent=fmt(otd);$("otd-date").setAttribute("datetime","--"+md);
+ $("otd-prev").setAttribute("aria-label",t.dayPrev);$("otd-next").setAttribute("aria-label",t.dayNext);
+ $("otd-today").hidden=md===mdOf(new Date(2000,now0.getMonth(),now0.getDate()));
+ const hit=DATED.filter(e=>e.md===md).sort((a,b)=>a.year-b.year);
+ const row=(e,i)=>`<li style="--i:${i}"><span class="y">${esc(fmtYear(e))}</span><span><a href="${esc(e.src)}" target="_blank" rel="noopener"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</a><span class="k">${esc(catName(e.cat))}</span></span></li>`;
+ let h=hit.map(row).join("");
+ if(!hit.length){const nx=DATED.filter(e=>e.md>md).sort((a,b)=>a.md<b.md?-1:a.md>b.md?1:a.year-b.year)[0]||DATED.slice().sort((a,b)=>a.md<b.md?-1:1)[0];
+  const nd=new Date(2000,+nx.md.slice(0,2)-1,+nx.md.slice(3));
+  h=`<li class="empty">${esc(t.dayNone)}</li><li style="--i:1"><span class="y">${esc(t.dayNextRec)}</span><span><button type="button" class="textbtn" id="otd-jump" data-md="${nx.md}">${esc(fmt(nd))}</button></span></li>`}
+ $("otd-list").innerHTML=h;$("otd-note").textContent=t.dayNote.replace("{n}",n(DATED.length))}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore()}
+$("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
+$("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
+$("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
+$("otd-today").addEventListener("click",()=>{otd=new Date(2000,now0.getMonth(),now0.getDate());renderOTD()});
+$("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump");if(!b)return;otd=new Date(2000,+b.dataset.md.slice(0,2)-1,+b.dataset.md.slice(3));renderOTD()});
+(()=>{const sp=$("strip"),pill=$("pill");
+ sp.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest(".st");SP.hover=!!t;pill.hidden=!t;if(t){pill.textContent=L().viewRec;pill.style.left=e.clientX+"px";pill.style.top=e.clientY+"px";if(SP.cur!==t){SP.cur=t;const b=t.querySelector(".st-cap b");scramble(b,nameOf(E[+t.dataset.id]),500)}}else SP.cur=null});
+ sp.addEventListener("pointerleave",()=>{SP.hover=false;pill.hidden=true;SP.cur=null});
+ sp.addEventListener("pointerdown",e=>{if(e.button)return;SP.drag={x:e.clientX,off:SP.off,t:performance.now()};SP.v=0;SP.moved=0;sp.classList.add("drag")});
+ addEventListener("pointermove",e=>{if(!SP.drag)return;const dx=e.clientX-SP.drag.x;SP.moved=Math.max(SP.moved,Math.abs(dx));SP.off=SP.drag.off-dx;const t=performance.now();const iv=-(e.movementX||0)/Math.max(.016,(t-SP.drag.t)/1000);SP.v=SP.v*.7+iv*.3;SP.drag.t=t});
+ addEventListener("pointerup",()=>{if(!SP.drag)return;SP.drag=null;sp.classList.remove("drag");SP.v=SP.moved>6?Math.max(-900,Math.min(900,SP.v)):SP.v});
+ sp.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();SP.off+=e.deltaX}},{passive:false});
+ let ly=scrollY;addEventListener("scroll",()=>{const d=Math.abs(scrollY-ly);ly=scrollY;DF.boost=Math.min(1,DF.boost+d/400)},{passive:true});
+ let rw=innerWidth,rh=innerHeight;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>60||Math.abs(innerHeight-rh)>120){rw=innerWidth;rh=innerHeight;renderWall()}});
+})();
+(()=>{const cv=$("depth-cv"),cap=$("depth-cap");
+ const show=(c,mx,my)=>{if(!c){cap.hidden=true;cv.classList.remove("hit");return}const e=c.e;cap.innerHTML=`<span class="y">${esc(fmtYear(e))}</span>${esc(nameOf(e))}<small>${esc(e.img.by||"")} · ${esc(e.img.lic)}</small>`;cap.hidden=false;cv.classList.add("hit");
+  const r=cap.getBoundingClientRect();cap.style.left=Math.min(DF.W-r.width-8,mx+14)+"px";cap.style.top=Math.min(DF.H-r.height-8,my+14)+"px"};
+ cv.addEventListener("pointermove",ev=>{const b=cv.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;DF.mx=(mx/DF.W-.5)*2;DF.my=(my/DF.H-.5)*2;if(ev.pointerType!=="mouse")return;const c=dfHit(mx,my);DF.hover=c;show(c,mx,my)});
+ cv.addEventListener("pointerleave",()=>{DF.hover=null;DF.mx=DF.my=0;show(null)});
+ cv.addEventListener("click",ev=>{const b=cv.getBoundingClientRect(),c=dfHit(ev.clientX-b.left,ev.clientY-b.top);if(!c)return;const e=c.e;Object.assign(st,{cat:e.cat,bin:"",region:"",q:nameOf(e),page:1});$("f-q").value=st.q;renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+ 
+ addEventListener("resize",()=>dfSize());
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{DF.vis=es[0].isIntersecting}).observe(cv);
+})();
+$("wall").addEventListener("click",ev=>{if(SP.moved>6){SP.moved=0;return}const b=ev.target.closest(".st");if(!b)return;const e=E[+b.dataset.id];Object.assign(st,{cat:e.cat,bin:"",region:"",q:nameOf(e),page:1});$("f-q").value=st.q;renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+$("cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;Object.assign(st,{cat:b.dataset.cat,bin:"",region:"",page:1});renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+$("steps").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;if(b.dataset.cat!==undefined)st.cat=b.dataset.cat;if(b.dataset.bin!==undefined)st.bin=b.dataset.bin;if(b.dataset.region!==undefined)st.region=b.dataset.region;st.page=1;renderExplore()});
+$("drill").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=b.dataset.go;if(g==="root")Object.assign(st,{cat:"",bin:""});if(g==="cat")Object.assign(st,{bin:"",region:""});if(g==="bin")st.region="";st.page=1;renderExplore()});
+$("results").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b||b.disabled)return;st.page=+b.dataset.page;renderExplore();$("drill").scrollIntoView({behavior:RM?"auto":"smooth"})});
+$("f-q").addEventListener("input",e=>{st.q=e.target.value;st.page=1;renderExplore()});
+$("f-sort").addEventListener("change",e=>{st.sort=e.target.value;renderExplore()});
+$("f-reset").addEventListener("click",()=>{Object.assign(st,{cat:"",bin:"",region:"",q:"",page:1});$("f-q").value="";renderExplore()});
+function fitMast(){const h=$("masthead").parentElement,a=$("masthead");h.style.fontSize="100px";const w=a.getBoundingClientRect().width;if(w)h.style.fontSize=(100*h.clientWidth/w*0.995)+"px"}
+fitMast();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitMast);
+let mastW=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==mastW){mastW=w;fitMast()}}).observe(document.querySelector(".wrap"));
+document.documentElement.classList.add("hero-in");
+renderAll(true);
+initNet();
+document.querySelector(".hero").classList.add("go");
+document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
+</script>

@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Static prototype from the design thread, served as-is for review.
+  async redirects() {
+    return [{ source: "/prototype", destination: "/prototype/index.html", permanent: false }];
+  },
 };
 
 export default nextConfig;
