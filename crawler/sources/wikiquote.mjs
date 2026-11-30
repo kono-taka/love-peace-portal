@@ -7,7 +7,7 @@
 // Add more pages (and languages) here — this list is meant to keep growing.
 import crypto from "node:crypto";
 import { parse } from "node-html-parser";
-import { getJSON, sleep, upsertMany } from "../lib.mjs";
+import { db, getJSON, sleep, upsertMany } from "../lib.mjs";
 
 export const PAGES = {
   en: ["Peace", "Love", "Nonviolence", "Pacifism", "Forgiveness", "Kindness", "Compassion", "Reconciliation"],
@@ -196,6 +196,23 @@ function extractTemplates(wt) {
   return out;
 }
 
+// Original texts can be in languages the site has no interface for (de, la, it …).
+// entry_texts.lang references languages, so add those as disabled rows, named in
+// their own language. Existing rows are left as they are.
+const known = new Set();
+async function ensureLanguages(codes) {
+  const add = [...new Set(codes)].filter((c) => c && !known.has(c));
+  if (!add.length) return;
+  const rows = add.map((code) => {
+    let name = code;
+    try { name = new Intl.DisplayNames([code], { type: "language" }).of(code) ?? code; } catch { /* keep the code */ }
+    return { code, native_name: name, dir: ["ar", "he", "fa", "ur"].includes(code) ? "rtl" : "ltr", sort_order: 100, enabled: false };
+  });
+  const { error } = await db.from("languages").upsert(rows, { onConflict: "code", ignoreDuplicates: true });
+  if (error) throw error;
+  for (const c of add) known.add(c);
+}
+
 export async function crawl(run) {
   for (const [lang, pages] of Object.entries(PAGES)) {
     for (const page of pages) {
@@ -237,6 +254,7 @@ export async function crawl(run) {
         });
       }
       console.log(`wikiquote ${lang}:${title} ${batch.length} quotations, ${withOriginal} with the original text`);
+      await ensureLanguages(batch.flatMap((b) => b.texts.map((t) => t.lang)));
       await upsertMany(run, batch);
       await sleep(1000);
     }
