@@ -11,9 +11,10 @@ create table removal_requests (
   lang        text check (char_length(lang) <= 8),
   status      text not null default 'new' check (status in ('new','done','declined')),
   handled_at  timestamptz,
+  notified_at timestamptz,                  -- when a GitHub issue was opened for it
   note        text
 );
 alter table removal_requests enable row level security;
 create policy removal_requests_insert on removal_requests for insert to anon
-  with check (status = 'new' and handled_at is null and note is null);
+  with check (status = 'new' and handled_at is null and notified_at is null and note is null);
 grant insert on removal_requests to anon;
