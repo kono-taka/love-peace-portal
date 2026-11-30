@@ -25,5 +25,9 @@ html = html.replace("DF.pool=xs;xs.forEach(", "if(!xs.length)return;DF.pool=xs;x
 // The "as of" date is the data's own timestamp.
 html = html.replace(/const ASOF="[^"]*"/, 'const ASOF=(typeof DBSTATS!=="undefined"&&DBSTATS.asof||"").slice(0,10)');
 
+// Description / OGP (the template has only a <title>). Same catch as the site dictionaries.
+const DESC = "世界中から集めた、人類と LOVE & PEACE の痕跡";
+const meta = `<meta name="description" content="${DESC}"><meta property="og:title" content="LOVE &amp; PEACE PORTAL"><meta property="og:description" content="${DESC}"><meta property="og:type" content="website"><meta property="og:url" content="https://lovepeace.hinoharahiro.com/live"><meta name="twitter:card" content="summary">`;
+if (!html.includes('name="description"')) html = html.replace("</title>", "</title>" + meta);
 fs.writeFileSync(new URL("../public/live/index.html", import.meta.url), html);
 console.log("wrote public/live/index.html", html.length, "bytes");
