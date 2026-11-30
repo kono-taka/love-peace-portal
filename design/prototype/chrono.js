@@ -4,8 +4,13 @@ const TL={a:0,b:0,ta:0,tb:0,min:0,max:0,S:[],page:1,sel:null,raf:0,last:0,W:0,H:
 const LISTMAX=200,LABELMAX=300;
 function tlYearFmt(y){return fmtYear({year:Math.round(y),approx:false})}
 function tlInit(){
- TL.S=[...E].sort((p,q)=>p.year-q.year||p.id-q.id);const lo=TL.S[0].year,hi=TL.S[TL.S.length-1].year,pad=Math.max(5,(hi-lo)*.02);
- TL.min=lo-pad;TL.max=hi+pad;TL.a=TL.ta=TL.min;TL.b=TL.tb=TL.max;
+ TL.S=[...E].sort((p,q)=>p.year-q.year||p.id-q.id);
+ // all records, as counts per year, when production sends DBSTATS.byYearCat; the dots and the overview then show every record
+ const bc=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat;TL.ALL=null;
+ if(bc){const m=new Map();for(const k in bc)for(const y in bc[k]){if(y==="?")continue;m.set(+y,(m.get(+y)||0)+(bc[k][y]|0))}
+  const ys=[...m.keys()].sort((p,q)=>p-q);if(ys.length){TL.ALL={ys,cs:ys.map(y=>m.get(y)),pre:[0]};ys.forEach((y,i)=>TL.ALL.pre.push(TL.ALL.pre[i]+TL.ALL.cs[i]))}}
+ const lo=TL.ALL?Math.min(TL.ALL.ys[0],TL.S[0].year):TL.S[0].year,hi=TL.ALL?Math.max(TL.ALL.ys[TL.ALL.ys.length-1],TL.S[TL.S.length-1].year):TL.S[TL.S.length-1].year,pad=Math.max(5,(hi-lo)*.02);
+ TL.lo=lo;TL.hi=hi;TL.min=lo-pad;TL.max=hi+pad;TL.a=TL.ta=TL.min;TL.b=TL.tb=TL.max;
  const cv=$("chr-cv"),ov=$("chr-ovc");
  const X=(ev,el)=>ev.clientX-el.getBoundingClientRect().left;
  cv.addEventListener("pointerdown",ev=>{if(ev.button)return;cv.setPointerCapture(ev.pointerId);TL.ptr.set(ev.pointerId,X(ev,cv));
@@ -46,6 +51,8 @@ function tlFrame(now){TL.raf=0;const dt=Math.min(.05,(now-(TL.last||now))/1000)|
  if(!moving)tlList(false);
  if(moving||TL.ma<1||TL.intro<1)TL.raf=requestAnimationFrame(tlFrame);else TL.last=0}
 function tlVis(a,b){const S=TL.S;let lo=0,hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(S[m].year<a)lo=m+1;else hi=m}let i=lo;lo=i;hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(S[m].year<=b)lo=m+1;else hi=m}return [i,lo]}
+function tlAllIdx(a,b){const ys=TL.ALL.ys;let lo=0,hi=ys.length;while(lo<hi){const m=(lo+hi)>>1;if(ys[m]<a)lo=m+1;else hi=m}let i=lo;lo=i;hi=ys.length;while(lo<hi){const m=(lo+hi)>>1;if(ys[m]<=b)lo=m+1;else hi=m}return [i,lo]}
+function tlAllCount(a,b){if(!TL.ALL)return null;const [i,j]=tlAllIdx(a,b);return TL.ALL.pre[j]-TL.ALL.pre[i]}
 function tlStep(span,px){const want=span/Math.max(1,px/96);for(const s of [1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000])if(s>=want)return s;return 10000}
 function tlDraw(){
  // Density first: time runs along a baseline at the bottom and records pile up from it, so crowded eras read as mass.
@@ -58,7 +65,7 @@ function tlDraw(){
  const [i0,i1]=tlVis(Math.floor(a),Math.ceil(b)),vis=TL.S.slice(i0,i1);TL.hits=[];TL.per=1;
  // names appear only when every visible record gets its own lane
  let lanes=null;const laneH=17,nl=Math.floor((AX-TOP-4)/laneH),FS=11;
- if(vis.length&&vis.length<=LABELMAX){ctx.font=`700 ${FS}px ${FONT}`;const ends=new Array(nl).fill(-1e9),pos=[];lanes=[];
+ const allVis=tlAllCount(Math.floor(a),Math.ceil(b));if(vis.length&&vis.length<=LABELMAX&&(allVis==null||allVis<=LABELMAX)){ctx.font=`700 ${FS}px ${FONT}`;const ends=new Array(nl).fill(-1e9),pos=[];lanes=[];
   for(const e of vis){const x=sx(e.year),nm=nameOf(e),w=Math.min(200,ctx.measureText(nm).width)+14;let li=ends.findIndex(v=>v<x);if(li<0){lanes=null;break}ends[li]=x+w;pos.push([e,x,li,nm,w])}if(lanes)lanes=pos}
  const mode=lanes?"label":"dot";if(mode!==TL.mode){if(TL.mode)TL.ma=0;TL.mode=mode}
  ctx.globalAlpha=TL.ma*Math.min(1,TL.intro);
@@ -69,27 +76,29 @@ function tlDraw(){
    ctx.save();ctx.beginPath();ctx.rect(x+6,y-8,w-10,16);ctx.clip();ctx.font=`700 ${FS}px ${FONT}`;ctx.textAlign="left";ctx.fillText(nm,x+6,y+.5);ctx.restore();
    if(on)ctx.fillRect(x+6,y+7,w-14,1);TL.hits.push({e,x0:x-5,x1:x+w-6,y0:y-laneH/2,y1:y+laneH/2})}}
  else{const cw=W<640?4:5,cap=Math.max(2,Math.floor((AX-TOP-2)/cw)),cols=new Map();
-  for(const e of vis){const c=Math.floor(sx(e.year)/cw);(cols.get(c)||cols.set(c,[]).get(c)).push(e)}
-  let mx=0;cols.forEach(es=>mx=Math.max(mx,es.length));const per=Math.max(1,Math.ceil(mx/cap));TL.per=per; // one dot = per records when a column would overflow
+  if(TL.ALL){const [j0,j1]=tlAllIdx(Math.floor(a),Math.ceil(b));for(let j=j0;j<j1;j++){const y=TL.ALL.ys[j],k=Math.floor(sx(y)/cw);let o=cols.get(k);if(!o){o={n:0,y0:y,y1:y,es:[]};cols.set(k,o)}o.n+=TL.ALL.cs[j];o.y1=y}
+   for(const e of vis){const o=cols.get(Math.floor(sx(e.year)/cw));if(o)o.es.push(e)}}
+  else for(const e of vis){const k=Math.floor(sx(e.year)/cw);let o=cols.get(k);if(!o){o={n:0,y0:e.year,y1:e.year,es:[]};cols.set(k,o)}o.n++;o.y1=e.year;o.es.push(e)}
+  let mx=0;cols.forEach(o=>mx=Math.max(mx,o.n));const per=Math.max(1,Math.ceil(mx/cap));TL.per=per; // one dot = per records when a column would overflow
   ctx.fillStyle=INK;
-  cols.forEach((es,c)=>{const x=c*cw+cw/2,nd=Math.ceil(es.length/per),on=TL.hov&&TL.hov.col===c;ctx.globalAlpha=TL.ma*Math.min(1,TL.intro)*(TL.hov&&!on?.35:1);
+  cols.forEach((o,c)=>{const x=c*cw+cw/2,nd=Math.ceil(o.n/per),on=TL.hov&&TL.hov.col===c;ctx.globalAlpha=TL.ma*Math.min(1,TL.intro)*(TL.hov&&!on?.35:1);
    for(let k=0;k<nd;k++){ctx.beginPath();ctx.arc(x,AX-3-k*cw,cw*.36,0,7);ctx.fill()}
-   TL.hits.push({col:c,es,x0:c*cw,x1:(c+1)*cw,y0:TOP,y1:AX+4})})}
+   TL.hits.push({col:c,o,x0:c*cw,x1:(c+1)*cw,y0:TOP,y1:AX+4})})}
  ctx.globalAlpha=1;
- $("chr-range").textContent=L().chrRange(tlYearFmt(Math.max(a,TL.S[0].year)),tlYearFmt(Math.min(b,TL.S[TL.S.length-1].year)),n(vis.length))+(TL.per>1?"　"+L().chrPer(n(TL.per)):"");
+ const allN=tlAllCount(Math.floor(a),Math.ceil(b));$("chr-range").textContent=L().chrRange(tlYearFmt(Math.max(a,TL.lo)),tlYearFmt(Math.min(b,TL.hi)),n(allN==null?vis.length:allN))+(allN!=null&&mode==="label"?"　"+L().chrNamesSample(n(vis.length)):"")+(TL.per>1?"　"+L().chrPer(n(TL.per)):"");
 }
 function tlDrawOv(){const ov=$("chr-ovc"),ctx=ov.getContext("2d"),W=TL.W,H=44,css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
  ctx.clearRect(0,0,W,H);const bw=2,nb=Math.ceil(W/bw),cnt=new Array(nb).fill(0),f=y=>(y+.5-TL.min)/(TL.max-TL.min)*W;
- TL.S.forEach(e=>{cnt[Math.min(nb-1,Math.floor(f(e.year)/bw))]++});const mx=Math.max(...cnt);ctx.fillStyle=css("--ink-3");
+ if(TL.ALL)TL.ALL.ys.forEach((y,i)=>{const k=Math.floor(f(y)/bw);if(k>=0&&k<nb)cnt[k]+=TL.ALL.cs[i]});else TL.S.forEach(e=>{cnt[Math.min(nb-1,Math.floor(f(e.year)/bw))]++});const mx=Math.max(...cnt);ctx.fillStyle=css("--ink-3");
  cnt.forEach((c,i)=>{if(!c)return;const h=Math.max(2,Math.sqrt(c/mx)*(H-8));ctx.fillRect(i*bw,H-h,bw-.5,h)});
  const wa=f(TL.a-.5),wb=f(TL.b-.5);ctx.fillStyle="rgba(17,17,17,.06)";ctx.fillRect(wa,0,wb-wa,H);ctx.strokeStyle=css("--ink");ctx.lineWidth=1;ctx.strokeRect(Math.round(wa)+.5,.5,Math.max(2,Math.round(wb-wa)-1),H-1);
  ctx.fillStyle=css("--rule");ctx.fillRect(0,H-1,W,1)}
 function tlHover(ev){const r=$("chr-cv").getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,h=TL.hits.find(h=>x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1),tip=$("chr-tip");
  TL.hov=h?(h.e||{col:h.col}):null;$("chr-cv").style.cursor=h?"pointer":"grab";
- if(h){tip.hidden=false;tip.textContent=h.e?`${fmtYear(h.e)}  ${nameOf(h.e)}`:(h.es[0].year===h.es[h.es.length-1].year?fmtYear(h.es[0]):`${fmtYear(h.es[0])}–${fmtYear(h.es[h.es.length-1])}`)+` · ${L().chrN(n(h.es.length))}`;tip.style.left=Math.max(4,Math.min(x+12,TL.W-tip.offsetWidth-4))+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true;tlKick()}
+ if(h){tip.hidden=false;tip.textContent=h.e?`${fmtYear(h.e)}  ${nameOf(h.e)}`:(h.o.y0===h.o.y1?tlYearFmt(h.o.y0):`${tlYearFmt(h.o.y0)}–${tlYearFmt(h.o.y1)}`)+` · ${L().chrN(n(h.o.n))}`;tip.style.left=Math.max(4,Math.min(x+12,TL.W-tip.offsetWidth-4))+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true;tlKick()}
 function tlClick(ev){const r=$("chr-cv").getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,h=TL.hits.find(h=>x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1);if(!h)return;
  if(h.e){TL.sel=h.e.id;tlList(true,true);return}
- const a=h.es[0].year,b=h.es[h.es.length-1].year,s=Math.max(6,(b-a)*3,(TL.tb-TL.ta)/5),c=(a+b)/2;tlSet(c-s/2,c+s/2)}
+ const a=h.o.y0,b=h.o.y1,s=Math.max(6,(b-a)*3,(TL.tb-TL.ta)/5),c=(a+b)/2;tlSet(c-s/2,c+s/2)}
 function tlList(force,scroll){const [i0,i1]=tlVis(Math.floor(TL.ta),Math.ceil(TL.tb)),cnt=i1-i0,key=i0+":"+i1+":"+lang;
  if(!force&&key===TL.key)return;if(key!==TL.key&&!force)TL.page=1;TL.key=key;const box=$("chr-list");
  if(cnt>LISTMAX){box.innerHTML=`<p class="empty-state">${esc(L().chrMany(n(cnt),n(LISTMAX)))}</p>`;return}
@@ -98,7 +107,7 @@ function tlList(force,scroll){const [i0,i1]=tlVis(Math.floor(TL.ta),Math.ceil(TL
  box.innerHTML=`<ol class="entries">${slice.map((e,i)=>entryRow(e,i,TL.sel===e.id)).join("")}</ol><nav class="pager"><span class="range">${L().range(a+1,a+slice.length,n(list.length))}</span><span class="pages">${pb}</span></nav>`;
  if(scroll){const el=box.querySelector(".entry.sel");if(el)el.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"})}}
 function renderChrono(first){
- $("m-chr").textContent=SAMPLED?sampleNote():L().mChr(n(E.length));
+ $("m-chr").textContent=TL.ALL?L().mChr(n(TL.ALL.pre[TL.ALL.pre.length-1]))+" "+L().chrListSample(n(E.length)):SAMPLED?sampleNote():L().mChr(n(E.length));
  $("chr-periods").innerHTML=`<button type="button" class="chip" data-p="all">${esc(L().chrAll)}</button>`+BINS.map(b=>`<button type="button" class="chip" data-p="${b[0]}">${esc(binName(b[0]))}</button>`).join("");
  $("chr-in").setAttribute("aria-label",L().chrIn);$("chr-out").setAttribute("aria-label",L().chrOut);
  if(first){TL.intro=RM?1:0;once($("chr"),()=>{const t0=performance.now();(function f(now){TL.intro=Math.min(1,(now-t0)/700);tlKick();if(TL.intro<1)requestAnimationFrame(f)})(t0)})}

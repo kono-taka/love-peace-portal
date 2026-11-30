@@ -440,3 +440,7 @@ fr:n=>`Les grains fins à l'arrière-plan sont les ${n} fiches dont l'année est
 pt:n=>`Os grãos finos ao fundo são os ${n} registros com ano conhecido, um grão cada, no anel do seu ano em torno do grupo do seu campo.`,
 ar:n=>`الحبيبات الدقيقة في الخلفية هي جميع السجلات ${n} المعروفة السنة، حبيبة لكل سجل، على حلقة سنتها حول تجمّع مجالها.`};
 Object.keys(DUSTN).forEach(k=>P[k].dustNote=DUSTN[k]);
+const CHNS={ja:k=>`名前は、表示用に選んだ${k}件だけ。`,en:k=>`Names shown for the ${k} sampled records only.`,zh:k=>`仅显示抽取的${k}条的名称。`,ko:k=>`이름은 표시용으로 고른 ${k}건만.`,es:k=>`Nombres solo de los ${k} registros de la muestra.`,fr:k=>`Noms affichés pour les ${k} fiches de l'échantillon seulement.`,pt:k=>`Nomes apenas dos ${k} registros da amostra.`,ar:k=>`الأسماء لـ ${k} سجلًا من العينة فقط.`};
+Object.keys(CHNS).forEach(k=>P[k].chrNamesSample=CHNS[k]);
+const CHLS={ja:k=>`点は全件。名前と一覧は、表示用に選んだ${k}件から出す。`,en:k=>`The dots are every record; names and the list come from the ${k} sampled records.`,zh:k=>`点为全部记录；名称和列表来自抽取的${k}条。`,ko:k=>`점은 전체 기록. 이름과 목록은 표시용으로 고른 ${k}건에서 나온다.`,es:k=>`Los puntos son todos los registros; los nombres y la lista salen de los ${k} de la muestra.`,fr:k=>`Les points sont toutes les fiches ; noms et liste viennent des ${k} fiches de l'échantillon.`,pt:k=>`Os pontos são todos os registros; nomes e lista vêm dos ${k} da amostra.`,ar:k=>`النقاط هي كل السجلات؛ الأسماء والقائمة من ${k} سجلًا في العينة.`};
+Object.keys(CHLS).forEach(k=>P[k].chrListSample=CHLS[k]);
