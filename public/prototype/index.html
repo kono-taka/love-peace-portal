@@ -47,6 +47,17 @@ a{color:var(--ink)}
 .net{position:relative;width:100%;margin:0 0 var(--space-4)}
 .net canvas{display:block;width:100%;touch-action:pan-y}
 .net-tip{position:absolute;background:var(--ink);color:var(--on-ink);font-size:12px;font-weight:500;padding:2px 8px;pointer-events:none;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis}
+.net-card{position:absolute;z-index:5;width:min(300px,calc(100% - 8px));background:var(--paper);border:var(--hairline) solid var(--ink);pointer-events:none;animation:ncIn 160ms var(--ease-out) both}
+.net-card.pin{pointer-events:auto}
+@keyframes ncIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.net-card img,.net-card .nc-noimg{display:block;width:100%;aspect-ratio:1.91/1;object-fit:cover;background:var(--rule)}
+.net-card .nc-noimg{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink-3);background:var(--paper-hover)}
+.nc-b{padding:10px 12px 12px;display:grid;gap:4px}
+.nc-b p{margin:0}
+.nc-m{font-size:11px;font-weight:500;color:var(--ink-3)}.nc-m .y{font-family:var(--font-mono);unicode-bidi:plaintext}
+.nc-t{font-size:14px;font-weight:700;line-height:1.45}
+.nc-s{font-size:12px;font-weight:500;line-height:1.65;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nc-d{font-size:11px;font-weight:500;color:var(--ink-3);display:grid;gap:2px}.nc-d a{color:var(--ink)}.nc-c{font-size:10px;overflow-wrap:anywhere}
 .net-cap{font-size:13px;color:var(--ink-3);margin:0 0 var(--space-16)}
 .lede{margin-bottom:var(--space-8)!important}
 .lang-select{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--paper);border:0;border-bottom:var(--hairline) solid var(--ink);border-radius:0;padding:2px 4px;cursor:pointer}
@@ -639,14 +650,14 @@ pt:{kOldest:"Registro mais antigo",kNewest:"Registro mais recente",kSpan:"Tempo 
 ar:{kOldest:"أقدم سجل",kNewest:"أحدث سجل",kSpan:"المدة الزمنية",uYears:"سنة",hPlace:"المكان",mPlace:"كل مدخل نقطة على الخريطة. لا يُعدّ شيء حسب البلد أو المنطقة.",mExp:"التصفية حسب الفئة ثم الفترة. 50 في كل صفحة.",defLP:["LOVE & PEACE","يُعامل السلام والحب (العاطفي والعائلي وحب الجار) كشيء واحد دون فصل."],defLoc:["الموقع","مكان الصدور أو التأسيس أو الحدث، محفوظ كإحداثيات. لا يُعدّ شيء حسب البلد أو المنطقة."]}
 };
 const NETCAP={
-ja:(n,c,l)=>`${n}件の記録と${c}の分野、${l}本のつながり。中心が古く、外側が新しい。円の面積は記録の数に比例するので、年の輪の間隔は、その時代に残っている記録の多さを表す。扇の広さは分野ごとの件数。扇の中の位置は、つながった記録どうしが引き合う計算で決まる。線は同じ場所、同じ出典、ノーベル平和賞、影響関係から引いている。輪が時代を通過すると、その年の記録が光り、つながる過去の記録へ信号を送る。点を押すと一覧へ。`,
-en:(n,c,l)=>`${n} records, ${c} fields, ${l} connections. Oldest at the centre, newest at the edge. Area is proportional to the number of records, so the spacing of the year rings shows how many records each era left. Each field's sector is sized by its count. Positions inside a sector come from a simulation in which linked records pull together. Lines join the same place, the same source, the Nobel Peace Prize and stated influences. As the ring passes through time, each record lights up and signals the older records it links to. Select a point to list it.`,
-zh:(n,c,l)=>`${n}条记录、${c}个领域、${l}条连接。中心最早，外缘最新。圆的面积与记录数成正比，因此年轮的间距表示各时代留下的记录多少。扇形大小为各领域的条数。扇形内的位置由相连记录相互吸引的计算决定。连线来自相同地点、相同出处、诺贝尔和平奖和影响关系。圆环经过某一年时，该年的记录亮起，并向相连的更早记录发出信号。点击节点进入列表。`,
-ko:(n,c,l)=>`${n}개 기록, ${c}개 분야, ${l}개의 연결. 중심이 오래되고 바깥이 최근. 원의 넓이가 기록 수에 비례하므로 연륜의 간격은 그 시대에 남은 기록의 많고 적음을 나타낸다. 부채꼴의 넓이는 분야별 건수. 부채꼴 안의 위치는 연결된 기록끼리 끌어당기는 계산으로 정해진다. 선은 같은 장소, 같은 출처, 노벨 평화상, 영향 관계에서 그었다. 고리가 시대를 지나면 그해의 기록이 빛나고 연결된 과거 기록으로 신호를 보낸다. 점을 누르면 목록으로.`,
-es:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexiones. Lo más antiguo en el centro, lo más reciente en el borde. El área es proporcional al número de registros, así que la separación de los anillos de años muestra cuántos registros dejó cada época. Cada sector tiene el tamaño de su campo. La posición dentro del sector surge de una simulación en la que los registros conectados se atraen. Las líneas unen el mismo lugar, la misma fuente, el Premio Nobel de la Paz e influencias documentadas. Cuando el anillo pasa por un año, sus registros se iluminan y envían una señal a los registros anteriores con los que se conectan. Pulsa un punto para verlo en la lista.`,
-fr:(n,c,l)=>`${n} entrées, ${c} domaines, ${l} liens. Le plus ancien au centre, le plus récent au bord. L'aire est proportionnelle au nombre d'entrées : l'écart entre les anneaux d'années montre combien chaque époque en a laissé. Chaque secteur est proportionnel à son domaine. La position dans un secteur vient d'une simulation où les entrées liées s'attirent. Les lignes relient un même lieu, une même source, le prix Nobel de la paix et les influences attestées. Quand l'anneau traverse une année, ses entrées s'allument et envoient un signal aux entrées plus anciennes auxquelles elles sont liées. Touchez un point pour l'afficher dans la liste.`,
-pt:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexões. O mais antigo no centro, o mais recente na borda. A área é proporcional ao número de registros, então o espaçamento dos anéis de anos mostra quantos registros cada época deixou. Cada setor tem o tamanho do seu campo. A posição dentro do setor vem de uma simulação em que registros ligados se atraem. As linhas ligam o mesmo lugar, a mesma fonte, o Prêmio Nobel da Paz e influências registradas. Quando o anel passa por um ano, seus registros acendem e enviam um sinal aos registros mais antigos a que se ligam. Toque em um ponto para vê-lo na lista.`,
-ar:(n,c,l)=>`${n} سجلًا و${c} مجالًا و${l} صلة. الأقدم في المركز والأحدث عند الحافة. المساحة متناسبة مع عدد السجلات، لذا تُظهر المسافات بين حلقات السنين كم ترك كل عصر من السجلات. حجم كل قطاع بعدد سجلات مجاله. الموضع داخل القطاع ناتج عن محاكاة تتجاذب فيها السجلات المترابطة. تربط الخطوط المكان نفسه والمصدر نفسه وجائزة نوبل للسلام وعلاقات التأثير. حين تمر الحلقة بسنة تضيء سجلاتها وترسل إشارة إلى السجلات الأقدم المرتبطة بها. اضغط نقطة لعرضها في القائمة.`};
+ja:(n,c,l)=>`${n}件の記録と${c}の分野、${l}本のつながり。中心が古く、外側が新しい。円の面積は記録の数に比例するので、年の輪の間隔は、その時代に残っている記録の多さを表す。扇の広さは分野ごとの件数。扇の中の位置は、つながった記録どうしが引き合う計算で決まる。線は同じ場所、同じ出典、ノーベル平和賞、影響関係から引いている。輪が時代を通過すると、その年の記録が光り、つながる過去の記録へ信号を送る。点に触れると内容のプレビューが出る。押すと固定され、出典を開ける。`,
+en:(n,c,l)=>`${n} records, ${c} fields, ${l} connections. Oldest at the centre, newest at the edge. Area is proportional to the number of records, so the spacing of the year rings shows how many records each era left. Each field's sector is sized by its count. Positions inside a sector come from a simulation in which linked records pull together. Lines join the same place, the same source, the Nobel Peace Prize and stated influences. As the ring passes through time, each record lights up and signals the older records it links to. Hover a point for a preview; select it to keep the preview open with its source link.`,
+zh:(n,c,l)=>`${n}条记录、${c}个领域、${l}条连接。中心最早，外缘最新。圆的面积与记录数成正比，因此年轮的间距表示各时代留下的记录多少。扇形大小为各领域的条数。扇形内的位置由相连记录相互吸引的计算决定。连线来自相同地点、相同出处、诺贝尔和平奖和影响关系。圆环经过某一年时，该年的记录亮起，并向相连的更早记录发出信号。将指针移到节点上可预览内容，点击可固定并打开出处。`,
+ko:(n,c,l)=>`${n}개 기록, ${c}개 분야, ${l}개의 연결. 중심이 오래되고 바깥이 최근. 원의 넓이가 기록 수에 비례하므로 연륜의 간격은 그 시대에 남은 기록의 많고 적음을 나타낸다. 부채꼴의 넓이는 분야별 건수. 부채꼴 안의 위치는 연결된 기록끼리 끌어당기는 계산으로 정해진다. 선은 같은 장소, 같은 출처, 노벨 평화상, 영향 관계에서 그었다. 고리가 시대를 지나면 그해의 기록이 빛나고 연결된 과거 기록으로 신호를 보낸다. 점에 올리면 미리보기가 나오고, 누르면 고정되어 출처를 열 수 있다.`,
+es:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexiones. Lo más antiguo en el centro, lo más reciente en el borde. El área es proporcional al número de registros, así que la separación de los anillos de años muestra cuántos registros dejó cada época. Cada sector tiene el tamaño de su campo. La posición dentro del sector surge de una simulación en la que los registros conectados se atraen. Las líneas unen el mismo lugar, la misma fuente, el Premio Nobel de la Paz e influencias documentadas. Cuando el anillo pasa por un año, sus registros se iluminan y envían una señal a los registros anteriores con los que se conectan. Pasa sobre un punto para ver una vista previa; púlsalo para fijarla con el enlace a la fuente.`,
+fr:(n,c,l)=>`${n} entrées, ${c} domaines, ${l} liens. Le plus ancien au centre, le plus récent au bord. L'aire est proportionnelle au nombre d'entrées : l'écart entre les anneaux d'années montre combien chaque époque en a laissé. Chaque secteur est proportionnel à son domaine. La position dans un secteur vient d'une simulation où les entrées liées s'attirent. Les lignes relient un même lieu, une même source, le prix Nobel de la paix et les influences attestées. Quand l'anneau traverse une année, ses entrées s'allument et envoient un signal aux entrées plus anciennes auxquelles elles sont liées. Survolez un point pour un aperçu ; touchez-le pour le garder ouvert avec le lien vers la source.`,
+pt:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexões. O mais antigo no centro, o mais recente na borda. A área é proporcional ao número de registros, então o espaçamento dos anéis de anos mostra quantos registros cada época deixou. Cada setor tem o tamanho do seu campo. A posição dentro do setor vem de uma simulação em que registros ligados se atraem. As linhas ligam o mesmo lugar, a mesma fonte, o Prêmio Nobel da Paz e influências registradas. Quando o anel passa por um ano, seus registros acendem e enviam um sinal aos registros mais antigos a que se ligam. Passe sobre um ponto para ver a prévia; toque para fixá-la com o link da fonte.`,
+ar:(n,c,l)=>`${n} سجلًا و${c} مجالًا و${l} صلة. الأقدم في المركز والأحدث عند الحافة. المساحة متناسبة مع عدد السجلات، لذا تُظهر المسافات بين حلقات السنين كم ترك كل عصر من السجلات. حجم كل قطاع بعدد سجلات مجاله. الموضع داخل القطاع ناتج عن محاكاة تتجاذب فيها السجلات المترابطة. تربط الخطوط المكان نفسه والمصدر نفسه وجائزة نوبل للسلام وعلاقات التأثير. حين تمر الحلقة بسنة تضيء سجلاتها وترسل إشارة إلى السجلات الأقدم المرتبطة بها. مرّر فوق نقطة لمعاينتها، واضغطها لتثبيت المعاينة مع رابط المصدر.`};
 Object.keys(NETCAP).forEach(k=>{P[k].netCap=NETCAP[k]});
 
 Object.assign(P.ja,{"navImg": "画像", "hImg": "画像", "mImg": "全{t}件のうち{n}件に、自由に使える画像がある。", "imgL": "画像", "imgFoot": "画像はWikimedia Commonsから。各画像に作者・ライセンス・原典ページを付けている。", "defImg": ["画像", "パブリックドメイン、CC0、CC BY、CC BY-SAの画像だけを載せる。作者・ライセンス・原典ページを必ず表示する。団体のロゴや紋章は載せない。"]});
@@ -675,8 +686,8 @@ P.pt.viewRec="Ver registro";
 P.ar.viewRec="عرض السجل";
 // chronology
 const CHR={
-ja:{navChr:"年表",hChr:"年表",mChr:n=>`${n}件を、年の順にすべて並べる。`,chrAll:"全期間",chrIn:"拡大",chrOut:"縮小",chrHint:"ドラッグで移動。ピンチ、Ctrl＋スクロール、ダブルクリックで拡大。名前が重ならない幅まで拡大すると、名前が出る。下の帯は全期間の分布と、いま見ている範囲。",chrRange:(a,b,c)=>`${a} 〜 ${b}　${c}件`,chrN:c=>`${c}件`,chrMany:(c,m)=>`この範囲には${c}件ある。${m}件以下になるまで期間を絞ると、一覧が出る。`},
-en:{navChr:"Chronology",hChr:"Chronology",mChr:n=>`All ${n} records, in order of year.`,chrAll:"All time",chrIn:"Zoom in",chrOut:"Zoom out",chrHint:"Drag to move. Pinch, Ctrl + scroll or double-click to zoom. Names appear once there is room for them. The strip below shows every record and the span in view.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} records`,chrN:c=>`${c} records`,chrMany:(c,m)=>`${c} records in this span. Narrow it to ${m} or fewer to see the list.`},
+ja:{navChr:"年表",hChr:"年表",mChr:n=>`${n}件を、年の順にすべて並べる。`,chrAll:"全期間",chrIn:"拡大",chrOut:"縮小",chrHint:"ドラッグで移動。ピンチ、Ctrl＋スクロール、ダブルクリックで拡大。記録は年の位置に下から積み上がるので、混み合う時代ほど高くなる。名前が重ならない幅まで拡大すると、名前が出る。下の帯は全期間の分布と、いま見ている範囲。",chrRange:(a,b,c)=>`${a} 〜 ${b}　${c}件`,chrN:c=>`${c}件`,chrMany:(c,m)=>`この範囲には${c}件ある。${m}件以下になるまで期間を絞ると、一覧が出る。`},
+en:{navChr:"Chronology",hChr:"Chronology",mChr:n=>`All ${n} records, in order of year.`,chrAll:"All time",chrIn:"Zoom in",chrOut:"Zoom out",chrHint:"Drag to move. Pinch, Ctrl + scroll or double-click to zoom. Records pile up from the baseline at their year, so crowded eras stand taller. Names appear once there is room for them. The strip below shows every record and the span in view.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} records`,chrN:c=>`${c} records`,chrMany:(c,m)=>`${c} records in this span. Narrow it to ${m} or fewer to see the list.`},
 zh:{navChr:"年表",hChr:"年表",mChr:n=>`全部${n}条记录，按年份排列。`,chrAll:"全部时期",chrIn:"放大",chrOut:"缩小",chrHint:"拖动可移动。双指缩放、Ctrl＋滚动或双击可放大。放大到名称不重叠时会显示名称。下方条带显示全部记录的分布和当前范围。",chrRange:(a,b,c)=>`${a} – ${b}　${c}条`,chrN:c=>`${c}条`,chrMany:(c,m)=>`此范围内有${c}条。缩小到${m}条以下时显示列表。`},
 ko:{navChr:"연표",hChr:"연표",mChr:n=>`${n}건 전체를 연도순으로.`,chrAll:"전체 기간",chrIn:"확대",chrOut:"축소",chrHint:"드래그로 이동. 핀치, Ctrl＋스크롤, 더블클릭으로 확대. 이름이 겹치지 않을 만큼 확대하면 이름이 나온다. 아래 띠는 전체 분포와 지금 보는 범위.",chrRange:(a,b,c)=>`${a} – ${b}　${c}건`,chrN:c=>`${c}건`,chrMany:(c,m)=>`이 범위에 ${c}건이 있다. ${m}건 이하로 좁히면 목록이 나온다.`},
 es:{navChr:"Cronología",hChr:"Cronología",mChr:n=>`Los ${n} registros, por año.`,chrAll:"Todo",chrIn:"Acercar",chrOut:"Alejar",chrHint:"Arrastra para moverte. Pellizca, Ctrl + rueda o doble clic para acercar. Los nombres aparecen cuando caben. La franja inferior muestra todos los registros y el tramo visible.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} registros`,chrN:c=>`${c} registros`,chrMany:(c,m)=>`${c} registros en este tramo. Redúcelo a ${m} o menos para ver la lista.`},
@@ -769,6 +780,8 @@ pt:{pole:["postes da paz ou mais no mundo","Movimento iniciado no Japão em 1955
 ar:{pole:["عمود سلام وأكثر حول العالم","حركة بدأت في اليابان عام 1955. الرقم من مصدر عام 2018."],pc:["متطوع في فيلق السلام (قرابة)","منذ 1961."],unv:["متطوع أممي في عام واحد","2024، أعلى عدد حتى الآن."],rotary:["زميل روتاري للسلام وأكثر","منذ 2002."]},
 };
 Object.keys(HUM2).forEach(k=>Object.assign(P[k].hum,HUM2[k]));
+const CHRPER={ja:c=>`点1つ＝${c}件`,en:c=>`1 dot = ${c} records`,zh:c=>`每点＝${c}条`,ko:c=>`점 1개＝${c}건`,es:c=>`1 punto = ${c} registros`,fr:c=>`1 point = ${c} entrées`,pt:c=>`1 ponto = ${c} registros`,ar:c=>`نقطة واحدة = ${c} سجلًا`};
+Object.keys(CHRPER).forEach(k=>{P[k].chrPer=CHRPER[k]});
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -889,11 +902,20 @@ function initNet(){
   let hub=null;if(!best){for(const h of hubs)if(h.lr&&x>=h.lr.x&&x<=h.lr.x+h.lr.w&&y>=h.lr.y&&y<=h.lr.y+h.lr.h)hub=h;
    if(!hub){const dx=x-CX,dy=y-CY,d=Math.hypot(dx,dy);if(d>R0&&d<R+12){let a=Math.atan2(dy,dx);for(const h of hubs){let b=a;while(b<h.a0)b+=Math.PI*2;if(b<=h.a1){hub=h;break}}}}}
   return [best,hub,x,y]}
- cv.addEventListener("pointermove",ev=>{const [n,h,x,y]=pick(ev);hover=n;hoverHub=h;cv.style.cursor=n||h?"pointer":"default";
-  if(n||h){tip.hidden=false;tip.textContent=n?`${fmtYear(n.e)}  ${nameOf(n.e)}`:`${catName(h.cat)} · ${h.n}`;tip.style.left=Math.max(4,Math.min(x+12,W-tip.offsetWidth-4))+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true;
+ // Preview card instead of a jump: image (the source page's lead image), year, name, summary and the source's domain, like a link preview.
+ const card=document.createElement("div");card.className="net-card";card.hidden=true;box.appendChild(card);let pinned=null;
+ const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}};
+ function showCard(n,x,y,pin){const e=n.e,t=L(),fb=isFallback(e)?' dir="ltr" lang="en"':"";
+  card.innerHTML=`${e.img?`<img src="${esc(e.img.src)}" alt="">`:`<div class="nc-noimg">${esc(catName(e.cat))}</div>`}<div class="nc-b"><p class="nc-m"><span class="y">${esc(fmtYear(e))}</span> · ${esc(catName(e.cat))}</p><p class="nc-t"${fb}>${esc(nameOf(e))}</p><p class="nc-s"${fb}>${esc(sumOf(e))}</p><p class="nc-d">${pin?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:esc(dom(e.src))}${e.img?`<span class="nc-c">${t.imgL}: ${esc(e.img.by||"—")} / ${esc(e.img.lic)}</span>`:""}</p></div>`;
+  card.classList.toggle("pin",!!pin);card.hidden=false;const cw=card.offsetWidth,ch=card.offsetHeight;
+  let lx=x+16;if(lx+cw>W-4)lx=x-16-cw;lx=Math.max(4,lx);let ly=y-ch/2;ly=Math.max(4,Math.min(H-ch-4,ly));card.style.left=lx+"px";card.style.top=ly+"px"}
+ cv.addEventListener("pointermove",ev=>{const [n,h,x,y]=pick(ev);if(!pinned){hover=n;hoverHub=h}cv.style.cursor=n?"pointer":"default";
+  if(!pinned){if(n){tip.hidden=true;showCard(n,n.x,n.y,false)}else{card.hidden=true;if(h){tip.hidden=false;tip.textContent=`${catName(h.cat)} · ${h.n}`;tip.style.left=Math.max(4,Math.min(x+12,W-tip.offsetWidth-4))+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true}}
   if(RM2)requestAnimationFrame(draw)});
- cv.addEventListener("pointerleave",()=>{hover=null;hoverHub=null;tip.hidden=true;if(RM2)requestAnimationFrame(draw)});
- cv.addEventListener("click",ev=>{const [n,h]=pick(ev);if(!n&&!h)return;if(!n){Object.assign(st,{cat:h.cat,bin:"",q:"",page:1});$("f-q").value=""}else{Object.assign(st,{cat:"",bin:"",q:nameOf(n.e),page:1});$("f-q").value=st.q}renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+ cv.addEventListener("pointerleave",()=>{if(!pinned){hover=null;hoverHub=null;card.hidden=true}tip.hidden=true;if(RM2)requestAnimationFrame(draw)});
+ // click (or tap) pins the card so its source link can be used; clicking elsewhere lets it go
+ cv.addEventListener("click",ev=>{const [n]=pick(ev);if(n){pinned=n;hover=n;hoverHub=null;tip.hidden=true;showCard(n,n.x,n.y,true)}else{pinned=null;hover=null;card.hidden=true}if(RM2)requestAnimationFrame(draw)});
+ document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&pinned){pinned=null;hover=null;card.hidden=true}});
  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(RM2)requestAnimationFrame(draw)},150)});
  NET.caption=()=>L().netCap(E.length,CATS.length,xl.length);
  $("net-cap").textContent=NET.caption();
@@ -1186,7 +1208,7 @@ document.documentElement.classList.add("hero-in");
 // Chronology: every record on one time axis. Zooming is the drill-down: far out, records stack as dots per column;
 // once names fit without overlapping, they appear. A list appears only when the visible span holds few enough records.
 const TL={a:0,b:0,ta:0,tb:0,min:0,max:0,S:[],page:1,sel:null,raf:0,last:0,W:0,H:0,mode:"",ma:1,hits:[],ptr:new Map(),pinch:null,drag:null,lt:0};
-const LISTMAX=200,LABELMAX=160;
+const LISTMAX=200,LABELMAX=300;
 function tlYearFmt(y){return fmtYear({year:Math.round(y),approx:false})}
 function tlInit(){
  TL.S=[...E].sort((p,q)=>p.year-q.year||p.id-q.id);const lo=TL.S[0].year,hi=TL.S[TL.S.length-1].year,pad=Math.max(5,(hi-lo)*.02);
@@ -1218,7 +1240,7 @@ function tlInit(){
  new ResizeObserver(()=>{tlSize();tlKick()}).observe($("chr"));
  tlSize();
 }
-function tlSize(){const cv=$("chr-cv"),ov=$("chr-ovc"),dpr=Math.min(2,devicePixelRatio||1);TL.W=$("chr").clientWidth;TL.H=Math.round(Math.max(300,Math.min(460,TL.W*.38)));
+function tlSize(){const cv=$("chr-cv"),ov=$("chr-ovc"),dpr=Math.min(2,devicePixelRatio||1);TL.W=$("chr").clientWidth;TL.H=Math.round(Math.max(260,Math.min(400,TL.W*.32)));
  cv.width=TL.W*dpr;cv.height=TL.H*dpr;cv.style.height=TL.H+"px";cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
  ov.width=TL.W*dpr;ov.height=44*dpr;ov.style.height="44px";ov.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}
 function tlSet(a,b,now){let s=Math.max(3,Math.min(TL.max-TL.min,b-a));if(a<TL.min){a=TL.min}if(a+s>TL.max){a=TL.max-s}b=a+s;TL.ta=a;TL.tb=b;if(now||RM){TL.a=a;TL.b=b}tlKick()}
@@ -1233,36 +1255,35 @@ function tlFrame(now){TL.raf=0;const dt=Math.min(.05,(now-(TL.last||now))/1000)|
 function tlVis(a,b){const S=TL.S;let lo=0,hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(S[m].year<a)lo=m+1;else hi=m}let i=lo;lo=i;hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(S[m].year<=b)lo=m+1;else hi=m}return [i,lo]}
 function tlStep(span,px){const want=span/Math.max(1,px/96);for(const s of [1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000])if(s>=want)return s;return 10000}
 function tlDraw(){
+ // Density first: time runs along a baseline at the bottom and records pile up from it, so crowded eras read as mass.
  const cv=$("chr-cv"),ctx=cv.getContext("2d"),W=TL.W,H=TL.H,a=TL.a,b=TL.b,sx=y=>(y+.5-a)/(b-a)*W;
- const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();const INK=css("--ink"),MUTE=css("--ink-3"),RULE=css("--rule"),FONT=css("--font-sans"),MONO=css("--font-mono");
- ctx.clearRect(0,0,W,H);const AX=30,TOP=48;
- // axis
+ const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();const INK=css("--ink"),MUTE=css("--ink-3"),RULE=css("--rule"),FONT=css("--font-sans"),MONO=css("--font-mono"),PAPER=css("--paper");
+ ctx.clearRect(0,0,W,H);const AX=H-24,TOP=6;
  const step=tlStep(b-a,W);ctx.font=`500 11px ${MONO}`;ctx.textBaseline="alphabetic";ctx.textAlign="center";
- for(let y=Math.ceil(a/step)*step;y<=b;y+=step){const x=sx(y)-.5*W/(b-a);if(x<0||x>W)continue;ctx.fillStyle=RULE;ctx.fillRect(Math.round(x),AX,1,H-AX);ctx.fillStyle=MUTE;const t=tlYearFmt(y),tw=ctx.measureText(t).width;ctx.fillText(t,Math.max(tw/2,Math.min(W-tw/2,x)),AX-10)}
+ for(let y=Math.ceil(a/step)*step;y<=b;y+=step){const x=sx(y)-.5*W/(b-a);if(x<0||x>W)continue;ctx.fillStyle=RULE;ctx.fillRect(Math.round(x),TOP,1,AX-TOP);ctx.fillStyle=MUTE;const t=tlYearFmt(y),tw=ctx.measureText(t).width;ctx.fillText(t,Math.max(tw/2,Math.min(W-tw/2,x)),H-6)}
  ctx.fillStyle=INK;ctx.fillRect(0,AX,W,1);
- const [i0,i1]=tlVis(Math.floor(a),Math.ceil(b)),vis=TL.S.slice(i0,i1);TL.hits=[];
- // try to give every visible record its own labelled lane
- let lanes=null;const laneH=26,nl=Math.floor((H-TOP-6)/laneH);
- if(vis.length&&vis.length<=LABELMAX){ctx.font=`700 12px ${FONT}`;const ends=new Array(nl).fill(-1e9),pos=[];lanes=[];
-  for(const e of vis){const x=sx(e.year),nm=nameOf(e),w=Math.min(240,ctx.measureText(nm).width)+20;let li=ends.findIndex(v=>v<x);if(li<0){lanes=null;break}ends[li]=x+w;pos.push([e,x,li,nm,w])}if(lanes)lanes=pos}
+ const [i0,i1]=tlVis(Math.floor(a),Math.ceil(b)),vis=TL.S.slice(i0,i1);TL.hits=[];TL.per=1;
+ // names appear only when every visible record gets its own lane
+ let lanes=null;const laneH=17,nl=Math.floor((AX-TOP-4)/laneH),FS=11;
+ if(vis.length&&vis.length<=LABELMAX){ctx.font=`700 ${FS}px ${FONT}`;const ends=new Array(nl).fill(-1e9),pos=[];lanes=[];
+  for(const e of vis){const x=sx(e.year),nm=nameOf(e),w=Math.min(200,ctx.measureText(nm).width)+14;let li=ends.findIndex(v=>v<x);if(li<0){lanes=null;break}ends[li]=x+w;pos.push([e,x,li,nm,w])}if(lanes)lanes=pos}
  const mode=lanes?"label":"dot";if(mode!==TL.mode){if(TL.mode)TL.ma=0;TL.mode=mode}
  ctx.globalAlpha=TL.ma*Math.min(1,TL.intro);
- if(lanes){ctx.textBaseline="middle";
-  for(const [e,x,li] of lanes){const y=TOP+li*laneH+laneH/2,on=TL.hov===e||TL.sel===e.id;ctx.fillStyle=on?INK:RULE;ctx.fillRect(Math.round(x),AX,1,y-AX)}
-  const PAPER=css("--paper");
-  for(const [e,x,li,nm,w] of lanes){const y=TOP+li*laneH+laneH/2,on=TL.hov===e||TL.sel===e.id;
-   ctx.fillStyle=PAPER;ctx.fillRect(x-5,y-9,w-2,18);ctx.fillStyle=INK;ctx.beginPath();ctx.arc(x,y,on?4:3,0,7);ctx.fill();
-   ctx.save();ctx.beginPath();ctx.rect(x+8,y-10,w-14,20);ctx.clip();ctx.font=`700 12px ${FONT}`;ctx.textAlign="left";ctx.fillText(nm,x+9,y+.5);ctx.restore();
-   if(on){ctx.fillRect(x+9,y+9,w-20,1)}TL.hits.push({e,x0:x-6,x1:x+w-8,y0:y-laneH/2,y1:y+laneH/2})}}
- else{const cw=W<640?6:8,cap=Math.max(2,Math.floor((H-TOP-8)/cw)),cols=new Map();
+ if(lanes){ctx.textBaseline="middle";const ly=li=>AX-8-li*laneH;
+  for(const [e,x,li] of lanes){const on=TL.hov===e||TL.sel===e.id;ctx.fillStyle=on?INK:RULE;ctx.fillRect(Math.round(x),ly(li),1,AX-ly(li))}
+  for(const [e,x,li,nm,w] of lanes){const y=ly(li),on=TL.hov===e||TL.sel===e.id;
+   ctx.fillStyle=PAPER;ctx.fillRect(x-4,y-7,w-2,14);ctx.fillStyle=INK;ctx.beginPath();ctx.arc(x,y,on?3.5:2.5,0,7);ctx.fill();
+   ctx.save();ctx.beginPath();ctx.rect(x+6,y-8,w-10,16);ctx.clip();ctx.font=`700 ${FS}px ${FONT}`;ctx.textAlign="left";ctx.fillText(nm,x+6,y+.5);ctx.restore();
+   if(on)ctx.fillRect(x+6,y+7,w-14,1);TL.hits.push({e,x0:x-5,x1:x+w-6,y0:y-laneH/2,y1:y+laneH/2})}}
+ else{const cw=W<640?4:5,cap=Math.max(2,Math.floor((AX-TOP-2)/cw)),cols=new Map();
   for(const e of vis){const c=Math.floor(sx(e.year)/cw);(cols.get(c)||cols.set(c,[]).get(c)).push(e)}
+  let mx=0;cols.forEach(es=>mx=Math.max(mx,es.length));const per=Math.max(1,Math.ceil(mx/cap));TL.per=per; // one dot = per records when a column would overflow
   ctx.fillStyle=INK;
-  cols.forEach((es,c)=>{const x=c*cw+cw/2,nshow=es.length>cap?cap-2:es.length,on=TL.hov&&TL.hov.col===c;ctx.globalAlpha=TL.ma*Math.min(1,TL.intro)*(TL.hov&&!on?.35:1);
-   for(let k=0;k<nshow;k++){ctx.beginPath();ctx.arc(x,TOP+k*cw+cw/2,cw*.3,0,7);ctx.fill()}
-   if(es.length>cap){ctx.font=`500 10px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("+"+n(es.length-nshow),x,TOP+nshow*cw+cw)}
-   TL.hits.push({col:c,es,x0:c*cw,x1:(c+1)*cw,y0:AX,y1:H})})}
+  cols.forEach((es,c)=>{const x=c*cw+cw/2,nd=Math.ceil(es.length/per),on=TL.hov&&TL.hov.col===c;ctx.globalAlpha=TL.ma*Math.min(1,TL.intro)*(TL.hov&&!on?.35:1);
+   for(let k=0;k<nd;k++){ctx.beginPath();ctx.arc(x,AX-3-k*cw,cw*.36,0,7);ctx.fill()}
+   TL.hits.push({col:c,es,x0:c*cw,x1:(c+1)*cw,y0:TOP,y1:AX+4})})}
  ctx.globalAlpha=1;
- $("chr-range").textContent=L().chrRange(tlYearFmt(Math.max(a,TL.S[0].year)),tlYearFmt(Math.min(b,TL.S[TL.S.length-1].year)),n(vis.length));
+ $("chr-range").textContent=L().chrRange(tlYearFmt(Math.max(a,TL.S[0].year)),tlYearFmt(Math.min(b,TL.S[TL.S.length-1].year)),n(vis.length))+(TL.per>1?"　"+L().chrPer(n(TL.per)):"");
 }
 function tlDrawOv(){const ov=$("chr-ovc"),ctx=ov.getContext("2d"),W=TL.W,H=44,css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
  ctx.clearRect(0,0,W,H);const bw=2,nb=Math.ceil(W/bw),cnt=new Array(nb).fill(0),f=y=>(y+.5-TL.min)/(TL.max-TL.min)*W;
