@@ -622,14 +622,14 @@ pt:{kOldest:"Registro mais antigo",kNewest:"Registro mais recente",kSpan:"Tempo 
 ar:{kOldest:"أقدم سجل",kNewest:"أحدث سجل",kSpan:"المدة الزمنية",uYears:"سنة",hPlace:"المكان",mPlace:"كل مدخل نقطة على الخريطة. لا يُعدّ شيء حسب البلد أو المنطقة.",mExp:"التصفية حسب الفئة ثم الفترة. 50 في كل صفحة.",defLP:["LOVE & PEACE","يُعامل السلام والحب (العاطفي والعائلي وحب الجار) كشيء واحد دون فصل."],defLoc:["الموقع","مكان الصدور أو التأسيس أو الحدث، محفوظ كإحداثيات. لا يُعدّ شيء حسب البلد أو المنطقة."]}
 };
 const NETCAP={
-ja:(n,c,l)=>`${n}件の記録と${c}の分野、${l}本のつながり。中心が古く、外側が新しい。円の面積は記録の数に比例するので、年の輪の間隔は、その時代に残っている記録の多さを表す。扇の広さは分野ごとの件数。扇の中の位置は、つながった記録どうしが引き合う計算で決まる。線は同じ場所、同じ出典、ノーベル平和賞、影響関係から引いている。輪が時代を通過すると、その年の記録が光り、つながる過去の記録へ信号を送る。点を押すと一覧へ。`,
-en:(n,c,l)=>`${n} records, ${c} fields, ${l} connections. Oldest at the centre, newest at the edge. Area is proportional to the number of records, so the spacing of the year rings shows how many records each era left. Each field's sector is sized by its count. Positions inside a sector come from a simulation in which linked records pull together. Lines join the same place, the same source, the Nobel Peace Prize and stated influences. As the ring passes through time, each record lights up and signals the older records it links to. Select a point to list it.`,
-zh:(n,c,l)=>`${n}条记录、${c}个领域、${l}条连接。中心最早，外缘最新。圆的面积与记录数成正比，因此年轮的间距表示各时代留下的记录多少。扇形大小为各领域的条数。扇形内的位置由相连记录相互吸引的计算决定。连线来自相同地点、相同出处、诺贝尔和平奖和影响关系。圆环经过某一年时，该年的记录亮起，并向相连的更早记录发出信号。点击节点进入列表。`,
-ko:(n,c,l)=>`${n}개 기록, ${c}개 분야, ${l}개의 연결. 중심이 오래되고 바깥이 최근. 원의 넓이가 기록 수에 비례하므로 연륜의 간격은 그 시대에 남은 기록의 많고 적음을 나타낸다. 부채꼴의 넓이는 분야별 건수. 부채꼴 안의 위치는 연결된 기록끼리 끌어당기는 계산으로 정해진다. 선은 같은 장소, 같은 출처, 노벨 평화상, 영향 관계에서 그었다. 고리가 시대를 지나면 그해의 기록이 빛나고 연결된 과거 기록으로 신호를 보낸다. 점을 누르면 목록으로.`,
-es:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexiones. Lo más antiguo en el centro, lo más reciente en el borde. El área es proporcional al número de registros, así que la separación de los anillos de años muestra cuántos registros dejó cada época. Cada sector tiene el tamaño de su campo. La posición dentro del sector surge de una simulación en la que los registros conectados se atraen. Las líneas unen el mismo lugar, la misma fuente, el Premio Nobel de la Paz e influencias documentadas. Cuando el anillo pasa por un año, sus registros se iluminan y envían una señal a los registros anteriores con los que se conectan. Pulsa un punto para verlo en la lista.`,
-fr:(n,c,l)=>`${n} entrées, ${c} domaines, ${l} liens. Le plus ancien au centre, le plus récent au bord. L'aire est proportionnelle au nombre d'entrées : l'écart entre les anneaux d'années montre combien chaque époque en a laissé. Chaque secteur est proportionnel à son domaine. La position dans un secteur vient d'une simulation où les entrées liées s'attirent. Les lignes relient un même lieu, une même source, le prix Nobel de la paix et les influences attestées. Quand l'anneau traverse une année, ses entrées s'allument et envoient un signal aux entrées plus anciennes auxquelles elles sont liées. Touchez un point pour l'afficher dans la liste.`,
-pt:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexões. O mais antigo no centro, o mais recente na borda. A área é proporcional ao número de registros, então o espaçamento dos anéis de anos mostra quantos registros cada época deixou. Cada setor tem o tamanho do seu campo. A posição dentro do setor vem de uma simulação em que registros ligados se atraem. As linhas ligam o mesmo lugar, a mesma fonte, o Prêmio Nobel da Paz e influências registradas. Quando o anel passa por um ano, seus registros acendem e enviam um sinal aos registros mais antigos a que se ligam. Toque em um ponto para vê-lo na lista.`,
-ar:(n,c,l)=>`${n} سجلًا و${c} مجالًا و${l} صلة. الأقدم في المركز والأحدث عند الحافة. المساحة متناسبة مع عدد السجلات، لذا تُظهر المسافات بين حلقات السنين كم ترك كل عصر من السجلات. حجم كل قطاع بعدد سجلات مجاله. الموضع داخل القطاع ناتج عن محاكاة تتجاذب فيها السجلات المترابطة. تربط الخطوط المكان نفسه والمصدر نفسه وجائزة نوبل للسلام وعلاقات التأثير. حين تمر الحلقة بسنة تضيء سجلاتها وترسل إشارة إلى السجلات الأقدم المرتبطة بها. اضغط نقطة لعرضها في القائمة.`};
+ja:(n,c,l)=>`${n}件の記録と${c}の分野、${l}本のつながり。中心が古く、外側が新しい。円の面積は記録の数に比例するので、年の輪の間隔は、その時代に残っている記録の多さを表す。扇の広さは分野ごとの件数。扇の中の位置は、つながった記録どうしが引き合う計算で決まる。線は同じ場所、同じ出典、ノーベル平和賞、影響関係から引いている。輪が時代を通過すると、その年の記録が光り、つながる過去の記録へ信号を送る。点を押すと一覧へ。外形はハート。どの輪も同じハートを縮めた形なので、面積と件数の比例は崩れない。`,
+en:(n,c,l)=>`${n} records, ${c} fields, ${l} connections. Oldest at the centre, newest at the edge. Area is proportional to the number of records, so the spacing of the year rings shows how many records each era left. Each field's sector is sized by its count. Positions inside a sector come from a simulation in which linked records pull together. Lines join the same place, the same source, the Nobel Peace Prize and stated influences. As the ring passes through time, each record lights up and signals the older records it links to. Select a point to list it. The outline is a heart. Every ring is the same heart scaled down, so area stays proportional to the number of records.`,
+zh:(n,c,l)=>`${n}条记录、${c}个领域、${l}条连接。中心最早，外缘最新。圆的面积与记录数成正比，因此年轮的间距表示各时代留下的记录多少。扇形大小为各领域的条数。扇形内的位置由相连记录相互吸引的计算决定。连线来自相同地点、相同出处、诺贝尔和平奖和影响关系。圆环经过某一年时，该年的记录亮起，并向相连的更早记录发出信号。点击节点进入列表。外形为心形。每一圈都是同一个心形按比例缩小，因此面积与记录数的比例保持不变。`,
+ko:(n,c,l)=>`${n}개 기록, ${c}개 분야, ${l}개의 연결. 중심이 오래되고 바깥이 최근. 원의 넓이가 기록 수에 비례하므로 연륜의 간격은 그 시대에 남은 기록의 많고 적음을 나타낸다. 부채꼴의 넓이는 분야별 건수. 부채꼴 안의 위치는 연결된 기록끼리 끌어당기는 계산으로 정해진다. 선은 같은 장소, 같은 출처, 노벨 평화상, 영향 관계에서 그었다. 고리가 시대를 지나면 그해의 기록이 빛나고 연결된 과거 기록으로 신호를 보낸다. 점을 누르면 목록으로. 외형은 하트. 모든 고리가 같은 하트를 줄인 모양이라 넓이와 건수의 비례는 유지된다.`,
+es:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexiones. Lo más antiguo en el centro, lo más reciente en el borde. El área es proporcional al número de registros, así que la separación de los anillos de años muestra cuántos registros dejó cada época. Cada sector tiene el tamaño de su campo. La posición dentro del sector surge de una simulación en la que los registros conectados se atraen. Las líneas unen el mismo lugar, la misma fuente, el Premio Nobel de la Paz e influencias documentadas. Cuando el anillo pasa por un año, sus registros se iluminan y envían una señal a los registros anteriores con los que se conectan. Pulsa un punto para verlo en la lista. El contorno es un corazón. Cada anillo es el mismo corazón a menor escala, así que el área sigue siendo proporcional al número de registros.`,
+fr:(n,c,l)=>`${n} entrées, ${c} domaines, ${l} liens. Le plus ancien au centre, le plus récent au bord. L'aire est proportionnelle au nombre d'entrées : l'écart entre les anneaux d'années montre combien chaque époque en a laissé. Chaque secteur est proportionnel à son domaine. La position dans un secteur vient d'une simulation où les entrées liées s'attirent. Les lignes relient un même lieu, une même source, le prix Nobel de la paix et les influences attestées. Quand l'anneau traverse une année, ses entrées s'allument et envoient un signal aux entrées plus anciennes auxquelles elles sont liées. Touchez un point pour l'afficher dans la liste. Le contour est un cœur. Chaque anneau est le même cœur réduit : l'aire reste proportionnelle au nombre d'entrées.`,
+pt:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexões. O mais antigo no centro, o mais recente na borda. A área é proporcional ao número de registros, então o espaçamento dos anéis de anos mostra quantos registros cada época deixou. Cada setor tem o tamanho do seu campo. A posição dentro do setor vem de uma simulação em que registros ligados se atraem. As linhas ligam o mesmo lugar, a mesma fonte, o Prêmio Nobel da Paz e influências registradas. Quando o anel passa por um ano, seus registros acendem e enviam um sinal aos registros mais antigos a que se ligam. Toque em um ponto para vê-lo na lista. O contorno é um coração. Cada anel é o mesmo coração em escala menor, então a área continua proporcional ao número de registros.`,
+ar:(n,c,l)=>`${n} سجلًا و${c} مجالًا و${l} صلة. الأقدم في المركز والأحدث عند الحافة. المساحة متناسبة مع عدد السجلات، لذا تُظهر المسافات بين حلقات السنين كم ترك كل عصر من السجلات. حجم كل قطاع بعدد سجلات مجاله. الموضع داخل القطاع ناتج عن محاكاة تتجاذب فيها السجلات المترابطة. تربط الخطوط المكان نفسه والمصدر نفسه وجائزة نوبل للسلام وعلاقات التأثير. حين تمر الحلقة بسنة تضيء سجلاتها وترسل إشارة إلى السجلات الأقدم المرتبطة بها. اضغط نقطة لعرضها في القائمة. الإطار على شكل قلب. كل حلقة هي القلب نفسه مصغّرًا، فتبقى المساحة متناسبة مع عدد السجلات.`};
 Object.keys(NETCAP).forEach(k=>{P[k].netCap=NETCAP[k]});
 
 Object.assign(P.ja,{"navImg": "画像", "hImg": "画像", "mImg": "全{t}件のうち{n}件に、自由に使える画像がある。", "imgL": "画像", "imgFoot": "画像はWikimedia Commonsから。各画像に作者・ライセンス・原典ページを付けている。", "defImg": ["画像", "パブリックドメイン、CC0、CC BY、CC BY-SAの画像だけを載せる。作者・ライセンス・原典ページを必ず表示する。団体のロゴや紋章は載せない。"]});
@@ -703,22 +703,36 @@ function initNet(){
  const F=y=>{let lo=0,hi=NY;while(lo<hi){const m=(lo+hi)>>1;if(YS[m]<y)lo=m+1;else hi=m}let eq=lo;while(eq<NY&&YS[eq]===y)eq++;return (lo+(eq-lo)/2)/NY};
  const TT=y=>Math.sqrt(F(y));
  const YAT=t=>{const k=Math.min(NY-1,Math.max(0,Math.floor(t*t*NY)));return YS[k]};
- const RAD=y=>R0+(R-R0)*TT(y);
+ // The outline is a heart. Every ring is the same heart scaled by s, so the area inside ring s is s² of the whole:
+ // area still grows in proportion to the number of records. HF(θ) is the heart's distance from its centre at angle θ (max 1).
+ const HN=1440,HB=new Float32Array(HN);let HBOX=null;
+ (function(){const pts=[];for(let k=0;k<2000;k++){const t=k/2000*Math.PI*2;pts.push([16*Math.pow(Math.sin(t),3),-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))+1.5])}
+  for(let i=0;i<HN;i++){const a=i/HN*Math.PI*2,dx=Math.cos(a),dy=Math.sin(a);let best=0;
+   for(let k=0;k<pts.length;k++){const [x1,y1]=pts[k],[x2,y2]=pts[(k+1)%pts.length],ex=x2-x1,ey=y2-y1,den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)continue;const t=(x1*ey-y1*ex)/den,u=(x1*dy-y1*dx)/den;if(t>0&&u>=0&&u<=1&&(best===0||t<best))best=t}HB[i]=best}
+  const mx=Math.max(...HB);for(let i=0;i<HN;i++)HB[i]/=mx;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<HN;i++){const a=i/HN*Math.PI*2,x=Math.cos(a)*HB[i],y=Math.sin(a)*HB[i];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}HBOX={x0,x1,y0,y1}})();
+ const HF=a=>{let f=((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2)*HN;const i=Math.floor(f)%HN,j=(i+1)%HN,w=f-Math.floor(f);return HB[i]*(1-w)+HB[j]*w};
+ const SF=y=>.07+.93*TT(y); // ring scale for a year (small hole in the middle)
+ const PT=(s,a)=>[CX+Math.cos(a)*s*R*HF(a),CY+Math.sin(a)*s*R*HF(a)];
+ function heartPath(s,a0,a1,off){const st=Math.max(24,Math.ceil((a1-a0)/(Math.PI*2)*360));ctx.beginPath();for(let k=0;k<=st;k++){const a=a0+(a1-a0)*k/st,r=s*R*HF(a)+(off||0);const x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}}
  const RINGS=[-500,0,1000,1500,1800,1900,1945,1970,1990,2000,2010];
  const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
  const INK=css("--ink"),MUTE=css("--ink-3"),RULE=css("--rule"),FONT=css("--font-sans"),MONO=css("--font-mono");
- const GAP_TOP=.075*Math.PI*2; // an empty wedge at 12 o'clock carries the ring years
+ const GAP_TOP=.03*Math.PI*2; // an empty wedge at the heart's tip carries the ring years
  function layout(){
   W=box.clientWidth;small=W<640;H=Math.round(small?W*.98:Math.min(860,Math.max(560,W*.74)));
   cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
-  CX=W/2;CY=H/2+(small?10:12);R=small?Math.min(W/2-66,H/2-40):Math.min(H/2-44,W/2-200);R0=R*.07;
-  const wt=h=>Math.max(h.n,1.4),tot=hubs.reduce((s,h)=>s+wt(h),0),gap=.006*Math.PI*2,span=Math.PI*2-GAP_TOP-gap*(hubs.length-1);
-  let a=-Math.PI/2+GAP_TOP/2;
-  hubs.forEach(h=>{const w=span*wt(h)/tot;h.a0=a;h.a1=a+w;h.am=a+w/2;h.hx=CX+Math.cos(h.am)*R*.3;h.hy=CY+Math.sin(h.am)*R*.3;a+=w+gap});
-  ents.forEach(n=>{const h=hubOf.get(n.e.cat);if(n.u==null){const k=ents.filter(m=>m.e.cat===n.e.cat&&m.e.id<n.e.id).length;n.u=.5+(k%2?1:-1)*.002*Math.ceil(k/2);n.v=0}n.r=RAD(n.year);n.tt=TT(n.year);place(n)});
-  hubs.forEach(h=>{h.x=CX+Math.cos(h.am)*(R+14);h.y=CY+Math.sin(h.am)*(R+14)});
+  const mw=small?54:200,mh=small?34:40,bw=HBOX.x1-HBOX.x0,bh=HBOX.y1-HBOX.y0;R=Math.min((W-2*mw)/bw,(H-2*mh)/bh);
+  CX=W/2-(HBOX.x0+HBOX.x1)/2*R;CY=H/2-(HBOX.y0+HBOX.y1)/2*R;R0=R*.07;
+  // each field's wedge holds an area (∫ HF² dθ) proportional to its record count, so the heart's lobes do not inflate any field
+  const wt=h=>Math.max(h.n,1.4),tot=hubs.reduce((s,h)=>s+wt(h),0),gap=.006*Math.PI*2,start=Math.PI/2+GAP_TOP/2,span=Math.PI*2-GAP_TOP-gap*(hubs.length-1);
+  const NS=2000,cum=[0];for(let k=1;k<=NS;k++){const a=start+span*(k-.5)/NS;cum.push(cum[k-1]+HF(a)**2)}const ctot=cum[NS];
+  const angAt=q=>{let lo=0,hi=NS;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<q*ctot)lo=m+1;else hi=m}return span*lo/NS};
+  let acc=0;
+  hubs.forEach((h,i)=>{const q0=acc/tot;acc+=wt(h);const q1=acc/tot;h.a0=start+angAt(q0)+gap*i;h.a1=start+angAt(q1)+gap*i;h.am=(h.a0+h.a1)/2;[h.hx,h.hy]=PT(.3,h.am)});
+  ents.forEach(n=>{const h=hubOf.get(n.e.cat);if(n.u==null){const k=ents.filter(m=>m.e.cat===n.e.cat&&m.e.id<n.e.id).length;n.u=.5+(k%2?1:-1)*.002*Math.ceil(k/2);n.v=0}n.s=SF(n.year);n.tt=TT(n.year);place(n)});
+  hubs.forEach(h=>{[h.x,h.y]=PT(1,h.am)});
  }
- function place(n){const h=hubOf.get(n.e.cat);n.ang=h.a0+(h.a1-h.a0)*n.u;n.x=CX+Math.cos(n.ang)*n.r;n.y=CY+Math.sin(n.ang)*n.r}
+ function place(n){const h=hubOf.get(n.e.cat);n.ang=h.a0+(h.a1-h.a0)*n.u;n.r=n.s*R*HF(n.ang);n.x=CX+Math.cos(n.ang)*n.r;n.y=CY+Math.sin(n.ang)*n.r}
  // Angle inside a field is not chosen by hand: a small simulation runs live. Linked records pull towards each other,
  // records at the same radius push apart, and the field's edges hold them in. What you see settling is that computation.
  let heat=1;
@@ -738,7 +752,7 @@ function initNet(){
   return t==null?[c1x,c1y,c2x,c2y]:[u*u*u*a.x+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*b.x,u*u*u*a.y+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*b.y]};
  function nbrs(n){const s=new Set([n]);xl.forEach(l=>{if(l.a===n)s.add(l.b);if(l.b===n)s.add(l.a)});return s}
  function draw(now){
-  const el=now-t0,g=grow(el),Rg=R0+(R-R0)*g;ctx.clearRect(0,0,W,H);simTick();simTick();
+  const el=now-t0,g=grow(el),Sg=.07+.93*g;ctx.clearRect(0,0,W,H);simTick();simTick();
   // the sweep: after the first growth, a ring keeps passing outward through time at a constant number of records per second.
   // Each record lights when the ring reaches its year and sends a pulse back along its links to older records.
   let sw=-1;if(!RM2&&g>=1&&!document.hidden){const c=(el-INTRO)%(SWEEP+PAUSE);sw=c<SWEEP?c/SWEEP:-1}
@@ -747,13 +761,15 @@ function initNet(){
   const nb=hover?nbrs(hover):null,hh=hover?hubOf.get(hover.e.cat):hoverHub;
   // rings
   ctx.lineWidth=1;ctx.font=`500 10px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";
-  let lastR=-99;RINGS.forEach(y=>{const r=RAD(y);if(r>Rg+.5)return;ctx.strokeStyle=RULE;ctx.beginPath();ctx.arc(CX,CY,r,-Math.PI/2+GAP_TOP*.32,-Math.PI/2-GAP_TOP*.32+Math.PI*2);ctx.stroke();
-   if(r-lastR>=13&&r>24){ctx.fillStyle=MUTE;ctx.fillText(y<0?fmtYear({year:y,approx:false}):String(y),CX,CY-r);lastR=r}});
+  let lastR=-99;const UP=Math.PI/2;RINGS.forEach(y=>{const s=SF(y);if(s>Sg+.002)return;ctx.strokeStyle=RULE;heartPath(s,0,Math.PI*2);ctx.closePath();ctx.stroke()});
+  RINGS.forEach(y=>{const s=SF(y);if(s>Sg+.002)return;
+   const r=s*R*HF(UP);if(r-lastR>=13&&r>36){const lb=y<0?fmtYear({year:y,approx:false}):String(y);ctx.fillStyle=css("--paper");ctx.fillRect(CX-ctx.measureText(lb).width/2-3,CY+r-6,ctx.measureText(lb).width+6,12);ctx.fillStyle=MUTE;ctx.fillText(y<0?fmtYear({year:y,approx:false}):String(y),CX,CY+r);lastR=r}});
   // growth front / sweep ring with the year it has reached
-  {const t=g<1?g:sw;if(t>=0){const r=R0+(R-R0)*t;ctx.strokeStyle=INK;ctx.lineWidth=1;ctx.globalAlpha=g<1?.6:.35;ctx.beginPath();ctx.arc(CX,CY,r,0,7);ctx.stroke();ctx.globalAlpha=1;
+  {const t=g<1?g:sw;if(t>=0){ctx.strokeStyle=INK;ctx.lineWidth=1;ctx.globalAlpha=g<1?.6:.35;heartPath(.07+.93*t,0,Math.PI*2);ctx.closePath();ctx.stroke();ctx.globalAlpha=1;
    const y=YAT(Math.max(0,Math.min(1,t)));ctx.font=`700 ${small?12:14}px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=INK;ctx.fillText(fmtYear({year:y,approx:false}),CX,CY)}}
   // sector arcs on the rim
-  hubs.forEach(h=>{const on=hh===h;ctx.globalAlpha=(hh&&!on?.3:1)*Math.min(1,el/800+.001);ctx.strokeStyle=h.n?INK:MUTE;ctx.lineWidth=on?3:h.n?1.5:1;ctx.setLineDash(h.n?[]:[2,3]);ctx.beginPath();ctx.arc(CX,CY,R+5,h.a0,h.a1);ctx.stroke()});
+  ctx.globalAlpha=Math.min(1,el/800+.001);ctx.strokeStyle=RULE;ctx.lineWidth=1;heartPath(1,0,Math.PI*2,5);ctx.closePath();ctx.stroke();
+  hubs.forEach(h=>{const on=hh===h;ctx.globalAlpha=(hh&&!on?.3:1)*Math.min(1,el/800+.001);ctx.strokeStyle=h.n?INK:MUTE;ctx.lineWidth=on?3:h.n?1.5:1;ctx.setLineDash(h.n?[]:[2,3]);heartPath(1,h.a0,h.a1,5);ctx.stroke()});
   ctx.setLineDash([]);ctx.globalAlpha=1;
   // links, bundled through the centre
   for(const l of xl){const tv=Math.max(l.a.tt,l.b.tt),vis=Math.min(1,Math.max(0,(g-tv)*8));if(vis<=0)continue;
@@ -771,11 +787,11 @@ function initNet(){
   ctx.globalAlpha=1;
   // field labels outside the rim, horizontal; skipped if they collide
   {const fs=small?10:12;const placed=[];const order=[...hubs].sort((a,b)=>(b===hh)-(a===hh)||b.n-a.n);
-   for(const h of order){const c=String(h.n);ctx.font=`700 ${fs}px ${FONT}`;
+   for(const h of order){if(small&&!h.n){h.lr=null;continue}const c=String(h.n);ctx.font=`700 ${fs}px ${FONT}`;
     // narrow screens: wrap the field name at spaces or "・" so it fits beside the rim
     const maxW=small?60:1e4,parts=catName(h.cat).split(/(?<=[ ・])/),lines=[];let cur="";for(const p of parts){if(cur&&ctx.measureText(cur+p).width>maxW){lines.push(cur.trim());cur=p}else cur+=p}lines.push(cur.trim());
     const tw=Math.max(...lines.map(l=>ctx.measureText(l).width));ctx.font=`500 ${fs-1}px ${MONO}`;const cw=ctx.measureText(c).width,lw=ctx.measureText(lines[lines.length-1]).width,w=small?tw:tw+6+cw,lh=fs+3,th=lh*lines.length+(small?lh:0);
-    const cs=Math.cos(h.am),sn=Math.sin(h.am),ax=CX+cs*(R+14),ay=CY+sn*(R+14)+sn*th*.55;let x=cs>.2?ax:cs<-.2?ax-w:ax-w/2;x=Math.max(2,Math.min(W-w-2,x));const y0=ay-th/2+lh/2;
+    const cs=Math.cos(h.am),sn=Math.sin(h.am),Rh=R*HF(h.am)+14,ax=CX+cs*Rh,ay=CY+sn*Rh+sn*th*.55;let x=cs>.2?ax:cs<-.2?ax-w:ax-w/2;x=Math.max(2,Math.min(W-w-2,x));const y0=ay-th/2+lh/2;
     const r={x:x-2,y:y0-lh/2-1,w:w+4,h:th+2};h.lr=r;if(placed.some(p=>r.x<p.x+p.w&&p.x<r.x+r.w&&r.y<p.y+p.h&&p.y<r.y+r.h)){h.lr=null;continue}placed.push(r);
     ctx.globalAlpha=(hh&&hh!==h?.3:1)*Math.min(1,el/800+.001);ctx.textBaseline="middle";ctx.textAlign=small?(cs>.2?"left":cs<-.2?"right":"center"):"left";const tx=small?(cs>.2?x:cs<-.2?x+w:x+w/2):x;
     ctx.font=`700 ${fs}px ${FONT}`;ctx.fillStyle=h.n?INK:MUTE;lines.forEach((l,i)=>ctx.fillText(l,tx,y0+i*lh));ctx.font=`500 ${fs-1}px ${MONO}`;ctx.fillStyle=MUTE;
@@ -786,7 +802,7 @@ function initNet(){
  requestAnimationFrame(draw);
  function pick(ev){const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=110;for(const n of ents){const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=n}}
   let hub=null;if(!best){for(const h of hubs)if(h.lr&&x>=h.lr.x&&x<=h.lr.x+h.lr.w&&y>=h.lr.y&&y<=h.lr.y+h.lr.h)hub=h;
-   if(!hub){const dx=x-CX,dy=y-CY,d=Math.hypot(dx,dy);if(d>R0&&d<R+12){let a=Math.atan2(dy,dx);for(const h of hubs){let b=a;while(b<h.a0)b+=Math.PI*2;if(b<=h.a1){hub=h;break}}}}}
+   if(!hub){const dx=x-CX,dy=y-CY,d=Math.hypot(dx,dy);const a0=Math.atan2(dy,dx);if(d>R0&&d<R*HF(a0)+12){let a=a0;for(const h of hubs){let b=a;while(b<h.a0)b+=Math.PI*2;if(b<=h.a1){hub=h;break}}}}}
   return [best,hub,x,y]}
  cv.addEventListener("pointermove",ev=>{const [n,h,x,y]=pick(ev);hover=n;hoverHub=h;cv.style.cursor=n||h?"pointer":"default";
   if(n||h){tip.hidden=false;tip.textContent=n?`${fmtYear(n.e)}  ${nameOf(n.e)}`:`${catName(h.cat)} · ${h.n}`;tip.style.left=Math.max(4,Math.min(x+12,W-tip.offsetWidth-4))+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true;
