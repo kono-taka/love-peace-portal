@@ -210,13 +210,32 @@ a{color:var(--ink)}
 .cnt.go .dg>span{transition:transform var(--roll,1400ms) cubic-bezier(.12,1,.3,1)}
 @media (max-width:640px){.cnt{flex-direction:column;align-items:flex-start}.cnt-l{justify-items:start;text-align:start;padding-bottom:0}.cnt-v{font-size:min(140px,24cqi,calc(96cqi / (var(--len,3) * .6)))}}
 /* chronology: one time axis, zoom to drill down */
-.chr-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4)}
-.chr-z{display:inline-flex;gap:var(--space-2)}.chr-z .chip{width:32px;justify-content:center;padding:0;font-size:16px;font-weight:700}
-@media (max-width:640px){#chr-periods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;width:calc(100% + 32px)}#chr-periods .chip{flex:none}}
-.chr-range{font-size:13px;font-weight:700;margin:0 0 var(--space-2)}
-.chr{position:relative;width:100%}.chr canvas{display:block;width:100%;touch-action:pan-y;cursor:grab;user-select:none}
-.chr-ov{margin-top:var(--space-2)}.chr-ov canvas{display:block;width:100%;cursor:pointer;touch-action:none}
-.chr-hint{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 var(--space-8)}
+.chr{position:relative;width:100%}.chr canvas{display:block;width:100%;touch-action:pan-y;user-select:none}
+.chr-hint{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 var(--space-4)}
+.chr-rw{position:relative}
+.chr-river{height:min(76vh,720px);overflow-y:auto;overscroll-behavior:contain;border-top:var(--hairline) solid var(--ink);border-bottom:var(--hairline) solid var(--ink);scrollbar-width:thin}
+.chr-gh{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-4);padding:10px 0 6px;border-bottom:var(--hairline) solid var(--rule)}
+.chr-gh b{font-size:17px;font-family:var(--font-mono);font-variant-numeric:tabular-nums;unicode-bidi:plaintext}
+.chr-gh span{font-size:11px;color:var(--ink-3);letter-spacing:.06em;font-weight:700}
+.chr-row{display:grid;grid-template-columns:132px minmax(0,1fr) 64px;gap:var(--space-3);align-items:start;padding:3px 0;transition:background var(--dur-fast) var(--ease-out)}
+.chr-row:hover{background:var(--paper-hover)}
+.chr-row.hit{animation:chrHit 1200ms var(--ease-out)}
+@keyframes chrHit{from{background:var(--rule)}to{background:transparent}}
+.chr-row .rl{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12px;line-height:14px;font-weight:700;padding-left:4px;unicode-bidi:plaintext}
+.chr-row .rc{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12px;line-height:14px;text-align:end;padding-inline-end:6px;color:var(--ink-3)}
+.chr-row:hover .rc{color:var(--ink)}
+.chr-row.zero .rl{color:var(--ink-3);font-weight:500}
+.chr-row canvas{display:block;width:100%;margin-top:3px}
+.chr-rec{grid-column:2 / 4;position:relative;display:grid;gap:4px;padding:8px 32px 12px 0;border-top:var(--hairline) solid var(--rule);margin-top:6px;animation:ncIn 160ms var(--ease-out) both}
+.chr-rec .m{margin:0;font-size:11px;color:var(--ink-3)}
+.chr-rec h3{margin:0;font-size:15px;font-weight:700;line-height:1.5}
+.chr-rec .s{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2);max-width:var(--measure)}
+.chr-rec .acts{display:flex;flex-wrap:wrap;gap:var(--space-4);font-size:12px}
+.chr-rec .x{all:unset;position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;text-align:center;line-height:24px;font-size:18px;cursor:pointer;color:var(--ink-3)}
+.chr-rec .x:hover{color:var(--ink)}
+.chr-end{font-size:13px;color:var(--ink-3);padding:var(--space-6) 0 var(--space-8);margin:0}
+.chr-dtip{position:absolute;z-index:4;background:var(--ink);color:var(--on-ink);font:700 12px/1.4 var(--font-mono);padding:4px 8px;pointer-events:none;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.chr-row{grid-template-columns:92px minmax(0,1fr) 44px;gap:var(--space-2)}.chr-row .rl,.chr-row .rc{font-size:11px}}
 .entry.sel{background:var(--paper-hover);box-shadow:-12px 0 0 var(--paper-hover),12px 0 0 var(--paper-hover)}
 /* images section: white ground like the rest of the page (black band tried and dropped) */
 #images{margin-top:var(--space-24)}
@@ -227,7 +246,7 @@ a{color:var(--ink)}
 :root{--bleed-g:max(var(--space-8),env(safe-area-inset-left,0px))}
 @media (max-width:640px){:root{--bleed-g:max(var(--space-4),env(safe-area-inset-left,0px))}}
 :root{--bleed-w:min(calc(100vw - 2*var(--bleed-g)),1600px)}
-.mass,.net,.chr,.chr-ov,#map,#rain-cv,#nam-cv{width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2)}
+.mass,.net,.chr,.chr-rw,#map,#rain-cv,#nam-cv{width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2)}
 
 @media (max-width:640px){.depth{height:clamp(420px,68svh,620px)}}
 .depth canvas{display:block;width:100%;height:100%;cursor:default}
@@ -463,12 +482,9 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
   <section class="sec" id="chrono" aria-labelledby="h-chr">
     <div class="sh"><h2 id="h-chr" data-i="hChr"></h2><span class="note" id="m-chr"></span></div>
-    <div class="chr-bar"><div class="chips" id="chr-periods"></div><span class="chr-z"><button type="button" class="chip" id="chr-out">−</button><button type="button" class="chip" id="chr-in">+</button></span></div>
-    <p class="chr-range mono" id="chr-range" aria-live="polite"></p>
     <div class="chr" id="chr"><canvas id="chr-cv" role="img"></canvas><div class="net-tip" id="chr-tip" hidden></div></div>
-    <div class="chr-ov"><canvas id="chr-ovc" aria-hidden="true"></canvas></div>
-    <p class="chr-hint" data-i="chrHint"></p>
-    <div class="chr-list" id="chr-list"></div>
+    <p class="chr-hint" id="chr-hint"></p>
+    <div class="chr-rw" id="chr-rw"><div class="chr-river" id="chr-river" tabindex="0"></div><div class="chr-dtip" id="chr-dtip" hidden></div></div>
   </section>
 
   <section class="sec" id="time" aria-labelledby="h-time">
