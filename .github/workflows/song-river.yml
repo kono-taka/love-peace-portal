@@ -5,18 +5,26 @@ on:
     branches: ["claude/**"]
     paths: ["scripts/song-river.mjs", ".github/workflows/song-river.yml"]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   pull:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/song-river.mjs
+      - run: timeout 135m node scripts/song-river.mjs || true
+      - name: Save data into the branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add data/song-river.json && git commit -m "Update song river data" && git push || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: song-river
-          path: song-river.json
+          path: data/song-river.json
