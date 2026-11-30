@@ -27,6 +27,16 @@ for (const [y, k] of [["1971", 0], ["1971", 5], ["?", 0], ["-479", 0]]) {
   const j = await r.json().catch(() => null);
   console.log(`at y=${y} k=${k} → ${r.status} ${j?.error ? JSON.stringify(j) : ""} year=${j?.row?.[1]} title=${(j?.row?.[9] ?? "").slice(0, 50)} img=${j?.img ? "yes" : "no"}`);
 }
+{
+  const geo = await (await fetch(`${base}/api/portal/geo`)).json();
+  console.log(`geo: ${geo.length} sample=${JSON.stringify(geo.slice(0, 3))}`);
+  const names = await (await fetch(`${base}/api/portal/names`)).json();
+  const nl = {}; for (const [, l] of names.names) nl[l] = (nl[l] ?? 0) + 1;
+  console.log(`names: total=${names.total} pages=${names.pages} langs=${JSON.stringify(nl)} sample=${JSON.stringify(names.names.slice(0, 8))}`);
+  const qs = await (await fetch(`${base}/api/portal/quotes?lang=ja`)).json();
+  const ql = {}; for (const x of qs) ql[x.olang] = (ql[x.olang] ?? 0) + 1;
+  console.log(`quotes: ${qs.length} olang=${JSON.stringify(ql)} withTr=${qs.filter((x) => x.tr).length} sample=${JSON.stringify(qs.slice(0, 2))}`);
+}
 for (const p of ["/", "/live", "/ja"]) {
   const res = await fetch(base + p, { redirect: "manual" });
   console.log(`${p} → ${res.status} ${res.headers.get("location") ?? ""}`);
