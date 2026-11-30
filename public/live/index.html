@@ -440,7 +440,6 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     </aside>
     <div class="net" id="net"><canvas role="img" aria-label="network"></canvas><div class="net-tip" id="net-tip" hidden></div></div>
     <p class="net-cap" id="net-cap"></p>
-    <p class="status-line" data-i="note"></p>
   </section>
 
   <section class="sec" id="images" aria-labelledby="h-img">
@@ -1246,6 +1245,16 @@ Object.keys(YTD).forEach(k=>{if(P[k].tal){for(const x of ["ytl","ytp"])if(P[k].t
  const fx=(rs,v)=>typeof v==="string"?rs.reduce((s,[a,b])=>s.replace(a,b),v):typeof v==="function"?(...a)=>fx(rs,v(...a)):Array.isArray(v)?v.map(x=>fx(rs,x)):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fx(rs,x)])):v;
  window.TRACEFIX=(lang,obj)=>R[lang]?fx(R[lang],obj):obj;
  Object.keys(R).forEach(l=>{if(P[l])P[l]=fx(R[l],P[l])})})();
+// たか 2026-11-30 wording pass
+const W2={ja:{colNote:d=>`${d} 時点。毎日収集しています。`,massNote:()=>"点の1つ1つが1件の痕跡です。",massTap:"",talH:"痕跡の数",mImg:"",netCap:()=>"",ftFoot:"伝承や推定による数字は出典による。",namNote:n=>`痕跡に記された${n}人の名前。`},
+en:{colNote:d=>`As of ${d}. Collected every day.`,massNote:()=>"Each dot is one artifact.",massTap:"",talH:"Artifact counts",mImg:"",netCap:()=>"",ftFoot:"Figures based on tradition or estimates are as given by their sources.",namNote:n=>`${n} names recorded in the artifacts.`},
+zh:{colNote:d=>`截至${d}。每天收集。`,massNote:()=>"每个点是一件痕迹。",massTap:"",talH:"痕迹的数量",mImg:"",netCap:()=>"",ftFoot:"基于传说或推估的数字依据出处。",namNote:n=>`痕迹中记载的${n}个名字。`},
+ko:{colNote:d=>`${d} 기준. 매일 수집하고 있습니다.`,massNote:()=>"점 하나가 흔적 1건입니다.",massTap:"",talH:"흔적의 수",mImg:"",netCap:()=>"",ftFoot:"전승이나 추정에 의한 숫자는 출처에 따릅니다.",namNote:n=>`흔적에 적힌 ${n}명의 이름.`},
+es:{colNote:d=>`A ${d}. Se recopila cada día.`,massNote:()=>"Cada punto es un rastro.",massTap:"",talH:"Recuento de rastros",mImg:"",netCap:()=>"",ftFoot:"Las cifras basadas en tradiciones o estimaciones son las de sus fuentes.",namNote:n=>`${n} nombres escritos en los rastros.`},
+fr:{colNote:d=>`Au ${d}. Collecte quotidienne.`,massNote:()=>"Chaque point est une trace.",massTap:"",talH:"Nombre de traces",mImg:"",netCap:()=>"",ftFoot:"Les chiffres fondés sur la tradition ou une estimation sont ceux des sources.",namNote:n=>`${n} noms inscrits dans les traces.`},
+pt:{colNote:d=>`Em ${d}. Recolhido todos os dias.`,massNote:()=>"Cada ponto é um vestígio.",massTap:"",talH:"Contagem de vestígios",mImg:"",netCap:()=>"",ftFoot:"Números baseados em tradição ou estimativa seguem as fontes.",namNote:n=>`${n} nomes registrados nos vestígios.`},
+ar:{colNote:d=>`حتى ${d}. نجمعها كل يوم.`,massNote:()=>"كل نقطة أثر واحد.",massTap:"",talH:"عدد الآثار",mImg:"",netCap:()=>"",ftFoot:"الأرقام القائمة على رواية متوارثة أو تقدير مأخوذة من مصادرها.",namNote:n=>`${n} اسمًا مذكورًا في الآثار.`}};
+Object.keys(W2).forEach(k=>Object.assign(P[k],W2[k],{note:"",foot:"LOVE & PEACE PORTAL"}));
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
