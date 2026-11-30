@@ -325,6 +325,9 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .w-grp .w-none{font-size:12px;color:var(--ink-3)}
 .sub-h{font-size:13px;font-weight:700;margin:0;padding-top:var(--space-3);border-top:var(--hairline) solid var(--rule-strong)}
 @media (max-width:640px){.w-cur{grid-template-columns:1fr}.w-cur figure{order:-1}}
+.mass{position:relative;margin-top:var(--space-6)}
+.mass canvas{display:block;width:100%}
+.mass-y{position:absolute;right:0;top:-1.6em;margin:0;font:700 13px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
 </style>
 
 <div class="wrap">
@@ -345,6 +348,8 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <h2 class="col-h" id="col-h" data-i="colH"></h2>
     <p class="col-n"><span class="cnt-v" id="c-total"></span><span class="col-u" data-i="colU"></span></p>
     <p class="col-note" id="col-note"></p>
+    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p></div>
+    <p class="col-note" id="mass-note"></p>
   </section>
 
   <section class="counts" id="counts" aria-labelledby="cnt-h">
@@ -859,6 +864,15 @@ ar:{navExplore:"تتبّع",hExp:"تتبّع",mExp:"ابدأ من سجل اخت�
 Object.keys(WANDER).forEach(k=>Object.assign(P[k],WANDER[k]));
 const WFROM={ja:"ここからたどる",en:"Wander from here",zh:"从这里漫游",ko:"여기서부터 따라가기",es:"Recorrer desde aquí",fr:"Parcourir à partir d'ici",pt:"Percorrer a partir daqui",ar:"تتبّع من هنا"};
 Object.keys(WFROM).forEach(k=>P[k].wFrom=WFROM[k]);
+const MASSN={ja:(n,a,b,u)=>`1つの点が1件の記録。全${n}件を古い順に並べている（${a}〜${b}）。${u?`年がわからない${u}件は最後に薄く置いた。`:""}`,
+en:(n,a,b,u)=>`One dot is one record. All ${n}, oldest first (${a} to ${b}).${u?` The ${u} with no known year are placed last, in grey.`:""}`,
+zh:(n,a,b,u)=>`一个点就是一条记录。全部${n}条按从早到晚排列（${a}–${b}）。${u?`年份不明的${u}条以浅色放在最后。`:""}`,
+ko:(n,a,b,u)=>`점 하나가 기록 한 건. 전체 ${n}건을 오래된 순으로 놓았다(${a}~${b}). ${u?`연도를 모르는 ${u}건은 마지막에 옅게 두었다.`:""}`,
+es:(n,a,b,u)=>`Cada punto es un registro. Los ${n}, del más antiguo al más reciente (${a}–${b}).${u?` Los ${u} sin año conocido van al final, en gris.`:""}`,
+fr:(n,a,b,u)=>`Un point, une fiche. Les ${n}, de la plus ancienne à la plus récente (${a}–${b}).${u?` Les ${u} sans année connue sont placées à la fin, en gris.`:""}`,
+pt:(n,a,b,u)=>`Cada ponto é um registro. Todos os ${n}, do mais antigo ao mais recente (${a}–${b}).${u?` Os ${u} sem ano conhecido ficam no fim, em cinza.`:""}`,
+ar:(n,a,b,u)=>`كل نقطة سجل واحد. جميع السجلات ${n} من الأقدم إلى الأحدث (${a}–${b}).${u?` السجلات ${u} مجهولة السنة في النهاية بلون باهت.`:""}`};
+Object.keys(MASSN).forEach(k=>P[k].massNote=MASSN[k]);
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1163,7 +1177,38 @@ function renderTally(anim){
  else{els.forEach(r=>r.classList.add("go"));TALLY.forEach(h=>setCount($("t-"+h.k),h.v))}
 }
 let cntDone=false;
-function renderCollected(anim){const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
+// Mass: one dot for every record the site holds, oldest first, filling in as the section comes into view.
+// Uses DBSTATS.byYearCat (counts for all records) on production; the prototype falls back to its own records.
+function massYears(){
+ const bc=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat;
+ if(bc){const ys=[];let unk=0;for(const c in bc){const m=bc[c];for(const y in m){const k=m[y]|0;if(y==="?"){unk+=k;continue}const yy=+y;for(let i=0;i<k;i++)ys.push(yy)}}
+  ys.sort((a,b)=>a-b);return {ys,unk}}
+ return {ys:E.map(e=>e.year).sort((a,b)=>a-b),unk:0}}
+let massDone=false;
+const MASS={note:()=>{}};
+function initMass(){
+ const box=$("mass"),cv=$("mass-cv");if(!box||!cv)return;const ctx=cv.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1);
+ const {ys,unk}=massYears(),N=ys.length+unk;if(!N)return;
+ let W=0,H=0,cell=0,cols=0,start=0;
+ const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--ink").trim(),mute=cs.getPropertyValue("--rule-strong").trim()||cs.getPropertyValue("--ink-3").trim();
+ function layout(){W=box.clientWidth;const target=Math.min(520,Math.max(220,W*.42));
+  cell=Math.max(1.5,Math.min(16,Math.sqrt(W*target/N)));cols=Math.max(1,Math.floor(W/cell));H=Math.ceil(N/cols)*cell;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0)}
+ const fy=y=>y==null?"":lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
+ function draw(k){ctx.clearRect(0,0,W,H);const small=cell<3,r=small?cell*.42:cell*.34;
+  for(let i=0;i<k;i++){const x=(i%cols)*cell+cell/2,y=Math.floor(i/cols)*cell+cell/2;ctx.fillStyle=ink;ctx.globalAlpha=i<ys.length?1:.22;
+   if(small)ctx.fillRect(x-r,y-r,r*2,r*2);else{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;
+  $("mass-y").textContent=k>0&&k<N&&k<=ys.length?fy(ys[k-1]):""}
+ layout();
+ MASS.note=()=>{$("mass-note").textContent=L().massNote(n(N),fy(ys[0]),fy(ys[ys.length-1]),unk?n(unk):"")};MASS.note();
+ if(RM){draw(N);return}
+ draw(0);
+ const DUR=Math.min(9000,Math.max(3200,N*.16));
+ // equal time per record: the year counter races through eras that left few records and slows where they are many
+ once(box,()=>{if(massDone)return;massDone=true;start=performance.now();
+  (function step(now){const p=Math.min(1,(now-start)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(step)})(start)});
+ let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();draw(massDone?N:0)},150)})}
+function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
  const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;const ad=new Date(asof),ds=isNaN(ad)||!/T/.test(asof)?asof.slice(0,10).replace(/-/g,"."):`${ad.getFullYear()}.${String(ad.getMonth()+1).padStart(2,"0")}.${String(ad.getDate()).padStart(2,"0")}`;$("col-note").textContent=L().colNote(ds);
  if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,TOTAL,true)})}else setCount(el,TOTAL)}
 let colDone=false;
@@ -1471,7 +1516,7 @@ function renderChrono(first){
 }
 
 tlInit();
-initNet();renderWander();
+initNet();renderWander();initMass();
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});

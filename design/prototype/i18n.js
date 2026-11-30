@@ -422,3 +422,12 @@ ar:{navExplore:"تتبّع",hExp:"تتبّع",mExp:"ابدأ من سجل اخت�
 Object.keys(WANDER).forEach(k=>Object.assign(P[k],WANDER[k]));
 const WFROM={ja:"ここからたどる",en:"Wander from here",zh:"从这里漫游",ko:"여기서부터 따라가기",es:"Recorrer desde aquí",fr:"Parcourir à partir d'ici",pt:"Percorrer a partir daqui",ar:"تتبّع من هنا"};
 Object.keys(WFROM).forEach(k=>P[k].wFrom=WFROM[k]);
+const MASSN={ja:(n,a,b,u)=>`1つの点が1件の記録。全${n}件を古い順に並べている（${a}〜${b}）。${u?`年がわからない${u}件は最後に薄く置いた。`:""}`,
+en:(n,a,b,u)=>`One dot is one record. All ${n}, oldest first (${a} to ${b}).${u?` The ${u} with no known year are placed last, in grey.`:""}`,
+zh:(n,a,b,u)=>`一个点就是一条记录。全部${n}条按从早到晚排列（${a}–${b}）。${u?`年份不明的${u}条以浅色放在最后。`:""}`,
+ko:(n,a,b,u)=>`점 하나가 기록 한 건. 전체 ${n}건을 오래된 순으로 놓았다(${a}~${b}). ${u?`연도를 모르는 ${u}건은 마지막에 옅게 두었다.`:""}`,
+es:(n,a,b,u)=>`Cada punto es un registro. Los ${n}, del más antiguo al más reciente (${a}–${b}).${u?` Los ${u} sin año conocido van al final, en gris.`:""}`,
+fr:(n,a,b,u)=>`Un point, une fiche. Les ${n}, de la plus ancienne à la plus récente (${a}–${b}).${u?` Les ${u} sans année connue sont placées à la fin, en gris.`:""}`,
+pt:(n,a,b,u)=>`Cada ponto é um registro. Todos os ${n}, do mais antigo ao mais recente (${a}–${b}).${u?` Os ${u} sem ano conhecido ficam no fim, em cinza.`:""}`,
+ar:(n,a,b,u)=>`كل نقطة سجل واحد. جميع السجلات ${n} من الأقدم إلى الأحدث (${a}–${b}).${u?` السجلات ${u} مجهولة السنة في النهاية بلون باهت.`:""}`};
+Object.keys(MASSN).forEach(k=>P[k].massNote=MASSN[k]);
