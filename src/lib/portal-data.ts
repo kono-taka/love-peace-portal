@@ -47,7 +47,7 @@ export async function getPortalData() {
   cacheLife("hours");
   cacheTag("entries");
   const db = publicClient();
-  if (!db) return { raw: [], imgs: [], dates: {}, rels: [], metrics: { day: null, v: {} }, stats: { total: 0, plottable: 0, linked: 0, byCat: {}, sample: 0, asof: null } };
+  if (!db) return { raw: [], imgs: [], dates: {}, rels: [], metrics: { day: null, v: {} }, stats: { total: 0, plottable: 0, linked: 0, byCat: {}, byYearCat: {}, sample: 0, asof: null } };
 
   // Paged read of a whole table/filter, 1000 rows at a time, keyed on a unique column.
   async function pageAll<T extends Record<string, unknown>>(build: (after: string) => PromiseLike<{ data: T[] | null; error: unknown }>, key: keyof T) {
@@ -74,11 +74,21 @@ export async function getPortalData() {
   for (const r of rels) { linked.add(r.from_id); linked.add(r.to_id); }
   // Sample: entries with a year and a category, in random-UUID order. Entries that have
   // at least one relation come first, so the network shows real links; the rest fill up.
-  const ids = (await pageAll<{ id: string }>(
-    (after) => db.from("entries").select("id").not("year_start", "is", null).not("category", "is", null)
+  // One light pass over every entry: the sample is drawn from it, and the whole-database
+  // counts per category and year (DBSTATS.byYearCat) come from it.
+  const all = await pageAll<{ id: string; category: string | null; year_start: number | null }>(
+    (after) => db.from("entries").select("id, category, year_start")
       .gt("id", after || "00000000-0000-0000-0000-000000000000").order("id").limit(1000),
     "id",
-  )).map((r) => r.id);
+  );
+  // byYearCat: { category or "_" : { year or "?" : count } }
+  const byYearCat: Record<string, Record<string, number>> = {};
+  for (const e of all) {
+    const c = (byYearCat[e.category ?? "_"] ??= {});
+    const y = e.year_start === null ? "?" : String(e.year_start);
+    c[y] = (c[y] ?? 0) + 1;
+  }
+  const ids = all.filter((e) => e.year_start !== null && e.category !== null).map((e) => e.id);
   const linkedIds = ids.filter((id) => linked.has(id));
   const chosen = [...linkedIds.slice(0, SAMPLE), ...ids.filter((id) => !linked.has(id))].slice(0, SAMPLE);
   const byId = new Map<string, Row>();
@@ -142,5 +152,5 @@ export async function getPortalData() {
       (metrics.v[m.metric] ??= {})[m.subject] = Number(m.value);
     }
   }
-  return { raw, imgs, dates, rels: relsOut, metrics, stats: { total: count ?? 0, plottable: plottable ?? 0, linked: linkedIds.length, byCat, sample: raw.length, asof: new Date().toISOString() } };
+  return { raw, imgs, dates, rels: relsOut, metrics, stats: { total: count ?? 0, plottable: plottable ?? 0, linked: linkedIds.length, byCat, byYearCat, sample: raw.length, asof: new Date().toISOString() } };
 }

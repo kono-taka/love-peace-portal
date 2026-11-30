@@ -57,6 +57,7 @@ a{color:var(--ink)}
 .nc-t{font-size:14px;font-weight:700;line-height:1.45}
 .nc-s{font-size:12px;font-weight:500;line-height:1.65;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .nc-d{font-size:11px;font-weight:500;color:var(--ink-3);display:grid;gap:2px}.nc-d a{color:var(--ink)}.nc-c{font-size:10px;overflow-wrap:anywhere}
+.net-card .nc-w{height:28px;font-size:12px;font-weight:700;justify-self:start}
 .net-cap{font-size:13px;color:var(--ink-3);margin:0 0 var(--space-16)}
 .lede{margin-bottom:var(--space-8)!important}
 .lang-select{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--paper);border:0;border-bottom:var(--hairline) solid var(--ink);border-radius:0;padding:2px 4px;cursor:pointer}
@@ -194,8 +195,8 @@ a{color:var(--ink)}
 .counts{padding-top:var(--space-16);container-type:inline-size}
 .counts>.label{display:block;margin:0 0 var(--space-3)}
 .cnt{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--space-6);border-top:var(--hairline) solid var(--rule-strong);padding:var(--space-2) 0 var(--space-3);min-width:0}
-.cnt-v{font-weight:700;font-size:min(232px,19cqi,calc(68cqi / (var(--len,3) * .6)));line-height:.84;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;overflow:hidden;padding-block:.04em;direction:ltr}
-.cnt-v .dg{display:inline-block;height:1em;overflow:hidden;position:relative}
+.cnt-v{font-weight:700;font-size:min(232px,19cqi,calc(68cqi / (var(--len,3) * .6)));line-height:.84;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;overflow-x:visible;overflow-y:clip;padding-block:.04em;padding-inline:.04em;direction:ltr}
+.cnt-v .dg{display:inline-block;height:1em;overflow-x:visible;overflow-y:clip;position:relative}
 .cnt-v .dg>span{display:flex;flex-direction:column;transform:translateY(calc(var(--to)*-1em))}
 .cnt-v .dg>span>i{font-style:normal;height:1em;line-height:1em;display:block}
 .cnt-v .sp{display:inline-block;line-height:1em;height:1em}
@@ -305,6 +306,25 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .cat:hover .cn{text-decoration:none!important}
 .chip:not(:disabled):not([aria-pressed="true"]):hover{background:var(--paper-hover)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wander{display:grid;gap:var(--space-6);margin-bottom:var(--space-16)}
+.w-trail{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2);font-size:12px;color:var(--ink-3);align-items:baseline}
+.w-trail button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.w-cur{display:grid;grid-template-columns:minmax(0,1fr) 16em;gap:var(--space-4) var(--space-8);border-top:var(--hairline) solid var(--rule-strong);padding-top:var(--space-4);animation:wIn var(--dur-base) var(--ease-out) both}
+@keyframes wIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.w-cur .w-m{font-size:12px;color:var(--ink-3);margin:0 0 var(--space-1)}
+.w-cur .w-t{font-size:clamp(22px,3.2vw,34px);font-weight:700;line-height:1.25;margin:0 0 var(--space-2)}
+.w-cur .w-s{font-size:15px;color:var(--ink-2);line-height:1.8;margin:0 0 var(--space-2);max-width:var(--measure,40em)}
+.w-cur .w-src{font-size:12px;color:var(--ink-3)}
+.w-cur img{width:100%;height:auto;max-height:14em;object-fit:cover;display:block;background:var(--rule)}
+.w-next{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:var(--space-4) var(--space-8)}
+.w-grp h4{font-size:12px;font-weight:700;color:var(--ink-3);margin:0 0 var(--space-2);padding-bottom:var(--space-1);border-bottom:var(--hairline) solid var(--rule)}
+.w-grp ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.w-grp button{all:unset;cursor:pointer;display:block;font-size:14px;font-weight:700;line-height:1.45}
+.w-grp button small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
+.w-grp button:hover span,.w-grp button:focus-visible span{text-decoration:underline;text-underline-offset:3px}
+.w-grp .w-none{font-size:12px;color:var(--ink-3)}
+.sub-h{font-size:13px;font-weight:700;margin:0;padding-top:var(--space-3);border-top:var(--hairline) solid var(--rule-strong)}
+@media (max-width:640px){.w-cur{grid-template-columns:1fr}.w-cur figure{order:-1}}
 </style>
 
 <div class="wrap">
@@ -383,6 +403,8 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
   <section class="sec" id="explore" aria-labelledby="h-exp">
     <div class="sh"><h2 id="h-exp" data-i="hExp"></h2><span class="note" data-i="mExp"></span></div>
+    <div class="wander" id="wander" aria-live="polite"></div>
+    <h3 class="sub-h" data-i="wDrill"></h3>
     <nav class="drill" id="drill" aria-label="path"></nav>
     <div id="steps"></div>
     <div class="tools">
@@ -613,6 +635,33 @@ function renderCats(){
 const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
 const lvl=(upto)=>E.filter(e=>matchQ(e)&&(upto<1||!st.cat||e.cat===st.cat)&&(upto<2||!st.bin||e.bin===st.bin));
 const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
+// Wander: start from one record chosen at random and move along its traces: its connections, the records nearest in time,
+// and the records just before and after it in the same field. Nothing is ranked; neighbours are found by plain distance in years.
+let wCur=null,wTrail=[];
+function wNeighbours(e){
+ const xl=(NET&&NET.xl)||[],links=[];xl.forEach(l=>{if(l.a&&l.b){if(l.a.e===e)links.push(l.b.e);else if(l.b.e===e)links.push(l.a.e)}});
+ const uniq=[...new Set(links)].sort((p,q)=>p.year-q.year||p.id-q.id);
+ const era=E.filter(x=>x!==e).sort((p,q)=>Math.abs(p.year-e.year)-Math.abs(q.year-e.year)||p.id-q.id).slice(0,4).sort((p,q)=>p.year-q.year||p.id-q.id);
+ const same=E.filter(x=>x.cat===e.cat).sort((p,q)=>p.year-q.year||p.id-q.id),i=same.indexOf(e);
+ const field=[same[i-1],same[i+1]].filter(Boolean);
+ return {links:uniq.slice(0,8),era,field}}
+function wGo(e,push=true){if(!e)return;if(push&&wCur&&wCur!==e){wTrail.push(wCur);if(wTrail.length>8)wTrail.shift()}wCur=e;renderWander(true)}
+function renderWander(focus){
+ const box=$("wander");if(!box||!E.length)return;const t=L();if(!wCur)wCur=E[Math.floor(Math.random()*E.length)];
+ const e=wCur,nb=wNeighbours(e),fb=isFallback(e)?' dir="ltr" lang="en"':"";
+ const item=x=>`<li><button type="button" data-w="${x.id}"><small>${esc(fmtYear(x))} · ${esc(catName(x.cat))}</small><span${isFallback(x)?' dir="ltr" lang="en"':""}>${esc(nameOf(x))}</span></button></li>`;
+ const grp=(h,xs,none)=>`<div class="w-grp"><h4>${esc(h)}</h4>${xs.length?`<ul>${xs.map(item).join("")}</ul>`:`<p class="w-none">${esc(none)}</p>`}</div>`;
+ const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
+ box.innerHTML=`${wTrail.length?`<div class="w-trail"><span>${esc(t.wTrail)}</span>${wTrail.map((x,i)=>`<button type="button" data-wt="${i}">${esc(nameOf(x))}</button><span>→</span>`).join("")}<span>${esc(nameOf(e))}</span></div>`:""}
+ <article class="w-cur" tabindex="-1"><div><p class="w-m">${esc(fmtYear(e))} · ${esc(catName(e.cat))}</p><h3 class="w-t"${fb}>${esc(nameOf(e))}</h3><p class="w-s"${fb}>${esc(sumOf(e))}</p>
+ <p class="w-src">${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:""}</p>
+ <button type="button" class="textbtn" data-wr="1">${esc(t.wRandom)}</button></div>
+ ${e.img?`<figure style="margin:0"><img src="${esc(e.img.src)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption class="credit" style="font-size:11px;color:var(--ink-3);margin-top:4px">${credit(e.img)}</figcaption></figure>`:""}</article>
+ <div class="w-next">${grp(t.wLinks,nb.links,t.wNoLinks)}${grp(t.wEra,nb.era,"")}${grp(t.wField(catName(e.cat)),nb.field,"")}</div>`;
+ if(focus){const a=box.querySelector(".w-cur");a&&a.focus({preventScroll:true});const r=box.getBoundingClientRect();if(r.top<0)box.scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})}}
+document.addEventListener("click",ev=>{const b=ev.target.closest("#wander button");if(!b)return;
+ if(b.dataset.w!=null)wGo(E[+b.dataset.w]);else if(b.dataset.wr){let x;do{x=E[Math.floor(Math.random()*E.length)]}while(E.length>1&&x===wCur);wGo(x)}
+ else if(b.dataset.wt!=null){const i=+b.dataset.wt,x=wTrail[i];wTrail=wTrail.slice(0,i);wGo(x,false)}});
 function renderExplore(){
  const all=lvl(0),c1=lvl(1),c2=lvl(2),c3=lvl(3);
  // path
@@ -696,7 +745,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
   const nd=new Date(2000,+nx.md.slice(0,2)-1,+nx.md.slice(3));
   h=`<li class="empty">${esc(t.dayNone)}</li><li style="--i:1"><span class="y">${esc(t.dayNextRec)}</span><span><button type="button" class="textbtn" id="otd-jump" data-md="${nx.md}">${esc(fmt(nd))}</button></span></li>`}
  $("otd-list").innerHTML=h;$("otd-note").textContent=t.dayNote.replace("{n}",n(DATED.length))}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderTally(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderChrono(first)}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderTally(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderWander();renderChrono(first)}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
@@ -736,7 +785,7 @@ let mastW=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.r
 document.documentElement.classList.add("hero-in");
 /*__CHRONO__*/
 tlInit();
-initNet();
+initNet();renderWander();
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});

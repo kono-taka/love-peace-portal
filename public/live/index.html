@@ -57,6 +57,7 @@ a{color:var(--ink)}
 .nc-t{font-size:14px;font-weight:700;line-height:1.45}
 .nc-s{font-size:12px;font-weight:500;line-height:1.65;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .nc-d{font-size:11px;font-weight:500;color:var(--ink-3);display:grid;gap:2px}.nc-d a{color:var(--ink)}.nc-c{font-size:10px;overflow-wrap:anywhere}
+.net-card .nc-w{height:28px;font-size:12px;font-weight:700;justify-self:start}
 .net-cap{font-size:13px;color:var(--ink-3);margin:0 0 var(--space-16)}
 .lede{margin-bottom:var(--space-8)!important}
 .lang-select{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--paper);border:0;border-bottom:var(--hairline) solid var(--ink);border-radius:0;padding:2px 4px;cursor:pointer}
@@ -194,8 +195,8 @@ a{color:var(--ink)}
 .counts{padding-top:var(--space-16);container-type:inline-size}
 .counts>.label{display:block;margin:0 0 var(--space-3)}
 .cnt{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--space-6);border-top:var(--hairline) solid var(--rule-strong);padding:var(--space-2) 0 var(--space-3);min-width:0}
-.cnt-v{font-weight:700;font-size:min(232px,19cqi,calc(68cqi / (var(--len,3) * .6)));line-height:.84;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;overflow:hidden;padding-block:.04em;direction:ltr}
-.cnt-v .dg{display:inline-block;height:1em;overflow:hidden;position:relative}
+.cnt-v{font-weight:700;font-size:min(232px,19cqi,calc(68cqi / (var(--len,3) * .6)));line-height:.84;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;overflow-x:visible;overflow-y:clip;padding-block:.04em;padding-inline:.04em;direction:ltr}
+.cnt-v .dg{display:inline-block;height:1em;overflow-x:visible;overflow-y:clip;position:relative}
 .cnt-v .dg>span{display:flex;flex-direction:column;transform:translateY(calc(var(--to)*-1em))}
 .cnt-v .dg>span>i{font-style:normal;height:1em;line-height:1em;display:block}
 .cnt-v .sp{display:inline-block;line-height:1em;height:1em}
@@ -305,6 +306,25 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .cat:hover .cn{text-decoration:none!important}
 .chip:not(:disabled):not([aria-pressed="true"]):hover{background:var(--paper-hover)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wander{display:grid;gap:var(--space-6);margin-bottom:var(--space-16)}
+.w-trail{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2);font-size:12px;color:var(--ink-3);align-items:baseline}
+.w-trail button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.w-cur{display:grid;grid-template-columns:minmax(0,1fr) 16em;gap:var(--space-4) var(--space-8);border-top:var(--hairline) solid var(--rule-strong);padding-top:var(--space-4);animation:wIn var(--dur-base) var(--ease-out) both}
+@keyframes wIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.w-cur .w-m{font-size:12px;color:var(--ink-3);margin:0 0 var(--space-1)}
+.w-cur .w-t{font-size:clamp(22px,3.2vw,34px);font-weight:700;line-height:1.25;margin:0 0 var(--space-2)}
+.w-cur .w-s{font-size:15px;color:var(--ink-2);line-height:1.8;margin:0 0 var(--space-2);max-width:var(--measure,40em)}
+.w-cur .w-src{font-size:12px;color:var(--ink-3)}
+.w-cur img{width:100%;height:auto;max-height:14em;object-fit:cover;display:block;background:var(--rule)}
+.w-next{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:var(--space-4) var(--space-8)}
+.w-grp h4{font-size:12px;font-weight:700;color:var(--ink-3);margin:0 0 var(--space-2);padding-bottom:var(--space-1);border-bottom:var(--hairline) solid var(--rule)}
+.w-grp ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.w-grp button{all:unset;cursor:pointer;display:block;font-size:14px;font-weight:700;line-height:1.45}
+.w-grp button small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
+.w-grp button:hover span,.w-grp button:focus-visible span{text-decoration:underline;text-underline-offset:3px}
+.w-grp .w-none{font-size:12px;color:var(--ink-3)}
+.sub-h{font-size:13px;font-weight:700;margin:0;padding-top:var(--space-3);border-top:var(--hairline) solid var(--rule-strong)}
+@media (max-width:640px){.w-cur{grid-template-columns:1fr}.w-cur figure{order:-1}}
 </style>
 
 <div class="wrap">
@@ -383,6 +403,8 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
   <section class="sec" id="explore" aria-labelledby="h-exp">
     <div class="sh"><h2 id="h-exp" data-i="hExp"></h2><span class="note" data-i="mExp"></span></div>
+    <div class="wander" id="wander" aria-live="polite"></div>
+    <h3 class="sub-h" data-i="wDrill"></h3>
     <nav class="drill" id="drill" aria-label="path"></nav>
     <div id="steps"></div>
     <div class="tools">
@@ -825,6 +847,18 @@ fr:(p,k,s)=>`${s} fiches tirées au hasard parmi les ${p} dont l'année et le do
 pt:(p,k,s)=>`Mostrando ${s} registros escolhidos ao acaso entre os ${p} com ano e campo conhecidos, tomando primeiro os ${k} que têm relação com outro registro. O número ao lado de cada campo conta todos os registros.`,
 ar:(p,k,s)=>`نعرض ${s} سجلًا اختيرت عشوائيًا من ${p} سجلًا معروفة السنة والمجال، مع تقديم ${k} سجلًا لها علاقة بسجل آخر. الرقم بجانب كل مجال يعدّ كل السجلات.`};
 Object.keys(NETSL).forEach(k=>P[k].netSampleL=NETSL[k]);
+const WANDER={
+ja:{navExplore:"たどる",hExp:"たどる",mExp:"無作為に選んだ1件から始めて、つながり、同じ時代、同じ分野の前後へ渡り歩く。",wDrill:"分野と時代から並べる",search:"言葉で絞る",searchPh:"名前・要約に含まれる言葉",prompt:"分野を選ぶか言葉を入れると、一覧を表示する。",wTrail:"たどった道",wRandom:"無作為に別の1件へ",wLinks:"つながっている痕跡",wNoLinks:"まだつながりが見つかっていない。",wEra:"同じ時代",wField:c=>`${c}の前後`},
+en:{navExplore:"Wander",hExp:"Wander",mExp:"Start from one record chosen at random and move along its connections, its time and its field.",wDrill:"List by field and period",search:"Narrow by words",searchPh:"Words in names and summaries",prompt:"Choose a field or enter words to show a list.",wTrail:"Path so far",wRandom:"Another record at random",wLinks:"Connected artifacts",wNoLinks:"No connections found yet.",wEra:"Same time",wField:c=>`Before and after in ${c}`},
+zh:{navExplore:"漫游",hExp:"漫游",mExp:"从随机选出的一条记录开始，沿着它的连接、同一时代和同一领域的前后走下去。",wDrill:"按领域和时代列出",search:"按词语筛选",searchPh:"名称和摘要中的词语",prompt:"选择领域或输入词语即可显示列表。",wTrail:"走过的路",wRandom:"随机换一条",wLinks:"相连的痕迹",wNoLinks:"尚未找到连接。",wEra:"同一时代",wField:c=>`${c}的前后`},
+ko:{navExplore:"따라가기",hExp:"따라가기",mExp:"무작위로 고른 한 건에서 시작해 연결, 같은 시대, 같은 분야의 앞뒤로 건너간다.",wDrill:"분야와 시대로 나열",search:"낱말로 좁히기",searchPh:"이름·요약에 든 낱말",prompt:"분야를 고르거나 낱말을 넣으면 목록을 보여 준다.",wTrail:"따라온 길",wRandom:"무작위로 다른 한 건",wLinks:"연결된 흔적",wNoLinks:"아직 연결이 발견되지 않았다.",wEra:"같은 시대",wField:c=>`${c}의 앞뒤`},
+es:{navExplore:"Recorrer",hExp:"Recorrer",mExp:"Empieza por un registro elegido al azar y pasa a sus conexiones, a su época y a su campo.",wDrill:"Listar por campo y periodo",search:"Filtrar por palabras",searchPh:"Palabras en nombres y resúmenes",prompt:"Elige un campo o escribe palabras para ver una lista.",wTrail:"Camino recorrido",wRandom:"Otro registro al azar",wLinks:"Huellas conectadas",wNoLinks:"Aún no se han encontrado conexiones.",wEra:"La misma época",wField:c=>`Antes y después en ${c}`},
+fr:{navExplore:"Parcourir",hExp:"Parcourir",mExp:"Partir d'une fiche tirée au hasard et passer à ses liens, à son époque et à son domaine.",wDrill:"Lister par domaine et période",search:"Filtrer par mots",searchPh:"Mots des noms et résumés",prompt:"Choisissez un domaine ou saisissez des mots pour afficher une liste.",wTrail:"Chemin parcouru",wRandom:"Une autre fiche au hasard",wLinks:"Traces liées",wNoLinks:"Aucun lien trouvé pour l'instant.",wEra:"Même époque",wField:c=>`Avant et après dans ${c}`},
+pt:{navExplore:"Percorrer",hExp:"Percorrer",mExp:"Comece por um registro escolhido ao acaso e passe às suas conexões, à sua época e ao seu campo.",wDrill:"Listar por campo e período",search:"Filtrar por palavras",searchPh:"Palavras em nomes e resumos",prompt:"Escolha um campo ou digite palavras para ver uma lista.",wTrail:"Caminho percorrido",wRandom:"Outro registro ao acaso",wLinks:"Vestígios ligados",wNoLinks:"Ainda não há conexões encontradas.",wEra:"Mesma época",wField:c=>`Antes e depois em ${c}`},
+ar:{navExplore:"تتبّع",hExp:"تتبّع",mExp:"ابدأ من سجل اختير عشوائيًا وانتقل إلى صلاته وعصره ومجاله.",wDrill:"عرض حسب المجال والفترة",search:"التصفية بالكلمات",searchPh:"كلمات في الأسماء والملخصات",prompt:"اختر مجالًا أو اكتب كلمات لعرض القائمة.",wTrail:"الطريق حتى الآن",wRandom:"سجل آخر عشوائيًا",wLinks:"آثار مرتبطة",wNoLinks:"لم تُعثر على صلات بعد.",wEra:"العصر نفسه",wField:c=>`قبل وبعد في ${c}`}};
+Object.keys(WANDER).forEach(k=>Object.assign(P[k],WANDER[k]));
+const WFROM={ja:"ここからたどる",en:"Wander from here",zh:"从这里漫游",ko:"여기서부터 따라가기",es:"Recorrer desde aquí",fr:"Parcourir à partir d'ici",pt:"Percorrer a partir daqui",ar:"تتبّع من هنا"};
+Object.keys(WFROM).forEach(k=>P[k].wFrom=WFROM[k]);
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -965,6 +999,7 @@ function initNet(){
  const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}};
  function showCard(n,x,y,pin){const e=n.e,t=L(),fb=isFallback(e)?' dir="ltr" lang="en"':"";
   card.innerHTML=`${e.img?`<img src="${esc(e.img.src)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<div class="nc-b"><p class="nc-m"><span class="y">${esc(fmtYear(e))}</span> · ${esc(catName(e.cat))}</p><p class="nc-t"${fb}>${esc(nameOf(e))}</p><p class="nc-s"${fb}>${esc(sumOf(e))}</p><p class="nc-d">${pin?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:esc(dom(e.src))}${e.img?`<span class="nc-c">${isOg(e.img)?`${t.ogL}: ${esc(e.img.by||dom(e.img.page))}`:`${t.imgL}: ${esc(e.img.by||"—")} / ${esc(e.img.lic)}`}</span>`:""}</p></div>`;
+  if(pin&&typeof wGo==="function"){const b=document.createElement("button");b.type="button";b.className="textbtn nc-w";b.textContent=t.wFrom;b.onclick=ev=>{ev.stopPropagation();wGo(e);$("explore").scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})};card.querySelector(".nc-b").appendChild(b)}
   card.classList.toggle("pin",!!pin);card.hidden=false;const cw=card.offsetWidth,ch=card.offsetHeight;
   let lx=x+16;if(lx+cw>W-4)lx=x-16-cw;lx=Math.max(4,lx);let ly=y-ch/2;ly=Math.max(4,Math.min(H-ch-4,ly));card.style.left=lx+"px";card.style.top=ly+"px"}
  cv.addEventListener("pointermove",ev=>{const [n,h,x,y]=pick(ev);if(!pinned){hover=n;hoverHub=h}cv.style.cursor=n?"pointer":"default";
@@ -1180,6 +1215,33 @@ function renderCats(){
 const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
 const lvl=(upto)=>E.filter(e=>matchQ(e)&&(upto<1||!st.cat||e.cat===st.cat)&&(upto<2||!st.bin||e.bin===st.bin));
 const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
+// Wander: start from one record chosen at random and move along its traces: its connections, the records nearest in time,
+// and the records just before and after it in the same field. Nothing is ranked; neighbours are found by plain distance in years.
+let wCur=null,wTrail=[];
+function wNeighbours(e){
+ const xl=(NET&&NET.xl)||[],links=[];xl.forEach(l=>{if(l.a&&l.b){if(l.a.e===e)links.push(l.b.e);else if(l.b.e===e)links.push(l.a.e)}});
+ const uniq=[...new Set(links)].sort((p,q)=>p.year-q.year||p.id-q.id);
+ const era=E.filter(x=>x!==e).sort((p,q)=>Math.abs(p.year-e.year)-Math.abs(q.year-e.year)||p.id-q.id).slice(0,4).sort((p,q)=>p.year-q.year||p.id-q.id);
+ const same=E.filter(x=>x.cat===e.cat).sort((p,q)=>p.year-q.year||p.id-q.id),i=same.indexOf(e);
+ const field=[same[i-1],same[i+1]].filter(Boolean);
+ return {links:uniq.slice(0,8),era,field}}
+function wGo(e,push=true){if(!e)return;if(push&&wCur&&wCur!==e){wTrail.push(wCur);if(wTrail.length>8)wTrail.shift()}wCur=e;renderWander(true)}
+function renderWander(focus){
+ const box=$("wander");if(!box||!E.length)return;const t=L();if(!wCur)wCur=E[Math.floor(Math.random()*E.length)];
+ const e=wCur,nb=wNeighbours(e),fb=isFallback(e)?' dir="ltr" lang="en"':"";
+ const item=x=>`<li><button type="button" data-w="${x.id}"><small>${esc(fmtYear(x))} · ${esc(catName(x.cat))}</small><span${isFallback(x)?' dir="ltr" lang="en"':""}>${esc(nameOf(x))}</span></button></li>`;
+ const grp=(h,xs,none)=>`<div class="w-grp"><h4>${esc(h)}</h4>${xs.length?`<ul>${xs.map(item).join("")}</ul>`:`<p class="w-none">${esc(none)}</p>`}</div>`;
+ const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
+ box.innerHTML=`${wTrail.length?`<div class="w-trail"><span>${esc(t.wTrail)}</span>${wTrail.map((x,i)=>`<button type="button" data-wt="${i}">${esc(nameOf(x))}</button><span>→</span>`).join("")}<span>${esc(nameOf(e))}</span></div>`:""}
+ <article class="w-cur" tabindex="-1"><div><p class="w-m">${esc(fmtYear(e))} · ${esc(catName(e.cat))}</p><h3 class="w-t"${fb}>${esc(nameOf(e))}</h3><p class="w-s"${fb}>${esc(sumOf(e))}</p>
+ <p class="w-src">${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:""}</p>
+ <button type="button" class="textbtn" data-wr="1">${esc(t.wRandom)}</button></div>
+ ${e.img?`<figure style="margin:0"><img src="${esc(e.img.src)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption class="credit" style="font-size:11px;color:var(--ink-3);margin-top:4px">${credit(e.img)}</figcaption></figure>`:""}</article>
+ <div class="w-next">${grp(t.wLinks,nb.links,t.wNoLinks)}${grp(t.wEra,nb.era,"")}${grp(t.wField(catName(e.cat)),nb.field,"")}</div>`;
+ if(focus){const a=box.querySelector(".w-cur");a&&a.focus({preventScroll:true});const r=box.getBoundingClientRect();if(r.top<0)box.scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})}}
+document.addEventListener("click",ev=>{const b=ev.target.closest("#wander button");if(!b)return;
+ if(b.dataset.w!=null)wGo(E[+b.dataset.w]);else if(b.dataset.wr){let x;do{x=E[Math.floor(Math.random()*E.length)]}while(E.length>1&&x===wCur);wGo(x)}
+ else if(b.dataset.wt!=null){const i=+b.dataset.wt,x=wTrail[i];wTrail=wTrail.slice(0,i);wGo(x,false)}});
 function renderExplore(){
  const all=lvl(0),c1=lvl(1),c2=lvl(2),c3=lvl(3);
  // path
@@ -1263,7 +1325,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
   const nd=new Date(2000,+nx.md.slice(0,2)-1,+nx.md.slice(3));
   h=`<li class="empty">${esc(t.dayNone)}</li><li style="--i:1"><span class="y">${esc(t.dayNextRec)}</span><span><button type="button" class="textbtn" id="otd-jump" data-md="${nx.md}">${esc(fmt(nd))}</button></span></li>`}
  $("otd-list").innerHTML=h;$("otd-note").textContent=t.dayNote.replace("{n}",n(DATED.length))}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderTally(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderChrono(first)}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderTally(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderWander();renderChrono(first)}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
@@ -1409,7 +1471,7 @@ function renderChrono(first){
 }
 
 tlInit();
-initNet();
+initNet();renderWander();
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});

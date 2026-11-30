@@ -137,6 +137,7 @@ function initNet(){
  const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}};
  function showCard(n,x,y,pin){const e=n.e,t=L(),fb=isFallback(e)?' dir="ltr" lang="en"':"";
   card.innerHTML=`${e.img?`<img src="${esc(e.img.src)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<div class="nc-b"><p class="nc-m"><span class="y">${esc(fmtYear(e))}</span> · ${esc(catName(e.cat))}</p><p class="nc-t"${fb}>${esc(nameOf(e))}</p><p class="nc-s"${fb}>${esc(sumOf(e))}</p><p class="nc-d">${pin?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:esc(dom(e.src))}${e.img?`<span class="nc-c">${isOg(e.img)?`${t.ogL}: ${esc(e.img.by||dom(e.img.page))}`:`${t.imgL}: ${esc(e.img.by||"—")} / ${esc(e.img.lic)}`}</span>`:""}</p></div>`;
+  if(pin&&typeof wGo==="function"){const b=document.createElement("button");b.type="button";b.className="textbtn nc-w";b.textContent=t.wFrom;b.onclick=ev=>{ev.stopPropagation();wGo(e);$("explore").scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})};card.querySelector(".nc-b").appendChild(b)}
   card.classList.toggle("pin",!!pin);card.hidden=false;const cw=card.offsetWidth,ch=card.offsetHeight;
   let lx=x+16;if(lx+cw>W-4)lx=x-16-cw;lx=Math.max(4,lx);let ly=y-ch/2;ly=Math.max(4,Math.min(H-ch-4,ly));card.style.left=lx+"px";card.style.top=ly+"px"}
  cv.addEventListener("pointermove",ev=>{const [n,h,x,y]=pick(ev);if(!pinned){hover=n;hoverHub=h}cv.style.cursor=n?"pointer":"default";
