@@ -35,6 +35,12 @@ export async function crawl(run) {
   console.log(`topHosts=${JSON.stringify(Object.entries(hosts).sort((a, b) => b[1] - a[1]).slice(0, 40))}`);
   console.log(`distinctHosts=${Object.keys(hosts).length}`);
 
+  // All current link previews, for prototyping the display.
+  const ogs = assets.filter((a) => a.license === "og:image" && a.rights_status === "ok" && visible.has(a.entry_id));
+  for (const a of ogs) console.log(`OG\t${a.file_url}`);
+  await probeGdelt();
+  await probeExtlinks(entries.filter((e) => e.status !== "hidden" && e.wikidata_id), run);
+  if (process.env.REPORT_SKIP_SAMPLE !== "0") return;
   // Sample: try og:image on a random spread of source pages per group.
   const sample = (arr, n) => arr.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
   const perGroup = {};
@@ -65,4 +71,56 @@ export async function crawl(run) {
     }
     console.log(`sample ${g}: tried=${tried} og=${ok} robotsBlocked=${blocked} fetchFail=${fail} ex=${JSON.stringify(examples)}`);
   }
+}
+
+// GDELT DOC API: news articles matching peace/love, each with its socialimage (og:image).
+async function probeGdelt() {
+  for (const q of ["peace", "love", "(peace OR love)"]) {
+    for (const span of ["24h", "7d"]) {
+      try {
+        const u = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(q)}&mode=artlist&format=json&maxrecords=250&timespan=${span}&sort=datedesc`;
+        const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
+        const t = await r.text();
+        let j = null; try { j = JSON.parse(t); } catch {}
+        const arts = j?.articles ?? [];
+        const imgs = arts.filter((a) => /^https:/.test(a.socialimage ?? ""));
+        console.log(`gdelt q=${q} span=${span} status=${r.status} articles=${arts.length} withHttpsImage=${imgs.length} langs=${JSON.stringify(arts.reduce((m, a) => ((m[a.language] = (m[a.language] ?? 0) + 1), m), {}))}`);
+        if (span === "24h" && q === "(peace OR love)") for (const a of imgs) console.log(`GD\t${a.socialimage}\t${a.domain}\t${a.seendate}\t${a.url}\t${(a.title ?? "").replace(/\s+/g, " ")}`);
+        if (!arts.length) console.log(`gdelt body=${t.slice(0, 200)}`);
+      } catch (e) { console.log(`gdelt q=${q} error ${e.message}`); }
+      await sleep(6000);
+    }
+  }
+}
+
+// External links cited by the entries' English Wikipedia articles: how many, and how many have og:image.
+async function probeExtlinks(rows, run) {
+  const pick = rows.map((r) => [Math.random(), r]).sort((a, b) => a[0] - b[0]).slice(0, 100).map((x) => x[1]);
+  const titles = [];
+  for (let i = 0; i < pick.length; i += 50) {
+    const j = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=enwiki&ids=${pick.slice(i, i + 50).map((r) => r.wikidata_id).join("|")}`, { headers: { "User-Agent": UA } })).json();
+    for (const e of Object.values(j.entities ?? {})) if (e.sitelinks?.enwiki) titles.push(e.sitelinks.enwiki.title);
+  }
+  let total = 0; const links = [];
+  for (const t of titles) {
+    const j = await (await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extlinks&ellimit=500&titles=${encodeURIComponent(t)}`, { headers: { "User-Agent": UA } })).json();
+    const el = Object.values(j.query?.pages ?? {})[0]?.extlinks ?? [];
+    const ok = el.map((x) => x["*"]).filter((u) => /^https?:\/\//.test(u) && !/wikipedia|wikidata|wikimedia|archive\.org|doi\.org|worldcat|books\.google|jstor|viaf|isni|id\.loc\.gov/.test(u));
+    total += ok.length; links.push(...ok);
+    await sleep(200);
+  }
+  console.log(`extlinks: sampledEntries=${pick.length} withEnwiki=${titles.length} webLinks=${total} perArticle=${(total / Math.max(1, titles.length)).toFixed(1)}`);
+  const test = links.map((u) => [Math.random(), u]).sort((a, b) => a[0] - b[0]).slice(0, 120).map((x) => x[1]);
+  let og = 0, fail = 0;
+  for (const u of test) {
+    run.fetched++;
+    try {
+      const res = await fetch(u, { headers: { "User-Agent": UA, Accept: "text/html" }, redirect: "follow", signal: AbortSignal.timeout(10000) });
+      if (!res.ok || !(res.headers.get("content-type") ?? "").includes("html")) { fail++; continue; }
+      const o = readOg(await res.text(), res.url);
+      if (o) { og++; console.log(`EX\t${o.url}\t${new URL(res.url).hostname}`); }
+    } catch { fail++; }
+    await sleep(150);
+  }
+  console.log(`extlinks og: tried=${test.length} og=${og} fail=${fail}`);
 }
