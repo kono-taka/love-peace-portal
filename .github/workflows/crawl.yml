@@ -51,7 +51,7 @@ jobs:
       - name: Update the site
         if: always()
         env:
-          SITE_URL: https://love-peace-portal.vercel.app
+          SITE_URL: https://lovepeace.hinoharahiro.com
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
           if [ -n "$SITE_URL" ]; then
