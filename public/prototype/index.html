@@ -370,6 +370,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 /* quotes: every collected quotation as one wall of original text that never stops drifting;
    now and then one turns black and is read in full below (a tap does the same, without stopping the wall) */
 .qwall{position:relative;height:clamp(260px,44vh,480px);overflow:hidden;width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+@media (min-width:900px){.qwall{height:clamp(520px,78vh,940px)}}
 .qw-in{position:absolute;inset:0 0 auto 0;will-change:transform;font-size:11px;line-height:1.6;font-weight:500;color:var(--data-3);text-align:justify;overflow-wrap:anywhere;padding-block:var(--space-8)}
 .qw-in span{cursor:pointer;transition:color var(--dur-base) var(--ease-out)}
 .qw-in span:hover{color:var(--ink-2)}
