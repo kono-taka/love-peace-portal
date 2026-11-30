@@ -1,13 +1,15 @@
-// Machine translation of collected quotations with DeepL API Free (たか 2026-11-30:
-// free tier only). Stored as entry_texts with translated_by = 'machine', so the site
-// labels them. Never exceeds the free quota: the remaining characters are read from
-// DeepL before every batch, and the run stops before a batch would cross it.
-// Order: ja for every quote not already in Japanese, then en, zh, ko, es, fr, pt, ar.
+// Machine translation of collected quotations with DeepL's free tier (たか 2026-11-30:
+// free tier only). The free tier is a one-time credit (about 1,000,000 characters), not
+// a monthly allowance. Stored as entry_texts with translated_by = 'machine', so the site
+// labels them. Never exceeds the credit: the remaining characters are read from DeepL
+// before every batch, and the run stops before a batch would cross it. Once the credit
+// is used up the source only reads usage and translates nothing.
+// Order: ja for every quote not already in Japanese, then en, then zh.
 // A quote already in the target language, or already translated into it, is skipped.
 import { db, sleep, UA } from "../lib.mjs";
 
 const API = "https://api-free.deepl.com/v2";
-const TARGETS = [["ja", "JA"], ["en", "EN-US"], ["zh", "ZH-HANS"], ["ko", "KO"], ["es", "ES"], ["fr", "FR"], ["pt", "PT-BR"], ["ar", "AR"]];
+const TARGETS = [["ja", "JA"], ["en", "EN-US"], ["zh", "ZH-HANS"]];
 const MARGIN = 5000; // characters kept unused below the monthly limit
 
 async function deepl(path, init = {}) {
@@ -17,6 +19,7 @@ async function deepl(path, init = {}) {
 }
 async function remaining() {
   const u = await deepl("/usage");
+  if (!u.character_limit) return 0; // no credit on this key
   return u.character_limit - u.character_count - MARGIN;
 }
 
@@ -32,8 +35,10 @@ export async function crawl(run) {
     if (data.length < 1000) break;
     after = data[data.length - 1].id;
   }
-  let left = await remaining();
-  console.log(`translation: ${quotes.length} quotes, ${left} characters available this month`);
+  let left;
+  try { left = await remaining(); } catch (e) { console.warn(`skip translation: ${e.message.slice(0, 80)}`); return; }
+  console.log(`translation: ${quotes.length} quotes, ${Math.max(0, left)} characters of credit left`);
+  if (left <= 0) return;
   for (const [lang, code] of TARGETS) {
     const todo = quotes.flatMap((q) => {
       const o = q.entry_texts.find((t) => t.is_original) ?? q.entry_texts[0];
@@ -46,10 +51,17 @@ export async function crawl(run) {
       const chars = batch.reduce((n, b) => n + b.text.length, 0);
       left = await remaining();
       if (chars > left) {
-        console.log(`translation: stopping at ${lang} (${done}/${todo.length} done); ${left} characters left this month`);
+        console.log(`translation: stopping at ${lang} (${done}/${todo.length} done); credit left ${Math.max(0, left)}`);
         return;
       }
-      const j = await deepl("/translate", { method: "POST", body: JSON.stringify({ text: batch.map((b) => b.text), target_lang: code }) });
+      let j;
+      try {
+        j = await deepl("/translate", { method: "POST", body: JSON.stringify({ text: batch.map((b) => b.text), target_lang: code }) });
+      } catch (e) {
+        // 456 = quota exceeded, 403 = key rejected: stop quietly, nothing more to do.
+        if (/DeepL (456|403)/.test(e.message)) { console.warn(`translation stopped: ${e.message.slice(0, 80)}`); return; }
+        throw e;
+      }
       const rows = batch.map((b, k) => ({ entry_id: b.id, lang, title: j.translations[k].text, summary: null, is_original: false, translated_by: "machine" }));
       const { error } = await db.from("entry_texts").upsert(rows, { onConflict: "entry_id,lang" });
       if (error) throw error;
