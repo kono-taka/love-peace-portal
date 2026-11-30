@@ -18,3 +18,4 @@ alter table removal_requests enable row level security;
 create policy removal_requests_insert on removal_requests for insert to anon
   with check (status = 'new' and handled_at is null and notified_at is null and note is null);
 grant insert on removal_requests to anon;
+grant select, update on removal_requests to service_role;
