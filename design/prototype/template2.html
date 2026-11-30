@@ -334,6 +334,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <p class="cnt-foot" data-i="cntFoot"></p>
   </section>
 
+  <section class="counts" id="tally" aria-labelledby="tal-h">
+    <h2 class="label" id="tal-h" data-i="talH"></h2>
+    <div id="tal-rows"></div>
+    <p class="cnt-foot" id="tal-foot"></p>
+  </section>
+
   <section class="hero" id="top">
     <aside class="otd" id="otd" aria-labelledby="otd-h">
       <div class="otd-head"><span class="label" id="otd-h" data-i="hDay"></span><button type="button" class="otd-nav" id="otd-prev">←</button><time class="otd-date" id="otd-date"></time><button type="button" class="otd-nav" id="otd-next">→</button><button type="button" class="textbtn otd-today" id="otd-today" data-i="dayToday" hidden></button></div>
@@ -523,6 +529,35 @@ const HUM=[ // ordered by the year each effort began
  {k:"pax",y:1990,v:2257,src:"https://www.peaceagreements.org/about",by:"PA-X Peace Agreement Database"},
  {k:"rotary",y:2002,v:1900,src:"https://www.rotary.org/en/our-programs/peace-fellowships",by:"Rotary International"},
 ];
+// Counted by this site: daily tallies from public databases. On production METRICS (data.js) overrides v; key = metric or metric/subject.
+const TALLY=[
+ {k:"oa",m:"openalex:peace_works",v:149659,src:"https://openalex.org/",by:"OpenAlex"},
+ {k:"cr",m:"crossref:peace_title_works",v:82523,src:"https://www.crossref.org/",by:"Crossref"},
+ {k:"mbl",m:"musicbrainz:works_title/love",v:39431,src:"https://musicbrainz.org/",by:"MusicBrainz"},
+ {k:"mbp",m:"musicbrainz:works_title/peace",v:2246,src:"https://musicbrainz.org/",by:"MusicBrainz"},
+ {k:"wdl",m:"wikidata:subject/love",v:1177,src:"https://www.wikidata.org/wiki/Q316",by:"Wikidata"},
+ {k:"wdp",m:"wikidata:subject/peace",v:235,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
+ {k:"wel",m:"wikipedia:language_editions/love",v:191,src:"https://www.wikidata.org/wiki/Q316",by:"Wikidata"},
+ {k:"wep",m:"wikipedia:language_editions/peace",v:166,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
+ {k:"pvl",m:"wikipedia:pageviews_all_languages/love",v:4604,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
+ {k:"pvp",m:"wikipedia:pageviews_all_languages/peace",v:601,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
+];
+const TALLY_ASOF="2026-11-30";
+const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
+// METRICS={day,v:{metric:{subject:value}}}; "*" = no subject. "a:b/x" also tries metric "a:b_x"/"*".
+const metVal=k=>{if(!MET)return;const[m,sub]=k.split("/"),o=MET.v[m];let v=o&&o[sub||"*"];
+ if(typeof v!=="number"&&sub&&MET.v[m+"_"+sub])v=MET.v[m+"_"+sub]["*"];return typeof v==="number"?v:undefined};
+TALLY.forEach(t=>{const v=metVal(t.m);if(v!==undefined)t.v=v});
+let talDone=false;
+function renderTally(anim){
+ const t=L(),rows=$("tal-rows");if(!rows)return;
+ const asof=(MET&&MET.day)||TALLY_ASOF;$("tal-foot").textContent=t.talFoot(String(asof).slice(0,10).replace(/-/g,"."));
+ rows.innerHTML=TALLY.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="t-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><b>${esc(t.tal[h.k][0])}</b><small>${esc(t.tal[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
+ const els=[...rows.querySelectorAll(".cnt")];
+ if(anim&&!RM&&!talDone){els.forEach(r=>r.classList.add("pre"));TALLY.forEach(h=>setCount($("t-"+h.k),0));
+  once($("tally"),()=>{talDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("t-"+TALLY[i].k),TALLY[i].v,true)},180+i*420))})}
+ else{els.forEach(r=>r.classList.add("go"));TALLY.forEach(h=>setCount($("t-"+h.k),h.v))}
+}
 let cntDone=false;
 function renderCollected(anim){const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
  const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;const ad=new Date(asof),ds=isNaN(ad)||!/T/.test(asof)?asof.slice(0,10).replace(/-/g,"."):`${ad.getFullYear()}.${String(ad.getMonth()+1).padStart(2,"0")}.${String(ad.getDate()).padStart(2,"0")}`;$("col-note").textContent=L().colNote(ds);
@@ -659,7 +694,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
   const nd=new Date(2000,+nx.md.slice(0,2)-1,+nx.md.slice(3));
   h=`<li class="empty">${esc(t.dayNone)}</li><li style="--i:1"><span class="y">${esc(t.dayNextRec)}</span><span><button type="button" class="textbtn" id="otd-jump" data-md="${nx.md}">${esc(fmt(nd))}</button></span></li>`}
  $("otd-list").innerHTML=h;$("otd-note").textContent=t.dayNote.replace("{n}",n(DATED.length))}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderChrono(first)}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderTally(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderChrono(first)}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});

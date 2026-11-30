@@ -334,6 +334,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <p class="cnt-foot" data-i="cntFoot"></p>
   </section>
 
+  <section class="counts" id="tally" aria-labelledby="tal-h">
+    <h2 class="label" id="tal-h" data-i="talH"></h2>
+    <div id="tal-rows"></div>
+    <p class="cnt-foot" id="tal-foot"></p>
+  </section>
+
   <section class="hero" id="top">
     <aside class="otd" id="otd" aria-labelledby="otd-h">
       <div class="otd-head"><span class="label" id="otd-h" data-i="hDay"></span><button type="button" class="otd-nav" id="otd-prev">←</button><time class="otd-date" id="otd-date"></time><button type="button" class="otd-nav" id="otd-next">→</button><button type="button" class="textbtn otd-today" id="otd-today" data-i="dayToday" hidden></button></div>
@@ -699,6 +705,97 @@ pt:{colH:"Vestígios da humanidade e LOVE & PEACE, reunidos do mundo todo",colU:
 ar:{colH:"آثار البشرية و LOVE & PEACE، جُمعت من أنحاء العالم",colU:"",colNote:d=>`ما جمعه هذا الموقع حتى ${d}. يستمر الجمع كل يوم.`},
 };
 Object.keys(COL).forEach(k=>Object.assign(P[k],COL[k]));
+const TALLYT={
+ja:{talH:"このサイトが数えた数字",talFoot:d=>`公開されているデータベースに、このサイトが毎日問い合わせて数えている。${d} 時点。`,tal:{
+ oa:["件の論文などが、題名に peace や nonviolence を含む","OpenAlex。peace、peacebuilding、peacekeeping、peacemaking、nonviolence、pacifism などの語。"],
+ cr:["件の文献が、題名に peace を含む","Crossref に登録された DOI の題名検索。"],
+ mbl:["曲が、題名に love を含む","MusicBrainz に登録された作品の題名。"],
+ mbp:["曲が、題名に peace を含む","MusicBrainz に登録された作品の題名。"],
+ wdl:["件の作品や資料が、愛を主題にしている","Wikidata で主題（P921）が「愛」の項目。"],
+ wdp:["件の作品や資料が、平和を主題にしている","Wikidata で主題（P921）が「平和」の項目。"],
+ wel:["の言語で、「愛」の Wikipedia 記事が書かれている","Wikidata Q316 に結びつく言語版の数。"],
+ wep:["の言語で、「平和」の Wikipedia 記事が書かれている","Wikidata Q454 に結びつく言語版の数。"],
+ pvl:["回、「愛」の Wikipedia 記事が前日に読まれた","全言語版の合計。人による閲覧だけ。"],
+ pvp:["回、「平和」の Wikipedia 記事が前日に読まれた","全言語版の合計。人による閲覧だけ。"]}},
+en:{talH:"Counted by this site",talFoot:d=>`This site queries public databases every day and counts. As of ${d}.`,tal:{
+ oa:["papers and other works with peace or nonviolence in the title","OpenAlex. Words such as peace, peacebuilding, peacekeeping, peacemaking, nonviolence, pacifism."],
+ cr:["publications with peace in the title","Title search of DOIs registered with Crossref."],
+ mbl:["songs with love in the title","Titles of works in MusicBrainz."],
+ mbp:["songs with peace in the title","Titles of works in MusicBrainz."],
+ wdl:["works and documents whose subject is love","Wikidata items with main subject (P921) love."],
+ wdp:["works and documents whose subject is peace","Wikidata items with main subject (P921) peace."],
+ wel:["languages have a Wikipedia article on love","Language editions linked to Wikidata Q316."],
+ wep:["languages have a Wikipedia article on peace","Language editions linked to Wikidata Q454."],
+ pvl:["reads of the Wikipedia articles on love yesterday","All language editions combined. Human readers only."],
+ pvp:["reads of the Wikipedia articles on peace yesterday","All language editions combined. Human readers only."]}},
+zh:{talH:"本站统计的数字",talFoot:d=>`本站每天查询公开数据库并计数。截至${d}。`,tal:{
+ oa:["篇论文等标题含 peace 或 nonviolence","OpenAlex。peace、peacebuilding、peacekeeping、peacemaking、nonviolence、pacifism 等词。"],
+ cr:["篇文献标题含 peace","在 Crossref 注册的 DOI 的标题检索。"],
+ mbl:["首作品标题含 love","MusicBrainz 收录作品的标题。"],
+ mbp:["首作品标题含 peace","MusicBrainz 收录作品的标题。"],
+ wdl:["件作品和资料以爱为主题","Wikidata 中主题（P921）为“爱”的条目。"],
+ wdp:["件作品和资料以和平为主题","Wikidata 中主题（P921）为“和平”的条目。"],
+ wel:["种语言有“爱”的维基百科条目","与 Wikidata Q316 关联的语言版本数。"],
+ wep:["种语言有“和平”的维基百科条目","与 Wikidata Q454 关联的语言版本数。"],
+ pvl:["次，“爱”的维基百科条目在前一天被阅读","所有语言版本合计，仅限人工阅读。"],
+ pvp:["次，“和平”的维基百科条目在前一天被阅读","所有语言版本合计，仅限人工阅读。"]}},
+ko:{talH:"이 사이트가 센 숫자",talFoot:d=>`이 사이트가 공개 데이터베이스에 매일 조회해 센다. ${d} 기준.`,tal:{
+ oa:["건의 논문 등이 제목에 peace나 nonviolence를 포함","OpenAlex. peace, peacebuilding, peacekeeping, peacemaking, nonviolence, pacifism 등의 낱말."],
+ cr:["건의 문헌이 제목에 peace를 포함","Crossref에 등록된 DOI의 제목 검색."],
+ mbl:["곡이 제목에 love를 포함","MusicBrainz에 등록된 작품의 제목."],
+ mbp:["곡이 제목에 peace를 포함","MusicBrainz에 등록된 작품의 제목."],
+ wdl:["건의 작품과 자료가 사랑을 주제로 한다","Wikidata에서 주제(P921)가 '사랑'인 항목."],
+ wdp:["건의 작품과 자료가 평화를 주제로 한다","Wikidata에서 주제(P921)가 '평화'인 항목."],
+ wel:["개 언어로 '사랑' 위키백과 문서가 있다","Wikidata Q316에 연결된 언어판 수."],
+ wep:["개 언어로 '평화' 위키백과 문서가 있다","Wikidata Q454에 연결된 언어판 수."],
+ pvl:["회, '사랑' 위키백과 문서가 전날 읽혔다","모든 언어판 합계. 사람의 열람만."],
+ pvp:["회, '평화' 위키백과 문서가 전날 읽혔다","모든 언어판 합계. 사람의 열람만."]}},
+es:{talH:"Contado por este sitio",talFoot:d=>`Este sitio consulta bases de datos públicas cada día y cuenta. A ${d}.`,tal:{
+ oa:["artículos y otras obras con peace o nonviolence en el título","OpenAlex. Palabras como peace, peacebuilding, peacekeeping, peacemaking, nonviolence, pacifism."],
+ cr:["publicaciones con peace en el título","Búsqueda por título de DOI registrados en Crossref."],
+ mbl:["canciones con love en el título","Títulos de obras en MusicBrainz."],
+ mbp:["canciones con peace en el título","Títulos de obras en MusicBrainz."],
+ wdl:["obras y documentos cuyo tema es el amor","Elementos de Wikidata con tema principal (P921) amor."],
+ wdp:["obras y documentos cuyo tema es la paz","Elementos de Wikidata con tema principal (P921) paz."],
+ wel:["idiomas tienen un artículo de Wikipedia sobre el amor","Ediciones vinculadas a Wikidata Q316."],
+ wep:["idiomas tienen un artículo de Wikipedia sobre la paz","Ediciones vinculadas a Wikidata Q454."],
+ pvl:["lecturas ayer de los artículos de Wikipedia sobre el amor","Todas las ediciones. Solo lectores humanos."],
+ pvp:["lecturas ayer de los artículos de Wikipedia sobre la paz","Todas las ediciones. Solo lectores humanos."]}},
+fr:{talH:"Compté par ce site",talFoot:d=>`Ce site interroge chaque jour des bases de données publiques et compte. Au ${d}.`,tal:{
+ oa:["articles et autres travaux avec peace ou nonviolence dans le titre","OpenAlex. Mots tels que peace, peacebuilding, peacekeeping, peacemaking, nonviolence, pacifism."],
+ cr:["publications avec peace dans le titre","Recherche par titre des DOI enregistrés chez Crossref."],
+ mbl:["chansons avec love dans le titre","Titres d'œuvres dans MusicBrainz."],
+ mbp:["chansons avec peace dans le titre","Titres d'œuvres dans MusicBrainz."],
+ wdl:["œuvres et documents dont le sujet est l'amour","Éléments Wikidata de sujet principal (P921) amour."],
+ wdp:["œuvres et documents dont le sujet est la paix","Éléments Wikidata de sujet principal (P921) paix."],
+ wel:["langues ont un article Wikipédia sur l'amour","Éditions liées à Wikidata Q316."],
+ wep:["langues ont un article Wikipédia sur la paix","Éditions liées à Wikidata Q454."],
+ pvl:["lectures hier des articles Wikipédia sur l'amour","Toutes éditions confondues. Lecteurs humains seulement."],
+ pvp:["lectures hier des articles Wikipédia sur la paix","Toutes éditions confondues. Lecteurs humains seulement."]}},
+pt:{talH:"Contado por este site",talFoot:d=>`Este site consulta bases de dados públicas todos os dias e conta. Em ${d}.`,tal:{
+ oa:["artigos e outras obras com peace ou nonviolence no título","OpenAlex. Palavras como peace, peacebuilding, peacekeeping, peacemaking, nonviolence, pacifism."],
+ cr:["publicações com peace no título","Busca por título de DOIs registrados no Crossref."],
+ mbl:["canções com love no título","Títulos de obras no MusicBrainz."],
+ mbp:["canções com peace no título","Títulos de obras no MusicBrainz."],
+ wdl:["obras e documentos cujo tema é o amor","Itens do Wikidata com tema principal (P921) amor."],
+ wdp:["obras e documentos cujo tema é a paz","Itens do Wikidata com tema principal (P921) paz."],
+ wel:["idiomas têm um artigo da Wikipédia sobre o amor","Edições ligadas ao Wikidata Q316."],
+ wep:["idiomas têm um artigo da Wikipédia sobre a paz","Edições ligadas ao Wikidata Q454."],
+ pvl:["leituras ontem dos artigos da Wikipédia sobre o amor","Todas as edições. Apenas leitores humanos."],
+ pvp:["leituras ontem dos artigos da Wikipédia sobre a paz","Todas as edições. Apenas leitores humanos."]}},
+ar:{talH:"أعداد أحصاها هذا الموقع",talFoot:d=>`يستعلم هذا الموقع قواعد بيانات عامة كل يوم ويُحصي. حتى ${d}.`,tal:{
+ oa:["بحثًا وعملًا في عنوانه peace أو nonviolence","OpenAlex. كلمات مثل peace وpeacebuilding وpeacekeeping وpeacemaking وnonviolence وpacifism."],
+ cr:["منشورًا في عنوانه peace","بحث في عناوين معرّفات DOI المسجلة في Crossref."],
+ mbl:["أغنية في عنوانها love","عناوين الأعمال في MusicBrainz."],
+ mbp:["أغنية في عنوانها peace","عناوين الأعمال في MusicBrainz."],
+ wdl:["عملًا ووثيقة موضوعها الحب","عناصر ويكي بيانات موضوعها الرئيسي (P921) الحب."],
+ wdp:["عملًا ووثيقة موضوعها السلام","عناصر ويكي بيانات موضوعها الرئيسي (P921) السلام."],
+ wel:["لغة فيها مقالة ويكيبيديا عن الحب","طبعات مرتبطة بـ Wikidata Q316."],
+ wep:["لغة فيها مقالة ويكيبيديا عن السلام","طبعات مرتبطة بـ Wikidata Q454."],
+ pvl:["قراءة أمس لمقالات ويكيبيديا عن الحب","مجموع كل الطبعات. القراء البشر فقط."],
+ pvp:["قراءة أمس لمقالات ويكيبيديا عن السلام","مجموع كل الطبعات. القراء البشر فقط."]}},
+};
+Object.keys(TALLYT).forEach(k=>Object.assign(P[k],TALLYT[k]));
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -958,6 +1055,35 @@ const HUM=[ // ordered by the year each effort began
  {k:"pax",y:1990,v:2257,src:"https://www.peaceagreements.org/about",by:"PA-X Peace Agreement Database"},
  {k:"rotary",y:2002,v:1900,src:"https://www.rotary.org/en/our-programs/peace-fellowships",by:"Rotary International"},
 ];
+// Counted by this site: daily tallies from public databases. On production METRICS (data.js) overrides v; key = metric or metric/subject.
+const TALLY=[
+ {k:"oa",m:"openalex:peace_works",v:149659,src:"https://openalex.org/",by:"OpenAlex"},
+ {k:"cr",m:"crossref:peace_title_works",v:82523,src:"https://www.crossref.org/",by:"Crossref"},
+ {k:"mbl",m:"musicbrainz:works_title/love",v:39431,src:"https://musicbrainz.org/",by:"MusicBrainz"},
+ {k:"mbp",m:"musicbrainz:works_title/peace",v:2246,src:"https://musicbrainz.org/",by:"MusicBrainz"},
+ {k:"wdl",m:"wikidata:subject/love",v:1177,src:"https://www.wikidata.org/wiki/Q316",by:"Wikidata"},
+ {k:"wdp",m:"wikidata:subject/peace",v:235,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
+ {k:"wel",m:"wikipedia:language_editions/love",v:191,src:"https://www.wikidata.org/wiki/Q316",by:"Wikidata"},
+ {k:"wep",m:"wikipedia:language_editions/peace",v:166,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
+ {k:"pvl",m:"wikipedia:pageviews_all_languages/love",v:4604,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
+ {k:"pvp",m:"wikipedia:pageviews_all_languages/peace",v:601,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
+];
+const TALLY_ASOF="2026-11-30";
+const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
+// METRICS={day,v:{metric:{subject:value}}}; "*" = no subject. "a:b/x" also tries metric "a:b_x"/"*".
+const metVal=k=>{if(!MET)return;const[m,sub]=k.split("/"),o=MET.v[m];let v=o&&o[sub||"*"];
+ if(typeof v!=="number"&&sub&&MET.v[m+"_"+sub])v=MET.v[m+"_"+sub]["*"];return typeof v==="number"?v:undefined};
+TALLY.forEach(t=>{const v=metVal(t.m);if(v!==undefined)t.v=v});
+let talDone=false;
+function renderTally(anim){
+ const t=L(),rows=$("tal-rows");if(!rows)return;
+ const asof=(MET&&MET.day)||TALLY_ASOF;$("tal-foot").textContent=t.talFoot(String(asof).slice(0,10).replace(/-/g,"."));
+ rows.innerHTML=TALLY.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="t-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><b>${esc(t.tal[h.k][0])}</b><small>${esc(t.tal[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
+ const els=[...rows.querySelectorAll(".cnt")];
+ if(anim&&!RM&&!talDone){els.forEach(r=>r.classList.add("pre"));TALLY.forEach(h=>setCount($("t-"+h.k),0));
+  once($("tally"),()=>{talDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("t-"+TALLY[i].k),TALLY[i].v,true)},180+i*420))})}
+ else{els.forEach(r=>r.classList.add("go"));TALLY.forEach(h=>setCount($("t-"+h.k),h.v))}
+}
 let cntDone=false;
 function renderCollected(anim){const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
  const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;const ad=new Date(asof),ds=isNaN(ad)||!/T/.test(asof)?asof.slice(0,10).replace(/-/g,"."):`${ad.getFullYear()}.${String(ad.getMonth()+1).padStart(2,"0")}.${String(ad.getDate()).padStart(2,"0")}`;$("col-note").textContent=L().colNote(ds);
@@ -1094,7 +1220,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
   const nd=new Date(2000,+nx.md.slice(0,2)-1,+nx.md.slice(3));
   h=`<li class="empty">${esc(t.dayNone)}</li><li style="--i:1"><span class="y">${esc(t.dayNextRec)}</span><span><button type="button" class="textbtn" id="otd-jump" data-md="${nx.md}">${esc(fmt(nd))}</button></span></li>`}
  $("otd-list").innerHTML=h;$("otd-note").textContent=t.dayNote.replace("{n}",n(DATED.length))}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderChrono(first)}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderTally(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderChrono(first)}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
