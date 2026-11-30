@@ -1043,14 +1043,19 @@ function quBuild(){const xs=QU.list,inn=$("qw-in");QU.built=true;
  QU.spans=[...inn.children].filter(e=>e.tagName==="SPAN");QU.off=0;QU.on=null;QU.next=0;
  if(!QU.run){QU.run=true;const wall=$("qwall");
   if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!QU.vis){QU.vis=true;QU.last=performance.now();requestAnimationFrame(quTick)}else QU.vis=v}).observe(wall);
-  inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){quMark(sp);QU.next=performance.now()+12000}});
+  inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){const d=quMark(sp);QU.next=performance.now()+Math.max(20000,d*2)}});
+  const box=$("quo-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")QU.hold=true});box.addEventListener("pointerleave",()=>{QU.hold=false;QU.next=Math.max(QU.next,performance.now()+3000)});
   QU.last=performance.now();requestAnimationFrame(quTick)}}
 function quTick(now){if(!QU.vis)return;const dt=Math.min(.05,(now-QU.last)/1000);QU.last=now;const wall=$("qwall"),inn=$("qw-in");
  if(!RM){QU.off+=dt*14;const max=inn.offsetHeight-wall.clientHeight;if(QU.off>max)QU.off=0;inn.style.transform=`translate3d(0,${-QU.off}px,0)`}
- if(now>QU.next){QU.next=now+7000;quPick()}
+ if(now>QU.next&&!QU.hold){QU.next=now+7000;quPick()}
  requestAnimationFrame(quTick)}
 function quPick(){const H=$("qwall").clientHeight,top=QU.off+H*.3,bot=QU.off+H*.7;const vis=QU.spans.filter(s=>{const y=s.offsetTop;return y>top&&y<bot});if(vis.length)quMark(vis[(Math.random()*vis.length)|0])}
-function quMark(sp){if(QU.on)QU.on.classList.remove("on");QU.on=sp;sp.classList.add("on");quShow(+sp.dataset.k)}
+// Reading time grows with what is shown below (original + translation): at least 7 s, about 70 ms a character, at most 45 s.
+// The text below waits while the mouse is over it; the wall itself never stops.
+function quMark(sp){if(QU.on)QU.on.classList.remove("on");QU.on=sp;sp.classList.add("on");const k=+sp.dataset.k;quShow(k);
+ const q=QU.list[k],same=q.olang&&q.olang.split("-")[0]===lang,c=[...String(q.text)].length+(same||!q.tr?0:[...String(q.tr)].length);
+ const d=Math.min(45000,Math.max(7000,3000+c*70));QU.next=performance.now()+d;return d}
 function quShow(k){const q=QU.list&&QU.list[k];if(!q)return;const t=L(),box=$("quo-box");
  const same=q.olang&&q.olang.split("-")[0]===lang;const tr=same?null:q.tr;const rtl=quRtl;
  box.classList.remove("in");void box.offsetWidth;
