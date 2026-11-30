@@ -93,13 +93,17 @@ export async function getPortalData() {
   const linkedIds = ids.filter((id) => linked.has(id));
   const chosen = [...linkedIds.slice(0, SAMPLE), ...ids.filter((id) => !linked.has(id))].slice(0, SAMPLE);
   const byId = new Map<string, Row>();
-  for (let i = 0; i < chosen.length; i += 100) {
-    const { data, error } = await db
-      .from("entries")
-      .select("id, category, media, year_start, approx, lat, lon, date_iso, month_day, first_seen_at, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)")
-      .in("id", chosen.slice(i, i + 100));
-    if (error) throw error;
-    for (const r of data as Row[]) byId.set(r.id, r);
+  const chunks: string[][] = [];
+  for (let i = 0; i < chosen.length; i += 100) chunks.push(chosen.slice(i, i + 100));
+  for (let i = 0; i < chunks.length; i += 6) {
+    await Promise.all(chunks.slice(i, i + 6).map(async (ids) => {
+      const { data, error } = await db
+        .from("entries")
+        .select("id, category, media, year_start, approx, lat, lon, date_iso, month_day, first_seen_at, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)")
+        .in("id", ids);
+      if (error) throw error;
+      for (const r of data as Row[]) byId.set(r.id, r);
+    }));
   }
   const rows = chosen.map((id) => byId.get(id)).filter((r): r is Row => !!r);
   const { count } = await db.from("entries").select("id", { count: "exact", head: true });
