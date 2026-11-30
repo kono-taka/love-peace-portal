@@ -170,7 +170,8 @@ a{color:var(--ink)}
 .cover-side{display:grid;gap:var(--space-3);justify-items:end}
 .cover-side .lp-nav{justify-content:flex-end}
 .cover .masthead{margin-top:var(--space-4)}
-.cover{min-height:min(100svh,980px)}
+.cover{min-height:0;grid-template-rows:auto auto;padding-top:var(--space-6);align-content:start}
+.cover .masthead{margin-top:clamp(64px,14svh,160px)}
 @media (max-width:760px){.cover-mid{grid-template-columns:1fr}.cover-side{justify-items:start}.cover-side .lp-nav,.cover-side .langbar{justify-content:flex-start}.strip{height:clamp(220px,40svh,360px)}}
 /* counts: the totals hit one after another, digits rolling into place like counters */
 .counts{padding-top:var(--space-16);container-type:inline-size}
@@ -291,8 +292,6 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
 <div class="wrap">
   <div class="cover" id="cover">
-    <div class="strip" id="strip" aria-label="images"><div class="strip-track" id="wall"></div></div>
-    <div class="pill" id="pill" hidden></div>
     <div class="cover-mid">
       <p class="tagline" id="tagline" data-i="lede"></p>
       <div class="cover-side">
@@ -1092,7 +1091,7 @@ function renderExplore(){
 // Strip: images hang from the top edge at uneven heights and drift right to left. Order is shuffled once per visit.
 const SP={off:0,v:0,drag:null,moved:0,hover:false,boost:0,last:0,run:false,w:0,order:null};
 function hash(n){n=Math.imul(n^61,0x2c1b3c6d);n^=n>>>15;return ((n>>>0)%1000)/1000}
-function renderWall(){const xs=E.filter(e=>e.img);
+function renderWall(){if(!$("wall"))return;const xs=E.filter(e=>e.img);
  if(!SP.order){SP.order=xs.map(e=>e.id);for(let k=SP.order.length-1;k>0;k--){const r=(Math.random()*(k+1))|0;[SP.order[k],SP.order[r]]=[SP.order[r],SP.order[k]]}}
  const H=$("strip").clientHeight||400;
  const tile=e=>{const h=Math.round(H*(.58+.42*hash(e.id+7))),w=Math.round(h/e.img.ratio);return [w,`<button type="button" class="st" data-id="${e.id}" style="--h:${h}px;width:${w}px" aria-label="${esc(fmtYear(e)+" "+nameOf(e))}"><img src="${esc(e.img.src)}" alt="" draggable="false"><span class="st-cap"><b${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</b><i><span class="y">${esc(fmtYear(e))}</span> · ${esc(catName(e.cat))}</i><i>${esc(e.img.by||"")} · ${esc(e.img.lic)}</i></span></button>`]};
@@ -1152,7 +1151,7 @@ $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-today").addEventListener("click",()=>{otd=new Date(2000,now0.getMonth(),now0.getDate());renderOTD()});
 $("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump");if(!b)return;otd=new Date(2000,+b.dataset.md.slice(0,2)-1,+b.dataset.md.slice(3));renderOTD()});
-(()=>{const sp=$("strip"),pill=$("pill");
+(()=>{const sp=$("strip"),pill=$("pill");if(!sp)return;
  sp.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest(".st");SP.hover=!!t;pill.hidden=!t;if(t){pill.textContent=L().viewRec;pill.style.left=e.clientX+"px";pill.style.top=e.clientY+"px";if(SP.cur!==t){SP.cur=t;const b=t.querySelector(".st-cap b");scramble(b,nameOf(E[+t.dataset.id]),500)}}else SP.cur=null});
  sp.addEventListener("pointerleave",()=>{SP.hover=false;pill.hidden=true;SP.cur=null});
  sp.addEventListener("pointerdown",e=>{if(e.button)return;SP.drag={x:e.clientX,off:SP.off,t:performance.now()};SP.v=0;SP.moved=0;sp.classList.add("drag")});
@@ -1172,7 +1171,7 @@ $("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump
  addEventListener("resize",()=>dfSize());
  if("IntersectionObserver" in window)new IntersectionObserver(es=>{DF.vis=es[0].isIntersecting}).observe(cv);
 })();
-$("wall").addEventListener("click",ev=>{if(SP.moved>6){SP.moved=0;return}const b=ev.target.closest(".st");if(!b)return;const e=E[+b.dataset.id];Object.assign(st,{cat:e.cat,bin:"",region:"",q:nameOf(e),page:1});$("f-q").value=st.q;renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+$("wall")&&$("wall").addEventListener("click",ev=>{if(SP.moved>6){SP.moved=0;return}const b=ev.target.closest(".st");if(!b)return;const e=E[+b.dataset.id];Object.assign(st,{cat:e.cat,bin:"",region:"",q:nameOf(e),page:1});$("f-q").value=st.q;renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
 $("cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;Object.assign(st,{cat:b.dataset.cat,bin:"",region:"",page:1});renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
 $("steps").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;if(b.dataset.cat!==undefined)st.cat=b.dataset.cat;if(b.dataset.bin!==undefined)st.bin=b.dataset.bin;if(b.dataset.region!==undefined)st.region=b.dataset.region;st.page=1;renderExplore()});
 $("drill").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=b.dataset.go;if(g==="root")Object.assign(st,{cat:"",bin:""});if(g==="cat")Object.assign(st,{bin:"",region:""});if(g==="bin")st.region="";st.page=1;renderExplore()});
