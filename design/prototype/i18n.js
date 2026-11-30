@@ -515,3 +515,5 @@ fr:{gdl:["articles ont évoqué l'amour ces dernières 24 heures","Articles cont
 pt:{gdl:["notícias mencionaram o amor nas últimas 24 horas","Artigos com love e palavras afins nas notícias mundiais reunidas pelo GDELT."],gdp:["notícias mencionaram a paz nas últimas 24 horas","Artigos com peace e palavras afins nas notícias mundiais reunidas pelo GDELT."]},
 ar:{gdl:["مقالًا إخباريًا تناول الحب في آخر 24 ساعة","مقالات فيها love وكلمات قريبة ضمن الأخبار العالمية التي يجمعها GDELT."],gdp:["مقالًا إخباريًا تناول السلام في آخر 24 ساعة","مقالات فيها peace وكلمات قريبة ضمن الأخبار العالمية التي يجمعها GDELT."]}};
 Object.keys(GDT).forEach(k=>{if(P[k].tal)Object.assign(P[k].tal,GDT[k])});
+const CNTH2={ja:"人類と LOVE & PEACE の痕跡を集める",en:"Gathering the traces of humanity and LOVE & PEACE",zh:"收集人类与 LOVE & PEACE 的痕迹",ko:"인류와 LOVE & PEACE의 흔적을 모으다",es:"Reunir las huellas de la humanidad y LOVE & PEACE",fr:"Rassembler les traces de l'humanité et de LOVE & PEACE",pt:"Reunir os vestígios da humanidade e LOVE & PEACE",ar:"جمع آثار البشرية و LOVE & PEACE"};
+Object.keys(CNTH2).forEach(k=>P[k].cntH=CNTH2[k]);
