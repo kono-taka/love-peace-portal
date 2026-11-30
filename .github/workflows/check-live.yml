@@ -12,3 +12,4 @@ jobs:
       - run: node scripts/check-live.mjs
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node scripts/render-live.mjs
+      - run: node scripts/perf-live.mjs
