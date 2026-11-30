@@ -89,6 +89,9 @@ function when(ent) {
       // Wikidata BCE has no year 0 ("-0480" = 480 BCE) → astronomical numbering (-479).
       let y = parseInt(m[1], 10);
       if (y < 0) y += 1;
+      // Geological/astronomical dates (billions of years) are outside human history and
+      // outside the integer column; keep the item, leave its date empty.
+      if (Math.abs(y) > 1e6) return { year: null, iso: null, approx: false, kind: null };
       const iso = v.precision >= 11 ? `${y}-${m[2]}-${m[3]}` : v.precision === 10 ? `${y}-${m[2]}` : v.precision === 9 ? `${y}` : null;
       return { year: y, iso, approx: v.precision < 9, kind: KIND[p] };
     }
