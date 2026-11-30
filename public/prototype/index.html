@@ -372,15 +372,9 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .mass .mass-card{bottom:auto;right:auto;width:min(420px,100%);z-index:3}
 .mass-y{position:absolute;right:0;top:-1.6em;margin:0;font:700 13px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .cnt-tag{display:inline-block;font-size:11px;font-weight:700;border:var(--hairline) solid var(--ink-3);color:var(--ink-3);padding:0 5px;margin-inline-end:6px;line-height:1.6;vertical-align:1px}
-.sh+.now-list{border-top:0}
-.now-list{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule-strong)}
-.now-list li{display:grid;grid-template-columns:6.5em 3em minmax(0,1fr);gap:var(--space-1) var(--space-4);padding:var(--space-3) 0;border-bottom:var(--hairline) solid var(--rule);align-items:baseline;animation:wIn var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i)*24ms)}
-.now-list .d{font:500 12px var(--font-mono);color:var(--ink-3)}
-.now-list .l{font:700 11px var(--font-mono);letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase}
-.now-list a{font-size:15px;font-weight:700;line-height:1.5;color:var(--ink);text-decoration:none}
-.now-list a:hover{text-decoration:underline;text-underline-offset:3px}
-.now-list small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
-@media (max-width:640px){.now-list li{grid-template-columns:5.5em minmax(0,1fr)}.now-list .l{display:none}}
+.nwall{margin-top:var(--space-6)}.nwall .qw-in{text-align:start}
+.nw-box .hl{margin:0;font-size:clamp(20px,2.6vw,32px);line-height:1.45;font-weight:700;max-width:32em;text-wrap:pretty;overflow-wrap:anywhere}
+.nw-box .by .l{font:700 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
 .stance{white-space:pre-line;margin:var(--space-6) 0 0;font-size:clamp(15px,1.4vw,18px);line-height:1.8;font-weight:700;max-width:36em;text-wrap:pretty;word-break:auto-phrase}
 
 #rain-cv,#nam-cv{display:block}
@@ -440,9 +434,11 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <p class="cnt-foot" data-i="ftFoot"></p>
   </section>
 
-  <section class="sec now" id="now" aria-labelledby="now-h" hidden>
+  <section class="sec counts now" id="now" aria-labelledby="now-h" hidden>
     <div class="sh"><h2 id="now-h" data-i="nowH"></h2></div>
-    <ol class="now-list" id="now-list"></ol>
+    <div><div class="cnt" id="now-cnt"><span class="cnt-v" id="now-v"></span><span class="cnt-l"><b id="now-l"></b><small id="now-s"></small></span></div></div>
+    <div class="qwall nwall" id="nwall"><div class="qw-in" id="nw-in"></div></div>
+    <div class="quo nw-box" id="nw-box" aria-live="polite"></div>
     <p class="cnt-foot" id="now-foot"></p>
   </section>
 
@@ -1419,6 +1415,20 @@ pt:{0:"No centro está o que as pessoas fizeram para desejar, pensar e praticar 
 ar:{0:"في المركز ما فعله الناس ليتمنّوا الحب والسلام ويفكروا فيهما ويمارسوهما. لا يُحكم على صواب المضمون أو خطئه.",3:"ما دامت تشترك في «الاهتمام بالحب والسلام»، تُعامل الأبحاث والموسيقى والأفلام والعمل المدني دون حواجز بينها."}};
 const PV1={ja:["回、「愛」と「平和」の Wikipedia 記事が前日に読まれた","全言語版の合計。人による閲覧だけ。"],en:["reads of the Wikipedia articles on love and peace yesterday","All language editions combined. Human readers only."],zh:["次，“爱”与“和平”的维基百科条目在前一天被阅读","所有语言版本合计，仅限人工阅读。"],ko:["회, '사랑'과 '평화' 위키백과 문서가 전날 읽혔다","모든 언어판 합계. 사람의 열람만."],es:["lecturas ayer de los artículos de Wikipedia sobre el amor y la paz","Todas las ediciones. Solo lectores humanos."],fr:["lectures hier des articles Wikipédia sur l'amour et la paix","Toutes éditions confondues. Lecteurs humains seulement."],pt:["leituras ontem dos artigos da Wikipédia sobre o amor e a paz","Todas as edições. Apenas leitores humanos."],ar:["قراءة أمس لمقالات ويكيبيديا عن الحب والسلام","مجموع كل الطبعات. القراء البشر فقط."]};
 Object.keys(PV1).forEach(k=>{if(P[k].tal)P[k].tal.pv=PV1[k];else P[k].tal={pv:PV1[k]}});
+const YT1={ja:"本の動画が、きのう YouTube に投稿され、タイトルに love か peace が入っていた",en:"videos posted to YouTube yesterday had love or peace in the title",zh:"个视频昨天上传到 YouTube，标题中含有 love 或 peace",ko:"개의 동영상이 어제 YouTube에 올라왔고, 제목에 love나 peace가 들어 있었다",es:"vídeos subidos ayer a YouTube llevaban love o peace en el título",fr:"vidéos publiées hier sur YouTube avaient love ou peace dans le titre",pt:"vídeos publicados ontem no YouTube tinham love ou peace no título",ar:"مقطعًا نُشر أمس على يوتيوب وفي عنوانه love أو peace"};
+Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k][1]]});
+
+// Now (2026-11-30): the day's count and every headline behind it.
+const NOW3={
+ja:{nowL:"本の記事が、この24時間に世界のニュースで平和や愛にふれた",nowS:(p,l)=>`平和 ${p}本・愛 ${l}本。`,nowFoot:d=>`${d}までの24時間に、GDELT が世界の約65言語のニュースから見つけた記事の見出しです。元の言葉のまま、見つかった順に流れています。押すと下に出ます。`,nowRead:"記事を開く"},
+en:{nowL:"news articles touched on peace or love in the last 24 hours",nowS:(p,l)=>`Peace ${p} · Love ${l}.`,nowFoot:d=>`Headlines of the articles GDELT found in world news, in about 65 languages, in the 24 hours to ${d}. They run in their original language, in the order they were found. Tap one to read it below.`,nowRead:"Open article"},
+zh:{nowL:"篇新闻报道在过去24小时提及和平或爱",nowS:(p,l)=>`和平 ${p}篇 · 爱 ${l}篇。`,nowFoot:d=>`截至${d}的24小时内，GDELT 在全球约65种语言的新闻中找到的报道标题。保留原文，按找到的顺序流动。点击一条，会在下方显示。`,nowRead:"打开报道"},
+ko:{nowL:"건의 기사가 지난 24시간 세계 뉴스에서 평화나 사랑을 다뤘다",nowS:(p,l)=>`평화 ${p}건 · 사랑 ${l}건.`,nowFoot:d=>`${d}까지 24시간 동안 GDELT가 세계 약 65개 언어의 뉴스에서 찾은 기사 제목입니다. 원어 그대로, 찾은 순서대로 흐릅니다. 누르면 아래에 나옵니다.`,nowRead:"기사 열기"},
+es:{nowL:"noticias mencionaron la paz o el amor en las últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Titulares de los artículos que GDELT encontró en las noticias del mundo, en unos 65 idiomas, en las 24 horas hasta ${d}. Pasan en su idioma original, en el orden en que se encontraron. Toque uno para leerlo abajo.`,nowRead:"Abrir el artículo"},
+fr:{nowL:"articles ont évoqué la paix ou l'amour ces dernières 24 heures",nowS:(p,l)=>`Paix ${p} · Amour ${l}.`,nowFoot:d=>`Titres des articles trouvés par GDELT dans l'actualité mondiale, en quelque 65 langues, durant les 24 heures précédant ${d}. Ils défilent dans leur langue d'origine, dans l'ordre où ils ont été trouvés. Touchez-en un pour le lire ci-dessous.`,nowRead:"Ouvrir l'article"},
+pt:{nowL:"notícias mencionaram a paz ou o amor nas últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Títulos dos artigos que o GDELT encontrou nas notícias do mundo, em cerca de 65 idiomas, nas 24 horas até ${d}. Passam no idioma original, na ordem em que foram encontrados. Toque em um para lê-lo abaixo.`,nowRead:"Abrir o artigo"},
+ar:{nowL:"مقالًا إخباريًا تناول السلام أو الحب في آخر 24 ساعة",nowS:(p,l)=>`السلام ${p} · الحب ${l}.`,nowFoot:d=>`عناوين المقالات التي وجدها GDELT في أخبار العالم بنحو 65 لغة خلال الساعات الأربع والعشرين حتى ${d}. تمر بلغتها الأصلية وبالترتيب الذي وُجدت به. اضغط على أحدها لتقرأه أدناه.`,nowRead:"فتح المقال"}};
+Object.keys(NOW3).forEach(k=>Object.assign(P[k],NOW3[k]));
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1731,8 +1741,9 @@ const TALLY=[
  {k:"wel",m:"wikipedia:language_editions/love",v:191,src:"https://www.wikidata.org/wiki/Q316",by:"Wikidata"},
  {k:"wep",m:"wikipedia:language_editions/peace",v:166,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
  {k:"pv",m:["wikipedia:pageviews_all_languages/love","wikipedia:pageviews_all_languages/peace"],v:5205,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"}, // love + peace in one figure (たか 2026-11-30)
- {k:"ytl",approx:1,m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"},
- {k:"ytp",approx:1,m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
+ {k:"yt",approx:1,m:"youtube:videos_title_day",v:null,src:"https://www.youtube.com/",by:"YouTube"}, // love OR peace, one search (たか 2026-11-30)
+ {k:"ytl",approx:1,ifNo:"yt",m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"}, // shown only until the combined figure exists
+ {k:"ytp",approx:1,ifNo:"yt",m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
 ];
 const TALLY_ASOF="2026-11-30";
 const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
@@ -1740,7 +1751,7 @@ const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
 const metVal=k=>{if(!MET)return;const[m,sub]=k.split("/"),o=MET.v[m];let v=o&&o[sub||"*"];
  if(typeof v!=="number"&&sub&&MET.v[m+"_"+sub])v=MET.v[m+"_"+sub]["*"];return typeof v==="number"?v:undefined};
 TALLY.forEach(t=>{let v;if(Array.isArray(t.m)){const a=t.m.map(metVal);if(a.every(x=>x!==undefined))v=a.reduce((s,x)=>s+x,0)}else v=metVal(t.m);if(v!==undefined)t.v=v});
-for(let i=TALLY.length-1;i>=0;i--)if(TALLY[i].v==null)TALLY.splice(i,1); // rows with no figure yet are left out
+for(let i=TALLY.length-1;i>=0;i--)if(TALLY[i].v==null||(TALLY[i].ifNo&&TALLY.some(x=>x.k===TALLY[i].ifNo&&x.v!=null)))TALLY.splice(i,1); // rows with no figure yet are left out
 // What one person did, in numbers. Same rules as the efforts above: a source and its date for every figure;
 // figures that come from legend or estimate carry that word in front.
 const FEATS=[ // ordered by the year the person began
@@ -1759,12 +1770,43 @@ function renderFeats(anim){
   once($("feats"),()=>{ftDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("f-"+FEATS[i].k),FEATS[i].v,true)},180+i*420))})}
  else{els.forEach(r=>r.classList.add("go"));FEATS.forEach(h=>setCount($("f-"+h.k),h.v))}
 }
-// Now: news headlines of the last days that carry a peace or love word, in their own language, newest first.
-function renderNow(){const box=$("now"),N=typeof NEWS!=="undefined"&&Array.isArray(NEWS)?NEWS:[];if(!box)return;if(!N.length){box.hidden=true;return}box.hidden=false;
- const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
- $("now-list").innerHTML=N.slice(0,40).map((r,i)=>{const [d,lg,h,u,pub]=r;const rtl=lg==="ar"?' dir="rtl"':' dir="ltr"';
-  return `<li style="--i:${Math.min(i,20)}"><span class="d">${esc(String(d).replace(/-/g,"."))}</span><span class="l">${esc(lg||"")}</span><span><a href="${esc(u)}" target="_blank" rel="noopener" lang="${esc(lg||"")}"${rtl}>${esc(h)}</a><small>${esc(pub||dom(u))}</small></span></li>`}).join("");
- $("now-foot").textContent=L().nowFoot(n(Math.min(40,N.length)))}
+// Now: every news headline of the last 24 hours that touches on peace or love, in its own language,
+// drifting as one wall in the order GDELT found them. Every few seconds one in view is read below;
+// a tap reads that one instead. The wall never stops.
+const NW={d:null,loading:false,built:false,run:false,vis:true,off:0,next:0,on:null,rolled:false};
+const nwDom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
+async function renderNow(){const sec=$("now");if(!sec)return;
+ if(!NW.d&&!NW.loading){NW.loading=true;const j=await API("/api/portal/headlines");NW.loading=false;
+  if(j&&Array.isArray(j.items)&&j.items.length)NW.d=j;
+  else{const N=typeof NEWS!=="undefined"&&Array.isArray(NEWS)?NEWS:[];if(N.length)NW.d={at:null,counts:null,items:N.map(r=>[r[2],r[1],r[3],0])}}}
+ if(!NW.d){sec.hidden=true;return}sec.hidden=false;
+ const t=L(),c=NW.d.counts||{},gp=metVal("gdelt:news_articles_24h/peace"),gl=metVal("gdelt:news_articles_24h/love");
+ const p=c.peace!=null?c.peace:gp,l=c.love!=null?c.love:gl,ge=metVal("gdelt:news_articles_24h/either"),all=c.all!=null?c.all:ge!=null?ge:NW.d.items.length;
+ const v=$("now-v");v.style.setProperty("--len",n(all).length);
+ if(!NW.rolled&&!RM){NW.rolled=true;setCount(v,0);requestAnimationFrame(()=>setCount(v,all,true))}else setCount(v,all);
+ $("now-l").textContent=t.nowL;
+ $("now-s").innerHTML=(p!=null&&l!=null?esc(t.nowS(n(p),n(l)))+" ":"")+`<a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT</a>`;
+ const at=NW.d.at?new Date(NW.d.at):null;
+ $("now-foot").textContent=at&&!isNaN(at)?t.nowFoot(at.toLocaleString(isX()?X[lang].locale:lang,{dateStyle:"long",timeStyle:"short"})):"";
+ if(!NW.built)nwBuild();else if(NW.on)nwShow(+NW.on.dataset.k)}
+const nwRtl=l=>/^(ar|he|fa|ur|ps)/.test(l||"")?' dir="rtl"':' dir="ltr"';
+function nwBuild(){const xs=NW.d.items,inn=$("nw-in");NW.built=true;
+ inn.innerHTML=xs.map((r,k)=>`<span data-k="${k}" lang="${esc(r[1]||"")}"${nwRtl(r[1])}>${esc(r[0])}</span>`).join("<i>/</i>");
+ NW.spans=[...inn.children].filter(e=>e.tagName==="SPAN");NW.off=0;NW.on=null;NW.next=0;
+ if(NW.run)return;NW.run=true;const wall=$("nwall");
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!NW.vis){NW.vis=true;NW.last=performance.now();requestAnimationFrame(nwTick)}else NW.vis=v}).observe(wall);
+ inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){nwMark(sp);NW.next=performance.now()+20000}});
+ const box=$("nw-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")NW.hold=true});box.addEventListener("pointerleave",()=>{NW.hold=false;NW.next=Math.max(NW.next,performance.now()+3000)});
+ NW.last=performance.now();requestAnimationFrame(nwTick)}
+function nwTick(now){if(!NW.vis)return;const dt=Math.min(.05,(now-NW.last)/1000);NW.last=now;const wall=$("nwall"),inn=$("nw-in");
+ if(!RM){NW.off+=dt*16;const max=inn.offsetHeight-wall.clientHeight;if(NW.off>max)NW.off=0;inn.style.transform=`translate3d(0,${-NW.off}px,0)`}
+ if(now>NW.next&&!NW.hold){NW.next=now+6000;const H=wall.clientHeight,top=NW.off+H*.3,bot=NW.off+H*.7;const vis=NW.spans.filter(s=>{const y=s.offsetTop;return y>top&&y<bot});if(vis.length)nwMark(vis[(Math.random()*vis.length)|0])}
+ requestAnimationFrame(nwTick)}
+function nwMark(sp){if(NW.on)NW.on.classList.remove("on");NW.on=sp;sp.classList.add("on");nwShow(+sp.dataset.k)}
+function nwShow(k){const r=NW.d&&NW.d.items[k];if(!r)return;const t=L(),box=$("nw-box");
+ box.classList.remove("in");void box.offsetWidth;
+ box.innerHTML=`<p class="hl" lang="${esc(r[1]||"")}"${nwRtl(r[1])}>${esc(r[0])}</p><p class="by"><span class="l">${esc(r[1]||"")}</span> · ${esc(nwDom(r[2]))}${r[2]?` · <a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(t.nowRead)} ↗</a>`:""}</p>`;
+ box.classList.add("in")}
 let talDone=false;
 function renderTally(anim){
  const t=L(),rows=$("tal-rows");if(!rows)return;
@@ -2019,7 +2061,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);renderTotals(first);renderFeats(first);renderNow();renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"method");renderRegions();renderCats();renderExplore();renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"method");renderRegions();renderCats();renderExplore();renderWander();lazy("chrono",()=>renderChrono(first))}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
