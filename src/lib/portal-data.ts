@@ -8,6 +8,7 @@ import { publicClient } from "@/lib/supabase";
 //   country and tags are always null: the portal does not group by country, and has no peace/love tags.
 // IMGS row: [nameEn, src, licence, author, page, ratio(height/width)]
 // DATES: { rowIndex: "YYYY-MM-DD" }
+// METRICS: { day, v: { metric: { subject: value } } } — latest daily counts (see crawler/sources/counts.mjs)
 //
 // The browser cannot hold hundreds of thousands of rows, so the client gets a uniform
 // random sample (entries are keyed by random UUIDs, so the first N by id are a random
@@ -34,7 +35,7 @@ export async function getPortalData() {
   cacheLife("hours");
   cacheTag("entries");
   const db = publicClient();
-  if (!db) return { raw: [], imgs: [], dates: {}, stats: { total: 0, sample: 0, asof: null } };
+  if (!db) return { raw: [], imgs: [], dates: {}, metrics: { day: null, v: {} }, stats: { total: 0, sample: 0, asof: null } };
 
   const rows: Row[] = [];
   for (let from = 0; rows.length < SAMPLE; from += 1000) {
@@ -65,5 +66,16 @@ export async function getPortalData() {
     const a = r.assets[0];
     if (a?.file_url && a.width && a.height) imgs.push([en.title, a.file_url, a.license, a.author ?? "", a.original_url, +(a.height / a.width).toFixed(3)]);
   }
-  return { raw, imgs, dates, stats: { total: count ?? 0, sample: raw.length, asof: new Date().toISOString() } };
+  // Latest daily counts: METRICS.v[metric][subject] = value, all taken on METRICS.day.
+  const metrics: { day: string | null; v: Record<string, Record<string, number>> } = { day: null, v: {} };
+  const { data: last } = await db.from("metrics_daily").select("day").order("day", { ascending: false }).limit(1);
+  if (last?.[0]) {
+    metrics.day = last[0].day;
+    const { data: ms } = await db.from("metrics_daily").select("metric, subject, value").eq("day", metrics.day).limit(5000);
+    for (const m of ms ?? []) {
+      if (m.metric === "mayors_for_peace:member_cities") continue; // known bad pattern on 2026-11-30
+      (metrics.v[m.metric] ??= {})[m.subject] = Number(m.value);
+    }
+  }
+  return { raw, imgs, dates, metrics, stats: { total: count ?? 0, sample: raw.length, asof: new Date().toISOString() } };
 }
