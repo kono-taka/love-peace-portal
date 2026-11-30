@@ -98,7 +98,7 @@ function tlList(force,scroll){const [i0,i1]=tlVis(Math.floor(TL.ta),Math.ceil(TL
  box.innerHTML=`<ol class="entries">${slice.map((e,i)=>entryRow(e,i,TL.sel===e.id)).join("")}</ol><nav class="pager"><span class="range">${L().range(a+1,a+slice.length,n(list.length))}</span><span class="pages">${pb}</span></nav>`;
  if(scroll){const el=box.querySelector(".entry.sel");if(el)el.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"})}}
 function renderChrono(first){
- $("m-chr").textContent=L().mChr(n(E.length));
+ $("m-chr").textContent=SAMPLED?sampleNote():L().mChr(n(E.length));
  $("chr-periods").innerHTML=`<button type="button" class="chip" data-p="all">${esc(L().chrAll)}</button>`+BINS.map(b=>`<button type="button" class="chip" data-p="${b[0]}">${esc(binName(b[0]))}</button>`).join("");
  $("chr-in").setAttribute("aria-label",L().chrIn);$("chr-out").setAttribute("aria-label",L().chrOut);
  if(first){TL.intro=RM?1:0;once($("chr"),()=>{const t0=performance.now();(function f(now){TL.intro=Math.min(1,(now-t0)/700);tlKick();if(TL.intro<1)requestAnimationFrame(f)})(t0)})}

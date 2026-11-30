@@ -9,10 +9,15 @@ function buildNet(){
  const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t;const h=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
  const tail=u=>u.split("/").pop().split("#")[0];
  const nobel=E.find(e=>tail(e.src)==="Nobel_Peace_Center");
- for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];const y=Math.max(a.year,b.year);
-  if(km(a,b)<30)links.push({source:"e:"+a.id,target:"e:"+b.id,type:"place",year:y});
-  else if(tail(a.src)===tail(b.src))links.push({source:"e:"+a.id,target:"e:"+b.id,type:"source",year:y});}
- if(nobel)E.forEach(e=>{if(e!==nobel&&/ノーベル平和賞/.test(e.sum.ja))links.push({source:"e:"+e.id,target:"e:"+nobel.id,type:"nobel",year:Math.max(e.year,nobel.year)})});
+ // Each record links to the earliest record at the same place (<30km) and to the earliest with the same source page.
+ // A star per group keeps the number of lines proportional to the records, even with tens of thousands.
+ const ord=[...E].sort((p,q)=>p.year-q.year||p.id-q.id),firstSrc=new Map(),anchors=[],cell=new Map(),key=(la,lo)=>Math.round(la*2)+":"+Math.round(lo*2);
+ for(const e of ord){const t=tail(e.src||"");if(t){const f=firstSrc.get(t);if(f&&f!==e)links.push({source:"e:"+e.id,target:"e:"+f.id,type:"source",year:e.year});else if(!f)firstSrc.set(t,e)}
+  if(e.lat==null||e.lon==null)continue;let hit=null;const la=Math.round(e.lat*2),lo=Math.round(e.lon*2);
+  for(let dx=-1;dx<=1&&!hit;dx++)for(let dy=-1;dy<=1&&!hit;dy++){const c=cell.get((la+dx)+":"+(lo+dy));if(c)for(const a of c)if(km(a,e)<30){hit=a;break}}
+  if(hit){if(!links.some(l=>l.type==="source"&&l.source==="e:"+e.id&&l.target==="e:"+hit.id))links.push({source:"e:"+e.id,target:"e:"+hit.id,type:"place",year:e.year})}
+  else{const k=la+":"+lo;(cell.get(k)||cell.set(k,[]).get(k)).push(e)}}
+ if(nobel)E.forEach(e=>{if(e!==nobel&&/ノーベル平和賞/.test(e.sum.ja||""))links.push({source:"e:"+e.id,target:"e:"+nobel.id,type:"nobel",year:Math.max(e.year,nobel.year)})});
  REL.forEach(([a,b])=>{const x=E.find(e=>tail(e.src)===a),y=E.find(e=>tail(e.src)===b);if(x&&y)links.push({source:"e:"+x.id,target:"e:"+y.id,type:"influence",year:Math.max(x.year,y.year)})});
  NET.nodes=[...hubs,...ents];NET.links=links;
 }
@@ -55,7 +60,8 @@ function initNet(){
   for(const l of xl){const a=l.a,b=l.b;if(a.e.cat===b.e.cat){const d=b.u-a.u;a.f+=d*.04;b.f-=d*.04}else{
    const ha=hubOf.get(a.e.cat),hb=hubOf.get(b.e.cat);let da=hb.am-ha.am;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;a.f+=Math.sign(da)*.006;b.f-=Math.sign(da)*.006}}
   sec.forEach((ns,cat)=>{const h=hubOf.get(cat),arc=Math.max(1e-3,h.a1-h.a0);
-   for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const a=ns[i],b=ns[j],rr=(a.r+b.r)/2,du=(b.u-a.u)*arc*rr,dr=b.r-a.r,d2=du*du+dr*dr,min=small?9:14;
+   ns.sort((p,q)=>p.r-q.r);const mn=small?9:14;
+   for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length&&ns[j].r-ns[i].r<mn*2;j++){const a=ns[i],b=ns[j],rr=(a.r+b.r)/2,du=(b.u-a.u)*arc*rr,dr=b.r-a.r,d2=du*du+dr*dr,min=small?9:14;
     if(d2<min*min*4){const d=Math.sqrt(d2)||.01,push=(min*2-d)/(min*2)*.02*(du>=0?1:-1)/(arc*rr/60);a.f-=push;b.f+=push}}
    ns.forEach(n=>{n.f+=(.5-n.u)*.004})});
   ents.forEach(n=>{n.v=(n.v+n.f*heat)*.6;n.u=Math.max(.06,Math.min(.94,n.u+n.v));place(n)});heat*=.985}
@@ -132,6 +138,6 @@ function initNet(){
  cv.addEventListener("click",ev=>{const [n]=pick(ev);if(n){pinned=n;hover=n;hoverHub=null;tip.hidden=true;showCard(n,n.x,n.y,true)}else{pinned=null;hover=null;card.hidden=true}if(RM2)requestAnimationFrame(draw)});
  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&pinned){pinned=null;hover=null;card.hidden=true}});
  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(RM2)requestAnimationFrame(draw)},150)});
- NET.caption=()=>L().netCap(E.length,CATS.length,xl.length);
+ NET.caption=()=>(SAMPLED?sampleNote()+" ":"")+L().netCap(E.length,CATS.length,xl.length);
  $("net-cap").textContent=NET.caption();
 }

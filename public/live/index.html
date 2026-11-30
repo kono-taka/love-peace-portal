@@ -184,6 +184,13 @@ a{color:var(--ink)}
 .cover{min-height:0;grid-template-rows:auto auto;padding-top:var(--space-6);align-content:start}
 .cover .masthead{margin-top:clamp(64px,14svh,160px)}
 @media (max-width:760px){.cover-mid{grid-template-columns:1fr}.cover-side{justify-items:start}.cover-side .lp-nav,.cover-side .langbar{justify-content:flex-start}.strip{height:clamp(220px,40svh,360px)}}
+/* the site's own total: everything collected so far, one number */
+.collected{padding-top:var(--space-16);container-type:inline-size}
+.col-h{font-size:clamp(17px,2.2vw,26px);font-weight:700;line-height:1.5;margin:0 0 var(--space-2);max-width:34em}
+.col-n{display:flex;align-items:flex-end;gap:.08em;margin:0;padding-bottom:.25em;border-bottom:var(--hairline) solid var(--rule-strong)}
+.col-n .cnt-v{font-size:min(300px,calc(86cqi / (var(--len,3) * .6)))}
+.col-u{font-size:clamp(20px,3vw,40px);font-weight:700;padding-bottom:.35em}
+.col-note{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 0}
 /* counts: the totals hit one after another, digits rolling into place like counters */
 .counts{padding-top:var(--space-16);container-type:inline-size}
 .counts>.label{display:block;margin:0 0 var(--space-3)}
@@ -314,6 +321,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     </div>
     <h1 class="masthead" dir="ltr"><a href="#top" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
   </div>
+
+  <section class="collected" id="collected" aria-labelledby="col-h">
+    <h2 class="col-h" id="col-h" data-i="colH"></h2>
+    <p class="col-n"><span class="cnt-v" id="c-total"></span><span class="col-u" data-i="colU"></span></p>
+    <p class="col-note" id="col-note"></p>
+  </section>
 
   <section class="counts" id="counts" aria-labelledby="cnt-h">
     <h2 class="label" id="cnt-h" data-i="cntH"></h2>
@@ -673,6 +686,19 @@ ar:{pole:["عمود سلام وأكثر حول العالم","حركة بدأت 
 Object.keys(HUM2).forEach(k=>Object.assign(P[k].hum,HUM2[k]));
 const CHRPER={ja:c=>`点1つ＝${c}件`,en:c=>`1 dot = ${c} records`,zh:c=>`每点＝${c}条`,ko:c=>`점 1개＝${c}건`,es:c=>`1 punto = ${c} registros`,fr:c=>`1 point = ${c} entrées`,pt:c=>`1 ponto = ${c} registros`,ar:c=>`نقطة واحدة = ${c} سجلًا`};
 Object.keys(CHRPER).forEach(k=>{P[k].chrPer=CHRPER[k]});
+const SAMPLE={ja:(t,s)=>`全${t}件から無作為に選んだ${s}件を表示している。`,en:(t,s)=>`Showing ${s} records chosen at random from all ${t}.`,zh:(t,s)=>`显示从全部${t}条中随机选出的${s}条。`,ko:(t,s)=>`전체 ${t}건에서 무작위로 고른 ${s}건을 보여 준다.`,es:(t,s)=>`Se muestran ${s} registros elegidos al azar entre ${t}.`,fr:(t,s)=>`${s} entrées tirées au hasard parmi ${t}.`,pt:(t,s)=>`Exibindo ${s} registros escolhidos ao acaso entre ${t}.`,ar:(t,s)=>`تُعرض ${s} سجلات مختارة عشوائيًا من ${t}.`};
+Object.keys(SAMPLE).forEach(k=>{P[k].sampleNote=SAMPLE[k]});
+const COL={
+ja:{colH:"世界中から集めた、人類が LOVE & PEACE に寄せてきた記録",colU:"件",colNote:d=>`このサイトが集めた数。${d} 時点。収集は毎日続く。`},
+en:{colH:"Records of humanity's interest in LOVE & PEACE, gathered from around the world",colU:"",colNote:d=>`Collected by this site, as of ${d}. Collection continues every day.`},
+zh:{colH:"从世界各地收集的、人类寄予 LOVE & PEACE 的记录",colU:"条",colNote:d=>`本站收集的数量，截至${d}。每天持续收集。`},
+ko:{colH:"세계 곳곳에서 모은, 인류가 LOVE & PEACE에 보내 온 기록",colU:"건",colNote:d=>`이 사이트가 모은 수. ${d} 기준. 수집은 매일 계속된다.`},
+es:{colH:"Registros del interés de la humanidad por LOVE & PEACE, reunidos de todo el mundo",colU:"",colNote:d=>`Reunidos por este sitio, a ${d}. La recopilación continúa cada día.`},
+fr:{colH:"Traces de l'intérêt de l'humanité pour LOVE & PEACE, rassemblées dans le monde entier",colU:"",colNote:d=>`Rassemblées par ce site, au ${d}. La collecte continue chaque jour.`},
+pt:{colH:"Registros do interesse da humanidade por LOVE & PEACE, reunidos do mundo todo",colU:"",colNote:d=>`Reunidos por este site, em ${d}. A coleta continua todos os dias.`},
+ar:{colH:"سجلات اهتمام البشرية بـ LOVE & PEACE، جُمعت من أنحاء العالم",colU:"",colNote:d=>`ما جمعه هذا الموقع حتى ${d}. يستمر الجمع كل يوم.`},
+};
+Object.keys(COL).forEach(k=>Object.assign(P[k],COL[k]));
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -685,10 +711,15 @@ function buildNet(){
  const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t;const h=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
  const tail=u=>u.split("/").pop().split("#")[0];
  const nobel=E.find(e=>tail(e.src)==="Nobel_Peace_Center");
- for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];const y=Math.max(a.year,b.year);
-  if(km(a,b)<30)links.push({source:"e:"+a.id,target:"e:"+b.id,type:"place",year:y});
-  else if(tail(a.src)===tail(b.src))links.push({source:"e:"+a.id,target:"e:"+b.id,type:"source",year:y});}
- if(nobel)E.forEach(e=>{if(e!==nobel&&/ノーベル平和賞/.test(e.sum.ja))links.push({source:"e:"+e.id,target:"e:"+nobel.id,type:"nobel",year:Math.max(e.year,nobel.year)})});
+ // Each record links to the earliest record at the same place (<30km) and to the earliest with the same source page.
+ // A star per group keeps the number of lines proportional to the records, even with tens of thousands.
+ const ord=[...E].sort((p,q)=>p.year-q.year||p.id-q.id),firstSrc=new Map(),anchors=[],cell=new Map(),key=(la,lo)=>Math.round(la*2)+":"+Math.round(lo*2);
+ for(const e of ord){const t=tail(e.src||"");if(t){const f=firstSrc.get(t);if(f&&f!==e)links.push({source:"e:"+e.id,target:"e:"+f.id,type:"source",year:e.year});else if(!f)firstSrc.set(t,e)}
+  if(e.lat==null||e.lon==null)continue;let hit=null;const la=Math.round(e.lat*2),lo=Math.round(e.lon*2);
+  for(let dx=-1;dx<=1&&!hit;dx++)for(let dy=-1;dy<=1&&!hit;dy++){const c=cell.get((la+dx)+":"+(lo+dy));if(c)for(const a of c)if(km(a,e)<30){hit=a;break}}
+  if(hit){if(!links.some(l=>l.type==="source"&&l.source==="e:"+e.id&&l.target==="e:"+hit.id))links.push({source:"e:"+e.id,target:"e:"+hit.id,type:"place",year:e.year})}
+  else{const k=la+":"+lo;(cell.get(k)||cell.set(k,[]).get(k)).push(e)}}
+ if(nobel)E.forEach(e=>{if(e!==nobel&&/ノーベル平和賞/.test(e.sum.ja||""))links.push({source:"e:"+e.id,target:"e:"+nobel.id,type:"nobel",year:Math.max(e.year,nobel.year)})});
  REL.forEach(([a,b])=>{const x=E.find(e=>tail(e.src)===a),y=E.find(e=>tail(e.src)===b);if(x&&y)links.push({source:"e:"+x.id,target:"e:"+y.id,type:"influence",year:Math.max(x.year,y.year)})});
  NET.nodes=[...hubs,...ents];NET.links=links;
 }
@@ -731,7 +762,8 @@ function initNet(){
   for(const l of xl){const a=l.a,b=l.b;if(a.e.cat===b.e.cat){const d=b.u-a.u;a.f+=d*.04;b.f-=d*.04}else{
    const ha=hubOf.get(a.e.cat),hb=hubOf.get(b.e.cat);let da=hb.am-ha.am;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;a.f+=Math.sign(da)*.006;b.f-=Math.sign(da)*.006}}
   sec.forEach((ns,cat)=>{const h=hubOf.get(cat),arc=Math.max(1e-3,h.a1-h.a0);
-   for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const a=ns[i],b=ns[j],rr=(a.r+b.r)/2,du=(b.u-a.u)*arc*rr,dr=b.r-a.r,d2=du*du+dr*dr,min=small?9:14;
+   ns.sort((p,q)=>p.r-q.r);const mn=small?9:14;
+   for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length&&ns[j].r-ns[i].r<mn*2;j++){const a=ns[i],b=ns[j],rr=(a.r+b.r)/2,du=(b.u-a.u)*arc*rr,dr=b.r-a.r,d2=du*du+dr*dr,min=small?9:14;
     if(d2<min*min*4){const d=Math.sqrt(d2)||.01,push=(min*2-d)/(min*2)*.02*(du>=0?1:-1)/(arc*rr/60);a.f-=push;b.f+=push}}
    ns.forEach(n=>{n.f+=(.5-n.u)*.004})});
   ents.forEach(n=>{n.v=(n.v+n.f*heat)*.6;n.u=Math.max(.06,Math.min(.94,n.u+n.v));place(n)});heat*=.985}
@@ -808,7 +840,7 @@ function initNet(){
  cv.addEventListener("click",ev=>{const [n]=pick(ev);if(n){pinned=n;hover=n;hoverHub=null;tip.hidden=true;showCard(n,n.x,n.y,true)}else{pinned=null;hover=null;card.hidden=true}if(RM2)requestAnimationFrame(draw)});
  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&pinned){pinned=null;hover=null;card.hidden=true}});
  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(RM2)requestAnimationFrame(draw)},150)});
- NET.caption=()=>L().netCap(E.length,CATS.length,xl.length);
+ NET.caption=()=>(SAMPLED?sampleNote()+" ":"")+L().netCap(E.length,CATS.length,xl.length);
  $("net-cap").textContent=NET.caption();
 }
 
@@ -861,7 +893,10 @@ const T={
   hDef:"Method",defs:[["Entry","One work, idea, place, agreement, organisation, person or event directed toward peace or love counts as one."],["Tags","Peace, and love (romantic, family and neighbourly). An entry with both is counted in both."],["Reference year","Works: release. People: a representative act. Places: opening. Organisations: founding. Ancient dates are estimates."],["Reference location","Where it was released, founded or took place. Countries use present-day borders."],["Status","Unverified means an editor has not yet checked the source and media type. Content is never judged."],["Excluded","Only spam, illegal material and personal information."]],
   foot:"LOVE & PEACE PORTAL prototype 0.2",asof:d=>`As of ${d}`}
 };
-const E=RAW.map((r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:(CTRY[r[5]]||[])[2],bin:BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])[0]}));
+const E=RAW.map((r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:(CTRY[r[5]]||[])[2],bin:(BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])||BINS[BINS.length-1])[0]}));
+// production serves a uniform random sample of the database; the true total comes with it
+const TOTAL=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.total)||E.length,SAMPLED=TOTAL>E.length;
+const sampleNote=()=>SAMPLED?L().sampleNote(n(TOTAL),n(E.length)):"";
 const wpKey=u=>{try{return decodeURIComponent((u.split("/wiki/")[1]||"").split("#")[0]).replace(/_/g," ")}catch(e){return ""}};
 const IMGBY=new Map(IMGS.map(r=>[r[0],{src:r[1],lic:r[2],by:r[3],page:r[4],ratio:r[5]}]));
 E.forEach(e=>{const m=IMGBY.get(wpKey(e.src));if(m)e.img=m});
@@ -880,10 +915,10 @@ const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{}
 const li=()=>lang==="ja"?0:1, isX=()=>!!X[lang];
 const regName=k=>isX()?X[lang].regs[REGK.indexOf(k)]:REG[k][li()];
 const ctryName=c=>isX()?X[lang].ctry[CTRK.indexOf(c)]:CTRY[c][li()];
-const mediaName=m=>isX()?X[lang].media[MEDK.indexOf(m)]:MEDIA[m][li()];
-const nameOf=e=>e.name[lang]||e.name.en, sumOf=e=>e.sum[lang]||e.sum.en, isFallback=e=>!e.name[lang];
+const mediaName=m=>{if(isX()){const k=MEDK.indexOf(m);return k<0?(m||""):X[lang].media[k]}return MEDIA[m]?MEDIA[m][li()]:(m||"")};
+const nameOf=e=>e.name[lang]||e.name.en||e.name.ja||"", sumOf=e=>e.sum[lang]||e.sum.en||e.sum.ja||"", isFallback=e=>!e.name[lang];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const catName=k=>{if(isX())return X[lang].cats[CATK.indexOf(k)];const c=CATS.find(c=>c[0]===k);return lang==="ja"?c[1]:c[2]};
+const catName=k=>{const c=CATS.find(c=>c[0]===k);if(!c)return k||"";if(isX())return X[lang].cats[CATK.indexOf(k)];return lang==="ja"?c[1]:c[2]};
 const binName=k=>{const b=BINS.find(b=>b[0]===k);if(isX())return k==="b0"?"–1 "+X[lang].bce:b[4];return lang==="ja"?b[3]:b[4]};
 const fmtYear=e=>{const y=e.year;if(isX())return X[lang].year(y,e.approx);if(lang==="ja")return (y<0?`前${-y}`:`${y}`)+"年"+(e.approx?"頃":"");return (e.approx?"c. ":"")+(y<0?`${-y} BCE`:`${y}`)};
 const n=v=>v.toLocaleString(isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US");
@@ -924,7 +959,11 @@ const HUM=[ // ordered by the year each effort began
  {k:"rotary",y:2002,v:1900,src:"https://www.rotary.org/en/our-programs/peace-fellowships",by:"Rotary International"},
 ];
 let cntDone=false;
-function renderTotals(anim){
+function renderCollected(anim){const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
+ const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;$("col-note").textContent=L().colNote(asof.slice(0,10).replace(/-/g,"."));
+ if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,TOTAL,true)})}else setCount(el,TOTAL)}
+let colDone=false;
+function renderTotals(anim){renderCollected(anim);
  const t=L(),rows=$("cnt-rows");
  rows.innerHTML=HUM.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="c-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><b>${esc(t.hum[h.k][0])}</b><small>${esc(t.hum[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
  const els=[...rows.querySelectorAll(".cnt")];
@@ -969,7 +1008,7 @@ function renderCats(){
  $("cats").innerHTML=CATS.map(c=>{const k=E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span>${c[3]?`<span class="scope">${L().mvp}</span>`:""}</span><span class="cc">${k}</span></button>`}).join("");
 }
 // explore
-const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||(e.name.ja+e.name.en+e.sum.ja+e.sum.en).toLowerCase().includes(q)};
+const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
 const lvl=(upto)=>E.filter(e=>matchQ(e)&&(upto<1||!st.cat||e.cat===st.cat)&&(upto<2||!st.bin||e.bin===st.bin));
 const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
 function renderExplore(){
@@ -1018,7 +1057,7 @@ function scramble(el,text,dur=900){if(RM||!text){el.textContent=text;return}cons
  (function f(now){const k=Math.min(1,(now-t0)/dur),done=Math.floor(chars.length*k);el.textContent=chars.map((c,i)=>i<done||/\s/.test(c)?c:pool[(Math.random()*pool.length)|0]).join("");if(k<1)requestAnimationFrame(f)})(t0)}
 // Depth field: every image is a card in 3D space drifting toward the viewer. No order; each new card picks a random image.
 const DF={cards:[],imgs:new Map(),pool:[],speed:1,boost:0,hover:null,mx:0,my:0,cx:0,cy:0,run:false,W:0,H:0,last:0};
-function renderDepth(){const xs=E.filter(e=>e.img);
+function renderDepth(){const xs=E.filter(e=>e.img);if(!xs.length){$("images").hidden=true;return}
  $("m-img").textContent=L().mImg.replace("{n}",n(xs.length)).replace("{t}",n(E.length));
  if(!xs.length)return;DF.pool=xs;xs.forEach(e=>{if(!DF.imgs.has(e.id)){const im=new Image();im.src=e.img.src;DF.imgs.set(e.id,im)}});
  if(!DF.run){DF.run=true;dfSize();const N=innerWidth<640?20:34;for(let k=0;k<N;k++)DF.cards.push(dfSpawn(k/N));DF.bg=[];const NB=innerWidth<640?70:150;for(let k=0;k<NB;k++)DF.bg.push(dfSpawnBg(.25+.75*k/NB));requestAnimationFrame(dfTick)}}
@@ -1193,7 +1232,7 @@ function tlList(force,scroll){const [i0,i1]=tlVis(Math.floor(TL.ta),Math.ceil(TL
  box.innerHTML=`<ol class="entries">${slice.map((e,i)=>entryRow(e,i,TL.sel===e.id)).join("")}</ol><nav class="pager"><span class="range">${L().range(a+1,a+slice.length,n(list.length))}</span><span class="pages">${pb}</span></nav>`;
  if(scroll){const el=box.querySelector(".entry.sel");if(el)el.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"})}}
 function renderChrono(first){
- $("m-chr").textContent=L().mChr(n(E.length));
+ $("m-chr").textContent=SAMPLED?sampleNote():L().mChr(n(E.length));
  $("chr-periods").innerHTML=`<button type="button" class="chip" data-p="all">${esc(L().chrAll)}</button>`+BINS.map(b=>`<button type="button" class="chip" data-p="${b[0]}">${esc(binName(b[0]))}</button>`).join("");
  $("chr-in").setAttribute("aria-label",L().chrIn);$("chr-out").setAttribute("aria-label",L().chrOut);
  if(first){TL.intro=RM?1:0;once($("chr"),()=>{const t0=performance.now();(function f(now){TL.intro=Math.min(1,(now-t0)/700);tlKick();if(TL.intro<1)requestAnimationFrame(f)})(t0)})}

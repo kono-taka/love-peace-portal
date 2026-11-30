@@ -184,6 +184,13 @@ a{color:var(--ink)}
 .cover{min-height:0;grid-template-rows:auto auto;padding-top:var(--space-6);align-content:start}
 .cover .masthead{margin-top:clamp(64px,14svh,160px)}
 @media (max-width:760px){.cover-mid{grid-template-columns:1fr}.cover-side{justify-items:start}.cover-side .lp-nav,.cover-side .langbar{justify-content:flex-start}.strip{height:clamp(220px,40svh,360px)}}
+/* the site's own total: everything collected so far, one number */
+.collected{padding-top:var(--space-16);container-type:inline-size}
+.col-h{font-size:clamp(17px,2.2vw,26px);font-weight:700;line-height:1.5;margin:0 0 var(--space-2);max-width:34em}
+.col-n{display:flex;align-items:flex-end;gap:.08em;margin:0;padding-bottom:.25em;border-bottom:var(--hairline) solid var(--rule-strong)}
+.col-n .cnt-v{font-size:min(300px,calc(86cqi / (var(--len,3) * .6)))}
+.col-u{font-size:clamp(20px,3vw,40px);font-weight:700;padding-bottom:.35em}
+.col-note{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 0}
 /* counts: the totals hit one after another, digits rolling into place like counters */
 .counts{padding-top:var(--space-16);container-type:inline-size}
 .counts>.label{display:block;margin:0 0 var(--space-3)}
@@ -315,6 +322,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <h1 class="masthead" dir="ltr"><a href="#top" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
   </div>
 
+  <section class="collected" id="collected" aria-labelledby="col-h">
+    <h2 class="col-h" id="col-h" data-i="colH"></h2>
+    <p class="col-n"><span class="cnt-v" id="c-total"></span><span class="col-u" data-i="colU"></span></p>
+    <p class="col-note" id="col-note"></p>
+  </section>
+
   <section class="counts" id="counts" aria-labelledby="cnt-h">
     <h2 class="label" id="cnt-h" data-i="cntH"></h2>
     <div id="cnt-rows"></div>
@@ -445,7 +458,10 @@ const T={
   hDef:"Method",defs:[["Entry","One work, idea, place, agreement, organisation, person or event directed toward peace or love counts as one."],["Tags","Peace, and love (romantic, family and neighbourly). An entry with both is counted in both."],["Reference year","Works: release. People: a representative act. Places: opening. Organisations: founding. Ancient dates are estimates."],["Reference location","Where it was released, founded or took place. Countries use present-day borders."],["Status","Unverified means an editor has not yet checked the source and media type. Content is never judged."],["Excluded","Only spam, illegal material and personal information."]],
   foot:"LOVE & PEACE PORTAL prototype 0.2",asof:d=>`As of ${d}`}
 };
-const E=RAW.map((r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:CTRY[r[5]][2],bin:BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])[0]}));
+const E=RAW.map((r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:(CTRY[r[5]]||[])[2],bin:(BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])||BINS[BINS.length-1])[0]}));
+// production serves a uniform random sample of the database; the true total comes with it
+const TOTAL=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.total)||E.length,SAMPLED=TOTAL>E.length;
+const sampleNote=()=>SAMPLED?L().sampleNote(n(TOTAL),n(E.length)):"";
 const wpKey=u=>{try{return decodeURIComponent((u.split("/wiki/")[1]||"").split("#")[0]).replace(/_/g," ")}catch(e){return ""}};
 const IMGBY=new Map(IMGS.map(r=>[r[0],{src:r[1],lic:r[2],by:r[3],page:r[4],ratio:r[5]}]));
 E.forEach(e=>{const m=IMGBY.get(wpKey(e.src));if(m)e.img=m});
@@ -464,10 +480,10 @@ const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{}
 const li=()=>lang==="ja"?0:1, isX=()=>!!X[lang];
 const regName=k=>isX()?X[lang].regs[REGK.indexOf(k)]:REG[k][li()];
 const ctryName=c=>isX()?X[lang].ctry[CTRK.indexOf(c)]:CTRY[c][li()];
-const mediaName=m=>isX()?X[lang].media[MEDK.indexOf(m)]:MEDIA[m][li()];
-const nameOf=e=>e.name[lang]||e.name.en, sumOf=e=>e.sum[lang]||e.sum.en, isFallback=e=>!e.name[lang];
+const mediaName=m=>{if(isX()){const k=MEDK.indexOf(m);return k<0?(m||""):X[lang].media[k]}return MEDIA[m]?MEDIA[m][li()]:(m||"")};
+const nameOf=e=>e.name[lang]||e.name.en||e.name.ja||"", sumOf=e=>e.sum[lang]||e.sum.en||e.sum.ja||"", isFallback=e=>!e.name[lang];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const catName=k=>{if(isX())return X[lang].cats[CATK.indexOf(k)];const c=CATS.find(c=>c[0]===k);return lang==="ja"?c[1]:c[2]};
+const catName=k=>{const c=CATS.find(c=>c[0]===k);if(!c)return k||"";if(isX())return X[lang].cats[CATK.indexOf(k)];return lang==="ja"?c[1]:c[2]};
 const binName=k=>{const b=BINS.find(b=>b[0]===k);if(isX())return k==="b0"?"–1 "+X[lang].bce:b[4];return lang==="ja"?b[3]:b[4]};
 const fmtYear=e=>{const y=e.year;if(isX())return X[lang].year(y,e.approx);if(lang==="ja")return (y<0?`前${-y}`:`${y}`)+"年"+(e.approx?"頃":"");return (e.approx?"c. ":"")+(y<0?`${-y} BCE`:`${y}`)};
 const n=v=>v.toLocaleString(isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US");
@@ -508,7 +524,11 @@ const HUM=[ // ordered by the year each effort began
  {k:"rotary",y:2002,v:1900,src:"https://www.rotary.org/en/our-programs/peace-fellowships",by:"Rotary International"},
 ];
 let cntDone=false;
-function renderTotals(anim){
+function renderCollected(anim){const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
+ const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;$("col-note").textContent=L().colNote(asof.slice(0,10).replace(/-/g,"."));
+ if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,TOTAL,true)})}else setCount(el,TOTAL)}
+let colDone=false;
+function renderTotals(anim){renderCollected(anim);
  const t=L(),rows=$("cnt-rows");
  rows.innerHTML=HUM.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="c-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><b>${esc(t.hum[h.k][0])}</b><small>${esc(t.hum[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
  const els=[...rows.querySelectorAll(".cnt")];
@@ -553,7 +573,7 @@ function renderCats(){
  $("cats").innerHTML=CATS.map(c=>{const k=E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span>${c[3]?`<span class="scope">${L().mvp}</span>`:""}</span><span class="cc">${k}</span></button>`}).join("");
 }
 // explore
-const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||(e.name.ja+e.name.en+e.sum.ja+e.sum.en).toLowerCase().includes(q)};
+const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
 const lvl=(upto)=>E.filter(e=>matchQ(e)&&(upto<1||!st.cat||e.cat===st.cat)&&(upto<2||!st.bin||e.bin===st.bin));
 const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
 function renderExplore(){
@@ -602,7 +622,7 @@ function scramble(el,text,dur=900){if(RM||!text){el.textContent=text;return}cons
  (function f(now){const k=Math.min(1,(now-t0)/dur),done=Math.floor(chars.length*k);el.textContent=chars.map((c,i)=>i<done||/\s/.test(c)?c:pool[(Math.random()*pool.length)|0]).join("");if(k<1)requestAnimationFrame(f)})(t0)}
 // Depth field: every image is a card in 3D space drifting toward the viewer. No order; each new card picks a random image.
 const DF={cards:[],imgs:new Map(),pool:[],speed:1,boost:0,hover:null,mx:0,my:0,cx:0,cy:0,run:false,W:0,H:0,last:0};
-function renderDepth(){const xs=E.filter(e=>e.img);
+function renderDepth(){const xs=E.filter(e=>e.img);if(!xs.length){$("images").hidden=true;return}
  $("m-img").textContent=L().mImg.replace("{n}",n(xs.length)).replace("{t}",n(E.length));
  DF.pool=xs;xs.forEach(e=>{if(!DF.imgs.has(e.id)){const im=new Image();im.src=e.img.src;DF.imgs.set(e.id,im)}});
  if(!DF.run){DF.run=true;dfSize();const N=innerWidth<640?20:34;for(let k=0;k<N;k++)DF.cards.push(dfSpawn(k/N));DF.bg=[];const NB=innerWidth<640?70:150;for(let k=0;k<NB;k++)DF.bg.push(dfSpawnBg(.25+.75*k/NB));requestAnimationFrame(dfTick)}}

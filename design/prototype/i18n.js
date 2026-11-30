@@ -276,3 +276,16 @@ ar:{pole:["عمود سلام وأكثر حول العالم","حركة بدأت 
 Object.keys(HUM2).forEach(k=>Object.assign(P[k].hum,HUM2[k]));
 const CHRPER={ja:c=>`点1つ＝${c}件`,en:c=>`1 dot = ${c} records`,zh:c=>`每点＝${c}条`,ko:c=>`점 1개＝${c}건`,es:c=>`1 punto = ${c} registros`,fr:c=>`1 point = ${c} entrées`,pt:c=>`1 ponto = ${c} registros`,ar:c=>`نقطة واحدة = ${c} سجلًا`};
 Object.keys(CHRPER).forEach(k=>{P[k].chrPer=CHRPER[k]});
+const SAMPLE={ja:(t,s)=>`全${t}件から無作為に選んだ${s}件を表示している。`,en:(t,s)=>`Showing ${s} records chosen at random from all ${t}.`,zh:(t,s)=>`显示从全部${t}条中随机选出的${s}条。`,ko:(t,s)=>`전체 ${t}건에서 무작위로 고른 ${s}건을 보여 준다.`,es:(t,s)=>`Se muestran ${s} registros elegidos al azar entre ${t}.`,fr:(t,s)=>`${s} entrées tirées au hasard parmi ${t}.`,pt:(t,s)=>`Exibindo ${s} registros escolhidos ao acaso entre ${t}.`,ar:(t,s)=>`تُعرض ${s} سجلات مختارة عشوائيًا من ${t}.`};
+Object.keys(SAMPLE).forEach(k=>{P[k].sampleNote=SAMPLE[k]});
+const COL={
+ja:{colH:"世界中から集めた、人類が LOVE & PEACE に寄せてきた記録",colU:"件",colNote:d=>`このサイトが集めた数。${d} 時点。収集は毎日続く。`},
+en:{colH:"Records of humanity's interest in LOVE & PEACE, gathered from around the world",colU:"",colNote:d=>`Collected by this site, as of ${d}. Collection continues every day.`},
+zh:{colH:"从世界各地收集的、人类寄予 LOVE & PEACE 的记录",colU:"条",colNote:d=>`本站收集的数量，截至${d}。每天持续收集。`},
+ko:{colH:"세계 곳곳에서 모은, 인류가 LOVE & PEACE에 보내 온 기록",colU:"건",colNote:d=>`이 사이트가 모은 수. ${d} 기준. 수집은 매일 계속된다.`},
+es:{colH:"Registros del interés de la humanidad por LOVE & PEACE, reunidos de todo el mundo",colU:"",colNote:d=>`Reunidos por este sitio, a ${d}. La recopilación continúa cada día.`},
+fr:{colH:"Traces de l'intérêt de l'humanité pour LOVE & PEACE, rassemblées dans le monde entier",colU:"",colNote:d=>`Rassemblées par ce site, au ${d}. La collecte continue chaque jour.`},
+pt:{colH:"Registros do interesse da humanidade por LOVE & PEACE, reunidos do mundo todo",colU:"",colNote:d=>`Reunidos por este site, em ${d}. A coleta continua todos os dias.`},
+ar:{colH:"سجلات اهتمام البشرية بـ LOVE & PEACE، جُمعت من أنحاء العالم",colU:"",colNote:d=>`ما جمعه هذا الموقع حتى ${d}. يستمر الجمع كل يوم.`},
+};
+Object.keys(COL).forEach(k=>Object.assign(P[k],COL[k]));
