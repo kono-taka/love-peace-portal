@@ -338,6 +338,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .now-list a:hover{text-decoration:underline;text-underline-offset:3px}
 .now-list small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
 @media (max-width:640px){.now-list li{grid-template-columns:5.5em minmax(0,1fr)}.now-list .l{display:none}}
+.stance{margin:var(--space-6) 0 0;font-size:clamp(15px,1.4vw,18px);line-height:1.8;font-weight:700;max-width:36em;text-wrap:pretty;word-break:auto-phrase}
 </style>
 
 <div class="wrap">
@@ -352,6 +353,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
       </div>
     </div>
     <h1 class="masthead" dir="ltr"><a href="#top" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
+    <p class="stance" data-i="stance"></p>
   </div>
 
   <section class="collected" id="collected" aria-labelledby="col-h">
@@ -1218,6 +1220,15 @@ const fix=a=>Array.isArray(a)?a.map(x=>Array.isArray(x)?x.map(s=>R[s]||s):(R[x]|
 window.JAFIX=fix;
 J.polNote="良い面を中心にしても、都合の悪い事実は消しません。たとえば知覧なら、戦争の悲惨さや背景を隠さず、その記憶が平和への意思としてどう受け継がれてきたかに目を向けます。";
 J.dayNone="この日の記録は、まだありません。";J.mChr=n=>`${n}件を、年の順に並べています。`;J.wNoLinks="つながりは、まだ見つかっていません。"})();
+const STANCE={ja:{stance:"このポータルでは「1」の意味や重さを語らないし、比べない。「平和や愛に関心を寄せた」という共通の痕跡として、ただ収集し数える。"},
+en:{stance:"This portal does not speak of the meaning or weight of each “1”, and does not compare them. It simply collects and counts each one as a shared trace: someone turned their attention to peace or love."},
+zh:{stance:"本门户不讲述每一个“1”的意义或分量，也不加以比较。只把它们当作“曾关心和平或爱”的共同痕迹，收集并计数。"},
+ko:{stance:"이 포털은 ‘1’의 의미나 무게를 말하지 않고, 비교하지 않는다. ‘평화나 사랑에 관심을 기울였다’는 공통의 흔적으로서, 그저 모으고 센다."},
+es:{stance:"Este portal no habla del significado ni del peso de cada «1», ni los compara. Solo los reúne y los cuenta como una huella común: alguien dirigió su atención a la paz o al amor."},
+fr:{stance:"Ce portail ne parle ni du sens ni du poids de chaque « 1 », et ne les compare pas. Il les rassemble et les compte, simplement, comme une trace commune : quelqu’un s’est tourné vers la paix ou l’amour."},
+pt:{stance:"Este portal não fala do significado nem do peso de cada «1», nem os compara. Apenas os reúne e conta como um vestígio comum: alguém voltou a atenção para a paz ou o amor."},
+ar:{stance:"لا تتحدث هذه البوابة عن معنى كل «1» ولا عن وزنه، ولا تقارن بينها. إنها تجمعها وتعدّها فحسب، بوصفها أثرًا مشتركًا: أحدٌ ما وجّه اهتمامه إلى السلام أو الحب."}};
+Object.keys(STANCE).forEach(k=>Object.assign(P[k],STANCE[k]));
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
