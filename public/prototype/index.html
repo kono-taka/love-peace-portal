@@ -348,6 +348,15 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .now-list small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
 @media (max-width:640px){.now-list li{grid-template-columns:5.5em minmax(0,1fr)}.now-list .l{display:none}}
 .stance{margin:var(--space-6) 0 0;font-size:clamp(15px,1.4vw,18px);line-height:1.8;font-weight:700;max-width:36em;text-wrap:pretty;word-break:auto-phrase}
+.viz{margin-block:var(--space-16)}.viz>.label{display:block;margin:0 0 var(--space-4)}
+#rain-cv,#nam-cv{display:block;width:100%}
+.nam{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.quo{min-height:12em;display:grid;align-content:center;gap:var(--space-3)}
+.quo blockquote{margin:0;font-size:clamp(22px,3vw,38px);line-height:1.45;font-weight:700;max-width:30em;text-wrap:pretty;overflow-wrap:anywhere}
+.quo .tr{margin:0;font-size:clamp(15px,1.5vw,19px);line-height:1.7;font-weight:500;max-width:40em}.quo .tr.none{font-size:12px;color:var(--ink-3)}
+.quo .by{margin:0;font-size:12px;color:var(--ink-3);font-weight:500}.quo .by a{color:inherit}
+.quo.in>*{animation:rise .6s var(--ease-out) both}.quo.in>*:nth-child(2){animation-delay:.12s}.quo.in>*:nth-child(3){animation-delay:.2s}
+.quo-ctl{margin-top:var(--space-4)}
 </style>
 
 <div class="wrap">
@@ -397,6 +406,19 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <p class="cnt-foot" id="tal-foot"></p>
   </section>
 
+  <section class="viz" id="rain" aria-labelledby="rain-h" hidden>
+    <h2 class="label" id="rain-h" data-i="rainH"></h2>
+    <canvas id="rain-cv" role="img" aria-hidden="true"></canvas>
+    <p class="cnt-foot" id="rain-note"></p>
+  </section>
+
+  <section class="viz" id="quotes" aria-labelledby="quo-h" hidden>
+    <h2 class="label" id="quo-h" data-i="quoH"></h2>
+    <div class="quo" id="quo-box" aria-live="polite"></div>
+    <div class="quo-ctl"><button type="button" class="textbtn" id="quo-next" data-i="quoNext"></button></div>
+    <p class="cnt-foot" id="quo-note"></p>
+  </section>
+
   <section class="hero" id="top">
     <aside class="otd" id="otd" aria-labelledby="otd-h">
       <div class="otd-head"><span class="label" id="otd-h" data-i="hDay"></span><button type="button" class="otd-nav" id="otd-prev">←</button><time class="otd-date" id="otd-date"></time><button type="button" class="otd-nav" id="otd-next">→</button><button type="button" class="textbtn otd-today" id="otd-today" data-i="dayToday" hidden></button></div>
@@ -412,6 +434,11 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div class="sh"><h2 id="h-img" data-i="hImg"></h2><span class="note" id="m-img"></span></div>
     <div class="depth" id="depth"><canvas id="depth-cv" role="img"></canvas><div class="depth-cap" id="depth-cap" hidden></div><div class="depth-card" id="depth-card" hidden></div></div>
     <p class="wall-foot" data-i="imgFoot"></p>
+  </section>
+
+  <section class="sec" id="names" aria-labelledby="h-nam" hidden>
+    <div class="sh"><h2 id="h-nam" data-i="namH"></h2><span class="note" id="nam-note"></span></div>
+    <canvas id="nam-cv" class="nam" role="img" aria-hidden="true"></canvas>
   </section>
 
   <section class="sec" id="chrono" aria-labelledby="h-chr">
@@ -1266,6 +1293,27 @@ fr:{massTap:"Touchez un point pour voir sa fiche.",massUnk:"Année inconnue",mas
 pt:{massTap:"Toque num ponto para ver o seu registro.",massUnk:"Ano desconhecido",massFail:"Não foi possível carregar este registro."},
 ar:{massTap:"المس نقطة لترى سجلها.",massUnk:"سنة غير معروفة",massFail:"تعذّر تحميل هذا السجل."}};
 Object.keys(MTAP).forEach(k=>Object.assign(P[k],MTAP[k]));
+const VIZ={
+ja:{rainH:"きのう読まれた回数",rainNote:(v,u,a,b)=>`きのう、Wikipedia の「愛」と「平和」の記事は、すべての言語あわせて${v}回読まれました（愛 ${a}回、平和 ${b}回）。1粒が${u}回です。`,quoH:"名言",quoNext:"次の言葉",quoOrig:"原文のみ（訳はまだありません）",quoMT:"機械翻訳",quoNote:n=>`集めた言葉${n}件から、順番に関係なく流しています。原文と、訳があるものは訳を並べています。`,namH:"名前",namNote:n=>`記録に出てくる${n}人の名前です。並びに意味はありません。`,geoNote:n=>`場所がわかる${n}件を、古い順に灯しています。国や地域では区切りません。`},
+en:{rainH:"Read yesterday",rainNote:(v,u,a,b)=>`Yesterday the Wikipedia articles on love and peace were read ${v} times across all languages (love ${a}, peace ${b}). Each drop is ${u} reads.`,quoH:"Words",quoNext:"Next",quoOrig:"Original only (no translation yet)",quoMT:"Machine translation",quoNote:n=>`From ${n} collected sayings, in no particular order. The original is shown, with a translation where one exists.`,namH:"Names",namNote:n=>`${n} names of people who appear in the records. The order means nothing.`,geoNote:n=>`${n} records with a known place, lit from oldest to newest. The world is not divided into countries or regions.`},
+zh:{rainH:"昨天被阅读的次数",rainNote:(v,u,a,b)=>`昨天，维基百科“爱”与“和平”条目在所有语言中共被阅读${v}次（爱 ${a}次，和平 ${b}次）。每一滴代表${u}次。`,quoH:"名言",quoNext:"下一句",quoOrig:"仅原文（尚无译文）",quoMT:"机器翻译",quoNote:n=>`从收集的${n}句话中不分先后地流出。显示原文，有译文的一并显示。`,namH:"名字",namNote:n=>`记录中出现的${n}个人名。排列没有含义。`,geoNote:n=>`已知地点的${n}条记录，按从古到今的顺序点亮。不按国家或地区划分。`},
+ko:{rainH:"어제 읽힌 횟수",rainNote:(v,u,a,b)=>`어제 위키백과의 ‘사랑’과 ‘평화’ 문서는 모든 언어를 합쳐 ${v}회 읽혔습니다(사랑 ${a}회, 평화 ${b}회). 한 방울이 ${u}회입니다.`,quoH:"명언",quoNext:"다음 말",quoOrig:"원문만(아직 번역 없음)",quoMT:"기계 번역",quoNote:n=>`모은 말 ${n}건을 순서와 상관없이 흘려보냅니다. 원문과, 번역이 있는 것은 번역을 함께 보여 줍니다.`,namH:"이름",namNote:n=>`기록에 나오는 ${n}명의 이름입니다. 순서에는 의미가 없습니다.`,geoNote:n=>`장소를 아는 ${n}건을 오래된 순으로 밝힙니다. 나라나 지역으로 나누지 않습니다.`},
+es:{rainH:"Leído ayer",rainNote:(v,u,a,b)=>`Ayer los artículos de Wikipedia sobre el amor y la paz se leyeron ${v} veces en todos los idiomas (amor ${a}, paz ${b}). Cada gota son ${u} lecturas.`,quoH:"Palabras",quoNext:"Siguiente",quoOrig:"Solo el original (aún sin traducción)",quoMT:"Traducción automática",quoNote:n=>`De ${n} frases reunidas, sin un orden concreto. Se muestra el original y, si existe, una traducción.`,namH:"Nombres",namNote:n=>`${n} nombres de personas que aparecen en los registros. El orden no significa nada.`,geoNote:n=>`${n} registros con lugar conocido, encendidos del más antiguo al más reciente. El mundo no se divide en países ni regiones.`},
+fr:{rainH:"Lu hier",rainNote:(v,u,a,b)=>`Hier, les articles de Wikipédia sur l’amour et la paix ont été lus ${v} fois dans toutes les langues (amour ${a}, paix ${b}). Chaque goutte vaut ${u} lectures.`,quoH:"Paroles",quoNext:"Suivante",quoOrig:"Original seulement (pas encore de traduction)",quoMT:"Traduction automatique",quoNote:n=>`Parmi ${n} paroles rassemblées, sans ordre particulier. L’original est affiché, avec une traduction quand elle existe.`,namH:"Noms",namNote:n=>`${n} noms de personnes présentes dans les fiches. L’ordre ne veut rien dire.`,geoNote:n=>`${n} fiches dont le lieu est connu, allumées de la plus ancienne à la plus récente. Le monde n’est pas découpé en pays ni en régions.`},
+pt:{rainH:"Lido ontem",rainNote:(v,u,a,b)=>`Ontem os artigos da Wikipédia sobre o amor e a paz foram lidos ${v} vezes em todas as línguas (amor ${a}, paz ${b}). Cada gota são ${u} leituras.`,quoH:"Palavras",quoNext:"Próxima",quoOrig:"Só o original (ainda sem tradução)",quoMT:"Tradução automática",quoNote:n=>`De ${n} frases reunidas, sem ordem particular. Mostra-se o original e, quando existe, uma tradução.`,namH:"Nomes",namNote:n=>`${n} nomes de pessoas que aparecem nos registros. A ordem não significa nada.`,geoNote:n=>`${n} registros com lugar conhecido, acesos do mais antigo ao mais recente. O mundo não é dividido em países ou regiões.`},
+ar:{rainH:"قُرئ أمس",rainNote:(v,u,a,b)=>`قُرئت مقالات ويكيبيديا عن الحب والسلام أمس ${v} مرة بجميع اللغات (الحب ${a}، السلام ${b}). كل قطرة تساوي ${u} قراءة.`,quoH:"أقوال",quoNext:"التالي",quoOrig:"النص الأصلي فقط (لا ترجمة بعد)",quoMT:"ترجمة آلية",quoNote:n=>`من ${n} قولًا مجموعًا، دون ترتيب معيّن. يُعرض النص الأصلي، ومعه ترجمة إن وُجدت.`,namH:"أسماء",namNote:n=>`${n} اسمًا لأشخاص يظهرون في السجلات. لا معنى للترتيب.`,geoNote:n=>`${n} سجلًا معروف المكان، تُضاء من الأقدم إلى الأحدث. لا يُقسَّم العالم إلى بلدان أو مناطق.`}};
+Object.keys(VIZ).forEach(k=>Object.assign(P[k],VIZ[k]));
+const NTH={ja:{massNth:(i,n)=>`${n}件のうち${i}件目`},en:{massNth:(i,n)=>`No. ${i} of ${n}`},zh:{massNth:(i,n)=>`${n}条中的第${i}条`},ko:{massNth:(i,n)=>`${n}건 중 ${i}번째`},es:{massNth:(i,n)=>`N.º ${i} de ${n}`},fr:{massNth:(i,n)=>`N° ${i} sur ${n}`},pt:{massNth:(i,n)=>`N.º ${i} de ${n}`},ar:{massNth:(i,n)=>`رقم ${i} من ${n}`}};
+Object.keys(NTH).forEach(k=>Object.assign(P[k],NTH[k]));
+const YTT={ja:{ytl:["本の動画のタイトルに love が入っている","YouTube の検索が示す件数。YouTube 自身の概数です。"],ytp:["本の動画のタイトルに peace が入っている","YouTube の検索が示す件数。YouTube 自身の概数です。"]},
+en:{ytl:["videos have love in the title","The count YouTube search reports; YouTube's own approximate figure."],ytp:["videos have peace in the title","The count YouTube search reports; YouTube's own approximate figure."]},
+zh:{ytl:["个视频的标题含有 love","YouTube 搜索显示的数量，是 YouTube 自己的概数。"],ytp:["个视频的标题含有 peace","YouTube 搜索显示的数量，是 YouTube 自己的概数。"]},
+ko:{ytl:["개의 동영상 제목에 love가 들어 있다","YouTube 검색이 보여 주는 수. YouTube 자체의 대략적인 수치입니다."],ytp:["개의 동영상 제목에 peace가 들어 있다","YouTube 검색이 보여 주는 수. YouTube 자체의 대략적인 수치입니다."]},
+es:{ytl:["vídeos llevan love en el título","La cifra que indica la búsqueda de YouTube; es una aproximación de YouTube."],ytp:["vídeos llevan peace en el título","La cifra que indica la búsqueda de YouTube; es una aproximación de YouTube."]},
+fr:{ytl:["vidéos ont love dans le titre","Le nombre indiqué par la recherche YouTube ; une estimation de YouTube."],ytp:["vidéos ont peace dans le titre","Le nombre indiqué par la recherche YouTube ; une estimation de YouTube."]},
+pt:{ytl:["vídeos têm love no título","O número indicado pela pesquisa do YouTube; uma estimativa do próprio YouTube."],ytp:["vídeos têm peace no título","O número indicado pela pesquisa do YouTube; uma estimativa do próprio YouTube."]},
+ar:{ytl:["فيديو يحمل عنوانه كلمة love","العدد الذي يعرضه بحث يوتيوب، وهو تقدير يوتيوب نفسه."],ytp:["فيديو يحمل عنوانه كلمة peace","العدد الذي يعرضه بحث يوتيوب، وهو تقدير يوتيوب نفسه."]}};
+Object.keys(YTT).forEach(k=>{if(P[k].tal)Object.assign(P[k].tal,YTT[k])});
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1541,7 +1589,11 @@ function renderStatic(){
  document.title=L().brand;
 }
 // counter: each digit is a reel 0–9 repeated; it rolls to its digit, the lower places spinning more turns
-function setCount(el,v,roll){const t=n(v);if(el.dataset.v===t&&!roll)return;el.dataset.v=t;el.setAttribute("aria-label",t);const ds=[...t];let k=0;
+// Counts really count: every integer from 0 up to the value is shown in turn (frames skip some when the steps are faster than the screen), easing in and out.
+function setCount(el,v,roll){if(roll&&!RM){const D=Math.min(3200,1200+Math.log10(v+1)*350),t0=performance.now(),id=(el._cu=(el._cu||0)+1);
+  (function f(now){if(el._cu!==id)return;const p=Math.min(1,(now-t0)/D),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;setCount0(el,Math.round(v*e));if(p<1)requestAnimationFrame(f)})(t0);return}
+ el._cu=(el._cu||0)+1;setCount0(el,v)}
+function setCount0(el,v){const roll=false;const t=n(v);if(el.dataset.v===t&&!roll)return;el.dataset.v=t;el.setAttribute("aria-label",t);const ds=[...t];let k=0;
  el.innerHTML=ds.map((c,i)=>{if(!/[0-9]/.test(c))return `<span class="sp" aria-hidden="true">${esc(c)}</span>`;const place=ds.slice(0,i).filter(x=>/[0-9]/.test(x)).length,turns=roll?Math.min(4,place+1):0,to=+c+turns*10,reel=Array.from({length:to+1},(_,j)=>`<i>${j%10}</i>`).join("");
   return `<span class="dg" aria-hidden="true"><span style="--to:${roll?0:to};--roll:${1100+place*180}ms" data-to="${to}">${reel}</span></span>`}).join("");
  if(roll)requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".dg>span").forEach(s=>s.style.setProperty("--to",s.dataset.to))))}
@@ -1574,6 +1626,8 @@ const TALLY=[
  {k:"pvp",m:"wikipedia:pageviews_all_languages/peace",v:601,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
  {k:"gdl",m:"gdelt:news_articles_24h/love",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
  {k:"gdp",m:"gdelt:news_articles_24h/peace",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
+ {k:"ytl",m:"youtube:videos_title/love",v:null,src:"https://www.youtube.com/",by:"YouTube"},
+ {k:"ytp",m:"youtube:videos_title/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
 ];
 const TALLY_ASOF="2026-11-30";
 const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
@@ -1627,7 +1681,7 @@ function massYears(){
   const ys=[];[...per.keys()].sort((a,b)=>a-b).forEach(y=>{const k=per.get(y);for(let i=0;i<k;i++)ys.push(y)});return {ys,unk,recs:null}}
  const recs=E.slice().sort((a,b)=>a.year-b.year||a.id-b.id);return {ys:recs.map(e=>e.year),unk:0,recs}}
 let massDone=false;
-const MASS={note:()=>{}};
+const MASS={note:()=>{},drive:false};
 const MARKS=[-3000,-1000,1,500,1000,1500,1800,1900,1950,2000];
 function initMass(){
  const box=$("mass"),cv=$("mass-cv"),card=$("mass-card");if(!box||!cv)return;const ctx=cv.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1);
@@ -1659,10 +1713,10 @@ function initMass(){
   return `<button type="button" class="x" data-mc="x" aria-label="${esc(t.catchClose||"Close")}">×</button><p class="m">${e.year==null?esc(t.massUnk):esc(fmtYear(e))}${e.cat?" · "+esc(catName(e.cat)):""}</p><h3${fb}>${esc(nameOf(e))}</h3>${sumOf(e)?`<p class="s"${fb}>${esc(sumOf(e))}</p>`:""}${e.img?`<p class="cr">${credit(e.img)}</p>`:""}<div class="acts">${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:""}${E.includes(e)?`<button type="button" class="textbtn" data-mc="w">${esc(t.wFrom)}</button>`:""}</div>`}
  let cur=null,req=0;
  function place(i){const [x,y]=pos(i),bw=box.clientWidth,cw=card.offsetWidth,ch=card.offsetHeight;let L0=Math.min(bw-cw,Math.max(0,x-cw/2)),T0=y+cell+10;if(T0+ch>H&&y-ch-10>0)T0=y-ch-cell-10;card.style.left=L0+"px";card.style.top=T0+"px"}
- async function open(i){sel=i;draw(shown);const y=i<ys.length?ys[i]:null,k=y==null?i-ys.length:i-first.get(y),my=++req;
+ async function open(i){sel=i;draw(shown);const nth=`<p class="m nth">${esc(L().massNth(n(i+1),n(N)))}</p>`;const y=i<ys.length?ys[i]:null,k=y==null?i-ys.length:i-first.get(y),my=++req;
   card.hidden=false;card.innerHTML=`<button type="button" class="x" data-mc="x" aria-label="${esc(L().catchClose||"Close")}">×</button><p class="m">${y==null?esc(L().massUnk):esc(fy(y))}</p><p class="s">…</p>`;place(i);
   let e=null;if(recs)e=recs[i]||null;else{try{const r=await fetch(`/api/portal/at?y=${y==null?"?":y}&k=${k}`);if(r.ok){const j=await r.json();if(j&&j.row){e=rowToE(j.row,-1);const im=IMGBY.get(wpKey(e.src));if(j.img||im)e.img=j.img||im;const inS=E.find(x=>x.src&&x.src===e.src&&x.year===e.year);if(inS)e=inS}}}catch(_){}}
-  if(my!==req)return;cur=e;card.innerHTML=e?cardHTML(e):`<button type="button" class="x" data-mc="x" aria-label="${esc(L().catchClose||"Close")}">×</button><p class="m">${y==null?esc(L().massUnk):esc(fy(y))}</p><p class="s">${esc(L().massFail)}</p>`;place(i)}
+  if(my!==req)return;cur=e;card.innerHTML=e?cardHTML(e).replace('<p class="m">',nth+'<p class="m">'):`<button type="button" class="x" data-mc="x" aria-label="${esc(L().catchClose||"Close")}">×</button>${nth}<p class="m">${y==null?esc(L().massUnk):esc(fy(y))}</p><p class="s">${esc(L().massFail)}</p>`;place(i)}
  function close(){sel=-1;cur=null;card.hidden=true;draw(shown)}
  const hit=ev=>{const b=cv.getBoundingClientRect(),x=ev.clientX-b.left-GX,y=ev.clientY-b.top;if(x<-cell)return -1;const c=Math.max(0,Math.min(cols-1,Math.floor(x/cell))),r=Math.floor(y/cell),i=r*cols+c;return i>=0&&i<shown?i:-1};
  cv.addEventListener("click",ev=>{const i=hit(ev);if(i<0||i===sel){close();return}open(i)});
@@ -1670,15 +1724,15 @@ function initMass(){
  card.addEventListener("click",ev=>{const b=ev.target.closest("[data-mc]");if(!b)return;if(b.dataset.mc==="x")close();if(b.dataset.mc==="w"&&cur){const e=cur;close();wGo(e);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})}});
  addEventListener("keydown",ev=>{if(ev.key==="Escape"&&sel>=0)close()});
  if(RM){draw(N);massDone=true;return}
- draw(0);
+ draw(0);MASS.drive=true;const tot=$("c-total");setCount(tot,0);let fr=0;
  const DUR=Math.min(9000,Math.max(3200,N*.16));
  // equal time per record: the year counter races through eras that left few records and slows where they are many
  once(box,()=>{if(massDone)return;massDone=true;start=performance.now();
-  (function step(now){const p=Math.min(1,(now-start)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(step)})(start)});
+  (function step(now){const p=Math.min(1,(now-start)/DUR),k=Math.round(N*p);draw(k);if(p>=1||(fr++&1)===0)setCount(tot,p>=1?TOTAL:Math.round(TOTAL*k/N));if(p<1)requestAnimationFrame(step)})(start)});
  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();draw(massDone?N:0);if(sel>=0&&!card.hidden)place(sel)},150)})}
 function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
  const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;const ad=new Date(asof),ds=isNaN(ad)||!/T/.test(asof)?asof.slice(0,10).replace(/-/g,"."):`${ad.getFullYear()}.${String(ad.getMonth()+1).padStart(2,"0")}.${String(ad.getDate()).padStart(2,"0")}`;$("col-note").textContent=L().colNote(ds);
- if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,TOTAL,true)})}else setCount(el,TOTAL)}
+ if(MASS.drive){if(!massDone)setCount(el,0)}else if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,TOTAL,true)})}else setCount(el,TOTAL)}
 let colDone=false;
 function renderTotals(anim){renderCollected(anim);
  const t=L(),rows=$("cnt-rows");
@@ -1848,9 +1902,9 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
   h=`<li class="empty">${esc(t.dayNone)}</li><li style="--i:1"><span class="y">${esc(t.dayNextRec)}</span><span><button type="button" class="textbtn" id="otd-jump" data-md="${nx.md}">${esc(fmt(nd))}</button></span></li>`}
  $("otd-list").innerHTML=h;$("otd-note").textContent=t.dayNote.replace("{n}",n(DATED.length))}
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
-const LZ={};function lazy(id,fn){if(LZ[id]===true){fn();return}const el=$(id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
+const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);renderTotals(first);renderFeats(first);renderNow();renderTally(first);renderTimeline();lazy("place",renderMap);renderRegions();renderCats();renderExplore();renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);renderTotals(first);renderFeats(first);renderNow();renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"images");renderRegions();renderCats();renderExplore();renderWander();lazy("chrono",()=>renderChrono(first))}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
@@ -2006,8 +2060,65 @@ function renderChrono(first){
  TL.key=null;tlKick();tlList(true);
 }
 
+// ---- More views (v59): rain of yesterday's reads, quotes one after another, credits roll of names, lit map of all places.
+// Each loads its own data only when it nears the screen; none of them ranks or selects.
+const API=p=>fetch(p).then(r=>r.ok?r.json():null).catch(()=>null);
+const INK=()=>getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111";
+function cvFit(cv,h){const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return [c,w,h]}
+// Rain: one drop per 1,000 reads (or 10,000 when there would be too many), falling on a loop
+const RAIN={run:false};
+function renderRain(){const sec=$("rain");if(!sec)return;const a=metVal("wikipedia:pageviews_all_languages/love"),b=metVal("wikipedia:pageviews_all_languages/peace");
+ if(a==null&&b==null){sec.hidden=true;return}sec.hidden=false;const v=(a||0)+(b||0);let unit=1000;while(v/unit>4000)unit*=10;const D=Math.max(1,Math.round(v/unit));
+ $("rain-note").textContent=L().rainNote(n(v),n(unit),n(a||0),n(b||0));if(RAIN.run)return;RAIN.run=true;
+ const cv=$("rain-cv");let ctx,W,H;const fit=()=>{[ctx,W,H]=cvFit(cv,innerWidth<640?220:280)};fit();addEventListener("resize",fit);
+ const drops=Array.from({length:D},()=>({x:Math.random(),p:Math.random(),s:.8+Math.random()*.4}));const T=14;let vis=true;
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(cv);
+ (function f(now){if(vis){const t=now/1000;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const L0=10;
+  for(const d of drops){const y=((t/T*d.s+d.p)%1)*(H+L0)-L0;ctx.fillRect(Math.round(d.x*W),y,1.2,L0)}}requestAnimationFrame(f)})(performance.now())}
+// Quotes: original text, and the translation in the reader's language when one exists
+const QU={list:null,i:0,tm:0,loading:false};
+async function renderQuotes(){const sec=$("quotes");if(!sec)return;
+ if(!QU.list&&!QU.loading){QU.loading=true;const j=await API("/api/portal/quotes?lang="+lang);QU.loading=false;QU.list=(j&&(j.quotes||j))||[];QU.lang=lang;
+  for(let i=QU.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[QU.list[i],QU.list[k]]=[QU.list[k],QU.list[i]]}}
+ else if(QU.list&&QU.lang!==lang){QU.list=null;return renderQuotes()}
+ if(!QU.list||!QU.list.length){sec.hidden=true;return}sec.hidden=false;$("quo-note").textContent=L().quoNote(n(QU.list.length));quShow(0)}
+function quShow(step){const xs=QU.list;if(!xs||!xs.length)return;QU.i=(QU.i+step+xs.length)%xs.length;const q=xs[QU.i],t=L(),box=$("quo-box");
+ const same=q.olang&&q.olang.split("-")[0]===lang;const tr=same?null:q.tr;const rtl=l=>/^(ar|he|fa|ur)/.test(l||"")?' dir="rtl"':"";
+ box.classList.remove("in");void box.offsetWidth;
+ box.innerHTML=`<blockquote lang="${esc(q.olang||"")}"${rtl(q.olang)}>${esc(q.text)}</blockquote>${tr?`<p class="tr"${rtl(lang)}>${esc(tr)}${q.tr_src==="machine"?` <span class="cnt-tag">${esc(t.quoMT)}</span>`:""}</p>`:same?"":`<p class="tr none">${esc(t.quoOrig)}</p>`}<p class="by">${esc(q.by||"")}${q.year!=null?` · ${esc(fmtYear({year:q.year}))}`:""}${q.src?` · <a href="${esc(q.src)}" target="_blank" rel="noopener">${esc(t.source)} ↗</a>`:""}</p>`;
+ box.classList.add("in");clearTimeout(QU.tm);if(!RM&&!QU.hold)QU.tm=setTimeout(()=>quShow(1),Math.min(16000,6000+String(q.text).length*40))}
+// Credits roll: every name, drifting upward in columns, without end
+const NM={list:null,off:0,run:false,hold:false};
+async function renderNames(){const sec=$("names");if(!sec)return;
+ if(!NM.list){const j=await API("/api/portal/names");if(j&&j.names&&j.names.length){NM.list=j.names.map(x=>Array.isArray(x)?x[0]:x);NM.total=j.total||NM.list.length;
+  for(let i=NM.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[NM.list[i],NM.list[k]]=[NM.list[k],NM.list[i]]}}
+  else{NM.list=E.filter(e=>e.cat==="person").map(nameOf);NM.total=NM.list.length}}
+ if(!NM.list.length){sec.hidden=true;return}sec.hidden=false;$("nam-note").textContent=L().namNote(n(NM.total));if(NM.run)return;NM.run=true;
+ const cv=$("nam-cv");let ctx,W,H,cols,cw;const LH=28;const fit=()=>{[ctx,W,H]=cvFit(cv,Math.round(Math.min(innerHeight*.75,720)));cols=Math.max(2,Math.floor(W/230));cw=W/cols};fit();addEventListener("resize",fit);
+ let vis=true,last=0;if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(cv);
+ cv.addEventListener("pointerenter",()=>NM.hold=true);cv.addEventListener("pointerleave",()=>NM.hold=false);
+ const N=NM.list.length;
+ (function f(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;if(vis){if(!NM.hold&&!RM)NM.off+=dt*34;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font=`700 ${W<640?13:15}px ${getComputedStyle(document.body).fontFamily}`;const rows=Math.ceil(N/cols),r0=Math.floor(NM.off/LH);
+  for(let r=r0;r<r0+Math.ceil(H/LH)+1;r++){const y=r*LH-NM.off+LH/2;for(let c=0;c<cols;c++){const k=(((r%rows)+rows)%rows*cols+c)%N;const s=NM.list[k];if(!s)continue;
+   const sh=(c%2?LH*.5:0);let txt=s;if(ctx.measureText(txt).width>cw-16){while(txt.length>2&&ctx.measureText(txt+"…").width>cw-16)txt=txt.slice(0,-1);txt+="…"}ctx.fillText(txt,c*cw+cw/2,y+sh)}}}
+  requestAnimationFrame(f)})(performance.now())}
+// Map: every record with a place, lit in order of year; continents come out of the points themselves
+const GEO={pts:null,done:false};
+async function renderGeo(){if(GEO.done)return GEO.pts&&GEO.pts.length>E.length;GEO.done=true;const j=await API("/api/portal/geo");
+ GEO.pts=Array.isArray(j)?j:(j&&j.points)||null;if(!GEO.pts||GEO.pts.length<=E.length)return false;
+ const pts=GEO.pts.filter(p=>p[0]!=null&&p[1]!=null).sort((a,b)=>(a[2]==null?1e9:a[2])-(b[2]==null?1e9:b[2]));GEO.pts=pts;
+ const box=$("map");box.innerHTML=`<canvas id="geo-cv" role="img" style="display:block;width:100%"></canvas><p class="mass-y" id="geo-y" aria-hidden="true" style="top:auto;bottom:0"></p>`;box.style.position="relative";box.style.height="auto";
+ const cv=$("geo-cv");let ctx,W,H;const fit=()=>{const w=cv.clientWidth;[ctx,W,H]=cvFit(cv,Math.round(w*.5))};fit();
+ const N=pts.length,PX=lo=>(lo+180)/360*W,PY=la=>(90-la)/180*H,fy=y=>y==null?"":isX()?X_(y):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
+ function X_(y){return X[lang].year(y,false)}
+ function draw(k){ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const r=Math.max(.8,W/900);for(let i=0;i<k;i++){const p=pts[i];ctx.globalAlpha=i>k-60?1:.55;ctx.fillRect(PX(p[1])-r,PY(p[0])-r,r*2,r*2)}ctx.globalAlpha=1;$("geo-y").textContent=k<N&&k>0?fy(pts[k-1][2]):""}
+ $("m-place").textContent=L().geoNote(n(N));
+ addEventListener("resize",()=>{fit();draw(N)});
+ if(RM){draw(N);return true}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)});return true}
+
 tlInit();
-lazy("net",()=>{initNet();renderWander()});lazy("mass",initMass);
+lazy("net",()=>{initNet();renderWander()});$("quo-next").addEventListener("click",()=>quShow(1));$("quo-box").addEventListener("pointerenter",()=>{QU.hold=true;clearTimeout(QU.tm)});$("quo-box").addEventListener("pointerleave",()=>{QU.hold=false;quShow(0)});lazy("mass",initMass);
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
