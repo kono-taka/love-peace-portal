@@ -64,7 +64,8 @@ async function windowed(word, from, to, out) {
   out.push(...arts);
 }
 
-export async function crawl(run) {
+// The last 24 hours, up to the current quarter hour.
+export async function collect(run = { fetched: 0 }) {
   const to = Math.floor(Date.now() / (15 * 60e3)) * 15 * 60e3;
   const from = to - 24 * 3600e3;
   const byUrl = new Map();
@@ -89,10 +90,14 @@ export async function crawl(run) {
   const langs = {};
   for (const x of items) langs[x[1]] = (langs[x[1]] ?? 0) + 1;
   console.log(`gdelt headlines: ${JSON.stringify(counts)} langs=${Object.keys(langs).length} ${JSON.stringify(langs)}`);
-  if (!items.length) throw new Error("no headlines listed; the previous day's file is kept");
+  return { day: new Date(to).toISOString().slice(0, 10), at: new Date(to).toISOString(), counts, items };
+}
 
-  const day = new Date(to).toISOString().slice(0, 10);
-  const body = zlib.gzipSync(JSON.stringify({ day, at: new Date(to).toISOString(), counts, items }), { level: 9 });
+export async function crawl(run) {
+  const data = await collect(run);
+  if (!data.items.length) throw new Error("no headlines listed; the previous day's file is kept");
+  const { day, items } = data;
+  const body = zlib.gzipSync(JSON.stringify(data), { level: 9 });
   const { error: be } = await db.storage.createBucket(BUCKET, { public: true });
   if (be && !/exist/i.test(be.message)) throw be;
   for (const path of [`gdelt/${day}.json.gz`, "gdelt/latest.json.gz"]) {
