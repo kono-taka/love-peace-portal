@@ -18,10 +18,12 @@ async function search(query, limit = 1, offset = 0) {
     if (wait > 0) await sleep(wait);
     last = Date.now();
     const url = `https://musicbrainz.org/ws/2/release-group?fmt=json&limit=${limit}&offset=${offset}&query=${encodeURIComponent(query)}`;
-    const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" } });
-    if (res.ok) return res.json();
-    if (i >= 6) throw new Error(`${res.status} ${url}`);
-    await sleep(3000 * 2 ** i);
+    let res = null;
+    try { res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" } }); } catch (e) { console.log("net", e.cause?.code ?? e.message); }
+    if (res?.ok) return res.json();
+    if (i >= 8) throw new Error(`${res?.status} ${url}`);
+    if (res) console.log("http", res.status);
+    await sleep(Math.min(60000, 3000 * 2 ** i));
   }
 }
 const q = (s) => `"${s}"`;
