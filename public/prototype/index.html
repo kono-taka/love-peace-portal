@@ -227,6 +227,13 @@ a{color:var(--ink)}
 .depth canvas.hit{cursor:pointer}
 .depth-cap{position:absolute;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;line-height:1.5;font-weight:700;padding:6px 10px;max-width:min(320px,80vw)}
 .depth-cap small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.depth-card{position:absolute;left:var(--space-6);bottom:var(--space-6);width:min(420px,calc(100% - 32px));background:var(--paper,#fff);color:var(--ink);border:2px solid var(--ink);padding:var(--space-5,20px);display:grid;gap:8px;animation:rise .35s var(--ease-out) both;max-height:calc(100% - 48px);overflow:auto}
+.depth-card .m{margin:0;font-size:12px;font-weight:500;color:var(--ink-3)}.depth-card h3{margin:0;font-size:20px;line-height:1.35;font-weight:700}
+.depth-card p.s{margin:0;font-size:14px;line-height:1.7;font-weight:500}.depth-card .cr{font-size:11px;color:var(--ink-3);margin:0}
+.depth-card .acts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:4px;font-size:13px;font-weight:700}.depth-card .acts a{color:inherit}
+.depth-card .x{position:absolute;inset-inline-end:8px;top:6px;background:none;border:0;font:700 20px/1 var(--font-sans,inherit);color:var(--ink);cursor:pointer;padding:6px}
+[dir=rtl] .depth-card{left:auto;right:var(--space-6)}
+@media (max-width:640px){.depth-card{left:16px;right:16px;bottom:16px;width:auto}}
 .depth-cap .y{font-family:var(--font-mono);font-weight:500;margin-inline-end:6px;unicode-bidi:plaintext}
 /* image wall: justified rows, each tile keeps its own proportions */
 /* on this day: a small notice, not a feature */
@@ -401,7 +408,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
   <section class="sec" id="images" aria-labelledby="h-img">
     <div class="sh"><h2 id="h-img" data-i="hImg"></h2><span class="note" id="m-img"></span></div>
-    <div class="depth" id="depth"><canvas id="depth-cv" role="img"></canvas><div class="depth-cap" id="depth-cap" hidden></div></div>
+    <div class="depth" id="depth"><canvas id="depth-cv" role="img"></canvas><div class="depth-cap" id="depth-cap" hidden></div><div class="depth-card" id="depth-card" hidden></div></div>
     <p class="wall-foot" data-i="imgFoot"></p>
   </section>
 
@@ -416,17 +423,17 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
   </section>
 
   <section class="sec" id="time" aria-labelledby="h-time">
-    <div class="sh"><h2 id="h-time" data-i="hTime"></h2><span class="note" data-i="mTime"></span></div>
+    <div class="sh"><h2 id="h-time" data-i="hTime"></h2><span class="note" id="m-time"></span></div>
     <div class="chart" id="timeline"></div>
   </section>
 
   <section class="sec" id="place" aria-labelledby="h-place">
-    <div class="sh"><h2 id="h-place" data-i="hPlace"></h2><span class="note" data-i="mPlace"></span></div>
+    <div class="sh"><h2 id="h-place" data-i="hPlace"></h2><span class="note" id="m-place"></span></div>
     <div id="map" role="img"></div>
   </section>
 
   <section class="sec" id="categories" aria-labelledby="h-cat">
-    <div class="sh"><h2 id="h-cat" data-i="hCat"></h2><span class="note" data-i="mCat"></span></div>
+    <div class="sh"><h2 id="h-cat" data-i="hCat"></h2><span class="note" id="m-cat"></span></div>
     <div class="cats" id="cats"></div>
   </section>
 
@@ -1229,6 +1236,25 @@ fr:{stance:"Ce portail ne parle ni du sens ni du poids de chaque « 1 », et ne 
 pt:{stance:"Este portal não fala do significado nem do peso de cada «1», nem os compara. Apenas os reúne e conta como um vestígio comum: alguém voltou a atenção para a paz ou o amor."},
 ar:{stance:"لا تتحدث هذه البوابة عن معنى كل «1» ولا عن وزنه، ولا تقارن بينها. إنها تجمعها وتعدّها فحسب، بوصفها أثرًا مشتركًا: أحدٌ ما وجّه اهتمامه إلى السلام أو الحب."}};
 Object.keys(STANCE).forEach(k=>Object.assign(P[k],STANCE[k]));
+const CATCH={ja:{catchHint:"流れている画像をタップすると、止めて説明を読めます。",catchClose:"閉じる"},
+en:{catchHint:"Tap a drifting image to stop it and read about it.",catchClose:"Close"},
+zh:{catchHint:"点击漂过的图片，可让它停下并查看说明。",catchClose:"关闭"},
+ko:{catchHint:"떠가는 이미지를 누르면 멈추고 설명을 읽을 수 있습니다.",catchClose:"닫기"},
+es:{catchHint:"Toca una imagen en movimiento para detenerla y leer sobre ella.",catchClose:"Cerrar"},
+fr:{catchHint:"Touchez une image qui passe pour l’arrêter et lire sa description.",catchClose:"Fermer"},
+pt:{catchHint:"Toque numa imagem em movimento para pará-la e ler sobre ela.",catchClose:"Fechar"},
+ar:{catchHint:"المس صورة عابرة لإيقافها وقراءة وصفها.",catchClose:"إغلاق"}};
+Object.keys(CATCH).forEach(k=>Object.assign(P[k],CATCH[k]));
+const SECN={
+ja:{tNote:(a,u)=>`年がわかる${a}件を、時代ごとに数えています。時代の幅はそろえていません。${u!=="0"?`年がわからない${u}件は含みません。`:""}`,cNote:(k,r)=>`${k}の分野に分けて数えています。0件の分野は、まだ集められていません。${r?`分野が決まっていない${r}件は含みません。`:""}`,pNoteS:s=>`図に描いている${s}件のうち、場所がわかる記録を点で示しています。国や地域では区切りません。`},
+en:{tNote:(a,u)=>`${a} records with a known year, counted by period. Periods are not of equal length.${u!=="0"?` ${u} records without a year are not included.`:""}`,cNote:(k,r)=>`Counted in ${k} fields. A field showing 0 has not been collected yet.${r?` ${r} records without a field are not included.`:""}`,pNoteS:s=>`Of the ${s} records drawn in the diagrams, those with a known place appear as points. The world is not divided into countries or regions.`},
+zh:{tNote:(a,u)=>`按时代统计已知年份的${a}条记录。各时代的跨度并不相同。${u!=="0"?`未知年份的${u}条不计入。`:""}`,cNote:(k,r)=>`分为${k}个领域计数。显示0的领域尚未收集。${r?`未定领域的${r}条不计入。`:""}`,pNoteS:s=>`在图中绘制的${s}条记录里，已知地点的以点表示。不按国家或地区划分。`},
+ko:{tNote:(a,u)=>`연도를 아는 ${a}건을 시대별로 셉니다. 시대의 폭은 같지 않습니다.${u!=="0"?` 연도를 모르는 ${u}건은 포함하지 않습니다.`:""}`,cNote:(k,r)=>`${k}개 분야로 나누어 셉니다. 0건인 분야는 아직 모으지 못했습니다.${r?` 분야가 정해지지 않은 ${r}건은 포함하지 않습니다.`:""}`,pNoteS:s=>`그림에 그린 ${s}건 가운데 장소를 아는 기록을 점으로 표시합니다. 나라나 지역으로 나누지 않습니다.`},
+es:{tNote:(a,u)=>`${a} registros con año conocido, contados por época. Las épocas no tienen la misma duración.${u!=="0"?` No se incluyen ${u} registros sin año.`:""}`,cNote:(k,r)=>`Contados en ${k} campos. Un campo con 0 aún no se ha recopilado.${r?` No se incluyen ${r} registros sin campo.`:""}`,pNoteS:s=>`De los ${s} registros dibujados en los diagramas, los que tienen lugar conocido aparecen como puntos. El mundo no se divide en países ni regiones.`},
+fr:{tNote:(a,u)=>`${a} fiches dont l’année est connue, comptées par époque. Les époques n’ont pas la même durée.${u!=="0"?` ${u} fiches sans année ne sont pas incluses.`:""}`,cNote:(k,r)=>`Comptées en ${k} domaines. Un domaine à 0 n’a pas encore été collecté.${r?` ${r} fiches sans domaine ne sont pas incluses.`:""}`,pNoteS:s=>`Parmi les ${s} fiches dessinées dans les schémas, celles dont le lieu est connu apparaissent en points. Le monde n’est pas découpé en pays ni en régions.`},
+pt:{tNote:(a,u)=>`${a} registros com ano conhecido, contados por época. As épocas não têm a mesma duração.${u!=="0"?` ${u} registros sem ano não estão incluídos.`:""}`,cNote:(k,r)=>`Contados em ${k} campos. Um campo com 0 ainda não foi coletado.${r?` ${r} registros sem campo não estão incluídos.`:""}`,pNoteS:s=>`Dos ${s} registros desenhados nos diagramas, os que têm lugar conhecido aparecem como pontos. O mundo não é dividido em países ou regiões.`},
+ar:{tNote:(a,u)=>`${a} سجلًا معروف السنة، معدودة حسب الحقبة. الحقب ليست متساوية الطول.${u!=="0"&&u!=="٠"?` لا تشمل ${u} سجلًا بلا سنة.`:""}`,cNote:(k,r)=>`معدودة في ${k} مجالًا. المجال الذي يظهر 0 لم يُجمع بعد.${r?` لا تشمل ${r} سجلًا بلا مجال.`:""}`,pNoteS:s=>`من بين ${s} سجلًا مرسومًا في المخططات، تظهر السجلات المعروفة المكان نقاطًا. لا يُقسَّم العالم إلى بلدان أو مناطق.`}};
+Object.keys(SECN).forEach(k=>Object.assign(P[k],SECN[k]));
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1624,12 +1650,15 @@ function renderTotals(anim){renderCollected(anim);
  else{els.forEach(r=>r.classList.add("go"));HUM.forEach(h=>setCount($("c-"+h.k),h.v))}
 }
 function renderTimeline(){
- const W=1040,H=240,pl=32,pt=20,pb=36,nb=BINS.length,bw=(W-pl)/nb;
- const counts=BINS.map(b=>E.filter(e=>e.bin===b[0]).length);
- const max=Math.max(4,...counts),step=max>40?20:max>20?10:5,top=Math.ceil(max/step)*step,y=v=>pt+(H-pt-pb)*(1-v/top);
+ const W=1040,H=240,pl=64,pt=20,pb=36,nb=BINS.length,bw=(W-pl)/nb;
+ const DS=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat?DBSTATS:null;let counts,unk=0;
+ if(DS){counts=BINS.map(()=>0);for(const c in DS.byYearCat){const m=DS.byYearCat[c];for(const y in m){if(y==="?"){unk+=m[y];continue}const i=BINS.findIndex(b=>+y>=b[1]&&+y<=b[2]);if(i>=0)counts[i]+=m[y];else unk+=m[y]}}}
+ else counts=BINS.map(b=>E.filter(e=>e.bin===b[0]).length);
+ $("m-time").textContent=L().tNote(n(counts.reduce((a,b)=>a+b,0)),n(unk));
+ const max=Math.max(4,...counts),raw=max/5,p10=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,5,10].map(k=>k*p10).find(s=>s>=raw),top=Math.ceil(max/step)*step,y=v=>pt+(H-pt-pb)*(1-v/top);
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L().hTime)}">`;
- for(let v=step;v<=top;v+=step)s+=`<line class="grid" x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
- counts.forEach((c,i)=>{const x=pl+i*bw+bw*.3,w=bw*.4;s+=`<rect class="bar" style="--i:${i}" x="${x}" y="${y(c)}" width="${w}" height="${y(0)-y(c)}"><title>${binName(BINS[i][0])}: ${c}</title></rect>`;if(c)s+=`<text class="value" style="--i:${i}" x="${x+w/2}" y="${y(c)-6}" text-anchor="middle">${c}</text>`;s+=`<text class="axis" x="${x+w/2}" y="${H-12}" text-anchor="middle">${binName(BINS[i][0])}</text>`});
+ for(let v=step;v<=top;v+=step)s+=`<line class="grid" x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${pl-8}" y="${y(v)+4}" text-anchor="end">${n(v)}</text>`;
+ counts.forEach((c,i)=>{const x=pl+i*bw+bw*.3,w=bw*.4;s+=`<rect class="bar" style="--i:${i}" x="${x}" y="${y(c)}" width="${w}" height="${y(0)-y(c)}"><title>${binName(BINS[i][0])}: ${c}</title></rect>`;if(c)s+=`<text class="value" style="--i:${i}" x="${x+w/2}" y="${y(c)-6}" text-anchor="middle">${n(c)}</text>`;s+=`<text class="axis" x="${x+w/2}" y="${H-12}" text-anchor="middle">${binName(BINS[i][0])}</text>`});
  s+=`<line class="base" x1="${pl}" x2="${W}" y1="${y(0)+.5}" y2="${y(0)+.5}"/>`;
  $("timeline").innerHTML=s+"</svg>";
 }
@@ -1657,7 +1686,8 @@ function renderRegions(){return;
  $("regions").innerHTML=`<div class="label hbar-head">${L().regions}</div>${rows(rs)}<div class="label hbar-head">${L().countries}</div>${rows(cs)}`;
 }
 function renderCats(){
- $("cats").innerHTML=CATS.map(c=>{const k=E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span>${c[3]?`<span class="scope">${L().mvp}</span>`:""}</span><span class="cc">${k}</span></button>`}).join("");
+ const BC=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat;const cRest=BC?Math.max(0,TOTAL-CATS.reduce((s,c)=>s+(BC[c[0]]||0),0)):0;$("m-cat").textContent=L().cNote(CATS.length,cRest?n(cRest):"");$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace;
+ $("cats").innerHTML=CATS.map(c=>{const k=BC?(BC[c[0]]||0):E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span>${c[3]?`<span class="scope">${L().mvp}</span>`:""}</span><span class="cc">${n(k)}</span></button>`}).join("");
 }
 // explore
 const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
@@ -1737,7 +1767,7 @@ function scramble(el,text,dur=900){if(RM||!text){el.textContent=text;return}cons
 // Depth field: every image is a card in 3D space drifting toward the viewer. No order; each new card picks a random image.
 const DF={cards:[],imgs:new Map(),pool:[],speed:1,boost:0,hover:null,mx:0,my:0,cx:0,cy:0,run:false,W:0,H:0,last:0};
 function renderDepth(){const xs=E.filter(e=>e.img);if(!xs.length){$("images").hidden=true;return}
- $("m-img").textContent=L().mImg.replace("{n}",n(xs.length)).replace("{t}",n(E.length));
+ $("m-img").textContent=L().mImg.replace("{n}",n(xs.length)).replace("{t}",n(E.length))+(L().catchHint?" "+L().catchHint:"");if(DF.caught)dfCard(DF.caught);
  DF.pool=xs;xs.forEach(e=>{if(!DF.imgs.has(e.id)){const im=new Image();im.referrerPolicy="no-referrer";im.src=e.img.src;DF.imgs.set(e.id,im)}});
  if(!DF.run){DF.run=true;dfSize();const N=innerWidth<640?20:34;for(let k=0;k<N;k++)DF.cards.push(dfSpawn(k/N));DF.bg=[];const NB=innerWidth<640?70:150;for(let k=0;k<NB;k++)DF.bg.push(dfSpawnBg(.25+.75*k/NB));requestAnimationFrame(dfTick)}}
 function dfSpawn(z){const e=DF.pool[(Math.random()*DF.pool.length)|0];let x,y;do{x=(Math.random()*2-1)*.72;y=(Math.random()*2-1)*.54}while(Math.abs(x)<.05&&Math.abs(y)<.05);return {e,x,y,z}}
@@ -1757,9 +1787,12 @@ function dfTick(now){const dt=Math.min(.05,(now-(DF.last||now))/1000);DF.last=no
    ctx.globalAlpha=Math.min(1,(1-c.z)/.25,(c.z-.25)/.12)*(DF.hover?.2:.6);ctx.drawImage(im,p.x+p.w/2-w/2,p.y+p.h/2-h/2,w,h)}
   for(const c of DF.cards){const im=DF.imgs.get(c.e.id);if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c);c.p=p;
    if(c===DF.hover)continue;let a=dfAlpha(c);if(DF.hover)a*=.35;ctx.globalAlpha=a;ctx.drawImage(im,p.x,p.y,p.w,p.h)}
-  if(DF.hover){const c=DF.hover,im=DF.imgs.get(c.e.id),p=dfProj(c);c.p=p;ctx.globalAlpha=1;ctx.drawImage(im,p.x,p.y,p.w,p.h)} // hovered card: fully opaque, on top
+  if(DF.hover){const c=DF.hover,im=DF.imgs.get(c.e.id),p=dfProj(c);c.p=p;ctx.globalAlpha=1;if(im&&im.naturalWidth)ctx.drawImage(im,p.x,p.y,p.w,p.h);if(c===DF.caught){ctx.lineWidth=3;ctx.strokeStyle="#111";ctx.strokeRect(p.x-1.5,p.y-1.5,p.w+3,p.h+3)}} // hovered card: fully opaque, on top
   ctx.globalAlpha=1}
  requestAnimationFrame(dfTick)}
+function dfCard(c){const e=c.e,t=L(),box=$("depth-card"),fb=isFallback(e)?' dir="ltr" lang="en"':"",dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
+ box.innerHTML=`<button type="button" class="x" data-dc="x" aria-label="${esc(t.catchClose||"Close")}">×</button><p class="m">${esc(fmtYear(e))} · ${esc(catName(e.cat))}</p><h3${fb}>${esc(nameOf(e))}</h3>${sumOf(e)?`<p class="s"${fb}>${esc(sumOf(e))}</p>`:""}<p class="cr">${credit(e.img)}</p><div class="acts">${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:""}<button type="button" class="textbtn" data-dc="w">${esc(t.wFrom)}</button></div>`;box.hidden=false}
+function dfRelease(){DF.caught=null;DF.hover=null;$("depth-card").hidden=true;$("depth-cv").classList.remove("hit")}
 function dfHit(mx,my){for(let k=DF.cards.length-1;k>=0;k--){const c=DF.cards[k],p=c.p;if(p&&(c===DF.hover||dfAlpha(c)>.25)&&mx>=p.x&&mx<=p.x+p.w&&my>=p.y&&my<=p.y+p.h)return c}return null}
 function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US",md=mdOf(otd);
  const fmt=d=>new Intl.DateTimeFormat(loc,{month:"long",day:"numeric"}).format(d);
@@ -1792,9 +1825,11 @@ $("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump
 (()=>{const cv=$("depth-cv"),cap=$("depth-cap");
  const show=(c,mx,my)=>{if(!c){cap.hidden=true;cv.classList.remove("hit");return}const e=c.e;cap.innerHTML=`<span class="y">${esc(fmtYear(e))}</span>${esc(nameOf(e))}<small>${isOg(e.img)?esc(L().ogL)+" · "+esc(e.img.by||""):esc(e.img.by||"")+" · "+esc(e.img.lic)}</small>`;cap.hidden=false;cv.classList.add("hit");
   const r=cap.getBoundingClientRect();cap.style.left=Math.min(DF.W-r.width-8,mx+14)+"px";cap.style.top=Math.min(DF.H-r.height-8,my+14)+"px"};
- cv.addEventListener("pointermove",ev=>{const b=cv.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;DF.mx=(mx/DF.W-.5)*2;DF.my=(my/DF.H-.5)*2;if(ev.pointerType!=="mouse")return;const c=dfHit(mx,my);DF.hover=c;show(c,mx,my)});
- cv.addEventListener("pointerleave",()=>{DF.hover=null;DF.mx=DF.my=0;show(null)});
- cv.addEventListener("click",ev=>{const b=cv.getBoundingClientRect(),c=dfHit(ev.clientX-b.left,ev.clientY-b.top);if(!c)return;const e=c.e;Object.assign(st,{cat:e.cat,bin:"",region:"",q:nameOf(e),page:1});$("f-q").value=st.q;renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+ cv.addEventListener("pointermove",ev=>{if(DF.caught)return;const b=cv.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;DF.mx=(mx/DF.W-.5)*2;DF.my=(my/DF.H-.5)*2;if(ev.pointerType!=="mouse")return;const c=dfHit(mx,my);DF.hover=c;show(c,mx,my)});
+ cv.addEventListener("pointerleave",()=>{if(DF.caught)return;DF.hover=null;DF.mx=DF.my=0;show(null)});
+ cv.addEventListener("click",ev=>{const b=cv.getBoundingClientRect(),c=dfHit(ev.clientX-b.left,ev.clientY-b.top);if(!c||c===DF.caught){dfRelease();return}DF.caught=c;DF.hover=c;show(null);dfCard(c)});
+ $("depth-card").addEventListener("click",ev=>{const x=ev.target.closest("[data-dc]");if(!x)return;if(x.dataset.dc==="x")dfRelease();if(x.dataset.dc==="w"){const e=DF.caught.e;dfRelease();wGo(e);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})}});
+ addEventListener("keydown",ev=>{if(ev.key==="Escape"&&DF.caught)dfRelease()});
  
  addEventListener("resize",()=>dfSize());
  if("IntersectionObserver" in window)new IntersectionObserver(es=>{DF.vis=es[0].isIntersecting}).observe(cv);

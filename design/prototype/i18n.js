@@ -654,3 +654,22 @@ fr:{stance:"Ce portail ne parle ni du sens ni du poids de chaque « 1 », et ne 
 pt:{stance:"Este portal não fala do significado nem do peso de cada «1», nem os compara. Apenas os reúne e conta como um vestígio comum: alguém voltou a atenção para a paz ou o amor."},
 ar:{stance:"لا تتحدث هذه البوابة عن معنى كل «1» ولا عن وزنه، ولا تقارن بينها. إنها تجمعها وتعدّها فحسب، بوصفها أثرًا مشتركًا: أحدٌ ما وجّه اهتمامه إلى السلام أو الحب."}};
 Object.keys(STANCE).forEach(k=>Object.assign(P[k],STANCE[k]));
+const CATCH={ja:{catchHint:"流れている画像をタップすると、止めて説明を読めます。",catchClose:"閉じる"},
+en:{catchHint:"Tap a drifting image to stop it and read about it.",catchClose:"Close"},
+zh:{catchHint:"点击漂过的图片，可让它停下并查看说明。",catchClose:"关闭"},
+ko:{catchHint:"떠가는 이미지를 누르면 멈추고 설명을 읽을 수 있습니다.",catchClose:"닫기"},
+es:{catchHint:"Toca una imagen en movimiento para detenerla y leer sobre ella.",catchClose:"Cerrar"},
+fr:{catchHint:"Touchez une image qui passe pour l’arrêter et lire sa description.",catchClose:"Fermer"},
+pt:{catchHint:"Toque numa imagem em movimento para pará-la e ler sobre ela.",catchClose:"Fechar"},
+ar:{catchHint:"المس صورة عابرة لإيقافها وقراءة وصفها.",catchClose:"إغلاق"}};
+Object.keys(CATCH).forEach(k=>Object.assign(P[k],CATCH[k]));
+const SECN={
+ja:{tNote:(a,u)=>`年がわかる${a}件を、時代ごとに数えています。時代の幅はそろえていません。${u!=="0"?`年がわからない${u}件は含みません。`:""}`,cNote:(k,r)=>`${k}の分野に分けて数えています。0件の分野は、まだ集められていません。${r?`分野が決まっていない${r}件は含みません。`:""}`,pNoteS:s=>`図に描いている${s}件のうち、場所がわかる記録を点で示しています。国や地域では区切りません。`},
+en:{tNote:(a,u)=>`${a} records with a known year, counted by period. Periods are not of equal length.${u!=="0"?` ${u} records without a year are not included.`:""}`,cNote:(k,r)=>`Counted in ${k} fields. A field showing 0 has not been collected yet.${r?` ${r} records without a field are not included.`:""}`,pNoteS:s=>`Of the ${s} records drawn in the diagrams, those with a known place appear as points. The world is not divided into countries or regions.`},
+zh:{tNote:(a,u)=>`按时代统计已知年份的${a}条记录。各时代的跨度并不相同。${u!=="0"?`未知年份的${u}条不计入。`:""}`,cNote:(k,r)=>`分为${k}个领域计数。显示0的领域尚未收集。${r?`未定领域的${r}条不计入。`:""}`,pNoteS:s=>`在图中绘制的${s}条记录里，已知地点的以点表示。不按国家或地区划分。`},
+ko:{tNote:(a,u)=>`연도를 아는 ${a}건을 시대별로 셉니다. 시대의 폭은 같지 않습니다.${u!=="0"?` 연도를 모르는 ${u}건은 포함하지 않습니다.`:""}`,cNote:(k,r)=>`${k}개 분야로 나누어 셉니다. 0건인 분야는 아직 모으지 못했습니다.${r?` 분야가 정해지지 않은 ${r}건은 포함하지 않습니다.`:""}`,pNoteS:s=>`그림에 그린 ${s}건 가운데 장소를 아는 기록을 점으로 표시합니다. 나라나 지역으로 나누지 않습니다.`},
+es:{tNote:(a,u)=>`${a} registros con año conocido, contados por época. Las épocas no tienen la misma duración.${u!=="0"?` No se incluyen ${u} registros sin año.`:""}`,cNote:(k,r)=>`Contados en ${k} campos. Un campo con 0 aún no se ha recopilado.${r?` No se incluyen ${r} registros sin campo.`:""}`,pNoteS:s=>`De los ${s} registros dibujados en los diagramas, los que tienen lugar conocido aparecen como puntos. El mundo no se divide en países ni regiones.`},
+fr:{tNote:(a,u)=>`${a} fiches dont l’année est connue, comptées par époque. Les époques n’ont pas la même durée.${u!=="0"?` ${u} fiches sans année ne sont pas incluses.`:""}`,cNote:(k,r)=>`Comptées en ${k} domaines. Un domaine à 0 n’a pas encore été collecté.${r?` ${r} fiches sans domaine ne sont pas incluses.`:""}`,pNoteS:s=>`Parmi les ${s} fiches dessinées dans les schémas, celles dont le lieu est connu apparaissent en points. Le monde n’est pas découpé en pays ni en régions.`},
+pt:{tNote:(a,u)=>`${a} registros com ano conhecido, contados por época. As épocas não têm a mesma duração.${u!=="0"?` ${u} registros sem ano não estão incluídos.`:""}`,cNote:(k,r)=>`Contados em ${k} campos. Um campo com 0 ainda não foi coletado.${r?` ${r} registros sem campo não estão incluídos.`:""}`,pNoteS:s=>`Dos ${s} registros desenhados nos diagramas, os que têm lugar conhecido aparecem como pontos. O mundo não é dividido em países ou regiões.`},
+ar:{tNote:(a,u)=>`${a} سجلًا معروف السنة، معدودة حسب الحقبة. الحقب ليست متساوية الطول.${u!=="0"&&u!=="٠"?` لا تشمل ${u} سجلًا بلا سنة.`:""}`,cNote:(k,r)=>`معدودة في ${k} مجالًا. المجال الذي يظهر 0 لم يُجمع بعد.${r?` لا تشمل ${r} سجلًا بلا مجال.`:""}`,pNoteS:s=>`من بين ${s} سجلًا مرسومًا في المخططات، تظهر السجلات المعروفة المكان نقاطًا. لا يُقسَّم العالم إلى بلدان أو مناطق.`}};
+Object.keys(SECN).forEach(k=>Object.assign(P[k],SECN[k]));
