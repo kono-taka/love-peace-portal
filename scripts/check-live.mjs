@@ -22,6 +22,11 @@ for (const q of ["", `?t=${Date.now()}`]) {
   console.log(`  rels=${d.RELS ? d.RELS.length : "none"} stats=${JSON.stringify({ ...d.DBSTATS, byCat: undefined, byYearCat: undefined })}`);
   console.log(`  licences=${JSON.stringify(Object.fromEntries([...new Set(d.IMGS.map((r) => r[2]))].map((l) => [l, d.IMGS.filter((r) => r[2] === l).length]).slice(0, 8)))}`);
 }
+for (const [y, k] of [["1971", 0], ["1971", 5], ["?", 0], ["-479", 0]]) {
+  const r = await fetch(`${base}/api/portal/at?y=${encodeURIComponent(y)}&k=${k}`);
+  const j = await r.json().catch(() => null);
+  console.log(`at y=${y} k=${k} → ${r.status} year=${j?.row?.[1]} title=${(j?.row?.[9] ?? "").slice(0, 50)} img=${j?.img ? "yes" : "no"}`);
+}
 for (const p of ["/", "/live", "/ja"]) {
   const res = await fetch(base + p, { redirect: "manual" });
   console.log(`${p} → ${res.status} ${res.headers.get("location") ?? ""}`);

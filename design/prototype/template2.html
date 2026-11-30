@@ -232,6 +232,7 @@ a{color:var(--ink)}
 .depth-card p.s{margin:0;font-size:14px;line-height:1.7;font-weight:500}.depth-card .cr{font-size:11px;color:var(--ink-3);margin:0}
 .depth-card .acts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:4px;font-size:13px;font-weight:700}.depth-card .acts a{color:inherit}
 .depth-card .x{position:absolute;inset-inline-end:8px;top:6px;background:none;border:0;font:700 20px/1 var(--font-sans,inherit);color:var(--ink);cursor:pointer;padding:6px}
+.depth-card[hidden]{display:none}
 [dir=rtl] .depth-card{left:auto;right:var(--space-6)}
 @media (max-width:640px){.depth-card{left:16px;right:16px;bottom:16px;width:auto}}
 .depth-cap .y{font-family:var(--font-mono);font-weight:500;margin-inline-end:6px;unicode-bidi:plaintext}
@@ -333,7 +334,8 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .sub-h{font-size:13px;font-weight:700;margin:0;padding-top:var(--space-3);border-top:var(--hairline) solid var(--rule-strong)}
 @media (max-width:640px){.w-cur{grid-template-columns:1fr}.w-cur figure{order:-1}}
 .mass{position:relative;margin-top:var(--space-6)}
-.mass canvas{display:block;width:100%}
+.mass canvas{display:block;width:100%;touch-action:manipulation}
+.mass .mass-card{bottom:auto;right:auto;width:min(420px,100%);z-index:3;box-shadow:0 2px 0 var(--ink)}
 .mass-y{position:absolute;right:0;top:-1.6em;margin:0;font:700 13px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .cnt-tag{display:inline-block;font-size:10px;font-weight:700;border:var(--hairline) solid var(--ink-3);color:var(--ink-3);padding:0 5px;margin-inline-end:6px;line-height:1.6;vertical-align:1px}
 .now{margin-block:var(--space-16)}
@@ -367,7 +369,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <h2 class="col-h" id="col-h" data-i="colH"></h2>
     <p class="col-n"><span class="cnt-v" id="c-total"></span><span class="col-u" data-i="colU"></span></p>
     <p class="col-note" id="col-note"></p>
-    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p></div>
+    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p><div class="depth-card mass-card" id="mass-card" hidden></div></div>
     <p class="col-note" id="mass-note"></p>
   </section>
 
@@ -521,7 +523,7 @@ const T={
   hDef:"Method",defs:[["Entry","One work, idea, place, agreement, organisation, person or event directed toward peace or love counts as one."],["Tags","Peace, and love (romantic, family and neighbourly). An entry with both is counted in both."],["Reference year","Works: release. People: a representative act. Places: opening. Organisations: founding. Ancient dates are estimates."],["Reference location","Where it was released, founded or took place. Countries use present-day borders."],["Status","Unverified means an editor has not yet checked the source and media type. Content is never judged."],["Excluded","Only spam, illegal material and personal information."]],
   foot:"LOVE & PEACE PORTAL prototype 0.2",asof:d=>`As of ${d}`}
 };
-const E=RAW.map((r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:(CTRY[r[5]]||[])[2],bin:(BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])||BINS[BINS.length-1])[0]}));
+const rowToE=(r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:(CTRY[r[5]]||[])[2],bin:(BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])||BINS[BINS.length-1])[0]});const E=RAW.map(rowToE);
 // production serves a uniform random sample of the database; the true total comes with it
 const TOTAL=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.total)||E.length,SAMPLED=TOTAL>E.length;
 const sampleNote=()=>SAMPLED?L().sampleNote(n(TOTAL),n(E.length)):"";
@@ -651,35 +653,63 @@ function renderTally(anim){
 let cntDone=false;
 // Mass: one dot for every record the site holds, oldest first, filling in as the section comes into view.
 // Uses DBSTATS.byYearCat (counts for all records) on production; the prototype falls back to its own records.
+// One dot per record, in year order. Production: dots come from DBSTATS.byYearCat counts and a tapped dot is fetched
+// from /api/portal/at?y=<year|?>&k=<k-th record of that year, by id>. Prototype: the dots are the records themselves.
 function massYears(){
  const bc=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat;
- if(bc){const ys=[];let unk=0;for(const c in bc){const m=bc[c];for(const y in m){const k=m[y]|0;if(y==="?"){unk+=k;continue}const yy=+y;for(let i=0;i<k;i++)ys.push(yy)}}
-  ys.sort((a,b)=>a-b);return {ys,unk}}
- return {ys:E.map(e=>e.year).sort((a,b)=>a-b),unk:0}}
+ if(bc){const per=new Map();let unk=0;for(const c in bc){const m=bc[c];for(const y in m){const k=m[y]|0;if(y==="?"){unk+=k;continue}per.set(+y,(per.get(+y)||0)+k)}}
+  const ys=[];[...per.keys()].sort((a,b)=>a-b).forEach(y=>{const k=per.get(y);for(let i=0;i<k;i++)ys.push(y)});return {ys,unk,recs:null}}
+ const recs=E.slice().sort((a,b)=>a.year-b.year||a.id-b.id);return {ys:recs.map(e=>e.year),unk:0,recs}}
 let massDone=false;
 const MASS={note:()=>{}};
+const MARKS=[-3000,-1000,1,500,1000,1500,1800,1900,1950,2000];
 function initMass(){
- const box=$("mass"),cv=$("mass-cv");if(!box||!cv)return;const ctx=cv.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1);
- const {ys,unk}=massYears(),N=ys.length+unk;if(!N)return;
- let W=0,H=0,cell=0,cols=0,start=0;
- const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--ink").trim(),mute=cs.getPropertyValue("--rule-strong").trim()||cs.getPropertyValue("--ink-3").trim();
- function layout(){W=box.clientWidth;const target=Math.min(520,Math.max(220,W*.42));
-  cell=Math.max(1.5,Math.min(16,Math.sqrt(W*target/N)));cols=Math.max(1,Math.floor(W/cell));H=Math.ceil(N/cols)*cell;
-  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0)}
- const fy=y=>y==null?"":lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
- function draw(k){ctx.clearRect(0,0,W,H);const small=cell<3,r=small?cell*.42:cell*.34;
-  for(let i=0;i<k;i++){const x=(i%cols)*cell+cell/2,y=Math.floor(i/cols)*cell+cell/2;ctx.fillStyle=ink;ctx.globalAlpha=i<ys.length?1:.22;
-   if(small)ctx.fillRect(x-r,y-r,r*2,r*2);else{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;
+ const box=$("mass"),cv=$("mass-cv"),card=$("mass-card");if(!box||!cv)return;const ctx=cv.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1);
+ const {ys,unk,recs}=massYears(),N=ys.length+unk;if(!N)return;
+ const first=new Map();ys.forEach((y,i)=>{if(!first.has(y))first.set(y,i)});
+ let W=0,H=0,cell=0,cols=0,start=0,GX=0,sel=-1,shown=0,marks=[];
+ const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--ink").trim(),mute=cs.getPropertyValue("--ink-3").trim();
+ const fy=y=>y==null?"":isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
+ function layout(){const BW=box.clientWidth;GX=BW<640?44:64;W=BW-GX;const target=Math.min(520,Math.max(220,W*.42)),min=BW<640?3.6:5;
+  cell=Math.max(min,Math.min(16,Math.sqrt(W*target/N)));cols=Math.max(1,Math.floor(W/cell));H=Math.ceil(N/cols)*cell;
+  cv.width=Math.round(BW*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
+  // year marks: the first dot of the first year at or after each mark; skip marks that would crowd the one before
+  marks=[];let lastRow=-99;MARKS.forEach(m=>{const i=ys.findIndex(y=>y>=m);if(i<0)return;const row=Math.floor(i/cols);if(row*cell-lastRow*cell<16)return;if(marks.length&&marks[marks.length-1].i===i)return;marks.push({i,row,m});lastRow=row});
+  if(unk){const i=ys.length,row=Math.floor(i/cols);if(row*cell-lastRow*cell>=16)marks.push({i,row,m:null})}}
+ const pos=i=>[GX+(i%cols)*cell+cell/2,Math.floor(i/cols)*cell+cell/2];
+ function draw(k){shown=k;ctx.clearRect(0,0,W+GX,H);const r=Math.max(1,cell*.3);ctx.fillStyle=ink;
+  ctx.globalAlpha=1;for(let i=0;i<Math.min(k,ys.length);i++){const [x,y]=pos(i);ctx.fillRect(x-r,y-r,r*2,r*2)}
+  ctx.globalAlpha=.25;for(let i=ys.length;i<k;i++){const [x,y]=pos(i);ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;
+  ctx.font=`700 ${GX<60?10:12}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="middle";
+  marks.forEach(mk=>{if(mk.i>=k)return;const [x,y]=pos(mk.i),ty=mk.row*cell+cell/2;ctx.fillStyle=mute;ctx.fillText(mk.m==null?"?":fy(ys[mk.i]),0,ty);
+   ctx.fillStyle=ink;ctx.fillRect(x-.75,y-cell*.5-6,1.5,6)});
+  if(sel>=0&&sel<k){const [x,y]=pos(sel);ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,Math.max(6,cell),0,Math.PI*2);ctx.stroke()}
   $("mass-y").textContent=k>0&&k<N&&k<=ys.length?fy(ys[k-1]):""}
  layout();
- MASS.note=()=>{$("mass-note").textContent=L().massNote(n(N),fy(ys[0]),fy(ys[ys.length-1]),unk?n(unk):"")};MASS.note();
- if(RM){draw(N);return}
+ MASS.note=()=>{$("mass-note").textContent=L().massNote(n(N),fy(ys[0]),fy(ys[ys.length-1]),unk?n(unk):"")+(L().massTap?" "+L().massTap:"")};MASS.note();
+ // tap a dot: show that record
+ const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
+ function cardHTML(e){const t=L(),fb=isFallback(e)?' dir="ltr" lang="en"':"";
+  return `<button type="button" class="x" data-mc="x" aria-label="${esc(t.catchClose||"Close")}">×</button><p class="m">${e.year==null?esc(t.massUnk):esc(fmtYear(e))}${e.cat?" · "+esc(catName(e.cat)):""}</p><h3${fb}>${esc(nameOf(e))}</h3>${sumOf(e)?`<p class="s"${fb}>${esc(sumOf(e))}</p>`:""}${e.img?`<p class="cr">${credit(e.img)}</p>`:""}<div class="acts">${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:""}${E.includes(e)?`<button type="button" class="textbtn" data-mc="w">${esc(t.wFrom)}</button>`:""}</div>`}
+ let cur=null,req=0;
+ function place(i){const [x,y]=pos(i),bw=box.clientWidth,cw=card.offsetWidth,ch=card.offsetHeight;let L0=Math.min(bw-cw,Math.max(0,x-cw/2)),T0=y+cell+10;if(T0+ch>H&&y-ch-10>0)T0=y-ch-cell-10;card.style.left=L0+"px";card.style.top=T0+"px"}
+ async function open(i){sel=i;draw(shown);const y=i<ys.length?ys[i]:null,k=y==null?i-ys.length:i-first.get(y),my=++req;
+  card.hidden=false;card.innerHTML=`<button type="button" class="x" data-mc="x" aria-label="${esc(L().catchClose||"Close")}">×</button><p class="m">${y==null?esc(L().massUnk):esc(fy(y))}</p><p class="s">…</p>`;place(i);
+  let e=null;if(recs)e=recs[i]||null;else{try{const r=await fetch(`/api/portal/at?y=${y==null?"?":y}&k=${k}`);if(r.ok){const j=await r.json();if(j&&j.row){e=rowToE(j.row,-1);const im=IMGBY.get(wpKey(e.src));if(j.img||im)e.img=j.img||im;const inS=E.find(x=>x.src&&x.src===e.src&&x.year===e.year);if(inS)e=inS}}}catch(_){}}
+  if(my!==req)return;cur=e;card.innerHTML=e?cardHTML(e):`<button type="button" class="x" data-mc="x" aria-label="${esc(L().catchClose||"Close")}">×</button><p class="m">${y==null?esc(L().massUnk):esc(fy(y))}</p><p class="s">${esc(L().massFail)}</p>`;place(i)}
+ function close(){sel=-1;cur=null;card.hidden=true;draw(shown)}
+ const hit=ev=>{const b=cv.getBoundingClientRect(),x=ev.clientX-b.left-GX,y=ev.clientY-b.top;if(x<-cell)return -1;const c=Math.max(0,Math.min(cols-1,Math.floor(x/cell))),r=Math.floor(y/cell),i=r*cols+c;return i>=0&&i<shown?i:-1};
+ cv.addEventListener("click",ev=>{const i=hit(ev);if(i<0||i===sel){close();return}open(i)});
+ cv.addEventListener("pointermove",ev=>{if(ev.pointerType==="mouse")cv.style.cursor=hit(ev)>=0?"pointer":"default"});
+ card.addEventListener("click",ev=>{const b=ev.target.closest("[data-mc]");if(!b)return;if(b.dataset.mc==="x")close();if(b.dataset.mc==="w"&&cur){const e=cur;close();wGo(e);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})}});
+ addEventListener("keydown",ev=>{if(ev.key==="Escape"&&sel>=0)close()});
+ if(RM){draw(N);massDone=true;return}
  draw(0);
  const DUR=Math.min(9000,Math.max(3200,N*.16));
  // equal time per record: the year counter races through eras that left few records and slows where they are many
  once(box,()=>{if(massDone)return;massDone=true;start=performance.now();
   (function step(now){const p=Math.min(1,(now-start)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(step)})(start)});
- let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();draw(massDone?N:0)},150)})}
+ let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();draw(massDone?N:0);if(sel>=0&&!card.hidden)place(sel)},150)})}
 function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
  const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;const ad=new Date(asof),ds=isNaN(ad)||!/T/.test(asof)?asof.slice(0,10).replace(/-/g,"."):`${ad.getFullYear()}.${String(ad.getMonth()+1).padStart(2,"0")}.${String(ad.getDate()).padStart(2,"0")}`;$("col-note").textContent=L().colNote(ds);
  if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,TOTAL,true)})}else setCount(el,TOTAL)}

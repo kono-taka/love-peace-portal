@@ -27,7 +27,7 @@ export const SAMPLE = 3000;
 // (Wikimedia's standard widths: 250, 330, 500, 960, 1280 …). Replace "500px-" with
 // "960px-" in the URL where a larger one is needed.
 const THUMB = 500;
-function commonsThumb(url: string, width: number | null) {
+export function commonsThumb(url: string, width: number | null) {
   const t = url.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/.+\/)\d+px-([^/?]+)/);
   if (t) return `${t[1]}${THUMB}px-${t[2]}`;
   const o = url.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(\w\/\w\w)\/([^/?]+)/);

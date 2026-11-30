@@ -673,3 +673,12 @@ fr:{tNote:(a,u)=>`${a} fiches dont l’année est connue, comptées par époque.
 pt:{tNote:(a,u)=>`${a} registros com ano conhecido, contados por época. As épocas não têm a mesma duração.${u!=="0"?` ${u} registros sem ano não estão incluídos.`:""}`,cNote:(k,r)=>`Contados em ${k} campos. Um campo com 0 ainda não foi coletado.${r?` ${r} registros sem campo não estão incluídos.`:""}`,pNoteS:s=>`Dos ${s} registros desenhados nos diagramas, os que têm lugar conhecido aparecem como pontos. O mundo não é dividido em países ou regiões.`},
 ar:{tNote:(a,u)=>`${a} سجلًا معروف السنة، معدودة حسب الحقبة. الحقب ليست متساوية الطول.${u!=="0"&&u!=="٠"?` لا تشمل ${u} سجلًا بلا سنة.`:""}`,cNote:(k,r)=>`معدودة في ${k} مجالًا. المجال الذي يظهر 0 لم يُجمع بعد.${r?` لا تشمل ${r} سجلًا بلا مجال.`:""}`,pNoteS:s=>`من بين ${s} سجلًا مرسومًا في المخططات، تظهر السجلات المعروفة المكان نقاطًا. لا يُقسَّم العالم إلى بلدان أو مناطق.`}};
 Object.keys(SECN).forEach(k=>Object.assign(P[k],SECN[k]));
+const MTAP={ja:{massTap:"点をタップすると、その記録が出ます。",massUnk:"年がわからない記録",massFail:"この記録を読み込めませんでした。"},
+en:{massTap:"Tap a dot to see its record.",massUnk:"Year unknown",massFail:"This record could not be loaded."},
+zh:{massTap:"点击一个点，即可看到那条记录。",massUnk:"年份不明的记录",massFail:"无法载入这条记录。"},
+ko:{massTap:"점을 누르면 그 기록이 나옵니다.",massUnk:"연도를 모르는 기록",massFail:"이 기록을 불러오지 못했습니다."},
+es:{massTap:"Toca un punto para ver su registro.",massUnk:"Año desconocido",massFail:"No se pudo cargar este registro."},
+fr:{massTap:"Touchez un point pour voir sa fiche.",massUnk:"Année inconnue",massFail:"Cette fiche n’a pas pu être chargée."},
+pt:{massTap:"Toque num ponto para ver o seu registro.",massUnk:"Ano desconhecido",massFail:"Não foi possível carregar este registro."},
+ar:{massTap:"المس نقطة لترى سجلها.",massUnk:"سنة غير معروفة",massFail:"تعذّر تحميل هذا السجل."}};
+Object.keys(MTAP).forEach(k=>Object.assign(P[k],MTAP[k]));
