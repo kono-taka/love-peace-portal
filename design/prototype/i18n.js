@@ -486,3 +486,13 @@ ar:{ftH:"ما جمعه شخص واحد",ftFoot:"كل الأرقام من مصا�
  teresa:["بيتًا تديرها مرسلات المحبة التي أسستها الأم تيريزا","حتى 2023، في 139 بلدًا. تأسست في كلكتا عام 1950."],
  pilgrim:["كم مشتها «حاجّة السلام» من أجل السلام","منذ 1953. أكثر من 25 ألف ميل حين توقفت عن العدّ في 1964؛ ومشت 28 عامًا إجمالًا."]}}};
 Object.keys(FEATT).forEach(k=>Object.assign(P[k],FEATT[k]));
+const HUM3={
+ja:{poster:["人以上の子どもが毎年、平和のポスターを描く","ライオンズクラブ国際平和ポスター・コンテスト。1988年から。11〜13歳。"],youth:["点の作品が、広島市の「ユースからのメッセージ」に寄せられた","平和について子どもから高校生までが考えた作品。2025年度、第26回。"]},
+en:{poster:["children and more draw a peace poster every year","Lions International Peace Poster Contest, since 1988, ages 11–13."],youth:["works sent to Hiroshima City's “Message from Youth”","Children up to high-school age on peace. FY2025, the 26th year."]},
+zh:{poster:["多名儿童每年绘制和平海报","狮子会国际和平海报比赛，始于1988年，11至13岁。"],youth:["件作品寄给广岛市“来自青少年的讯息”","儿童至高中生围绕和平的作品。2025年度，第26届。"]},
+ko:{poster:["명 이상의 어린이가 해마다 평화 포스터를 그린다","라이온스 국제 평화 포스터 콘테스트. 1988년부터. 11~13세."],youth:["점의 작품이 히로시마시 '유스의 메시지'에 모였다","어린이부터 고등학생까지 평화에 관한 작품. 2025년도, 제26회."]},
+es:{poster:["niños y más dibujan cada año un cartel por la paz","Concurso Internacional de Carteles por la Paz de los Leones, desde 1988, 11–13 años."],youth:["obras enviadas a «Mensaje de la juventud» de la ciudad de Hiroshima","De niños a estudiantes de bachillerato, sobre la paz. Año fiscal 2025, 26.ª edición."]},
+fr:{poster:["enfants et plus dessinent chaque année une affiche pour la paix","Concours international d'affiches pour la paix des Lions, depuis 1988, 11–13 ans."],youth:["œuvres envoyées au « Message de la jeunesse » de la ville d'Hiroshima","Des enfants aux lycéens, sur la paix. Exercice 2025, 26e édition."]},
+pt:{poster:["crianças e mais desenham todo ano um cartaz pela paz","Concurso Internacional de Cartazes pela Paz dos Lions, desde 1988, 11–13 anos."],youth:["obras enviadas à “Mensagem da juventude” da cidade de Hiroshima","De crianças a estudantes do ensino médio, sobre a paz. Ano fiscal 2025, 26ª edição."]},
+ar:{poster:["طفل وأكثر يرسمون كل عام ملصقًا للسلام","مسابقة ملصقات السلام الدولية لنوادي الليونز منذ 1988، للأعمار 11–13."],youth:["عملًا أُرسلت إلى «رسالة من الشباب» في مدينة هيروشيما","من الأطفال حتى طلاب الثانوية عن السلام. السنة المالية 2025، الدورة 26."]}};
+Object.keys(HUM3).forEach(k=>{if(P[k].hum)Object.assign(P[k].hum,HUM3[k])});

@@ -561,8 +561,10 @@ const HUM=[ // ordered by the year each effort began
  {k:"crane",y:1958,v:10000000,src:"https://www.city.hiroshima.lg.jp/site/faq/9428.html",by:"広島市"},
  {k:"pc",y:1961,v:250000,src:"https://files.peacecorps.gov/documents/20260630_PC_FastFacts.pdf",by:"Peace Corps"},
  {k:"unv",y:1971,v:14631,src:"https://unv.org/annual-report/annual-report-2024",by:"UN Volunteers"},
+ {k:"poster",y:1988,v:350000,src:"https://www.denverlions.org/page/lions-peace-poster-contest",by:"Denver Lions Club"},
  {k:"mfp",y:1982,v:8247,src:"https://www.city.hiroshima.lg.jp/site/english/331066.html",by:"City of Hiroshima"},
  {k:"pax",y:1990,v:2257,src:"https://www.peaceagreements.org/about",by:"PA-X Peace Agreement Database"},
+ {k:"youth",y:2000,v:10400,src:"https://www.city.hiroshima.lg.jp/living/kosodate/1021261/1025983/1045852.html",by:"広島市"},
  {k:"rotary",y:2002,v:1900,src:"https://www.rotary.org/en/our-programs/peace-fellowships",by:"Rotary International"},
 ];
 // Counted by this site: daily tallies from public databases. On production METRICS (data.js) overrides v; key = metric or metric/subject.
@@ -592,6 +594,7 @@ const FEATS=[ // ordered by the year the person began
  {k:"teresa",y:1950,v:760,src:"https://en.wikipedia.org/wiki/Missionaries_of_Charity",by:"Wikipedia"},
  {k:"pilgrim",y:1953,v:40000,src:"https://en.wikipedia.org/wiki/Peace_Pilgrim",by:"Wikipedia"},
 ];
+HUM.sort((p,q)=>p.y-q.y);
 let ftDone=false;
 function renderFeats(anim){
  const t=L(),rows=$("ft-rows");if(!rows)return;
