@@ -6,7 +6,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Static prototype from the design thread, served as-is for review.
   async redirects() {
-    return [{ source: "/prototype", destination: "/prototype/index.html", permanent: false }];
+    return [
+      { source: "/prototype", destination: "/prototype/index.html", permanent: false },
+      { source: "/live", destination: "/live/index.html", permanent: false },
+    ];
   },
 };
 

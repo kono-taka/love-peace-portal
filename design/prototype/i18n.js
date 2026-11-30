@@ -1,0 +1,278 @@
+// Additional languages. Order of CATK, REGK, CTRK, MEDK must match the keys below.
+const LANGS=[["ja","日本語"],["en","English"],["zh","中文"],["ko","한국어"],["es","Español"],["fr","Français"],["pt","Português"],["ar","العربية"]];
+const CATK=["research","history","thought","person","music","art","place","org","treaty","day","words","symbol","edu","sport","law","everyday","survey","observe"];
+const REGK=["AS","ME","EU","AF","NA","LA","OC"];
+const CTRK=["CN","IN","IL","JP","CH","NL","DE","RU","US","AT","LT","ZA","AF","KE","PK","FR","GB","CA","JM","AR","NO","IS","SY","CO","AU","IT","BE","LV","GR","CR"];
+const MEDK=["text","person","audio","place","org","event","image","video"];
+const X={
+zh:{
+ cats:["学术研究","历史","思想·宗教·神话","人物","音乐","艺术·文化","场所","活动·组织","条约·协议·宣言","纪念日·节日·仪式","词语·谚语·问候","象征","教育·儿童","体育","法律·政策","日常中的和平","舆论·意识调查","定点观测（新闻·社交媒体）"],
+ regs:["亚洲","中东","欧洲","非洲","北美","拉丁美洲","大洋洲"],
+ ctry:["中国","印度","以色列","日本","瑞士","荷兰","德国","俄罗斯","美国","奥地利","立陶宛","南非","阿富汗","肯尼亚","巴基斯坦","法国","英国","加拿大","牙买加","阿根廷","挪威","冰岛","叙利亚","哥伦比亚","澳大利亚","意大利","比利时","拉脱维亚","希腊","哥斯达黎加"],
+ media:["文本","人物","音乐","场所","组织","事件","图像","影像"],
+ locale:"zh-CN",year:(y,a)=>(a?"约":"")+(y<0?`公元前${-y}`:`${y}`)+"年",bce:"公元前",
+ T:{navTime:"时间",navPlace:"地区",navCat:"类别",navExplore:"探索",navPolicy:"编辑方针",navMethod:"计数方法",
+  lede:"汇集人类对「LOVE & PEACE」的关注。",
+  note:"试用版。条目为根据公开资料（主要是维基百科）手工整理的样本，全部未经核实。",
+  kTotal:"收录条目",uItems:"条",kPeace:"标签「和平」",kLove:"标签「爱」",kCountries:"国家·地区",
+  hTime:"时间",mTime:"按代表年份计数。区间宽度不等。",hPlace:"地区",mPlace:"按代表地点计数。分布偏差也包含收集的偏差。",
+  regions:"按地区",countries:"按国家·地区（前8）",hCat:"类别",mCat:"共18类。0表示尚未收集。",mvp:"MVP范围",
+  hExp:"探索",mExp:"依次按类别、年代、地区筛选。每页50条。",all:"全部",pickCat:"类别",pickPeriod:"年代",pickRegion:"地区",
+  search:"搜索",searchPh:"搜索名称和摘要",sort:"排序",reset:"清除条件",
+  sorts:{year:"年份从早到晚",yearDesc:"年份从晚到早",name:"名称"},
+  prompt:"选择类别或进行搜索后将显示列表。",none:"没有符合条件的条目。",range:(a,b,t)=>`${a}–${b} / 共${t}条`,
+  tagP:"和平",tagL:"爱",unverified:"未核实",source:"出处",fallback:"英文原文",
+  hPol:"编辑方针",polNote:"以积极的一面为中心，并不等于排除不便的事实。例如介绍知览时，不隐藏战争的惨烈与历史背景，而是关注这段记忆如何作为走向和平的意志被传承下来。",
+  pol:[["以对和平的渴望为中心","主角不是战争本身，而是人类希望、思考并实践和平的种种努力。"],["积累事实","与其寻求对思想的认同，不如提供可供查证的事实。"],["跨越时代与国界","不偏向特定的国家、宗教或思想。"],["横跨学术与文化","论文、音乐、电影和市民活动都在收录范围内。"],["确保可验证性","明示出处、原典、调查方法和权利信息。"],["承认和平的多样性","非暴力、威慑、共存、公正、对话等不同的和平观都予以收录。"]],
+  hDef:"计数方法",defs:[["条目","思想、作品、场所、协议、组织、人物、事件等，每一项面向和平或爱的努力计为1条。"],["标签","「和平」与「爱」（包括恋爱、家庭之爱、邻人之爱）。两者兼有时分别计数。"],["代表年份","作品为发表年，人物为代表性活动之年，场所为开放年，组织为成立年。古代为推定值。"],["代表地点","发表、成立或事件发生的地点。国名按现今国界表示。"],["核实状态","未核实指编辑尚未确认出处与媒体类型。内容的好坏不在核实范围内。"],["不收录的内容","仅限垃圾信息、违法内容和含有个人信息的内容。"]],
+  foot:"LOVE & PEACE PORTAL 试用版 0.3",asof:d=>`截至 ${d}`}},
+ko:{
+ cats:["학술 연구","역사","사상·종교·신화","인물","음악","예술·문화","장소","활동·조직","조약·합의·선언","기념일·축제·의식","말·속담·인사","상징","교육·어린이","스포츠","법·정책","일상 속의 평화","여론·의식 조사","정점 관측(뉴스·SNS)"],
+ regs:["아시아","중동","유럽","아프리카","북미","중남미","오세아니아"],
+ ctry:["중국","인도","이스라엘","일본","스위스","네덜란드","독일","러시아","미국","오스트리아","리투아니아","남아프리카 공화국","아프가니스탄","케냐","파키스탄","프랑스","영국","캐나다","자메이카","아르헨티나","노르웨이","아이슬란드","시리아","콜롬비아","오스트레일리아","이탈리아","벨기에","라트비아","그리스","코스타리카"],
+ media:["문서","인물","음악","장소","조직","사건","이미지","영상"],
+ locale:"ko-KR",year:(y,a)=>(y<0?`기원전 ${-y}`:`${y}`)+"년"+(a?"경":""),bce:"기원전",
+ T:{navTime:"시간",navPlace:"지역",navCat:"카테고리",navExplore:"찾기",navPolicy:"편집 방침",navMethod:"집계 방법",
+  lede:"인류가 「LOVE & PEACE」에 보내 온 관심을 모은다.",
+  note:"시험판. 항목은 공개 자료(주로 위키백과)를 바탕으로 직접 만든 견본이며 모두 미확인 상태입니다.",
+  kTotal:"수록 항목",uItems:"건",kPeace:"태그 「평화」",kLove:"태그 「사랑」",kCountries:"국가·지역",
+  hTime:"시간",mTime:"대표 연도로 집계. 구간 폭은 일정하지 않음.",hPlace:"지역",mPlace:"대표 지점으로 집계. 편중에는 수집의 편중도 포함됨.",
+  regions:"지역별",countries:"국가·지역별(상위 8)",hCat:"카테고리",mCat:"18개 카테고리. 0건은 미수집.",mvp:"MVP 대상",
+  hExp:"찾기",mExp:"카테고리, 연대, 지역 순으로 좁혀 들어간다. 1페이지 50건.",all:"전체",pickCat:"카테고리",pickPeriod:"연대",pickRegion:"지역",
+  search:"검색",searchPh:"이름·요약 검색",sort:"정렬",reset:"조건 해제",
+  sorts:{year:"오래된 순",yearDesc:"최신 순",name:"이름 순"},
+  prompt:"카테고리를 고르거나 검색하면 목록이 표시됩니다.",none:"해당하는 항목이 없습니다.",range:(a,b,t)=>`${a}–${b} / 전체 ${t}건`,
+  tagP:"평화",tagL:"사랑",unverified:"미확인",source:"출처",fallback:"영어 원문",
+  hPol:"편집 방침",polNote:"긍정적인 측면을 중심에 두는 것과 불편한 사실을 배제하는 것은 다르다. 예를 들어 지란을 다룬다면 전쟁의 참상이나 역사적 배경을 감추지 않고, 그 기억이 어떻게 평화를 향한 의지로 이어지고 있는지에 주목한다.",
+  pol:[["평화에 대한 희구를 중심에 둔다","전쟁 그 자체가 아니라 평화를 바라고, 생각하고, 실천한 인류의 활동을 주인공으로 삼는다."],["사실을 축적한다","사상에 대한 찬동을 구하기보다 참조 가능한 사실을 제시한다."],["시대와 국경을 넘는다","특정 국가, 종교, 사상에 치우치지 않는다."],["학문과 문화를 가로지른다","논문도 음악도 영화도 시민 활동도 다룬다."],["검증 가능성을 담보한다","출처·원전·조사 방법·권리 정보를 명시한다."],["평화의 다양성을 인정한다","비폭력, 억지, 공존, 공정, 대화 등 서로 다른 평화관도 다룬다."]],
+  hDef:"집계 방법",defs:[["항목","사상, 작품, 장소, 합의, 조직, 인물, 사건 등 평화나 사랑을 향한 활동 하나를 1건으로 센다."],["태그","「평화」와 「사랑」(연애·가족애·이웃 사랑 포함). 둘 다 붙은 항목은 양쪽에 센다."],["대표 연도","작품은 발표 연도, 인물은 대표적인 활동 연도, 장소는 개설 연도, 조직은 설립 연도. 고대는 추정치."],["대표 지점","발표·설립·사건이 일어난 장소. 국가명은 현재 국경 기준."],["확인 상태","미확인은 편집자가 출처와 미디어 종류를 아직 확인하지 않은 것. 내용의 좋고 나쁨은 확인하지 않는다."],["수록하지 않는 것","스팸, 불법인 것, 개인정보를 포함한 것뿐."]],
+  foot:"LOVE & PEACE PORTAL 시험판 0.3",asof:d=>`${d} 기준`}},
+es:{
+ cats:["Investigación","Historia","Pensamiento, religión y mito","Personas","Música","Arte y cultura","Lugares","Movimientos y organizaciones","Tratados y declaraciones","Días y ceremonias","Palabras y saludos","Símbolos","Educación e infancia","Deporte","Leyes y políticas","Paz cotidiana","Encuestas","Observación diaria"],
+ regs:["Asia","Oriente Medio","Europa","África","América del Norte","América Latina","Oceanía"],
+ ctry:["China","India","Israel","Japón","Suiza","Países Bajos","Alemania","Rusia","Estados Unidos","Austria","Lituania","Sudáfrica","Afganistán","Kenia","Pakistán","Francia","Reino Unido","Canadá","Jamaica","Argentina","Noruega","Islandia","Siria","Colombia","Australia","Italia","Bélgica","Letonia","Grecia","Costa Rica"],
+ media:["Texto","Persona","Música","Lugar","Organización","Hecho","Imagen","Vídeo"],
+ locale:"es-ES",year:(y,a)=>(a?"c. ":"")+(y<0?`${-y} a. C.`:`${y}`),bce:"a. C.",
+ T:{navTime:"Tiempo",navPlace:"Lugar",navCat:"Categorías",navExplore:"Explorar",navPolicy:"Política editorial",navMethod:"Método",
+  lede:"Reunir el interés que la humanidad ha dedicado a LOVE & PEACE.",
+  note:"Prototipo. Las entradas son muestras elaboradas a mano a partir de fuentes públicas (sobre todo Wikipedia). Ninguna está verificada.",
+  kTotal:"Entradas",uItems:"",kPeace:"Etiqueta paz",kLove:"Etiqueta amor",kCountries:"Países",
+  hTime:"Tiempo",mTime:"Se cuenta por año de referencia. Los intervalos no tienen la misma amplitud.",hPlace:"Lugar",mPlace:"Se cuenta por lugar de referencia. El sesgo incluye el sesgo de la recopilación.",
+  regions:"Por región",countries:"Por país (8 primeros)",hCat:"Categorías",mCat:"18 categorías. 0 significa aún no recopilado.",mvp:"Alcance MVP",
+  hExp:"Explorar",mExp:"Filtrar por categoría, periodo y región. 50 por página.",all:"Todo",pickCat:"Categoría",pickPeriod:"Periodo",pickRegion:"Región",
+  search:"Buscar",searchPh:"Buscar nombres y resúmenes",sort:"Orden",reset:"Borrar filtros",
+  sorts:{year:"Más antiguas primero",yearDesc:"Más recientes primero",name:"Nombre"},
+  prompt:"Elige una categoría o busca para ver la lista.",none:"No hay entradas que coincidan.",range:(a,b,t)=>`${a}–${b} de ${t}`,
+  tagP:"Paz",tagL:"Amor",unverified:"Sin verificar",source:"Fuente",fallback:"Original en inglés",
+  hPol:"Política editorial",polNote:"Centrarse en lo positivo no es lo mismo que excluir los hechos incómodos. Al tratar Chiran, por ejemplo, no se oculta el horror de la guerra ni su contexto histórico, sino que se observa cómo esa memoria se transmite como voluntad de paz.",
+  pol:[["Poner en el centro el anhelo de paz","El tema no es la guerra en sí, sino lo que la humanidad hizo para desear, pensar y practicar la paz."],["Acumular hechos","Presentar hechos verificables en lugar de pedir adhesión a una idea."],["Cruzar épocas y fronteras","No favorecer a ninguna nación, religión o ideología."],["Unir ciencia y cultura","Artículos, música, cine y acción ciudadana entran por igual."],["Garantizar la verificabilidad","Indicar fuente, original, método de investigación y derechos."],["Aceptar la diversidad de la paz","No violencia, disuasión, convivencia, justicia, diálogo: se incluyen distintas visiones de la paz."]],
+  hDef:"Método",defs:[["Entrada","Cada obra, idea, lugar, acuerdo, organización, persona o hecho orientado a la paz o al amor cuenta como una."],["Etiquetas","Paz y amor (romántico, familiar y al prójimo). Una entrada con ambas cuenta en las dos."],["Año de referencia","Obras: publicación. Personas: un acto representativo. Lugares: apertura. Organizaciones: fundación. Las fechas antiguas son estimaciones."],["Lugar de referencia","Donde se publicó, fundó u ocurrió. Los países siguen las fronteras actuales."],["Estado","Sin verificar significa que un editor aún no ha comprobado la fuente y el tipo de medio. El contenido nunca se juzga."],["Exclusiones","Solo spam, material ilegal e información personal."]],
+  foot:"LOVE & PEACE PORTAL prototipo 0.3",asof:d=>`A ${d}`}},
+fr:{
+ cats:["Recherche","Histoire","Pensée, religion et mythe","Personnes","Musique","Arts et culture","Lieux","Mouvements et organisations","Traités et déclarations","Journées et cérémonies","Mots et salutations","Symboles","Éducation et enfance","Sport","Droit et politiques","Paix au quotidien","Enquêtes d'opinion","Observation quotidienne"],
+ regs:["Asie","Moyen-Orient","Europe","Afrique","Amérique du Nord","Amérique latine","Océanie"],
+ ctry:["Chine","Inde","Israël","Japon","Suisse","Pays-Bas","Allemagne","Russie","États-Unis","Autriche","Lituanie","Afrique du Sud","Afghanistan","Kenya","Pakistan","France","Royaume-Uni","Canada","Jamaïque","Argentine","Norvège","Islande","Syrie","Colombie","Australie","Italie","Belgique","Lettonie","Grèce","Costa Rica"],
+ media:["Texte","Personne","Musique","Lieu","Organisation","Événement","Image","Vidéo"],
+ locale:"fr-FR",year:(y,a)=>(a?"v. ":"")+(y<0?`${-y} av. J.-C.`:`${y}`),bce:"av. J.-C.",
+ T:{navTime:"Temps",navPlace:"Lieux",navCat:"Catégories",navExplore:"Explorer",navPolicy:"Ligne éditoriale",navMethod:"Méthode",
+  lede:"Rassembler l'intérêt que l'humanité porte à LOVE & PEACE.",
+  note:"Prototype. Les entrées sont des exemples rédigés à la main à partir de sources publiques (surtout Wikipédia). Aucune n'est vérifiée.",
+  kTotal:"Entrées",uItems:"",kPeace:"Étiquette paix",kLove:"Étiquette amour",kCountries:"Pays",
+  hTime:"Temps",mTime:"Compté par année de référence. Les intervalles sont de largeur inégale.",hPlace:"Lieux",mPlace:"Compté par lieu de référence. Le déséquilibre inclut celui de la collecte.",
+  regions:"Par région",countries:"Par pays (8 premiers)",hCat:"Catégories",mCat:"18 catégories. 0 signifie pas encore collecté.",mvp:"Périmètre MVP",
+  hExp:"Explorer",mExp:"Affiner par catégorie, période puis région. 50 par page.",all:"Tout",pickCat:"Catégorie",pickPeriod:"Période",pickRegion:"Région",
+  search:"Rechercher",searchPh:"Rechercher noms et résumés",sort:"Ordre",reset:"Effacer",
+  sorts:{year:"Plus anciennes d'abord",yearDesc:"Plus récentes d'abord",name:"Nom"},
+  prompt:"Choisissez une catégorie ou lancez une recherche pour afficher la liste.",none:"Aucune entrée ne correspond.",range:(a,b,t)=>`${a}–${b} sur ${t}`,
+  tagP:"Paix",tagL:"Amour",unverified:"Non vérifié",source:"Source",fallback:"Original en anglais",
+  hPol:"Ligne éditoriale",polNote:"Mettre l'accent sur le positif ne signifie pas écarter les faits dérangeants. Pour Chiran, par exemple, on ne cache ni l'horreur de la guerre ni son contexte historique ; on regarde comment cette mémoire se transmet comme une volonté de paix.",
+  pol:[["Placer l'aspiration à la paix au centre","Le sujet n'est pas la guerre elle-même, mais ce que l'humanité a fait pour souhaiter, penser et pratiquer la paix."],["Accumuler des faits","Présenter des faits vérifiables plutôt que demander l'adhésion à une idée."],["Dépasser les époques et les frontières","Ne favoriser aucune nation, religion ou idéologie."],["Croiser savoirs et cultures","Articles, musique, cinéma et action citoyenne sont tous concernés."],["Garantir la vérifiabilité","Indiquer source, original, méthode d'enquête et droits."],["Reconnaître la diversité de la paix","Non-violence, dissuasion, coexistence, justice, dialogue : les différentes visions de la paix sont incluses."]],
+  hDef:"Méthode",defs:[["Entrée","Chaque œuvre, idée, lieu, accord, organisation, personne ou événement tourné vers la paix ou l'amour compte pour un."],["Étiquettes","Paix et amour (amoureux, familial et envers le prochain). Une entrée avec les deux compte dans les deux."],["Année de référence","Œuvres : parution. Personnes : un acte représentatif. Lieux : ouverture. Organisations : fondation. Les dates anciennes sont estimées."],["Lieu de référence","Où l'entrée a été publiée, fondée ou a eu lieu. Les pays suivent les frontières actuelles."],["Statut","Non vérifié : un éditeur n'a pas encore contrôlé la source et le type de média. Le contenu n'est jamais jugé."],["Exclusions","Uniquement le spam, les contenus illégaux et les informations personnelles."]],
+  foot:"LOVE & PEACE PORTAL prototype 0.3",asof:d=>`Au ${d}`}},
+pt:{
+ cats:["Pesquisa","História","Pensamento, religião e mito","Pessoas","Música","Arte e cultura","Lugares","Movimentos e organizações","Tratados e declarações","Datas e cerimônias","Palavras e saudações","Símbolos","Educação e infância","Esporte","Leis e políticas","Paz no cotidiano","Pesquisas de opinião","Observação diária"],
+ regs:["Ásia","Oriente Médio","Europa","África","América do Norte","América Latina","Oceania"],
+ ctry:["China","Índia","Israel","Japão","Suíça","Países Baixos","Alemanha","Rússia","Estados Unidos","Áustria","Lituânia","África do Sul","Afeganistão","Quênia","Paquistão","França","Reino Unido","Canadá","Jamaica","Argentina","Noruega","Islândia","Síria","Colômbia","Austrália","Itália","Bélgica","Letônia","Grécia","Costa Rica"],
+ media:["Texto","Pessoa","Música","Lugar","Organização","Evento","Imagem","Vídeo"],
+ locale:"pt-BR",year:(y,a)=>(a?"c. ":"")+(y<0?`${-y} a.C.`:`${y}`),bce:"a.C.",
+ T:{navTime:"Tempo",navPlace:"Lugar",navCat:"Categorias",navExplore:"Explorar",navPolicy:"Política editorial",navMethod:"Método",
+  lede:"Reunir o interesse que a humanidade dedicou a LOVE & PEACE.",
+  note:"Protótipo. As entradas são amostras feitas à mão a partir de fontes públicas (principalmente a Wikipédia). Nenhuma foi verificada.",
+  kTotal:"Entradas",uItems:"",kPeace:"Etiqueta paz",kLove:"Etiqueta amor",kCountries:"Países",
+  hTime:"Tempo",mTime:"Contado pelo ano de referência. Os intervalos têm larguras diferentes.",hPlace:"Lugar",mPlace:"Contado pelo local de referência. O desequilíbrio inclui o da coleta.",
+  regions:"Por região",countries:"Por país (8 primeiros)",hCat:"Categorias",mCat:"18 categorias. 0 significa ainda não coletado.",mvp:"Escopo do MVP",
+  hExp:"Explorar",mExp:"Filtre por categoria, período e região. 50 por página.",all:"Tudo",pickCat:"Categoria",pickPeriod:"Período",pickRegion:"Região",
+  search:"Buscar",searchPh:"Buscar nomes e resumos",sort:"Ordem",reset:"Limpar filtros",
+  sorts:{year:"Mais antigas primeiro",yearDesc:"Mais recentes primeiro",name:"Nome"},
+  prompt:"Escolha uma categoria ou faça uma busca para ver a lista.",none:"Nenhuma entrada corresponde.",range:(a,b,t)=>`${a}–${b} de ${t}`,
+  tagP:"Paz",tagL:"Amor",unverified:"Não verificado",source:"Fonte",fallback:"Original em inglês",
+  hPol:"Política editorial",polNote:"Dar centralidade ao lado positivo não é o mesmo que excluir fatos incômodos. Ao tratar de Chiran, por exemplo, não se esconde o horror da guerra nem seu contexto histórico; observa-se como essa memória é transmitida como vontade de paz.",
+  pol:[["Pôr o anseio pela paz no centro","O tema não é a guerra em si, mas o que a humanidade fez para desejar, pensar e praticar a paz."],["Acumular fatos","Apresentar fatos verificáveis em vez de pedir adesão a uma ideia."],["Atravessar épocas e fronteiras","Não favorecer nenhuma nação, religião ou ideologia."],["Unir ciência e cultura","Artigos, música, cinema e ação cidadã entram igualmente."],["Garantir a verificabilidade","Indicar fonte, original, método de pesquisa e direitos."],["Reconhecer a diversidade da paz","Não violência, dissuasão, convivência, justiça, diálogo: diferentes visões de paz são incluídas."]],
+  hDef:"Método",defs:[["Entrada","Cada obra, ideia, lugar, acordo, organização, pessoa ou evento voltado à paz ou ao amor conta como um."],["Etiquetas","Paz e amor (romântico, familiar e ao próximo). Uma entrada com as duas conta nas duas."],["Ano de referência","Obras: lançamento. Pessoas: um ato representativo. Lugares: abertura. Organizações: fundação. Datas antigas são estimativas."],["Local de referência","Onde foi lançado, fundado ou ocorreu. Os países seguem as fronteiras atuais."],["Status","Não verificado significa que um editor ainda não conferiu a fonte e o tipo de mídia. O conteúdo nunca é julgado."],["Exclusões","Apenas spam, material ilegal e informações pessoais."]],
+  foot:"LOVE & PEACE PORTAL protótipo 0.3",asof:d=>`Em ${d}`}},
+ar:{
+ cats:["البحث الأكاديمي","التاريخ","الفكر والدين والأساطير","الأشخاص","الموسيقى","الفن والثقافة","الأماكن","الحركات والمنظمات","المعاهدات والاتفاقات والإعلانات","الأيام والاحتفالات والطقوس","الكلمات والأمثال والتحيات","الرموز","التعليم والأطفال","الرياضة","القوانين والسياسات","السلام في الحياة اليومية","استطلاعات الرأي","الرصد اليومي"],
+ regs:["آسيا","الشرق الأوسط","أوروبا","أفريقيا","أمريكا الشمالية","أمريكا اللاتينية","أوقيانوسيا"],
+ ctry:["الصين","الهند","إسرائيل","اليابان","سويسرا","هولندا","ألمانيا","روسيا","الولايات المتحدة","النمسا","ليتوانيا","جنوب أفريقيا","أفغانستان","كينيا","باكستان","فرنسا","المملكة المتحدة","كندا","جامايكا","الأرجنتين","النرويج","آيسلندا","سوريا","كولومبيا","أستراليا","إيطاليا","بلجيكا","لاتفيا","اليونان","كوستاريكا"],
+ media:["نص","شخص","موسيقى","مكان","منظمة","حدث","صورة","فيديو"],
+ locale:"ar-u-nu-latn",dir:"rtl",year:(y,a)=>(a?"حوالي ":"")+(y<0?`${-y} ق.م`:`${y}`),bce:"ق.م",
+ T:{navTime:"الزمن",navPlace:"المكان",navCat:"الفئات",navExplore:"استكشاف",navPolicy:"السياسة التحريرية",navMethod:"طريقة العدّ",
+  lede:"نجمع الاهتمام الذي أولته البشرية لـ LOVE & PEACE.",
+  note:"نسخة تجريبية. المداخل عينات أُعدّت يدويًا من مصادر عامة (ويكيبيديا أساسًا)، ولم يُتحقق من أي منها.",
+  kTotal:"المداخل",uItems:"",kPeace:"وسم السلام",kLove:"وسم الحب",kCountries:"البلدان",
+  hTime:"الزمن",mTime:"العدّ حسب السنة المرجعية. الفترات غير متساوية العرض.",hPlace:"المكان",mPlace:"العدّ حسب الموقع المرجعي. يشمل التفاوت تفاوت الجمع أيضًا.",
+  regions:"حسب المنطقة",countries:"حسب البلد (أعلى 8)",hCat:"الفئات",mCat:"18 فئة. الصفر يعني لم يُجمع بعد.",mvp:"نطاق النسخة الأولى",
+  hExp:"استكشاف",mExp:"التصفية حسب الفئة ثم الفترة ثم المنطقة. 50 في كل صفحة.",all:"الكل",pickCat:"الفئة",pickPeriod:"الفترة",pickRegion:"المنطقة",
+  search:"بحث",searchPh:"ابحث في الأسماء والملخصات",sort:"الترتيب",reset:"مسح الشروط",
+  sorts:{year:"الأقدم أولًا",yearDesc:"الأحدث أولًا",name:"الاسم"},
+  prompt:"اختر فئة أو ابحث لعرض القائمة.",none:"لا توجد مداخل مطابقة.",range:(a,b,t)=>`${a}–${b} من ${t}`,
+  tagP:"سلام",tagL:"حب",unverified:"غير متحقق منه",source:"المصدر",fallback:"الأصل بالإنجليزية",
+  hPol:"السياسة التحريرية",polNote:"التركيز على الجانب الإيجابي لا يعني استبعاد الحقائق غير المريحة. فعند تناول تشيران مثلًا، لا نخفي فظاعة الحرب ولا سياقها التاريخي، بل ننظر في كيفية نقل تلك الذاكرة بوصفها إرادة نحو السلام.",
+  pol:[["وضع التطلع إلى السلام في المركز","الموضوع ليس الحرب ذاتها، بل ما فعله البشر ليتمنوا السلام ويفكروا فيه ويمارسوه."],["تراكم الحقائق","تقديم حقائق يمكن الرجوع إليها بدلًا من طلب تأييد فكرة ما."],["تجاوز العصور والحدود","عدم الانحياز إلى أمة أو دين أو فكر بعينه."],["الجمع بين العلم والثقافة","الأبحاث والموسيقى والأفلام والعمل المدني كلها ضمن النطاق."],["ضمان قابلية التحقق","ذكر المصدر والأصل وطريقة البحث ومعلومات الحقوق."],["الاعتراف بتنوع السلام","اللاعنف والردع والتعايش والعدالة والحوار: تُدرج تصورات السلام المختلفة."]],
+  hDef:"طريقة العدّ",defs:[["المدخل","كل عمل أو فكرة أو مكان أو اتفاق أو منظمة أو شخص أو حدث موجّه نحو السلام أو الحب يُعدّ مدخلًا واحدًا."],["الوسوم","السلام والحب (العاطفي والعائلي وحب الجار). المدخل الذي يحمل الوسمين يُعدّ في كليهما."],["السنة المرجعية","الأعمال: سنة الصدور. الأشخاص: سنة عمل بارز. الأماكن: الافتتاح. المنظمات: التأسيس. التواريخ القديمة تقديرية."],["الموقع المرجعي","مكان الصدور أو التأسيس أو الحدث. أسماء البلدان بحسب الحدود الحالية."],["الحالة","غير متحقق منه تعني أن المحرر لم يراجع المصدر ونوع الوسيط بعد. لا يُحكم على المحتوى أبدًا."],["المستبعد","الرسائل المزعجة والمحتوى غير القانوني والمعلومات الشخصية فقط."]],
+  foot:"LOVE & PEACE PORTAL نسخة تجريبية 0.3",asof:d=>`حتى ${d}`}}
+};
+// 2026-11-30: no counting by country/region, no peace/love tags (LOVE & PEACE is one). Time is the main axis.
+const P={
+ja:{kOldest:"最も古い記録",kNewest:"最も新しい記録",kSpan:"記録がまたぐ時間",uYears:"年",hPlace:"場所",mPlace:"国や地域で区切らず、各エントリの地点だけを示す。",mExp:"カテゴリ、年代の順に絞り込む。1ページ50件。",defLP:["LOVE & PEACE","平和と愛（恋愛・家族愛・隣人愛を含む）は分けずに1つとして扱う。"],defLoc:["地点","発表・設立・出来事の場所を座標で持つ。国や地域で区切って数えない。"]},
+en:{kOldest:"Oldest record",kNewest:"Newest record",kSpan:"Time spanned",uYears:"years",hPlace:"Place",mPlace:"Each entry is shown as a point. Nothing is counted by country or region.",mExp:"Narrow by category, then period. 50 per page.",defLP:["LOVE & PEACE","Peace and love (romantic, family and neighbourly) are treated as one, not split apart."],defLoc:["Location","Where it was released, founded or took place, kept as coordinates. Nothing is counted by country or region."]},
+zh:{kOldest:"最早的记录",kNewest:"最新的记录",kSpan:"跨越的时间",uYears:"年",hPlace:"地点",mPlace:"不按国家或地区划分，只显示各条目的地点。",mExp:"依次按类别、年代筛选。每页50条。",defLP:["LOVE & PEACE","和平与爱（包括恋爱、家庭之爱、邻人之爱）不加区分，视为一体。"],defLoc:["地点","以坐标记录发表、成立或事件发生的地点。不按国家或地区划分计数。"]},
+ko:{kOldest:"가장 오래된 기록",kNewest:"가장 최근 기록",kSpan:"기록이 걸친 시간",uYears:"년",hPlace:"장소",mPlace:"국가나 지역으로 나누지 않고 각 항목의 지점만 보여 준다.",mExp:"카테고리, 연대 순으로 좁혀 들어간다. 1페이지 50건.",defLP:["LOVE & PEACE","평화와 사랑(연애·가족애·이웃 사랑 포함)을 나누지 않고 하나로 다룬다."],defLoc:["지점","발표·설립·사건의 장소를 좌표로 기록한다. 국가나 지역으로 나누어 세지 않는다."]},
+es:{kOldest:"Registro más antiguo",kNewest:"Registro más reciente",kSpan:"Tiempo abarcado",uYears:"años",hPlace:"Lugar",mPlace:"Cada entrada es un punto. No se cuenta por país ni región.",mExp:"Filtrar por categoría y luego por periodo. 50 por página.",defLP:["LOVE & PEACE","La paz y el amor (romántico, familiar y al prójimo) se tratan como una sola cosa."],defLoc:["Ubicación","Dónde se publicó, fundó u ocurrió, guardado como coordenadas. No se cuenta por país ni región."]},
+fr:{kOldest:"Plus ancien",kNewest:"Plus récent",kSpan:"Durée couverte",uYears:"ans",hPlace:"Lieux",mPlace:"Chaque entrée est un point. Rien n'est compté par pays ou région.",mExp:"Affiner par catégorie, puis par période. 50 par page.",defLP:["LOVE & PEACE","La paix et l'amour (amoureux, familial et envers le prochain) sont traités comme un tout."],defLoc:["Lieu","Où l'entrée a été publiée, fondée ou a eu lieu, sous forme de coordonnées. Rien n'est compté par pays ou région."]},
+pt:{kOldest:"Registro mais antigo",kNewest:"Registro mais recente",kSpan:"Tempo abrangido",uYears:"anos",hPlace:"Lugar",mPlace:"Cada entrada é um ponto. Nada é contado por país ou região.",mExp:"Filtre por categoria e depois por período. 50 por página.",defLP:["LOVE & PEACE","Paz e amor (romântico, familiar e ao próximo) são tratados como uma só coisa."],defLoc:["Local","Onde foi lançado, fundado ou ocorreu, guardado como coordenadas. Nada é contado por país ou região."]},
+ar:{kOldest:"أقدم سجل",kNewest:"أحدث سجل",kSpan:"المدة الزمنية",uYears:"سنة",hPlace:"المكان",mPlace:"كل مدخل نقطة على الخريطة. لا يُعدّ شيء حسب البلد أو المنطقة.",mExp:"التصفية حسب الفئة ثم الفترة. 50 في كل صفحة.",defLP:["LOVE & PEACE","يُعامل السلام والحب (العاطفي والعائلي وحب الجار) كشيء واحد دون فصل."],defLoc:["الموقع","مكان الصدور أو التأسيس أو الحدث، محفوظ كإحداثيات. لا يُعدّ شيء حسب البلد أو المنطقة."]}
+};
+const NETCAP={
+ja:(n,c,l)=>`${n}件の記録と${c}の分野、${l}本のつながり。中心が古く、外側が新しい。円の面積は記録の数に比例するので、年の輪の間隔は、その時代に残っている記録の多さを表す。扇の広さは分野ごとの件数。扇の中の位置は、つながった記録どうしが引き合う計算で決まる。線は同じ場所、同じ出典、ノーベル平和賞、影響関係から引いている。輪が時代を通過すると、その年の記録が光り、つながる過去の記録へ信号を送る。点に触れると内容のプレビューが出る。押すと固定され、出典を開ける。`,
+en:(n,c,l)=>`${n} records, ${c} fields, ${l} connections. Oldest at the centre, newest at the edge. Area is proportional to the number of records, so the spacing of the year rings shows how many records each era left. Each field's sector is sized by its count. Positions inside a sector come from a simulation in which linked records pull together. Lines join the same place, the same source, the Nobel Peace Prize and stated influences. As the ring passes through time, each record lights up and signals the older records it links to. Hover a point for a preview; select it to keep the preview open with its source link.`,
+zh:(n,c,l)=>`${n}条记录、${c}个领域、${l}条连接。中心最早，外缘最新。圆的面积与记录数成正比，因此年轮的间距表示各时代留下的记录多少。扇形大小为各领域的条数。扇形内的位置由相连记录相互吸引的计算决定。连线来自相同地点、相同出处、诺贝尔和平奖和影响关系。圆环经过某一年时，该年的记录亮起，并向相连的更早记录发出信号。将指针移到节点上可预览内容，点击可固定并打开出处。`,
+ko:(n,c,l)=>`${n}개 기록, ${c}개 분야, ${l}개의 연결. 중심이 오래되고 바깥이 최근. 원의 넓이가 기록 수에 비례하므로 연륜의 간격은 그 시대에 남은 기록의 많고 적음을 나타낸다. 부채꼴의 넓이는 분야별 건수. 부채꼴 안의 위치는 연결된 기록끼리 끌어당기는 계산으로 정해진다. 선은 같은 장소, 같은 출처, 노벨 평화상, 영향 관계에서 그었다. 고리가 시대를 지나면 그해의 기록이 빛나고 연결된 과거 기록으로 신호를 보낸다. 점에 올리면 미리보기가 나오고, 누르면 고정되어 출처를 열 수 있다.`,
+es:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexiones. Lo más antiguo en el centro, lo más reciente en el borde. El área es proporcional al número de registros, así que la separación de los anillos de años muestra cuántos registros dejó cada época. Cada sector tiene el tamaño de su campo. La posición dentro del sector surge de una simulación en la que los registros conectados se atraen. Las líneas unen el mismo lugar, la misma fuente, el Premio Nobel de la Paz e influencias documentadas. Cuando el anillo pasa por un año, sus registros se iluminan y envían una señal a los registros anteriores con los que se conectan. Pasa sobre un punto para ver una vista previa; púlsalo para fijarla con el enlace a la fuente.`,
+fr:(n,c,l)=>`${n} entrées, ${c} domaines, ${l} liens. Le plus ancien au centre, le plus récent au bord. L'aire est proportionnelle au nombre d'entrées : l'écart entre les anneaux d'années montre combien chaque époque en a laissé. Chaque secteur est proportionnel à son domaine. La position dans un secteur vient d'une simulation où les entrées liées s'attirent. Les lignes relient un même lieu, une même source, le prix Nobel de la paix et les influences attestées. Quand l'anneau traverse une année, ses entrées s'allument et envoient un signal aux entrées plus anciennes auxquelles elles sont liées. Survolez un point pour un aperçu ; touchez-le pour le garder ouvert avec le lien vers la source.`,
+pt:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexões. O mais antigo no centro, o mais recente na borda. A área é proporcional ao número de registros, então o espaçamento dos anéis de anos mostra quantos registros cada época deixou. Cada setor tem o tamanho do seu campo. A posição dentro do setor vem de uma simulação em que registros ligados se atraem. As linhas ligam o mesmo lugar, a mesma fonte, o Prêmio Nobel da Paz e influências registradas. Quando o anel passa por um ano, seus registros acendem e enviam um sinal aos registros mais antigos a que se ligam. Passe sobre um ponto para ver a prévia; toque para fixá-la com o link da fonte.`,
+ar:(n,c,l)=>`${n} سجلًا و${c} مجالًا و${l} صلة. الأقدم في المركز والأحدث عند الحافة. المساحة متناسبة مع عدد السجلات، لذا تُظهر المسافات بين حلقات السنين كم ترك كل عصر من السجلات. حجم كل قطاع بعدد سجلات مجاله. الموضع داخل القطاع ناتج عن محاكاة تتجاذب فيها السجلات المترابطة. تربط الخطوط المكان نفسه والمصدر نفسه وجائزة نوبل للسلام وعلاقات التأثير. حين تمر الحلقة بسنة تضيء سجلاتها وترسل إشارة إلى السجلات الأقدم المرتبطة بها. مرّر فوق نقطة لمعاينتها، واضغطها لتثبيت المعاينة مع رابط المصدر.`};
+Object.keys(NETCAP).forEach(k=>{P[k].netCap=NETCAP[k]});
+
+Object.assign(P.ja,{"navImg": "画像", "hImg": "画像", "mImg": "全{t}件のうち{n}件に、自由に使える画像がある。", "imgL": "画像", "imgFoot": "画像はWikimedia Commonsから。各画像に作者・ライセンス・原典ページを付けている。", "defImg": ["画像", "パブリックドメイン、CC0、CC BY、CC BY-SAの画像だけを載せる。作者・ライセンス・原典ページを必ず表示する。団体のロゴや紋章は載せない。"]});
+Object.assign(P.en,{"navImg": "Images", "hImg": "Images", "mImg": "{n} of {t} records have an openly licensed image.", "imgL": "Image", "imgFoot": "Images from Wikimedia Commons. Each one carries its author, licence and source page.", "defImg": ["Images", "Only public domain, CC0, CC BY and CC BY-SA images. Author, licence and source page are always shown. No organisation logos or emblems."]});
+Object.assign(P.zh,{"navImg": "图像", "hImg": "图像", "mImg": "{t}条记录中有{n}条附有可自由使用的图像。", "imgL": "图像", "imgFoot": "图像来自Wikimedia Commons，每张均注明作者、许可和原始页面。", "defImg": ["图像", "只收录公有领域、CC0、CC BY、CC BY-SA的图像，并始终注明作者、许可和原始页面。不收录机构标志或徽章。"]});
+Object.assign(P.ko,{"navImg": "이미지", "hImg": "이미지", "mImg": "{t}건 중 {n}건에 자유 이용 가능한 이미지가 있다.", "imgL": "이미지", "imgFoot": "이미지는 Wikimedia Commons에서. 각 이미지에 작성자·라이선스·원본 페이지를 붙인다.", "defImg": ["이미지", "퍼블릭 도메인, CC0, CC BY, CC BY-SA 이미지만 싣는다. 작성자·라이선스·원본 페이지를 반드시 표시한다. 단체 로고나 문장은 싣지 않는다."]});
+Object.assign(P.es,{"navImg": "Imágenes", "hImg": "Imágenes", "mImg": "{n} de {t} registros tienen una imagen con licencia libre.", "imgL": "Imagen", "imgFoot": "Imágenes de Wikimedia Commons. Cada una indica autor, licencia y página de origen.", "defImg": ["Imágenes", "Solo imágenes de dominio público, CC0, CC BY y CC BY-SA. Siempre se indican autor, licencia y página de origen. Sin logotipos ni emblemas de organizaciones."]});
+Object.assign(P.fr,{"navImg": "Images", "hImg": "Images", "mImg": "{n} des {t} entrées ont une image sous licence libre.", "imgL": "Image", "imgFoot": "Images issues de Wikimedia Commons. Chacune indique son auteur, sa licence et sa page source.", "defImg": ["Images", "Uniquement des images du domaine public, CC0, CC BY et CC BY-SA. L'auteur, la licence et la page source sont toujours indiqués. Pas de logos ni d'emblèmes d'organisations."]});
+Object.assign(P.pt,{"navImg": "Imagens", "hImg": "Imagens", "mImg": "{n} de {t} registros têm uma imagem de licença livre.", "imgL": "Imagem", "imgFoot": "Imagens do Wikimedia Commons. Cada uma indica autor, licença e página de origem.", "defImg": ["Imagens", "Apenas imagens em domínio público, CC0, CC BY e CC BY-SA. Autor, licença e página de origem sempre indicados. Sem logotipos ou emblemas de organizações."]});
+Object.assign(P.ar,{"navImg": "صور", "hImg": "صور", "mImg": "{n} من {t} سجلًا لها صورة بترخيص حر.", "imgL": "الصورة", "imgFoot": "الصور من ويكيميديا كومنز. لكل صورة مؤلفها وترخيصها وصفحة مصدرها.", "defImg": ["الصور", "صور الملك العام وCC0 وCC BY وCC BY-SA فقط. يُذكر دائمًا المؤلف والترخيص وصفحة المصدر. لا شعارات أو رموز للمنظمات."]});
+Object.assign(P.ja,{"hDay": "歴史上の今日", "dayNone": "この日の記録はまだない。", "dayNextRec": "次の記録", "dayPrev": "前の日", "dayNext": "次の日", "dayToday": "今日に戻る", "dayNote": "日付まで分かる記録だけを出す。年だけの記録は含まない（{n}件）。"});
+Object.assign(P.en,{"hDay": "On this day", "dayNone": "No record for this day yet.", "dayNextRec": "Next", "dayPrev": "Previous day", "dayNext": "Next day", "dayToday": "Back to today", "dayNote": "Only records with a known day are shown. Year-only records are not included ({n} records)."});
+Object.assign(P.zh,{"hDay": "历史上的今天", "dayNone": "这一天还没有记录。", "dayNextRec": "下一条", "dayPrev": "前一天", "dayNext": "后一天", "dayToday": "回到今天", "dayNote": "仅显示已知具体日期的记录，只有年份的记录不包括（{n}条）。"});
+Object.assign(P.ko,{"hDay": "역사 속 오늘", "dayNone": "이날의 기록은 아직 없다.", "dayNextRec": "다음 기록", "dayPrev": "전날", "dayNext": "다음 날", "dayToday": "오늘로", "dayNote": "날짜까지 아는 기록만 보여 준다. 연도만 있는 기록은 포함하지 않는다({n}건)."});
+Object.assign(P.es,{"hDay": "Un día como hoy", "dayNone": "Aún no hay registros de este día.", "dayNextRec": "Siguiente", "dayPrev": "Día anterior", "dayNext": "Día siguiente", "dayToday": "Volver a hoy", "dayNote": "Solo registros con día conocido; no se incluyen los que solo tienen año ({n})."});
+Object.assign(P.fr,{"hDay": "Ce jour-là", "dayNone": "Aucune entrée pour ce jour pour l'instant.", "dayNextRec": "Suivant", "dayPrev": "Jour précédent", "dayNext": "Jour suivant", "dayToday": "Revenir à aujourd'hui", "dayNote": "Uniquement les entrées dont le jour est connu, pas celles datées à l'année ({n})."});
+Object.assign(P.pt,{"hDay": "Neste dia", "dayNone": "Ainda não há registros deste dia.", "dayNextRec": "Próximo", "dayPrev": "Dia anterior", "dayNext": "Dia seguinte", "dayToday": "Voltar para hoje", "dayNote": "Apenas registros com dia conhecido; os que têm só o ano não entram ({n})."});
+Object.assign(P.ar,{"hDay": "في مثل هذا اليوم", "dayNone": "لا يوجد سجل لهذا اليوم بعد.", "dayNextRec": "التالي", "dayPrev": "اليوم السابق", "dayNext": "اليوم التالي", "dayToday": "العودة إلى اليوم", "dayNote": "السجلات ذات اليوم المعروف فقط، دون التي لها سنة فقط ({n})."});
+P.ja.viewRec="記録を見る";
+P.en.viewRec="View record";
+P.zh.viewRec="查看记录";
+P.ko.viewRec="기록 보기";
+P.es.viewRec="Ver registro";
+P.fr.viewRec="Voir l'entrée";
+P.pt.viewRec="Ver registro";
+P.ar.viewRec="عرض السجل";
+// chronology
+const CHR={
+ja:{navChr:"年表",hChr:"年表",mChr:n=>`${n}件を、年の順にすべて並べる。`,chrAll:"全期間",chrIn:"拡大",chrOut:"縮小",chrHint:"ドラッグで移動。ピンチ、Ctrl＋スクロール、ダブルクリックで拡大。記録は年の位置に下から積み上がるので、混み合う時代ほど高くなる。名前が重ならない幅まで拡大すると、名前が出る。下の帯は全期間の分布と、いま見ている範囲。",chrRange:(a,b,c)=>`${a} 〜 ${b}　${c}件`,chrN:c=>`${c}件`,chrMany:(c,m)=>`この範囲には${c}件ある。${m}件以下になるまで期間を絞ると、一覧が出る。`},
+en:{navChr:"Chronology",hChr:"Chronology",mChr:n=>`All ${n} records, in order of year.`,chrAll:"All time",chrIn:"Zoom in",chrOut:"Zoom out",chrHint:"Drag to move. Pinch, Ctrl + scroll or double-click to zoom. Records pile up from the baseline at their year, so crowded eras stand taller. Names appear once there is room for them. The strip below shows every record and the span in view.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} records`,chrN:c=>`${c} records`,chrMany:(c,m)=>`${c} records in this span. Narrow it to ${m} or fewer to see the list.`},
+zh:{navChr:"年表",hChr:"年表",mChr:n=>`全部${n}条记录，按年份排列。`,chrAll:"全部时期",chrIn:"放大",chrOut:"缩小",chrHint:"拖动可移动。双指缩放、Ctrl＋滚动或双击可放大。放大到名称不重叠时会显示名称。下方条带显示全部记录的分布和当前范围。",chrRange:(a,b,c)=>`${a} – ${b}　${c}条`,chrN:c=>`${c}条`,chrMany:(c,m)=>`此范围内有${c}条。缩小到${m}条以下时显示列表。`},
+ko:{navChr:"연표",hChr:"연표",mChr:n=>`${n}건 전체를 연도순으로.`,chrAll:"전체 기간",chrIn:"확대",chrOut:"축소",chrHint:"드래그로 이동. 핀치, Ctrl＋스크롤, 더블클릭으로 확대. 이름이 겹치지 않을 만큼 확대하면 이름이 나온다. 아래 띠는 전체 분포와 지금 보는 범위.",chrRange:(a,b,c)=>`${a} – ${b}　${c}건`,chrN:c=>`${c}건`,chrMany:(c,m)=>`이 범위에 ${c}건이 있다. ${m}건 이하로 좁히면 목록이 나온다.`},
+es:{navChr:"Cronología",hChr:"Cronología",mChr:n=>`Los ${n} registros, por año.`,chrAll:"Todo",chrIn:"Acercar",chrOut:"Alejar",chrHint:"Arrastra para moverte. Pellizca, Ctrl + rueda o doble clic para acercar. Los nombres aparecen cuando caben. La franja inferior muestra todos los registros y el tramo visible.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} registros`,chrN:c=>`${c} registros`,chrMany:(c,m)=>`${c} registros en este tramo. Redúcelo a ${m} o menos para ver la lista.`},
+fr:{navChr:"Chronologie",hChr:"Chronologie",mChr:n=>`Les ${n} entrées, par année.`,chrAll:"Toute la période",chrIn:"Zoom avant",chrOut:"Zoom arrière",chrHint:"Faites glisser pour vous déplacer. Pincez, Ctrl + molette ou double-clic pour zoomer. Les noms apparaissent quand ils ont la place. La bande du bas montre toutes les entrées et la période affichée.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} entrées`,chrN:c=>`${c} entrées`,chrMany:(c,m)=>`${c} entrées sur cette période. Réduisez-la à ${m} ou moins pour voir la liste.`},
+pt:{navChr:"Cronologia",hChr:"Cronologia",mChr:n=>`Todos os ${n} registros, por ano.`,chrAll:"Tudo",chrIn:"Aproximar",chrOut:"Afastar",chrHint:"Arraste para mover. Pinça, Ctrl + rolagem ou clique duplo para aproximar. Os nomes aparecem quando cabem. A faixa abaixo mostra todos os registros e o trecho visível.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} registros`,chrN:c=>`${c} registros`,chrMany:(c,m)=>`${c} registros neste trecho. Reduza para ${m} ou menos para ver a lista.`},
+ar:{navChr:"التسلسل الزمني",hChr:"التسلسل الزمني",mChr:n=>`السجلات كلها (${n}) مرتبة حسب السنة.`,chrAll:"كل الفترات",chrIn:"تكبير",chrOut:"تصغير",chrHint:"اسحب للتنقل. قرّب بإصبعين أو Ctrl مع التمرير أو النقر المزدوج للتكبير. تظهر الأسماء حين يتسع لها المكان. يعرض الشريط السفلي كل السجلات والفترة المعروضة.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} سجلًا`,chrN:c=>`${c} سجلًا`,chrMany:(c,m)=>`في هذه الفترة ${c} سجلًا. ضيّقها إلى ${m} أو أقل لتظهر القائمة.`},
+};
+Object.keys(CHR).forEach(k=>Object.assign(P[k],CHR[k]));
+// counts band
+const CNT={
+ja:{cntH:"いま集まっているもの",cntRec:"件の記録",cntYrs:"年にわたる",cntImg:"枚の画像",cntImgN:"自由に使えるライセンスのものだけ",cntLnk:"本のつながり",cntLnkN:"同じ場所・同じ出典・ノーベル平和賞・影響関係"},
+en:{cntH:"Collected so far",cntRec:"records",cntYrs:"years spanned",cntImg:"images",cntImgN:"Openly licensed only",cntLnk:"connections",cntLnkN:"Same place, same source, Nobel Peace Prize, stated influence"},
+zh:{cntH:"目前收集到的",cntRec:"条记录",cntYrs:"年的跨度",cntImg:"张图像",cntImgN:"仅限可自由使用的许可",cntLnk:"条连接",cntLnkN:"相同地点、相同出处、诺贝尔和平奖、影响关系"},
+ko:{cntH:"지금까지 모인 것",cntRec:"건의 기록",cntYrs:"년에 걸쳐",cntImg:"장의 이미지",cntImgN:"자유 이용 라이선스만",cntLnk:"개의 연결",cntLnkN:"같은 장소·같은 출처·노벨 평화상·영향 관계"},
+es:{cntH:"Reunido hasta ahora",cntRec:"registros",cntYrs:"años de recorrido",cntImg:"imágenes",cntImgN:"Solo con licencia libre",cntLnk:"conexiones",cntLnkN:"Mismo lugar, misma fuente, Premio Nobel de la Paz, influencia documentada"},
+fr:{cntH:"Rassemblé à ce jour",cntRec:"entrées",cntYrs:"ans couverts",cntImg:"images",cntImgN:"Sous licence libre uniquement",cntLnk:"liens",cntLnkN:"Même lieu, même source, prix Nobel de la paix, influence attestée"},
+pt:{cntH:"Reunido até agora",cntRec:"registros",cntYrs:"anos abrangidos",cntImg:"imagens",cntImgN:"Somente com licença livre",cntLnk:"conexões",cntLnkN:"Mesmo lugar, mesma fonte, Prêmio Nobel da Paz, influência registrada"},
+ar:{cntH:"ما جُمع حتى الآن",cntRec:"سجلًا",cntYrs:"سنة ممتدة",cntImg:"صورة",cntImgN:"بتراخيص حرة فقط",cntLnk:"صلة",cntLnkN:"المكان نفسه، المصدر نفسه، جائزة نوبل للسلام، علاقة تأثير"},
+};
+Object.keys(CNT).forEach(k=>Object.assign(P[k],CNT[k]));
+// humanity's numbers (labels, notes). Figures and sources live in the page (HUM).
+const HUMT={
+ja:{cntH:"人類の取り組みを数える",cntFoot:"どれも外部の公開資料の数字で、取り組みが始まった年の順に並べている。数字は各出典に書かれた時点のもの。",hum:{
+ pax:["件の和平合意","1990年〜2025年12月に結ばれたもの。"],
+ pko:["人以上が国連の平和維持活動に参加","1948年以降、71のミッションで。"],
+ nobel:["の個人と団体がノーベル平和賞を受賞","個人113、団体28（2025年まで）。"],
+ mfp:["の都市が平和首長会議に加盟","2023年4月1日時点。"],
+ crane:["羽の折り鶴が毎年、原爆の子の像に届く","年間約1千万羽、約10トン（2025年2月更新）。"],
+ museum:["人が広島平和記念資料館を訪れた","1955年の開館から2026年2月6日まで（速報値）。"]}},
+en:{cntH:"Counting humanity's efforts",cntFoot:"All figures come from outside public sources, listed by the year each effort began. Each is as of the date its source gives.",hum:{
+ pax:["peace agreements","Signed from 1990 to December 2025."],
+ pko:["people and more have served in UN peacekeeping","Since 1948, in 71 missions."],
+ nobel:["people and organisations awarded the Nobel Peace Prize","113 individuals, 28 organisations (to 2025)."],
+ mfp:["cities in Mayors for Peace","As of 1 April 2023."],
+ crane:["paper cranes reach the Children's Peace Monument each year","About ten million, about 10 tonnes a year (updated Feb 2025)."],
+ museum:["visits to the Hiroshima Peace Memorial Museum","From its opening in 1955 to 6 February 2026 (provisional)."]}},
+zh:{cntH:"数一数人类的努力",cntFoot:"均为外部公开资料中的数字，并非本站的收录数。数字以各出处所载时间为准。",hum:{
+ pax:["份和平协议","1990年至2025年12月签订。"],
+ pko:["余人参加过联合国维和行动","1948年以来，共71项任务。"],
+ nobel:["位个人和团体获得诺贝尔和平奖","个人113、团体28（截至2025年）。"],
+ mfp:["座城市加入平和首长会议","截至2023年4月1日。"],
+ crane:["只纸鹤每年送到原爆之子像","每年约一千万只，约10吨（2025年2月更新）。"],
+ museum:["人次参观广岛和平纪念资料馆","自1955年开馆至2026年2月6日（速报值）。"]}},
+ko:{cntH:"인류의 노력을 세다",cntFoot:"모두 외부 공개 자료의 숫자이며 이 사이트의 수록 건수가 아니다. 각 출처에 적힌 시점 기준.",hum:{
+ pax:["건의 평화협정","1990년~2025년 12월에 체결된 것."],
+ pko:["명 이상이 유엔 평화유지활동에 참여","1948년 이후 71개 임무에서."],
+ nobel:["명·단체가 노벨 평화상을 받았다","개인 113, 단체 28 (2025년까지)."],
+ mfp:["개 도시가 평화시장회의에 가맹","2023년 4월 1일 기준."],
+ crane:["마리의 종이학이 해마다 원폭 어린이상에 닿는다","연간 약 1천만 마리, 약 10톤 (2025년 2월 갱신)."],
+ museum:["명이 히로시마 평화기념자료관을 찾았다","1955년 개관부터 2026년 2월 6일까지 (잠정치)."]}},
+es:{cntH:"Contar los esfuerzos de la humanidad",cntFoot:"Todas las cifras proceden de fuentes públicas externas, no de los registros de este sitio. Cada una corresponde a la fecha que indica su fuente.",hum:{
+ pax:["acuerdos de paz","Firmados de 1990 a diciembre de 2025."],
+ pko:["personas o más han servido en misiones de paz de la ONU","Desde 1948, en 71 misiones."],
+ nobel:["personas y organizaciones con el Premio Nobel de la Paz","113 personas, 28 organizaciones (hasta 2025)."],
+ mfp:["ciudades en Alcaldes por la Paz","A 1 de abril de 2023."],
+ crane:["grullas de papel llegan cada año al Monumento a la Paz de los Niños","Unos diez millones, unas 10 toneladas al año (actualizado feb. 2025)."],
+ museum:["visitas al Museo Conmemorativo de la Paz de Hiroshima","Desde su apertura en 1955 hasta el 6 de febrero de 2026 (provisional)."]}},
+fr:{cntH:"Compter les efforts de l'humanité",cntFoot:"Toutes les données viennent de sources publiques extérieures, pas des entrées de ce site. Chacune vaut à la date indiquée par sa source.",hum:{
+ pax:["accords de paix","Signés de 1990 à décembre 2025."],
+ pko:["personnes et plus ont servi dans le maintien de la paix de l'ONU","Depuis 1948, dans 71 missions."],
+ nobel:["personnes et organisations lauréates du prix Nobel de la paix","113 personnes, 28 organisations (jusqu'en 2025)."],
+ mfp:["villes membres de Maires pour la paix","Au 1er avril 2023."],
+ crane:["grues en papier arrivent chaque année au Monument de la paix des enfants","Environ dix millions, environ 10 tonnes par an (mis à jour en février 2025)."],
+ museum:["visites au Musée du mémorial de la paix d'Hiroshima","De son ouverture en 1955 au 6 février 2026 (provisoire)."]}},
+pt:{cntH:"Contar os esforços da humanidade",cntFoot:"Todos os números vêm de fontes públicas externas, não dos registros deste site. Cada um vale para a data indicada pela fonte.",hum:{
+ pax:["acordos de paz","Assinados de 1990 a dezembro de 2025."],
+ pko:["pessoas ou mais serviram em missões de paz da ONU","Desde 1948, em 71 missões."],
+ nobel:["pessoas e organizações receberam o Prêmio Nobel da Paz","113 pessoas, 28 organizações (até 2025)."],
+ mfp:["cidades no Prefeitos pela Paz","Em 1º de abril de 2023."],
+ crane:["tsurus de papel chegam todo ano ao Monumento da Paz das Crianças","Cerca de dez milhões, cerca de 10 toneladas por ano (atualizado em fev. 2025)."],
+ museum:["visitas ao Museu Memorial da Paz de Hiroshima","Da abertura em 1955 até 6 de fevereiro de 2026 (provisório)."]}},
+ar:{cntH:"عدّ جهود البشرية",cntFoot:"كل الأرقام من مصادر عامة خارجية، وليست عدد سجلات هذا الموقع. كل رقم بتاريخ مصدره.",hum:{
+ pax:["اتفاق سلام","وُقّعت بين 1990 وديسمبر 2025."],
+ pko:["شخص وأكثر خدموا في عمليات حفظ السلام الأممية","منذ 1948 في 71 بعثة."],
+ nobel:["من الأفراد والمنظمات نالوا جائزة نوبل للسلام","113 فردًا و28 منظمة (حتى 2025)."],
+ mfp:["مدينة في منظمة رؤساء البلديات من أجل السلام","حتى 1 أبريل 2023."],
+ crane:["طائر ورقي يصل كل عام إلى نصب سلام الأطفال","نحو عشرة ملايين، نحو 10 أطنان سنويًا (حُدّث فبراير 2025)."],
+ museum:["زيارة لمتحف هيروشيما التذكاري للسلام","من افتتاحه عام 1955 حتى 6 فبراير 2026 (أولي)."]}},
+};
+Object.keys(HUMT).forEach(k=>Object.assign(P[k],HUMT[k]));
+// more humanity figures
+const HUM2={
+ja:{pole:["本以上のピースポールが世界に立つ","1955年に日本で始まった運動。2018年の資料による。"],pc:["人近くがピースコープのボランティアとして活動","1961年から。"],unv:["人の国連ボランティアが1年間に活動","2024年。過去最多。"],rotary:["人以上がロータリー平和フェローとして学んだ","2002年から。"]},
+en:{pole:["peace poles and more stand around the world","A movement begun in Japan in 1955. Figure from a 2018 source."],pc:["Peace Corps Volunteers (close to)","Since 1961."],unv:["UN Volunteers served in one year","2024, the highest number so far."],rotary:["Rotary Peace Fellows and more trained","Since 2002."]},
+zh:{pole:["根以上的和平柱立在世界各地","1955年始于日本的运动。依据2018年的资料。"],pc:["人左右担任过和平队志愿者","自1961年起。"],unv:["名联合国志愿人员在一年中服务","2024年，历来最多。"],rotary:["人以上成为扶轮和平学者","自2002年起。"]},
+ko:{pole:["개 이상의 피스폴이 세계에 서 있다","1955년 일본에서 시작된 운동. 2018년 자료 기준."],pc:["명 가까이 평화봉사단으로 활동","1961년부터."],unv:["명의 유엔봉사단이 1년간 활동","2024년, 역대 최다."],rotary:["명 이상이 로터리 평화 펠로로 배웠다","2002년부터."]},
+es:{pole:["postes de la paz o más en el mundo","Movimiento iniciado en Japón en 1955. Cifra de una fuente de 2018."],pc:["voluntarios del Cuerpo de Paz (casi)","Desde 1961."],unv:["Voluntarios de la ONU en un año","2024, la cifra más alta hasta ahora."],rotary:["becarios de Rotary por la Paz o más","Desde 2002."]},
+fr:{pole:["mâts de la paix et plus dans le monde","Mouvement né au Japon en 1955. Chiffre d'une source de 2018."],pc:["volontaires du Peace Corps (près de)","Depuis 1961."],unv:["Volontaires des Nations unies en un an","2024, le nombre le plus élevé à ce jour."],rotary:["boursiers Rotary pour la paix et plus","Depuis 2002."]},
+pt:{pole:["postes da paz ou mais no mundo","Movimento iniciado no Japão em 1955. Número de uma fonte de 2018."],pc:["voluntários do Peace Corps (quase)","Desde 1961."],unv:["Voluntários da ONU em um ano","2024, o maior número até agora."],rotary:["bolsistas Rotary pela Paz ou mais","Desde 2002."]},
+ar:{pole:["عمود سلام وأكثر حول العالم","حركة بدأت في اليابان عام 1955. الرقم من مصدر عام 2018."],pc:["متطوع في فيلق السلام (قرابة)","منذ 1961."],unv:["متطوع أممي في عام واحد","2024، أعلى عدد حتى الآن."],rotary:["زميل روتاري للسلام وأكثر","منذ 2002."]},
+};
+Object.keys(HUM2).forEach(k=>Object.assign(P[k].hum,HUM2[k]));
+const CHRPER={ja:c=>`点1つ＝${c}件`,en:c=>`1 dot = ${c} records`,zh:c=>`每点＝${c}条`,ko:c=>`점 1개＝${c}건`,es:c=>`1 punto = ${c} registros`,fr:c=>`1 point = ${c} entrées`,pt:c=>`1 ponto = ${c} registros`,ar:c=>`نقطة واحدة = ${c} سجلًا`};
+Object.keys(CHRPER).forEach(k=>{P[k].chrPer=CHRPER[k]});

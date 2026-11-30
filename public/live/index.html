@@ -1,0 +1,1208 @@
+<title>LOVE &amp; PEACE PORTAL</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500;700&family=IBM+Plex+Sans+KR:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@500;700&family=Noto+Sans+SC:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one white column. Totals first, then time, place and the category index; entries only at the end of a drill-down. Single light theme by design (white paper). */
+:root{
+  --paper:#ffffff; --paper-hover:#f6f6f6; --ink:#111111; --ink-2:#4d4d4d; --ink-3:#6e6e6e; --on-ink:#ffffff;
+  --rule:#e6e6e6; --rule-strong:#111111; --control-border:#8a8a8a; --focus:#111111;
+  --data-1:#111111; --data-2:#7a7a7a; --data-3:#c4c4c4; --data-track:#efefef;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px; --space-12:48px; --space-16:64px; --space-24:96px;
+  --radius-1:2px; --measure:40em; --content-width:1120px; --hairline:1px;
+  --font-sans:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --ease-out:cubic-bezier(0.16,1,0.3,1); --dur-fast:160ms; --dur-base:480ms; --dur-slow:900ms; --dur-count:1400ms;
+  color-scheme:light;
+}
+html,body{background:var(--paper)}
+body{overflow-x:clip;color:var(--ink);font-family:var(--font-sans);font-size:15px;font-weight:500;line-height:1.9;-webkit-font-smoothing:antialiased;font-feature-settings:"palt" 1}
+*{box-sizing:border-box}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:var(--content-width);margin:0 auto;padding-left:max(var(--space-8),env(safe-area-inset-left,0px));padding-right:max(var(--space-8),env(safe-area-inset-right,0px));padding-block:0 var(--space-24)}
+@media (max-width:640px){.wrap{padding-left:max(var(--space-4),env(safe-area-inset-left,0px));padding-right:max(var(--space-4),env(safe-area-inset-right,0px))}}
+a{color:var(--ink)}
+.label{font-size:11px;line-height:1.6;font-weight:700;letter-spacing:.08em;color:var(--ink-3)}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* header */
+.lp-header{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-4);padding-block:var(--space-6) var(--space-2)}
+/* masthead: one line, always the full width of the column; size is fitted by script, vw is the fallback */
+.masthead{margin:0;font-size:10.4vw;font-weight:700;line-height:.86;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;padding-block:.04em}
+.masthead a{color:var(--ink);text-decoration:none;display:inline-block}
+.masthead .mw{display:inline-block}
+.hero-in .masthead .mw{animation:mastIn 1100ms var(--ease-out) both;animation-delay:calc(var(--i)*90ms)}
+@keyframes mastIn{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
+.lp-nav{row-gap:var(--space-1)!important}
+.lp-wordmark{font-size:15px;font-weight:700;letter-spacing:.06em;text-decoration:none}
+.lp-nav{display:flex;flex-wrap:wrap;gap:var(--space-6);font-size:13px}
+.lp-nav a{color:var(--ink-2);text-decoration:none}
+.lp-nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.langbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--space-1) var(--space-4);padding-top:var(--space-3);font-size:12px}
+.langbar button{all:unset;cursor:pointer;color:var(--ink-3);font-weight:500;padding-bottom:2px;border-bottom:var(--hairline) solid transparent;transition:color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.langbar button:hover{color:var(--ink)}
+.langbar button[aria-current="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.langbar button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:640px){.langbar{justify-content:flex-start}}
+.net{position:relative;width:100%;margin:0 0 var(--space-4)}
+.net canvas{display:block;width:100%;touch-action:pan-y}
+.net-tip{position:absolute;background:var(--ink);color:var(--on-ink);font-size:12px;font-weight:500;padding:2px 8px;pointer-events:none;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis}
+.net-card{position:absolute;z-index:5;width:min(300px,calc(100% - 8px));background:var(--paper);border:var(--hairline) solid var(--ink);pointer-events:none;animation:ncIn 160ms var(--ease-out) both}
+.net-card.pin{pointer-events:auto}
+@keyframes ncIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.net-card img,.net-card .nc-noimg{display:block;width:100%;aspect-ratio:1.91/1;object-fit:cover;background:var(--rule)}
+.net-card .nc-noimg{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink-3);background:var(--paper-hover)}
+.nc-b{padding:10px 12px 12px;display:grid;gap:4px}
+.nc-b p{margin:0}
+.nc-m{font-size:11px;font-weight:500;color:var(--ink-3)}.nc-m .y{font-family:var(--font-mono);unicode-bidi:plaintext}
+.nc-t{font-size:14px;font-weight:700;line-height:1.45}
+.nc-s{font-size:12px;font-weight:500;line-height:1.65;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nc-d{font-size:11px;font-weight:500;color:var(--ink-3);display:grid;gap:2px}.nc-d a{color:var(--ink)}.nc-c{font-size:10px;overflow-wrap:anywhere}
+.net-cap{font-size:13px;color:var(--ink-3);margin:0 0 var(--space-16)}
+.lede{margin-bottom:var(--space-8)!important}
+.lang-select{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--paper);border:0;border-bottom:var(--hairline) solid var(--ink);border-radius:0;padding:2px 4px;cursor:pointer}
+:lang(ko){--font-sans:"IBM Plex Sans KR","IBM Plex Sans JP",system-ui,sans-serif}
+:lang(zh){--font-sans:"Noto Sans SC","IBM Plex Sans JP",system-ui,sans-serif}
+:lang(ar){--font-sans:"IBM Plex Sans Arabic","IBM Plex Sans JP",system-ui,sans-serif}
+:lang(ar) body,:lang(ar) .label{letter-spacing:0}
+[dir="rtl"] .sh::after{transform-origin:100% 50%}
+[dir="rtl"] .go .hbar .t i{transform-origin:100% 50%}
+.lp-lang button{all:unset;cursor:pointer;color:var(--ink-3)}
+.lp-lang button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.lp-lang button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* hero */
+.hero{padding-block:var(--space-12) var(--space-12)}
+.lede{font-size:28px;line-height:1.5;font-weight:700;letter-spacing:.01em;margin:0 0 var(--space-16);max-width:22em;text-wrap:balance}
+.figs{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:var(--space-12) var(--space-8);align-items:end}
+.fig{display:grid;gap:var(--space-2);align-content:start;min-width:0}
+.fig .v{font-weight:700;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fig.xl .v{font-weight:700;font-size:88px;line-height:1;letter-spacing:-.03em}
+.fig .u{font-size:15px;font-weight:500;margin-inline-start:var(--space-1);color:var(--ink-2);letter-spacing:0}
+.fig.yr .v{font-size:32px;white-space:nowrap}
+.fig .note{font-size:13px;line-height:1.8;color:var(--ink-3)}
+@media (max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.fig.xl{grid-column:1/-1}.fig.yr .v{font-size:24px;white-space:normal}.lede{font-size:22px;margin-bottom:var(--space-12)}}
+.status-line{font-size:13px;color:var(--ink-3);margin:var(--space-12) 0 0;max-width:var(--measure)}
+
+/* sections */
+.sec{padding-top:var(--space-24)}
+@media (max-width:640px){.sec{padding-top:var(--space-16)}}
+.sh{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--space-2) var(--space-6);padding-bottom:var(--space-3);margin:0 0 var(--space-8)}
+.sh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--hairline);background:var(--rule-strong);transform-origin:0 50%}
+.sh h2{margin:0;font-size:17px;line-height:1.6;font-weight:700}
+.sh .note{font-size:13px;color:var(--ink-3)}
+
+/* charts */
+.chart{width:100%;overflow-x:auto}
+.chart svg{display:block;width:100%;height:auto;min-width:560px}
+.chart .axis{font-family:var(--font-mono);font-size:11px;fill:var(--ink-3)}
+.chart .value{font-family:var(--font-mono);font-size:11px;fill:var(--ink)}
+.chart .grid{stroke:var(--rule);stroke-width:1}
+.chart .base{stroke:var(--ink);stroke-width:1}
+.chart .bar{fill:var(--data-1)}
+.place{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--space-12)}
+@media (max-width:760px){.place{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;aspect-ratio:2.2/1;max-width:100%;position:relative}
+#map svg{width:100%;height:100%;display:block}
+#map .jvm-region{fill:var(--data-track)!important;stroke:var(--data-track)!important;stroke-width:1}
+#map .jvm-marker{fill:var(--data-1)!important;stroke:var(--paper)!important;fill-opacity:.85}
+.jvm-tooltip{position:absolute;display:none;background:var(--ink);color:var(--on-ink);font:12px var(--font-sans);padding:2px 8px;pointer-events:none;z-index:20;white-space:nowrap}
+.jvm-zoom-btn{display:none}
+.hbar{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:var(--space-3);align-items:center;font-size:13px;padding-block:var(--space-1)}
+.hbar .t{height:6px;background:var(--data-track)}
+.hbar .t i{display:block;height:100%;background:var(--data-1)}
+.hbar .n{font-family:var(--font-mono);text-align:right;font-variant-numeric:tabular-nums}
+.hbar-head{margin:var(--space-6) 0 var(--space-2)}
+.hbar-head:first-child{margin-top:0}
+
+/* category index */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:var(--space-6);border-top:var(--hairline) solid var(--rule)}
+.cat{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3);padding:var(--space-4) var(--space-2);border-bottom:var(--hairline) solid var(--rule);min-width:0}
+.cat:hover .cn{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.cat:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cat .cn{font-size:14px;font-weight:700}
+.cat .scope{display:block;font-size:11px;color:var(--ink-3);letter-spacing:.04em}
+.cat .cc{font-family:var(--font-mono);font-size:14px;font-variant-numeric:tabular-nums}
+.cat.empty .cn,.cat.empty .cc{color:var(--ink-3)}
+
+/* explore */
+.drill{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-3);font-size:13px;padding-block:var(--space-3);border-bottom:var(--hairline) solid var(--rule)}
+.drill button{all:unset;cursor:pointer;color:var(--ink-2)}
+.drill button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.drill button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.drill .sep{color:var(--ink-3)}
+.drill .n{font-family:var(--font-mono);font-size:12px;color:var(--ink-3);margin-inline-start:var(--space-1)}
+.drill .cur{color:var(--ink);font-weight:700}
+.step{display:grid;gap:var(--space-3);padding-block:var(--space-6) 0}
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-2);height:32px;padding:0 var(--space-3);font-size:13px;color:var(--ink);border:var(--hairline) solid var(--control-border)}
+.chip .c{font-family:var(--font-mono);font-size:12px;color:var(--ink-3)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.chip[aria-pressed="true"] .c{color:var(--on-ink)}
+.chip:disabled{color:var(--ink-3);border-color:var(--rule);cursor:default}
+.chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:var(--space-6);align-items:end;padding-block:var(--space-6)}
+.field{display:grid;gap:var(--space-1)}
+.input,.select{font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:var(--hairline) solid var(--control-border);border-radius:var(--radius-1);height:40px;padding:0 var(--space-3);min-width:0}
+.input{width:18em;max-width:100%}
+.input::placeholder{color:var(--ink-3)}
+.textbtn{all:unset;cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;height:40px;display:inline-flex;align-items:center}
+.textbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.empty-state{font-size:13px;color:var(--ink-3);padding-block:var(--space-8);max-width:var(--measure)}
+.entries{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule-strong)}
+.entry{display:grid;grid-template-columns:7em minmax(0,1fr) 12em;gap:var(--space-2) var(--space-6);padding:var(--space-6) 0;border-bottom:var(--hairline) solid var(--rule)}
+.entry .yr{unicode-bidi:plaintext;font-family:var(--font-mono);font-size:13px;line-height:1.9;font-variant-numeric:tabular-nums}
+.entry .nm{font-size:15px;font-weight:700;line-height:1.7;margin:0}
+.entry .sm{font-size:13px;line-height:1.8;color:var(--ink-2);margin:var(--space-1) 0 var(--space-2);max-width:var(--measure)}
+.entry .tags{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.tag{display:inline-block;font-size:11px;line-height:1.6;letter-spacing:.04em;color:var(--ink-2);padding:0 var(--space-1);border:var(--hairline) solid var(--rule)}
+.tag.st{border-color:transparent;padding:0;color:var(--ink-3)}
+.entry [dir="ltr"]{max-width:none}
+.entry .meta{font-size:12px;line-height:1.8;color:var(--ink-3);min-width:0}
+.entry .thumb{display:block;width:100%;max-width:12em;height:auto;max-height:8em;aspect-ratio:var(--r);object-fit:cover;background:var(--rule);margin-bottom:var(--space-2)}
+.entry .credit{display:block;font-size:11px;line-height:1.6;color:var(--ink-3);overflow-wrap:anywhere}
+.entry .credit a{color:inherit}
+/* cover: one screen. Images hang from the top edge in a strip of uneven heights and drift right to left; the name sits at the bottom */
+.cover{display:grid;grid-template-rows:auto auto auto;min-height:min(100svh,980px);align-content:space-between;padding-bottom:var(--space-6)}
+.strip{position:relative;width:100vw;margin-inline:calc(50% - 50vw);height:clamp(240px,44svh,520px);overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.strip.drag{cursor:grabbing}
+.strip-track{display:flex;align-items:flex-start;width:max-content;height:100%;will-change:transform}
+.st{all:unset;position:relative;flex:none;height:var(--h);cursor:pointer;display:block}
+.st img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;transition:filter var(--dur-base) var(--ease-out)}
+.st-cap{position:absolute;inset-inline-start:0;top:calc(100% + 10px);width:max-content;max-width:260px;opacity:0;transform:translateY(-4px);transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out);pointer-events:none}
+.st-cap b{display:block;font-size:13px;line-height:1.35;font-weight:700;letter-spacing:.01em}
+.st-cap i{display:block;font-style:normal;font-size:11px;line-height:1.6;color:var(--ink-3);font-weight:500}
+.st-cap .y{font-family:var(--font-mono);unicode-bidi:plaintext}
+.st:hover .st-cap,.st:focus-visible .st-cap{opacity:1;transform:none}
+.st:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.pill{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;transform:translate(14px,14px)}
+.cover-mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-6) var(--space-12);align-items:end;padding-top:var(--space-8)}
+.tagline{margin:0;font-size:clamp(18px,2.2vw,26px);line-height:1.5;font-weight:700;max-width:22em;text-wrap:balance}
+.cover-side{display:grid;gap:var(--space-3);justify-items:end}
+.cover-side .lp-nav{justify-content:flex-end}
+.cover .masthead{margin-top:var(--space-4)}
+.cover{min-height:0;grid-template-rows:auto auto;padding-top:var(--space-6);align-content:start}
+.cover .masthead{margin-top:clamp(64px,14svh,160px)}
+@media (max-width:760px){.cover-mid{grid-template-columns:1fr}.cover-side{justify-items:start}.cover-side .lp-nav,.cover-side .langbar{justify-content:flex-start}.strip{height:clamp(220px,40svh,360px)}}
+/* counts: the totals hit one after another, digits rolling into place like counters */
+.counts{padding-top:var(--space-16);container-type:inline-size}
+.counts>.label{display:block;margin:0 0 var(--space-3)}
+.cnt{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--space-6);border-top:var(--hairline) solid var(--rule-strong);padding:var(--space-2) 0 var(--space-3);min-width:0}
+.cnt-v{font-weight:700;font-size:min(232px,19cqi,calc(68cqi / (var(--len,3) * .6)));line-height:.84;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;overflow:hidden;padding-block:.04em;direction:ltr}
+.cnt-v .dg{display:inline-block;height:1em;overflow:hidden;position:relative}
+.cnt-v .dg>span{display:flex;flex-direction:column;transform:translateY(calc(var(--to)*-1em))}
+.cnt-v .dg>span>i{font-style:normal;height:1em;line-height:1em;display:block}
+.cnt-v .sp{display:inline-block;line-height:1em;height:1em}
+.cnt-l{display:grid;justify-items:end;text-align:end;gap:var(--space-1);padding-bottom:.4em;min-width:0}
+.cnt-l b{font-size:clamp(15px,1.8vw,22px);font-weight:700;line-height:1.3}
+.cnt-l small a{color:inherit}
+.cnt-foot{font-size:12px;color:var(--ink-3);border-top:var(--hairline) solid var(--rule-strong);padding-top:var(--space-3);margin:0}
+.cnt-l small{font-size:12px;font-weight:500;color:var(--ink-3);line-height:1.6}
+.cnt.pre{opacity:0;transform:translateY(32px)}
+.cnt.go{opacity:1;transform:none;transition:opacity 500ms var(--ease-out),transform 700ms var(--ease-out)}
+.cnt.go .dg>span{transition:transform var(--roll,1400ms) cubic-bezier(.12,1,.3,1)}
+@media (max-width:640px){.cnt{flex-direction:column;align-items:flex-start}.cnt-l{justify-items:start;text-align:start;padding-bottom:0}.cnt-v{font-size:min(140px,24cqi,calc(96cqi / (var(--len,3) * .6)))}}
+/* chronology: one time axis, zoom to drill down */
+.chr-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4)}
+.chr-z{display:inline-flex;gap:var(--space-2)}.chr-z .chip{width:32px;justify-content:center;padding:0;font-size:16px;font-weight:700}
+@media (max-width:640px){#chr-periods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;width:calc(100% + 32px)}#chr-periods .chip{flex:none}}
+.chr-range{font-size:13px;font-weight:700;margin:0 0 var(--space-2)}
+.chr{position:relative;width:100%}.chr canvas{display:block;width:100%;touch-action:pan-y;cursor:grab;user-select:none}
+.chr-ov{margin-top:var(--space-2)}.chr-ov canvas{display:block;width:100%;cursor:pointer;touch-action:none}
+.chr-hint{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 var(--space-8)}
+.entry.sel{background:var(--paper-hover);box-shadow:-12px 0 0 var(--paper-hover),12px 0 0 var(--paper-hover)}
+/* images section: white ground like the rest of the page (black band tried and dropped) */
+#images{margin-top:var(--space-24)}
+@media (max-width:640px){#images{margin-top:var(--space-16)}}
+/* image depth field: images drift from far to near, no order; full bleed */
+.depth{position:relative;width:100vw;margin-inline:calc(50% - 50vw);height:clamp(520px,88svh,960px);overflow:hidden}
+.depth canvas{display:block;width:100%;height:100%;cursor:default}
+.depth canvas.hit{cursor:pointer}
+.depth-cap{position:absolute;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;line-height:1.5;font-weight:700;padding:6px 10px;max-width:min(320px,80vw)}
+.depth-cap small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.depth-cap .y{font-family:var(--font-mono);font-weight:500;margin-inline-end:6px;unicode-bidi:plaintext}
+/* image wall: justified rows, each tile keeps its own proportions */
+/* on this day: a small notice, not a feature */
+.otd{border-top:var(--hairline) solid var(--ink);border-bottom:var(--hairline) solid var(--rule);padding:var(--space-3) 0 var(--space-4);margin:0 0 var(--space-12);max-width:44rem}
+.otd-head{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2) var(--space-3)}
+.otd-head .label{margin-inline-end:var(--space-2)}
+.otd-date{font-weight:700;font-size:15px;min-width:6.5em;text-align:center;font-variant-numeric:tabular-nums}
+.otd-nav{all:unset;cursor:pointer;width:28px;height:28px;display:inline-grid;place-items:center;color:var(--ink-3);font-size:14px;transition:color var(--dur-fast) var(--ease-out)}
+.otd-nav:hover{color:var(--ink)}.otd-nav:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[dir="rtl"] .otd-nav{transform:scaleX(-1)}
+.otd-list{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid;gap:var(--space-2)}
+.otd-list li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:var(--space-4);font-size:14px;line-height:1.7;animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*60ms)}
+.otd-list .y{font-family:var(--font-mono);font-size:13px;color:var(--ink-3);unicode-bidi:plaintext}
+.otd-list a{color:var(--ink);text-decoration:none;font-weight:700}
+.otd-list a:hover{text-decoration:underline}
+.otd-list .k{color:var(--ink-3);font-weight:500;font-size:12px;margin-inline-start:var(--space-2)}
+.otd-list .empty{grid-template-columns:1fr;color:var(--ink-3)}
+.otd-today[hidden]{display:none}
+.otd-note{font-size:12px;color:var(--ink-3);margin:var(--space-3) 0 0}
+.wall{display:flex;flex-wrap:wrap;gap:6px}
+.wall::after{content:"";flex-grow:999}
+.tile{all:unset;position:relative;display:block;height:150px;overflow:hidden;cursor:pointer;background:var(--rule)}
+.tile img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 600ms var(--ease-out),filter 600ms var(--ease-out)}
+.tile .cap{position:absolute;inset:auto 0 0 0;padding:28px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:12px;line-height:1.5;font-weight:700;opacity:0;transform:translateY(6px);transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)}
+.tile .cap small{display:block;font-weight:500;font-size:10.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .cap .y{font-family:var(--font-mono);font-weight:500;margin-inline-end:6px;unicode-bidi:plaintext}
+.tile:hover img,.tile:focus-visible img{transform:scale(1.04)}
+.tile:hover .cap,.tile:focus-visible .cap{opacity:1;transform:none}
+.tile:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wall:hover .tile:not(:hover) img{filter:grayscale(1) opacity(.55)}
+.wall-foot{font-size:12px;color:var(--ink-3);margin:var(--space-4) 0 0}
+@keyframes tileIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.go .tile{animation:tileIn 700ms var(--ease-out) both;animation-delay:calc(var(--i,0)*28ms)}
+@media (max-width:640px){.tile{height:96px}.wall{gap:4px}}
+@media (max-width:640px){.entry{grid-template-columns:5.5em minmax(0,1fr)}.entry .meta{grid-column:2}}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-3) var(--space-6);padding-block:var(--space-6);font-size:13px}
+.pager .range{font-family:var(--font-mono);font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.pager .pages{display:flex;gap:var(--space-1)}
+.pager button{all:unset;cursor:pointer;min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;color:var(--ink-2)}
+.pager button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.pager button[aria-current="page"]{background:var(--ink);color:var(--on-ink);text-decoration:none}
+.pager button:disabled{color:var(--rule);cursor:default}
+.pager button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.policy{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule)}
+.policy li{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr);gap:var(--space-2) var(--space-8);padding:var(--space-6) 0;border-bottom:var(--hairline) solid var(--rule)}
+.policy b{font-weight:700;font-size:15px}
+.policy span{color:var(--ink-2);max-width:var(--measure)}
+@media (max-width:640px){.policy li{grid-template-columns:minmax(0,1fr)}}
+.policy-note{font-size:13px;line-height:1.9;color:var(--ink-2);max-width:var(--measure);margin:var(--space-8) 0 0}
+.go .policy li{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*60ms)}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-8) var(--space-12);font-size:13px;line-height:1.8;color:var(--ink-2)}
+.defs b{color:var(--ink);font-weight:700;display:block;margin-bottom:var(--space-1)}
+footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--hairline) solid var(--rule);font-size:12px;color:var(--ink-3)}
+/* motion: README「動き」. Resting state is the final state; .go starts each one once. */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.go .sh::after{animation:growX var(--dur-slow) var(--ease-out) both}
+.go .sh h2,.go .sh .note{animation:rise var(--dur-base) var(--ease-out) both}
+.go .sh .note{animation-delay:120ms}
+.hero.go .lede{animation:rise var(--dur-slow) var(--ease-out) both}
+.hero.go .fig{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(200ms + var(--i,0)*60ms)}
+.go .chart .bar{transform-box:fill-box;transform-origin:50% 100%;animation:growY var(--dur-slow) var(--ease-out) both;animation-delay:calc(var(--i,0)*40ms)}
+.go .chart .value{animation:fade var(--dur-fast) linear both;animation-delay:calc(var(--dur-slow) + var(--i,0)*40ms)}
+.go .hbar .t i{transform-origin:0 50%;animation:growX var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*40ms)}
+.go #map .jvm-marker,.go #map circle{transform-box:fill-box;transform-origin:center;animation:pop var(--dur-base) var(--ease-out) both;animation-delay:var(--d,0ms)}
+.go .cat{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*24ms)}
+.entry.in{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i,0)*24ms)}
+.step.in{animation:rise var(--dur-base) var(--ease-out) both}
+.lp-nav a,.drill button,.textbtn{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);text-decoration:none!important}
+.lp-nav a:hover,.drill button:hover{background-size:100% 1px}
+.textbtn{background-size:100% 1px}
+.chip,.cat,.pager button{transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.cat:hover{background:var(--paper-hover)}
+.cat:hover .cn{text-decoration:none!important}
+.chip:not(:disabled):not([aria-pressed="true"]):hover{background:var(--paper-hover)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="cover" id="cover">
+    <div class="cover-mid">
+      <p class="tagline" id="tagline" data-i="lede"></p>
+      <div class="cover-side">
+        <nav class="langbar" id="langbar" aria-label="Language / 言語 / 语言 / Idioma / Langue / اللغة"></nav>
+        <nav class="lp-nav">
+          <a href="#images" data-i="navImg"></a><a href="#chrono" data-i="navChr"></a><a href="#time" data-i="navTime"></a><a href="#place" data-i="navPlace"></a><a href="#categories" data-i="navCat"></a><a href="#explore" data-i="navExplore"></a><a href="#policy" data-i="navPolicy"></a><a href="#method" data-i="navMethod"></a>
+        </nav>
+      </div>
+    </div>
+    <h1 class="masthead" dir="ltr"><a href="#top" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
+  </div>
+
+  <section class="counts" id="counts" aria-labelledby="cnt-h">
+    <h2 class="label" id="cnt-h" data-i="cntH"></h2>
+    <div id="cnt-rows"></div>
+    <p class="cnt-foot" data-i="cntFoot"></p>
+  </section>
+
+  <section class="hero" id="top">
+    <aside class="otd" id="otd" aria-labelledby="otd-h">
+      <div class="otd-head"><span class="label" id="otd-h" data-i="hDay"></span><button type="button" class="otd-nav" id="otd-prev">←</button><time class="otd-date" id="otd-date"></time><button type="button" class="otd-nav" id="otd-next">→</button><button type="button" class="textbtn otd-today" id="otd-today" data-i="dayToday" hidden></button></div>
+      <ol class="otd-list" id="otd-list" aria-live="polite"></ol>
+      <p class="otd-note" id="otd-note"></p>
+    </aside>
+    <div class="net" id="net"><canvas role="img" aria-label="network"></canvas><div class="net-tip" id="net-tip" hidden></div></div>
+    <p class="net-cap" id="net-cap"></p>
+    <p class="status-line" data-i="note"></p>
+  </section>
+
+  <section class="sec" id="images" aria-labelledby="h-img">
+    <div class="sh"><h2 id="h-img" data-i="hImg"></h2><span class="note" id="m-img"></span></div>
+    <div class="depth" id="depth"><canvas id="depth-cv" role="img"></canvas><div class="depth-cap" id="depth-cap" hidden></div></div>
+    <p class="wall-foot" data-i="imgFoot"></p>
+  </section>
+
+  <section class="sec" id="chrono" aria-labelledby="h-chr">
+    <div class="sh"><h2 id="h-chr" data-i="hChr"></h2><span class="note" id="m-chr"></span></div>
+    <div class="chr-bar"><div class="chips" id="chr-periods"></div><span class="chr-z"><button type="button" class="chip" id="chr-out">−</button><button type="button" class="chip" id="chr-in">+</button></span></div>
+    <p class="chr-range mono" id="chr-range" aria-live="polite"></p>
+    <div class="chr" id="chr"><canvas id="chr-cv" role="img"></canvas><div class="net-tip" id="chr-tip" hidden></div></div>
+    <div class="chr-ov"><canvas id="chr-ovc" aria-hidden="true"></canvas></div>
+    <p class="chr-hint" data-i="chrHint"></p>
+    <div class="chr-list" id="chr-list"></div>
+  </section>
+
+  <section class="sec" id="time" aria-labelledby="h-time">
+    <div class="sh"><h2 id="h-time" data-i="hTime"></h2><span class="note" data-i="mTime"></span></div>
+    <div class="chart" id="timeline"></div>
+  </section>
+
+  <section class="sec" id="place" aria-labelledby="h-place">
+    <div class="sh"><h2 id="h-place" data-i="hPlace"></h2><span class="note" data-i="mPlace"></span></div>
+    <div id="map" role="img"></div>
+  </section>
+
+  <section class="sec" id="categories" aria-labelledby="h-cat">
+    <div class="sh"><h2 id="h-cat" data-i="hCat"></h2><span class="note" data-i="mCat"></span></div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section class="sec" id="explore" aria-labelledby="h-exp">
+    <div class="sh"><h2 id="h-exp" data-i="hExp"></h2><span class="note" data-i="mExp"></span></div>
+    <nav class="drill" id="drill" aria-label="path"></nav>
+    <div id="steps"></div>
+    <div class="tools">
+      <label class="field" for="f-q"><span class="label" data-i="search"></span><input class="input" type="search" id="f-q" autocomplete="off"></label>
+      <label class="field" for="f-sort"><span class="label" data-i="sort"></span><select class="select" id="f-sort"></select></label>
+      <button type="button" class="textbtn" id="f-reset" data-i="reset"></button>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <section class="sec" id="policy" aria-labelledby="h-pol">
+    <div class="sh"><h2 id="h-pol" data-i="hPol"></h2></div>
+    <ol class="policy" id="policy-list"></ol>
+    <p class="policy-note" data-i="polNote"></p>
+  </section>
+
+  <section class="sec" id="method" aria-labelledby="h-def">
+    <div class="sh"><h2 id="h-def" data-i="hDef"></h2></div>
+    <div class="defs" id="defs"></div>
+  </section>
+
+  <footer data-i="foot"></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js"></script>
+<script src="/api/portal/data.js"></script>
+<script>
+
+// Additional languages. Order of CATK, REGK, CTRK, MEDK must match the keys below.
+const LANGS=[["ja","日本語"],["en","English"],["zh","中文"],["ko","한국어"],["es","Español"],["fr","Français"],["pt","Português"],["ar","العربية"]];
+const CATK=["research","history","thought","person","music","art","place","org","treaty","day","words","symbol","edu","sport","law","everyday","survey","observe"];
+const REGK=["AS","ME","EU","AF","NA","LA","OC"];
+const CTRK=["CN","IN","IL","JP","CH","NL","DE","RU","US","AT","LT","ZA","AF","KE","PK","FR","GB","CA","JM","AR","NO","IS","SY","CO","AU","IT","BE","LV","GR","CR"];
+const MEDK=["text","person","audio","place","org","event","image","video"];
+const X={
+zh:{
+ cats:["学术研究","历史","思想·宗教·神话","人物","音乐","艺术·文化","场所","活动·组织","条约·协议·宣言","纪念日·节日·仪式","词语·谚语·问候","象征","教育·儿童","体育","法律·政策","日常中的和平","舆论·意识调查","定点观测（新闻·社交媒体）"],
+ regs:["亚洲","中东","欧洲","非洲","北美","拉丁美洲","大洋洲"],
+ ctry:["中国","印度","以色列","日本","瑞士","荷兰","德国","俄罗斯","美国","奥地利","立陶宛","南非","阿富汗","肯尼亚","巴基斯坦","法国","英国","加拿大","牙买加","阿根廷","挪威","冰岛","叙利亚","哥伦比亚","澳大利亚","意大利","比利时","拉脱维亚","希腊","哥斯达黎加"],
+ media:["文本","人物","音乐","场所","组织","事件","图像","影像"],
+ locale:"zh-CN",year:(y,a)=>(a?"约":"")+(y<0?`公元前${-y}`:`${y}`)+"年",bce:"公元前",
+ T:{navTime:"时间",navPlace:"地区",navCat:"类别",navExplore:"探索",navPolicy:"编辑方针",navMethod:"计数方法",
+  lede:"汇集人类对「LOVE & PEACE」的关注。",
+  note:"试用版。条目为根据公开资料（主要是维基百科）手工整理的样本，全部未经核实。",
+  kTotal:"收录条目",uItems:"条",kPeace:"标签「和平」",kLove:"标签「爱」",kCountries:"国家·地区",
+  hTime:"时间",mTime:"按代表年份计数。区间宽度不等。",hPlace:"地区",mPlace:"按代表地点计数。分布偏差也包含收集的偏差。",
+  regions:"按地区",countries:"按国家·地区（前8）",hCat:"类别",mCat:"共18类。0表示尚未收集。",mvp:"MVP范围",
+  hExp:"探索",mExp:"依次按类别、年代、地区筛选。每页50条。",all:"全部",pickCat:"类别",pickPeriod:"年代",pickRegion:"地区",
+  search:"搜索",searchPh:"搜索名称和摘要",sort:"排序",reset:"清除条件",
+  sorts:{year:"年份从早到晚",yearDesc:"年份从晚到早",name:"名称"},
+  prompt:"选择类别或进行搜索后将显示列表。",none:"没有符合条件的条目。",range:(a,b,t)=>`${a}–${b} / 共${t}条`,
+  tagP:"和平",tagL:"爱",unverified:"未核实",source:"出处",fallback:"英文原文",
+  hPol:"编辑方针",polNote:"以积极的一面为中心，并不等于排除不便的事实。例如介绍知览时，不隐藏战争的惨烈与历史背景，而是关注这段记忆如何作为走向和平的意志被传承下来。",
+  pol:[["以对和平的渴望为中心","主角不是战争本身，而是人类希望、思考并实践和平的种种努力。"],["积累事实","与其寻求对思想的认同，不如提供可供查证的事实。"],["跨越时代与国界","不偏向特定的国家、宗教或思想。"],["横跨学术与文化","论文、音乐、电影和市民活动都在收录范围内。"],["确保可验证性","明示出处、原典、调查方法和权利信息。"],["承认和平的多样性","非暴力、威慑、共存、公正、对话等不同的和平观都予以收录。"]],
+  hDef:"计数方法",defs:[["条目","思想、作品、场所、协议、组织、人物、事件等，每一项面向和平或爱的努力计为1条。"],["标签","「和平」与「爱」（包括恋爱、家庭之爱、邻人之爱）。两者兼有时分别计数。"],["代表年份","作品为发表年，人物为代表性活动之年，场所为开放年，组织为成立年。古代为推定值。"],["代表地点","发表、成立或事件发生的地点。国名按现今国界表示。"],["核实状态","未核实指编辑尚未确认出处与媒体类型。内容的好坏不在核实范围内。"],["不收录的内容","仅限垃圾信息、违法内容和含有个人信息的内容。"]],
+  foot:"LOVE & PEACE PORTAL 试用版 0.3",asof:d=>`截至 ${d}`}},
+ko:{
+ cats:["학술 연구","역사","사상·종교·신화","인물","음악","예술·문화","장소","활동·조직","조약·합의·선언","기념일·축제·의식","말·속담·인사","상징","교육·어린이","스포츠","법·정책","일상 속의 평화","여론·의식 조사","정점 관측(뉴스·SNS)"],
+ regs:["아시아","중동","유럽","아프리카","북미","중남미","오세아니아"],
+ ctry:["중국","인도","이스라엘","일본","스위스","네덜란드","독일","러시아","미국","오스트리아","리투아니아","남아프리카 공화국","아프가니스탄","케냐","파키스탄","프랑스","영국","캐나다","자메이카","아르헨티나","노르웨이","아이슬란드","시리아","콜롬비아","오스트레일리아","이탈리아","벨기에","라트비아","그리스","코스타리카"],
+ media:["문서","인물","음악","장소","조직","사건","이미지","영상"],
+ locale:"ko-KR",year:(y,a)=>(y<0?`기원전 ${-y}`:`${y}`)+"년"+(a?"경":""),bce:"기원전",
+ T:{navTime:"시간",navPlace:"지역",navCat:"카테고리",navExplore:"찾기",navPolicy:"편집 방침",navMethod:"집계 방법",
+  lede:"인류가 「LOVE & PEACE」에 보내 온 관심을 모은다.",
+  note:"시험판. 항목은 공개 자료(주로 위키백과)를 바탕으로 직접 만든 견본이며 모두 미확인 상태입니다.",
+  kTotal:"수록 항목",uItems:"건",kPeace:"태그 「평화」",kLove:"태그 「사랑」",kCountries:"국가·지역",
+  hTime:"시간",mTime:"대표 연도로 집계. 구간 폭은 일정하지 않음.",hPlace:"지역",mPlace:"대표 지점으로 집계. 편중에는 수집의 편중도 포함됨.",
+  regions:"지역별",countries:"국가·지역별(상위 8)",hCat:"카테고리",mCat:"18개 카테고리. 0건은 미수집.",mvp:"MVP 대상",
+  hExp:"찾기",mExp:"카테고리, 연대, 지역 순으로 좁혀 들어간다. 1페이지 50건.",all:"전체",pickCat:"카테고리",pickPeriod:"연대",pickRegion:"지역",
+  search:"검색",searchPh:"이름·요약 검색",sort:"정렬",reset:"조건 해제",
+  sorts:{year:"오래된 순",yearDesc:"최신 순",name:"이름 순"},
+  prompt:"카테고리를 고르거나 검색하면 목록이 표시됩니다.",none:"해당하는 항목이 없습니다.",range:(a,b,t)=>`${a}–${b} / 전체 ${t}건`,
+  tagP:"평화",tagL:"사랑",unverified:"미확인",source:"출처",fallback:"영어 원문",
+  hPol:"편집 방침",polNote:"긍정적인 측면을 중심에 두는 것과 불편한 사실을 배제하는 것은 다르다. 예를 들어 지란을 다룬다면 전쟁의 참상이나 역사적 배경을 감추지 않고, 그 기억이 어떻게 평화를 향한 의지로 이어지고 있는지에 주목한다.",
+  pol:[["평화에 대한 희구를 중심에 둔다","전쟁 그 자체가 아니라 평화를 바라고, 생각하고, 실천한 인류의 활동을 주인공으로 삼는다."],["사실을 축적한다","사상에 대한 찬동을 구하기보다 참조 가능한 사실을 제시한다."],["시대와 국경을 넘는다","특정 국가, 종교, 사상에 치우치지 않는다."],["학문과 문화를 가로지른다","논문도 음악도 영화도 시민 활동도 다룬다."],["검증 가능성을 담보한다","출처·원전·조사 방법·권리 정보를 명시한다."],["평화의 다양성을 인정한다","비폭력, 억지, 공존, 공정, 대화 등 서로 다른 평화관도 다룬다."]],
+  hDef:"집계 방법",defs:[["항목","사상, 작품, 장소, 합의, 조직, 인물, 사건 등 평화나 사랑을 향한 활동 하나를 1건으로 센다."],["태그","「평화」와 「사랑」(연애·가족애·이웃 사랑 포함). 둘 다 붙은 항목은 양쪽에 센다."],["대표 연도","작품은 발표 연도, 인물은 대표적인 활동 연도, 장소는 개설 연도, 조직은 설립 연도. 고대는 추정치."],["대표 지점","발표·설립·사건이 일어난 장소. 국가명은 현재 국경 기준."],["확인 상태","미확인은 편집자가 출처와 미디어 종류를 아직 확인하지 않은 것. 내용의 좋고 나쁨은 확인하지 않는다."],["수록하지 않는 것","스팸, 불법인 것, 개인정보를 포함한 것뿐."]],
+  foot:"LOVE & PEACE PORTAL 시험판 0.3",asof:d=>`${d} 기준`}},
+es:{
+ cats:["Investigación","Historia","Pensamiento, religión y mito","Personas","Música","Arte y cultura","Lugares","Movimientos y organizaciones","Tratados y declaraciones","Días y ceremonias","Palabras y saludos","Símbolos","Educación e infancia","Deporte","Leyes y políticas","Paz cotidiana","Encuestas","Observación diaria"],
+ regs:["Asia","Oriente Medio","Europa","África","América del Norte","América Latina","Oceanía"],
+ ctry:["China","India","Israel","Japón","Suiza","Países Bajos","Alemania","Rusia","Estados Unidos","Austria","Lituania","Sudáfrica","Afganistán","Kenia","Pakistán","Francia","Reino Unido","Canadá","Jamaica","Argentina","Noruega","Islandia","Siria","Colombia","Australia","Italia","Bélgica","Letonia","Grecia","Costa Rica"],
+ media:["Texto","Persona","Música","Lugar","Organización","Hecho","Imagen","Vídeo"],
+ locale:"es-ES",year:(y,a)=>(a?"c. ":"")+(y<0?`${-y} a. C.`:`${y}`),bce:"a. C.",
+ T:{navTime:"Tiempo",navPlace:"Lugar",navCat:"Categorías",navExplore:"Explorar",navPolicy:"Política editorial",navMethod:"Método",
+  lede:"Reunir el interés que la humanidad ha dedicado a LOVE & PEACE.",
+  note:"Prototipo. Las entradas son muestras elaboradas a mano a partir de fuentes públicas (sobre todo Wikipedia). Ninguna está verificada.",
+  kTotal:"Entradas",uItems:"",kPeace:"Etiqueta paz",kLove:"Etiqueta amor",kCountries:"Países",
+  hTime:"Tiempo",mTime:"Se cuenta por año de referencia. Los intervalos no tienen la misma amplitud.",hPlace:"Lugar",mPlace:"Se cuenta por lugar de referencia. El sesgo incluye el sesgo de la recopilación.",
+  regions:"Por región",countries:"Por país (8 primeros)",hCat:"Categorías",mCat:"18 categorías. 0 significa aún no recopilado.",mvp:"Alcance MVP",
+  hExp:"Explorar",mExp:"Filtrar por categoría, periodo y región. 50 por página.",all:"Todo",pickCat:"Categoría",pickPeriod:"Periodo",pickRegion:"Región",
+  search:"Buscar",searchPh:"Buscar nombres y resúmenes",sort:"Orden",reset:"Borrar filtros",
+  sorts:{year:"Más antiguas primero",yearDesc:"Más recientes primero",name:"Nombre"},
+  prompt:"Elige una categoría o busca para ver la lista.",none:"No hay entradas que coincidan.",range:(a,b,t)=>`${a}–${b} de ${t}`,
+  tagP:"Paz",tagL:"Amor",unverified:"Sin verificar",source:"Fuente",fallback:"Original en inglés",
+  hPol:"Política editorial",polNote:"Centrarse en lo positivo no es lo mismo que excluir los hechos incómodos. Al tratar Chiran, por ejemplo, no se oculta el horror de la guerra ni su contexto histórico, sino que se observa cómo esa memoria se transmite como voluntad de paz.",
+  pol:[["Poner en el centro el anhelo de paz","El tema no es la guerra en sí, sino lo que la humanidad hizo para desear, pensar y practicar la paz."],["Acumular hechos","Presentar hechos verificables en lugar de pedir adhesión a una idea."],["Cruzar épocas y fronteras","No favorecer a ninguna nación, religión o ideología."],["Unir ciencia y cultura","Artículos, música, cine y acción ciudadana entran por igual."],["Garantizar la verificabilidad","Indicar fuente, original, método de investigación y derechos."],["Aceptar la diversidad de la paz","No violencia, disuasión, convivencia, justicia, diálogo: se incluyen distintas visiones de la paz."]],
+  hDef:"Método",defs:[["Entrada","Cada obra, idea, lugar, acuerdo, organización, persona o hecho orientado a la paz o al amor cuenta como una."],["Etiquetas","Paz y amor (romántico, familiar y al prójimo). Una entrada con ambas cuenta en las dos."],["Año de referencia","Obras: publicación. Personas: un acto representativo. Lugares: apertura. Organizaciones: fundación. Las fechas antiguas son estimaciones."],["Lugar de referencia","Donde se publicó, fundó u ocurrió. Los países siguen las fronteras actuales."],["Estado","Sin verificar significa que un editor aún no ha comprobado la fuente y el tipo de medio. El contenido nunca se juzga."],["Exclusiones","Solo spam, material ilegal e información personal."]],
+  foot:"LOVE & PEACE PORTAL prototipo 0.3",asof:d=>`A ${d}`}},
+fr:{
+ cats:["Recherche","Histoire","Pensée, religion et mythe","Personnes","Musique","Arts et culture","Lieux","Mouvements et organisations","Traités et déclarations","Journées et cérémonies","Mots et salutations","Symboles","Éducation et enfance","Sport","Droit et politiques","Paix au quotidien","Enquêtes d'opinion","Observation quotidienne"],
+ regs:["Asie","Moyen-Orient","Europe","Afrique","Amérique du Nord","Amérique latine","Océanie"],
+ ctry:["Chine","Inde","Israël","Japon","Suisse","Pays-Bas","Allemagne","Russie","États-Unis","Autriche","Lituanie","Afrique du Sud","Afghanistan","Kenya","Pakistan","France","Royaume-Uni","Canada","Jamaïque","Argentine","Norvège","Islande","Syrie","Colombie","Australie","Italie","Belgique","Lettonie","Grèce","Costa Rica"],
+ media:["Texte","Personne","Musique","Lieu","Organisation","Événement","Image","Vidéo"],
+ locale:"fr-FR",year:(y,a)=>(a?"v. ":"")+(y<0?`${-y} av. J.-C.`:`${y}`),bce:"av. J.-C.",
+ T:{navTime:"Temps",navPlace:"Lieux",navCat:"Catégories",navExplore:"Explorer",navPolicy:"Ligne éditoriale",navMethod:"Méthode",
+  lede:"Rassembler l'intérêt que l'humanité porte à LOVE & PEACE.",
+  note:"Prototype. Les entrées sont des exemples rédigés à la main à partir de sources publiques (surtout Wikipédia). Aucune n'est vérifiée.",
+  kTotal:"Entrées",uItems:"",kPeace:"Étiquette paix",kLove:"Étiquette amour",kCountries:"Pays",
+  hTime:"Temps",mTime:"Compté par année de référence. Les intervalles sont de largeur inégale.",hPlace:"Lieux",mPlace:"Compté par lieu de référence. Le déséquilibre inclut celui de la collecte.",
+  regions:"Par région",countries:"Par pays (8 premiers)",hCat:"Catégories",mCat:"18 catégories. 0 signifie pas encore collecté.",mvp:"Périmètre MVP",
+  hExp:"Explorer",mExp:"Affiner par catégorie, période puis région. 50 par page.",all:"Tout",pickCat:"Catégorie",pickPeriod:"Période",pickRegion:"Région",
+  search:"Rechercher",searchPh:"Rechercher noms et résumés",sort:"Ordre",reset:"Effacer",
+  sorts:{year:"Plus anciennes d'abord",yearDesc:"Plus récentes d'abord",name:"Nom"},
+  prompt:"Choisissez une catégorie ou lancez une recherche pour afficher la liste.",none:"Aucune entrée ne correspond.",range:(a,b,t)=>`${a}–${b} sur ${t}`,
+  tagP:"Paix",tagL:"Amour",unverified:"Non vérifié",source:"Source",fallback:"Original en anglais",
+  hPol:"Ligne éditoriale",polNote:"Mettre l'accent sur le positif ne signifie pas écarter les faits dérangeants. Pour Chiran, par exemple, on ne cache ni l'horreur de la guerre ni son contexte historique ; on regarde comment cette mémoire se transmet comme une volonté de paix.",
+  pol:[["Placer l'aspiration à la paix au centre","Le sujet n'est pas la guerre elle-même, mais ce que l'humanité a fait pour souhaiter, penser et pratiquer la paix."],["Accumuler des faits","Présenter des faits vérifiables plutôt que demander l'adhésion à une idée."],["Dépasser les époques et les frontières","Ne favoriser aucune nation, religion ou idéologie."],["Croiser savoirs et cultures","Articles, musique, cinéma et action citoyenne sont tous concernés."],["Garantir la vérifiabilité","Indiquer source, original, méthode d'enquête et droits."],["Reconnaître la diversité de la paix","Non-violence, dissuasion, coexistence, justice, dialogue : les différentes visions de la paix sont incluses."]],
+  hDef:"Méthode",defs:[["Entrée","Chaque œuvre, idée, lieu, accord, organisation, personne ou événement tourné vers la paix ou l'amour compte pour un."],["Étiquettes","Paix et amour (amoureux, familial et envers le prochain). Une entrée avec les deux compte dans les deux."],["Année de référence","Œuvres : parution. Personnes : un acte représentatif. Lieux : ouverture. Organisations : fondation. Les dates anciennes sont estimées."],["Lieu de référence","Où l'entrée a été publiée, fondée ou a eu lieu. Les pays suivent les frontières actuelles."],["Statut","Non vérifié : un éditeur n'a pas encore contrôlé la source et le type de média. Le contenu n'est jamais jugé."],["Exclusions","Uniquement le spam, les contenus illégaux et les informations personnelles."]],
+  foot:"LOVE & PEACE PORTAL prototype 0.3",asof:d=>`Au ${d}`}},
+pt:{
+ cats:["Pesquisa","História","Pensamento, religião e mito","Pessoas","Música","Arte e cultura","Lugares","Movimentos e organizações","Tratados e declarações","Datas e cerimônias","Palavras e saudações","Símbolos","Educação e infância","Esporte","Leis e políticas","Paz no cotidiano","Pesquisas de opinião","Observação diária"],
+ regs:["Ásia","Oriente Médio","Europa","África","América do Norte","América Latina","Oceania"],
+ ctry:["China","Índia","Israel","Japão","Suíça","Países Baixos","Alemanha","Rússia","Estados Unidos","Áustria","Lituânia","África do Sul","Afeganistão","Quênia","Paquistão","França","Reino Unido","Canadá","Jamaica","Argentina","Noruega","Islândia","Síria","Colômbia","Austrália","Itália","Bélgica","Letônia","Grécia","Costa Rica"],
+ media:["Texto","Pessoa","Música","Lugar","Organização","Evento","Imagem","Vídeo"],
+ locale:"pt-BR",year:(y,a)=>(a?"c. ":"")+(y<0?`${-y} a.C.`:`${y}`),bce:"a.C.",
+ T:{navTime:"Tempo",navPlace:"Lugar",navCat:"Categorias",navExplore:"Explorar",navPolicy:"Política editorial",navMethod:"Método",
+  lede:"Reunir o interesse que a humanidade dedicou a LOVE & PEACE.",
+  note:"Protótipo. As entradas são amostras feitas à mão a partir de fontes públicas (principalmente a Wikipédia). Nenhuma foi verificada.",
+  kTotal:"Entradas",uItems:"",kPeace:"Etiqueta paz",kLove:"Etiqueta amor",kCountries:"Países",
+  hTime:"Tempo",mTime:"Contado pelo ano de referência. Os intervalos têm larguras diferentes.",hPlace:"Lugar",mPlace:"Contado pelo local de referência. O desequilíbrio inclui o da coleta.",
+  regions:"Por região",countries:"Por país (8 primeiros)",hCat:"Categorias",mCat:"18 categorias. 0 significa ainda não coletado.",mvp:"Escopo do MVP",
+  hExp:"Explorar",mExp:"Filtre por categoria, período e região. 50 por página.",all:"Tudo",pickCat:"Categoria",pickPeriod:"Período",pickRegion:"Região",
+  search:"Buscar",searchPh:"Buscar nomes e resumos",sort:"Ordem",reset:"Limpar filtros",
+  sorts:{year:"Mais antigas primeiro",yearDesc:"Mais recentes primeiro",name:"Nome"},
+  prompt:"Escolha uma categoria ou faça uma busca para ver a lista.",none:"Nenhuma entrada corresponde.",range:(a,b,t)=>`${a}–${b} de ${t}`,
+  tagP:"Paz",tagL:"Amor",unverified:"Não verificado",source:"Fonte",fallback:"Original em inglês",
+  hPol:"Política editorial",polNote:"Dar centralidade ao lado positivo não é o mesmo que excluir fatos incômodos. Ao tratar de Chiran, por exemplo, não se esconde o horror da guerra nem seu contexto histórico; observa-se como essa memória é transmitida como vontade de paz.",
+  pol:[["Pôr o anseio pela paz no centro","O tema não é a guerra em si, mas o que a humanidade fez para desejar, pensar e praticar a paz."],["Acumular fatos","Apresentar fatos verificáveis em vez de pedir adesão a uma ideia."],["Atravessar épocas e fronteiras","Não favorecer nenhuma nação, religião ou ideologia."],["Unir ciência e cultura","Artigos, música, cinema e ação cidadã entram igualmente."],["Garantir a verificabilidade","Indicar fonte, original, método de pesquisa e direitos."],["Reconhecer a diversidade da paz","Não violência, dissuasão, convivência, justiça, diálogo: diferentes visões de paz são incluídas."]],
+  hDef:"Método",defs:[["Entrada","Cada obra, ideia, lugar, acordo, organização, pessoa ou evento voltado à paz ou ao amor conta como um."],["Etiquetas","Paz e amor (romântico, familiar e ao próximo). Uma entrada com as duas conta nas duas."],["Ano de referência","Obras: lançamento. Pessoas: um ato representativo. Lugares: abertura. Organizações: fundação. Datas antigas são estimativas."],["Local de referência","Onde foi lançado, fundado ou ocorreu. Os países seguem as fronteiras atuais."],["Status","Não verificado significa que um editor ainda não conferiu a fonte e o tipo de mídia. O conteúdo nunca é julgado."],["Exclusões","Apenas spam, material ilegal e informações pessoais."]],
+  foot:"LOVE & PEACE PORTAL protótipo 0.3",asof:d=>`Em ${d}`}},
+ar:{
+ cats:["البحث الأكاديمي","التاريخ","الفكر والدين والأساطير","الأشخاص","الموسيقى","الفن والثقافة","الأماكن","الحركات والمنظمات","المعاهدات والاتفاقات والإعلانات","الأيام والاحتفالات والطقوس","الكلمات والأمثال والتحيات","الرموز","التعليم والأطفال","الرياضة","القوانين والسياسات","السلام في الحياة اليومية","استطلاعات الرأي","الرصد اليومي"],
+ regs:["آسيا","الشرق الأوسط","أوروبا","أفريقيا","أمريكا الشمالية","أمريكا اللاتينية","أوقيانوسيا"],
+ ctry:["الصين","الهند","إسرائيل","اليابان","سويسرا","هولندا","ألمانيا","روسيا","الولايات المتحدة","النمسا","ليتوانيا","جنوب أفريقيا","أفغانستان","كينيا","باكستان","فرنسا","المملكة المتحدة","كندا","جامايكا","الأرجنتين","النرويج","آيسلندا","سوريا","كولومبيا","أستراليا","إيطاليا","بلجيكا","لاتفيا","اليونان","كوستاريكا"],
+ media:["نص","شخص","موسيقى","مكان","منظمة","حدث","صورة","فيديو"],
+ locale:"ar-u-nu-latn",dir:"rtl",year:(y,a)=>(a?"حوالي ":"")+(y<0?`${-y} ق.م`:`${y}`),bce:"ق.م",
+ T:{navTime:"الزمن",navPlace:"المكان",navCat:"الفئات",navExplore:"استكشاف",navPolicy:"السياسة التحريرية",navMethod:"طريقة العدّ",
+  lede:"نجمع الاهتمام الذي أولته البشرية لـ LOVE & PEACE.",
+  note:"نسخة تجريبية. المداخل عينات أُعدّت يدويًا من مصادر عامة (ويكيبيديا أساسًا)، ولم يُتحقق من أي منها.",
+  kTotal:"المداخل",uItems:"",kPeace:"وسم السلام",kLove:"وسم الحب",kCountries:"البلدان",
+  hTime:"الزمن",mTime:"العدّ حسب السنة المرجعية. الفترات غير متساوية العرض.",hPlace:"المكان",mPlace:"العدّ حسب الموقع المرجعي. يشمل التفاوت تفاوت الجمع أيضًا.",
+  regions:"حسب المنطقة",countries:"حسب البلد (أعلى 8)",hCat:"الفئات",mCat:"18 فئة. الصفر يعني لم يُجمع بعد.",mvp:"نطاق النسخة الأولى",
+  hExp:"استكشاف",mExp:"التصفية حسب الفئة ثم الفترة ثم المنطقة. 50 في كل صفحة.",all:"الكل",pickCat:"الفئة",pickPeriod:"الفترة",pickRegion:"المنطقة",
+  search:"بحث",searchPh:"ابحث في الأسماء والملخصات",sort:"الترتيب",reset:"مسح الشروط",
+  sorts:{year:"الأقدم أولًا",yearDesc:"الأحدث أولًا",name:"الاسم"},
+  prompt:"اختر فئة أو ابحث لعرض القائمة.",none:"لا توجد مداخل مطابقة.",range:(a,b,t)=>`${a}–${b} من ${t}`,
+  tagP:"سلام",tagL:"حب",unverified:"غير متحقق منه",source:"المصدر",fallback:"الأصل بالإنجليزية",
+  hPol:"السياسة التحريرية",polNote:"التركيز على الجانب الإيجابي لا يعني استبعاد الحقائق غير المريحة. فعند تناول تشيران مثلًا، لا نخفي فظاعة الحرب ولا سياقها التاريخي، بل ننظر في كيفية نقل تلك الذاكرة بوصفها إرادة نحو السلام.",
+  pol:[["وضع التطلع إلى السلام في المركز","الموضوع ليس الحرب ذاتها، بل ما فعله البشر ليتمنوا السلام ويفكروا فيه ويمارسوه."],["تراكم الحقائق","تقديم حقائق يمكن الرجوع إليها بدلًا من طلب تأييد فكرة ما."],["تجاوز العصور والحدود","عدم الانحياز إلى أمة أو دين أو فكر بعينه."],["الجمع بين العلم والثقافة","الأبحاث والموسيقى والأفلام والعمل المدني كلها ضمن النطاق."],["ضمان قابلية التحقق","ذكر المصدر والأصل وطريقة البحث ومعلومات الحقوق."],["الاعتراف بتنوع السلام","اللاعنف والردع والتعايش والعدالة والحوار: تُدرج تصورات السلام المختلفة."]],
+  hDef:"طريقة العدّ",defs:[["المدخل","كل عمل أو فكرة أو مكان أو اتفاق أو منظمة أو شخص أو حدث موجّه نحو السلام أو الحب يُعدّ مدخلًا واحدًا."],["الوسوم","السلام والحب (العاطفي والعائلي وحب الجار). المدخل الذي يحمل الوسمين يُعدّ في كليهما."],["السنة المرجعية","الأعمال: سنة الصدور. الأشخاص: سنة عمل بارز. الأماكن: الافتتاح. المنظمات: التأسيس. التواريخ القديمة تقديرية."],["الموقع المرجعي","مكان الصدور أو التأسيس أو الحدث. أسماء البلدان بحسب الحدود الحالية."],["الحالة","غير متحقق منه تعني أن المحرر لم يراجع المصدر ونوع الوسيط بعد. لا يُحكم على المحتوى أبدًا."],["المستبعد","الرسائل المزعجة والمحتوى غير القانوني والمعلومات الشخصية فقط."]],
+  foot:"LOVE & PEACE PORTAL نسخة تجريبية 0.3",asof:d=>`حتى ${d}`}}
+};
+// 2026-11-30: no counting by country/region, no peace/love tags (LOVE & PEACE is one). Time is the main axis.
+const P={
+ja:{kOldest:"最も古い記録",kNewest:"最も新しい記録",kSpan:"記録がまたぐ時間",uYears:"年",hPlace:"場所",mPlace:"国や地域で区切らず、各エントリの地点だけを示す。",mExp:"カテゴリ、年代の順に絞り込む。1ページ50件。",defLP:["LOVE & PEACE","平和と愛（恋愛・家族愛・隣人愛を含む）は分けずに1つとして扱う。"],defLoc:["地点","発表・設立・出来事の場所を座標で持つ。国や地域で区切って数えない。"]},
+en:{kOldest:"Oldest record",kNewest:"Newest record",kSpan:"Time spanned",uYears:"years",hPlace:"Place",mPlace:"Each entry is shown as a point. Nothing is counted by country or region.",mExp:"Narrow by category, then period. 50 per page.",defLP:["LOVE & PEACE","Peace and love (romantic, family and neighbourly) are treated as one, not split apart."],defLoc:["Location","Where it was released, founded or took place, kept as coordinates. Nothing is counted by country or region."]},
+zh:{kOldest:"最早的记录",kNewest:"最新的记录",kSpan:"跨越的时间",uYears:"年",hPlace:"地点",mPlace:"不按国家或地区划分，只显示各条目的地点。",mExp:"依次按类别、年代筛选。每页50条。",defLP:["LOVE & PEACE","和平与爱（包括恋爱、家庭之爱、邻人之爱）不加区分，视为一体。"],defLoc:["地点","以坐标记录发表、成立或事件发生的地点。不按国家或地区划分计数。"]},
+ko:{kOldest:"가장 오래된 기록",kNewest:"가장 최근 기록",kSpan:"기록이 걸친 시간",uYears:"년",hPlace:"장소",mPlace:"국가나 지역으로 나누지 않고 각 항목의 지점만 보여 준다.",mExp:"카테고리, 연대 순으로 좁혀 들어간다. 1페이지 50건.",defLP:["LOVE & PEACE","평화와 사랑(연애·가족애·이웃 사랑 포함)을 나누지 않고 하나로 다룬다."],defLoc:["지점","발표·설립·사건의 장소를 좌표로 기록한다. 국가나 지역으로 나누어 세지 않는다."]},
+es:{kOldest:"Registro más antiguo",kNewest:"Registro más reciente",kSpan:"Tiempo abarcado",uYears:"años",hPlace:"Lugar",mPlace:"Cada entrada es un punto. No se cuenta por país ni región.",mExp:"Filtrar por categoría y luego por periodo. 50 por página.",defLP:["LOVE & PEACE","La paz y el amor (romántico, familiar y al prójimo) se tratan como una sola cosa."],defLoc:["Ubicación","Dónde se publicó, fundó u ocurrió, guardado como coordenadas. No se cuenta por país ni región."]},
+fr:{kOldest:"Plus ancien",kNewest:"Plus récent",kSpan:"Durée couverte",uYears:"ans",hPlace:"Lieux",mPlace:"Chaque entrée est un point. Rien n'est compté par pays ou région.",mExp:"Affiner par catégorie, puis par période. 50 par page.",defLP:["LOVE & PEACE","La paix et l'amour (amoureux, familial et envers le prochain) sont traités comme un tout."],defLoc:["Lieu","Où l'entrée a été publiée, fondée ou a eu lieu, sous forme de coordonnées. Rien n'est compté par pays ou région."]},
+pt:{kOldest:"Registro mais antigo",kNewest:"Registro mais recente",kSpan:"Tempo abrangido",uYears:"anos",hPlace:"Lugar",mPlace:"Cada entrada é um ponto. Nada é contado por país ou região.",mExp:"Filtre por categoria e depois por período. 50 por página.",defLP:["LOVE & PEACE","Paz e amor (romântico, familiar e ao próximo) são tratados como uma só coisa."],defLoc:["Local","Onde foi lançado, fundado ou ocorreu, guardado como coordenadas. Nada é contado por país ou região."]},
+ar:{kOldest:"أقدم سجل",kNewest:"أحدث سجل",kSpan:"المدة الزمنية",uYears:"سنة",hPlace:"المكان",mPlace:"كل مدخل نقطة على الخريطة. لا يُعدّ شيء حسب البلد أو المنطقة.",mExp:"التصفية حسب الفئة ثم الفترة. 50 في كل صفحة.",defLP:["LOVE & PEACE","يُعامل السلام والحب (العاطفي والعائلي وحب الجار) كشيء واحد دون فصل."],defLoc:["الموقع","مكان الصدور أو التأسيس أو الحدث، محفوظ كإحداثيات. لا يُعدّ شيء حسب البلد أو المنطقة."]}
+};
+const NETCAP={
+ja:(n,c,l)=>`${n}件の記録と${c}の分野、${l}本のつながり。中心が古く、外側が新しい。円の面積は記録の数に比例するので、年の輪の間隔は、その時代に残っている記録の多さを表す。扇の広さは分野ごとの件数。扇の中の位置は、つながった記録どうしが引き合う計算で決まる。線は同じ場所、同じ出典、ノーベル平和賞、影響関係から引いている。輪が時代を通過すると、その年の記録が光り、つながる過去の記録へ信号を送る。点に触れると内容のプレビューが出る。押すと固定され、出典を開ける。`,
+en:(n,c,l)=>`${n} records, ${c} fields, ${l} connections. Oldest at the centre, newest at the edge. Area is proportional to the number of records, so the spacing of the year rings shows how many records each era left. Each field's sector is sized by its count. Positions inside a sector come from a simulation in which linked records pull together. Lines join the same place, the same source, the Nobel Peace Prize and stated influences. As the ring passes through time, each record lights up and signals the older records it links to. Hover a point for a preview; select it to keep the preview open with its source link.`,
+zh:(n,c,l)=>`${n}条记录、${c}个领域、${l}条连接。中心最早，外缘最新。圆的面积与记录数成正比，因此年轮的间距表示各时代留下的记录多少。扇形大小为各领域的条数。扇形内的位置由相连记录相互吸引的计算决定。连线来自相同地点、相同出处、诺贝尔和平奖和影响关系。圆环经过某一年时，该年的记录亮起，并向相连的更早记录发出信号。将指针移到节点上可预览内容，点击可固定并打开出处。`,
+ko:(n,c,l)=>`${n}개 기록, ${c}개 분야, ${l}개의 연결. 중심이 오래되고 바깥이 최근. 원의 넓이가 기록 수에 비례하므로 연륜의 간격은 그 시대에 남은 기록의 많고 적음을 나타낸다. 부채꼴의 넓이는 분야별 건수. 부채꼴 안의 위치는 연결된 기록끼리 끌어당기는 계산으로 정해진다. 선은 같은 장소, 같은 출처, 노벨 평화상, 영향 관계에서 그었다. 고리가 시대를 지나면 그해의 기록이 빛나고 연결된 과거 기록으로 신호를 보낸다. 점에 올리면 미리보기가 나오고, 누르면 고정되어 출처를 열 수 있다.`,
+es:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexiones. Lo más antiguo en el centro, lo más reciente en el borde. El área es proporcional al número de registros, así que la separación de los anillos de años muestra cuántos registros dejó cada época. Cada sector tiene el tamaño de su campo. La posición dentro del sector surge de una simulación en la que los registros conectados se atraen. Las líneas unen el mismo lugar, la misma fuente, el Premio Nobel de la Paz e influencias documentadas. Cuando el anillo pasa por un año, sus registros se iluminan y envían una señal a los registros anteriores con los que se conectan. Pasa sobre un punto para ver una vista previa; púlsalo para fijarla con el enlace a la fuente.`,
+fr:(n,c,l)=>`${n} entrées, ${c} domaines, ${l} liens. Le plus ancien au centre, le plus récent au bord. L'aire est proportionnelle au nombre d'entrées : l'écart entre les anneaux d'années montre combien chaque époque en a laissé. Chaque secteur est proportionnel à son domaine. La position dans un secteur vient d'une simulation où les entrées liées s'attirent. Les lignes relient un même lieu, une même source, le prix Nobel de la paix et les influences attestées. Quand l'anneau traverse une année, ses entrées s'allument et envoient un signal aux entrées plus anciennes auxquelles elles sont liées. Survolez un point pour un aperçu ; touchez-le pour le garder ouvert avec le lien vers la source.`,
+pt:(n,c,l)=>`${n} registros, ${c} campos, ${l} conexões. O mais antigo no centro, o mais recente na borda. A área é proporcional ao número de registros, então o espaçamento dos anéis de anos mostra quantos registros cada época deixou. Cada setor tem o tamanho do seu campo. A posição dentro do setor vem de uma simulação em que registros ligados se atraem. As linhas ligam o mesmo lugar, a mesma fonte, o Prêmio Nobel da Paz e influências registradas. Quando o anel passa por um ano, seus registros acendem e enviam um sinal aos registros mais antigos a que se ligam. Passe sobre um ponto para ver a prévia; toque para fixá-la com o link da fonte.`,
+ar:(n,c,l)=>`${n} سجلًا و${c} مجالًا و${l} صلة. الأقدم في المركز والأحدث عند الحافة. المساحة متناسبة مع عدد السجلات، لذا تُظهر المسافات بين حلقات السنين كم ترك كل عصر من السجلات. حجم كل قطاع بعدد سجلات مجاله. الموضع داخل القطاع ناتج عن محاكاة تتجاذب فيها السجلات المترابطة. تربط الخطوط المكان نفسه والمصدر نفسه وجائزة نوبل للسلام وعلاقات التأثير. حين تمر الحلقة بسنة تضيء سجلاتها وترسل إشارة إلى السجلات الأقدم المرتبطة بها. مرّر فوق نقطة لمعاينتها، واضغطها لتثبيت المعاينة مع رابط المصدر.`};
+Object.keys(NETCAP).forEach(k=>{P[k].netCap=NETCAP[k]});
+
+Object.assign(P.ja,{"navImg": "画像", "hImg": "画像", "mImg": "全{t}件のうち{n}件に、自由に使える画像がある。", "imgL": "画像", "imgFoot": "画像はWikimedia Commonsから。各画像に作者・ライセンス・原典ページを付けている。", "defImg": ["画像", "パブリックドメイン、CC0、CC BY、CC BY-SAの画像だけを載せる。作者・ライセンス・原典ページを必ず表示する。団体のロゴや紋章は載せない。"]});
+Object.assign(P.en,{"navImg": "Images", "hImg": "Images", "mImg": "{n} of {t} records have an openly licensed image.", "imgL": "Image", "imgFoot": "Images from Wikimedia Commons. Each one carries its author, licence and source page.", "defImg": ["Images", "Only public domain, CC0, CC BY and CC BY-SA images. Author, licence and source page are always shown. No organisation logos or emblems."]});
+Object.assign(P.zh,{"navImg": "图像", "hImg": "图像", "mImg": "{t}条记录中有{n}条附有可自由使用的图像。", "imgL": "图像", "imgFoot": "图像来自Wikimedia Commons，每张均注明作者、许可和原始页面。", "defImg": ["图像", "只收录公有领域、CC0、CC BY、CC BY-SA的图像，并始终注明作者、许可和原始页面。不收录机构标志或徽章。"]});
+Object.assign(P.ko,{"navImg": "이미지", "hImg": "이미지", "mImg": "{t}건 중 {n}건에 자유 이용 가능한 이미지가 있다.", "imgL": "이미지", "imgFoot": "이미지는 Wikimedia Commons에서. 각 이미지에 작성자·라이선스·원본 페이지를 붙인다.", "defImg": ["이미지", "퍼블릭 도메인, CC0, CC BY, CC BY-SA 이미지만 싣는다. 작성자·라이선스·원본 페이지를 반드시 표시한다. 단체 로고나 문장은 싣지 않는다."]});
+Object.assign(P.es,{"navImg": "Imágenes", "hImg": "Imágenes", "mImg": "{n} de {t} registros tienen una imagen con licencia libre.", "imgL": "Imagen", "imgFoot": "Imágenes de Wikimedia Commons. Cada una indica autor, licencia y página de origen.", "defImg": ["Imágenes", "Solo imágenes de dominio público, CC0, CC BY y CC BY-SA. Siempre se indican autor, licencia y página de origen. Sin logotipos ni emblemas de organizaciones."]});
+Object.assign(P.fr,{"navImg": "Images", "hImg": "Images", "mImg": "{n} des {t} entrées ont une image sous licence libre.", "imgL": "Image", "imgFoot": "Images issues de Wikimedia Commons. Chacune indique son auteur, sa licence et sa page source.", "defImg": ["Images", "Uniquement des images du domaine public, CC0, CC BY et CC BY-SA. L'auteur, la licence et la page source sont toujours indiqués. Pas de logos ni d'emblèmes d'organisations."]});
+Object.assign(P.pt,{"navImg": "Imagens", "hImg": "Imagens", "mImg": "{n} de {t} registros têm uma imagem de licença livre.", "imgL": "Imagem", "imgFoot": "Imagens do Wikimedia Commons. Cada uma indica autor, licença e página de origem.", "defImg": ["Imagens", "Apenas imagens em domínio público, CC0, CC BY e CC BY-SA. Autor, licença e página de origem sempre indicados. Sem logotipos ou emblemas de organizações."]});
+Object.assign(P.ar,{"navImg": "صور", "hImg": "صور", "mImg": "{n} من {t} سجلًا لها صورة بترخيص حر.", "imgL": "الصورة", "imgFoot": "الصور من ويكيميديا كومنز. لكل صورة مؤلفها وترخيصها وصفحة مصدرها.", "defImg": ["الصور", "صور الملك العام وCC0 وCC BY وCC BY-SA فقط. يُذكر دائمًا المؤلف والترخيص وصفحة المصدر. لا شعارات أو رموز للمنظمات."]});
+Object.assign(P.ja,{"hDay": "歴史上の今日", "dayNone": "この日の記録はまだない。", "dayNextRec": "次の記録", "dayPrev": "前の日", "dayNext": "次の日", "dayToday": "今日に戻る", "dayNote": "日付まで分かる記録だけを出す。年だけの記録は含まない（{n}件）。"});
+Object.assign(P.en,{"hDay": "On this day", "dayNone": "No record for this day yet.", "dayNextRec": "Next", "dayPrev": "Previous day", "dayNext": "Next day", "dayToday": "Back to today", "dayNote": "Only records with a known day are shown. Year-only records are not included ({n} records)."});
+Object.assign(P.zh,{"hDay": "历史上的今天", "dayNone": "这一天还没有记录。", "dayNextRec": "下一条", "dayPrev": "前一天", "dayNext": "后一天", "dayToday": "回到今天", "dayNote": "仅显示已知具体日期的记录，只有年份的记录不包括（{n}条）。"});
+Object.assign(P.ko,{"hDay": "역사 속 오늘", "dayNone": "이날의 기록은 아직 없다.", "dayNextRec": "다음 기록", "dayPrev": "전날", "dayNext": "다음 날", "dayToday": "오늘로", "dayNote": "날짜까지 아는 기록만 보여 준다. 연도만 있는 기록은 포함하지 않는다({n}건)."});
+Object.assign(P.es,{"hDay": "Un día como hoy", "dayNone": "Aún no hay registros de este día.", "dayNextRec": "Siguiente", "dayPrev": "Día anterior", "dayNext": "Día siguiente", "dayToday": "Volver a hoy", "dayNote": "Solo registros con día conocido; no se incluyen los que solo tienen año ({n})."});
+Object.assign(P.fr,{"hDay": "Ce jour-là", "dayNone": "Aucune entrée pour ce jour pour l'instant.", "dayNextRec": "Suivant", "dayPrev": "Jour précédent", "dayNext": "Jour suivant", "dayToday": "Revenir à aujourd'hui", "dayNote": "Uniquement les entrées dont le jour est connu, pas celles datées à l'année ({n})."});
+Object.assign(P.pt,{"hDay": "Neste dia", "dayNone": "Ainda não há registros deste dia.", "dayNextRec": "Próximo", "dayPrev": "Dia anterior", "dayNext": "Dia seguinte", "dayToday": "Voltar para hoje", "dayNote": "Apenas registros com dia conhecido; os que têm só o ano não entram ({n})."});
+Object.assign(P.ar,{"hDay": "في مثل هذا اليوم", "dayNone": "لا يوجد سجل لهذا اليوم بعد.", "dayNextRec": "التالي", "dayPrev": "اليوم السابق", "dayNext": "اليوم التالي", "dayToday": "العودة إلى اليوم", "dayNote": "السجلات ذات اليوم المعروف فقط، دون التي لها سنة فقط ({n})."});
+P.ja.viewRec="記録を見る";
+P.en.viewRec="View record";
+P.zh.viewRec="查看记录";
+P.ko.viewRec="기록 보기";
+P.es.viewRec="Ver registro";
+P.fr.viewRec="Voir l'entrée";
+P.pt.viewRec="Ver registro";
+P.ar.viewRec="عرض السجل";
+// chronology
+const CHR={
+ja:{navChr:"年表",hChr:"年表",mChr:n=>`${n}件を、年の順にすべて並べる。`,chrAll:"全期間",chrIn:"拡大",chrOut:"縮小",chrHint:"ドラッグで移動。ピンチ、Ctrl＋スクロール、ダブルクリックで拡大。記録は年の位置に下から積み上がるので、混み合う時代ほど高くなる。名前が重ならない幅まで拡大すると、名前が出る。下の帯は全期間の分布と、いま見ている範囲。",chrRange:(a,b,c)=>`${a} 〜 ${b}　${c}件`,chrN:c=>`${c}件`,chrMany:(c,m)=>`この範囲には${c}件ある。${m}件以下になるまで期間を絞ると、一覧が出る。`},
+en:{navChr:"Chronology",hChr:"Chronology",mChr:n=>`All ${n} records, in order of year.`,chrAll:"All time",chrIn:"Zoom in",chrOut:"Zoom out",chrHint:"Drag to move. Pinch, Ctrl + scroll or double-click to zoom. Records pile up from the baseline at their year, so crowded eras stand taller. Names appear once there is room for them. The strip below shows every record and the span in view.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} records`,chrN:c=>`${c} records`,chrMany:(c,m)=>`${c} records in this span. Narrow it to ${m} or fewer to see the list.`},
+zh:{navChr:"年表",hChr:"年表",mChr:n=>`全部${n}条记录，按年份排列。`,chrAll:"全部时期",chrIn:"放大",chrOut:"缩小",chrHint:"拖动可移动。双指缩放、Ctrl＋滚动或双击可放大。放大到名称不重叠时会显示名称。下方条带显示全部记录的分布和当前范围。",chrRange:(a,b,c)=>`${a} – ${b}　${c}条`,chrN:c=>`${c}条`,chrMany:(c,m)=>`此范围内有${c}条。缩小到${m}条以下时显示列表。`},
+ko:{navChr:"연표",hChr:"연표",mChr:n=>`${n}건 전체를 연도순으로.`,chrAll:"전체 기간",chrIn:"확대",chrOut:"축소",chrHint:"드래그로 이동. 핀치, Ctrl＋스크롤, 더블클릭으로 확대. 이름이 겹치지 않을 만큼 확대하면 이름이 나온다. 아래 띠는 전체 분포와 지금 보는 범위.",chrRange:(a,b,c)=>`${a} – ${b}　${c}건`,chrN:c=>`${c}건`,chrMany:(c,m)=>`이 범위에 ${c}건이 있다. ${m}건 이하로 좁히면 목록이 나온다.`},
+es:{navChr:"Cronología",hChr:"Cronología",mChr:n=>`Los ${n} registros, por año.`,chrAll:"Todo",chrIn:"Acercar",chrOut:"Alejar",chrHint:"Arrastra para moverte. Pellizca, Ctrl + rueda o doble clic para acercar. Los nombres aparecen cuando caben. La franja inferior muestra todos los registros y el tramo visible.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} registros`,chrN:c=>`${c} registros`,chrMany:(c,m)=>`${c} registros en este tramo. Redúcelo a ${m} o menos para ver la lista.`},
+fr:{navChr:"Chronologie",hChr:"Chronologie",mChr:n=>`Les ${n} entrées, par année.`,chrAll:"Toute la période",chrIn:"Zoom avant",chrOut:"Zoom arrière",chrHint:"Faites glisser pour vous déplacer. Pincez, Ctrl + molette ou double-clic pour zoomer. Les noms apparaissent quand ils ont la place. La bande du bas montre toutes les entrées et la période affichée.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} entrées`,chrN:c=>`${c} entrées`,chrMany:(c,m)=>`${c} entrées sur cette période. Réduisez-la à ${m} ou moins pour voir la liste.`},
+pt:{navChr:"Cronologia",hChr:"Cronologia",mChr:n=>`Todos os ${n} registros, por ano.`,chrAll:"Tudo",chrIn:"Aproximar",chrOut:"Afastar",chrHint:"Arraste para mover. Pinça, Ctrl + rolagem ou clique duplo para aproximar. Os nomes aparecem quando cabem. A faixa abaixo mostra todos os registros e o trecho visível.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} registros`,chrN:c=>`${c} registros`,chrMany:(c,m)=>`${c} registros neste trecho. Reduza para ${m} ou menos para ver a lista.`},
+ar:{navChr:"التسلسل الزمني",hChr:"التسلسل الزمني",mChr:n=>`السجلات كلها (${n}) مرتبة حسب السنة.`,chrAll:"كل الفترات",chrIn:"تكبير",chrOut:"تصغير",chrHint:"اسحب للتنقل. قرّب بإصبعين أو Ctrl مع التمرير أو النقر المزدوج للتكبير. تظهر الأسماء حين يتسع لها المكان. يعرض الشريط السفلي كل السجلات والفترة المعروضة.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} سجلًا`,chrN:c=>`${c} سجلًا`,chrMany:(c,m)=>`في هذه الفترة ${c} سجلًا. ضيّقها إلى ${m} أو أقل لتظهر القائمة.`},
+};
+Object.keys(CHR).forEach(k=>Object.assign(P[k],CHR[k]));
+// counts band
+const CNT={
+ja:{cntH:"いま集まっているもの",cntRec:"件の記録",cntYrs:"年にわたる",cntImg:"枚の画像",cntImgN:"自由に使えるライセンスのものだけ",cntLnk:"本のつながり",cntLnkN:"同じ場所・同じ出典・ノーベル平和賞・影響関係"},
+en:{cntH:"Collected so far",cntRec:"records",cntYrs:"years spanned",cntImg:"images",cntImgN:"Openly licensed only",cntLnk:"connections",cntLnkN:"Same place, same source, Nobel Peace Prize, stated influence"},
+zh:{cntH:"目前收集到的",cntRec:"条记录",cntYrs:"年的跨度",cntImg:"张图像",cntImgN:"仅限可自由使用的许可",cntLnk:"条连接",cntLnkN:"相同地点、相同出处、诺贝尔和平奖、影响关系"},
+ko:{cntH:"지금까지 모인 것",cntRec:"건의 기록",cntYrs:"년에 걸쳐",cntImg:"장의 이미지",cntImgN:"자유 이용 라이선스만",cntLnk:"개의 연결",cntLnkN:"같은 장소·같은 출처·노벨 평화상·영향 관계"},
+es:{cntH:"Reunido hasta ahora",cntRec:"registros",cntYrs:"años de recorrido",cntImg:"imágenes",cntImgN:"Solo con licencia libre",cntLnk:"conexiones",cntLnkN:"Mismo lugar, misma fuente, Premio Nobel de la Paz, influencia documentada"},
+fr:{cntH:"Rassemblé à ce jour",cntRec:"entrées",cntYrs:"ans couverts",cntImg:"images",cntImgN:"Sous licence libre uniquement",cntLnk:"liens",cntLnkN:"Même lieu, même source, prix Nobel de la paix, influence attestée"},
+pt:{cntH:"Reunido até agora",cntRec:"registros",cntYrs:"anos abrangidos",cntImg:"imagens",cntImgN:"Somente com licença livre",cntLnk:"conexões",cntLnkN:"Mesmo lugar, mesma fonte, Prêmio Nobel da Paz, influência registrada"},
+ar:{cntH:"ما جُمع حتى الآن",cntRec:"سجلًا",cntYrs:"سنة ممتدة",cntImg:"صورة",cntImgN:"بتراخيص حرة فقط",cntLnk:"صلة",cntLnkN:"المكان نفسه، المصدر نفسه، جائزة نوبل للسلام، علاقة تأثير"},
+};
+Object.keys(CNT).forEach(k=>Object.assign(P[k],CNT[k]));
+// humanity's numbers (labels, notes). Figures and sources live in the page (HUM).
+const HUMT={
+ja:{cntH:"人類の取り組みを数える",cntFoot:"どれも外部の公開資料の数字で、取り組みが始まった年の順に並べている。数字は各出典に書かれた時点のもの。",hum:{
+ pax:["件の和平合意","1990年〜2025年12月に結ばれたもの。"],
+ pko:["人以上が国連の平和維持活動に参加","1948年以降、71のミッションで。"],
+ nobel:["の個人と団体がノーベル平和賞を受賞","個人113、団体28（2025年まで）。"],
+ mfp:["の都市が平和首長会議に加盟","2023年4月1日時点。"],
+ crane:["羽の折り鶴が毎年、原爆の子の像に届く","年間約1千万羽、約10トン（2025年2月更新）。"],
+ museum:["人が広島平和記念資料館を訪れた","1955年の開館から2026年2月6日まで（速報値）。"]}},
+en:{cntH:"Counting humanity's efforts",cntFoot:"All figures come from outside public sources, listed by the year each effort began. Each is as of the date its source gives.",hum:{
+ pax:["peace agreements","Signed from 1990 to December 2025."],
+ pko:["people and more have served in UN peacekeeping","Since 1948, in 71 missions."],
+ nobel:["people and organisations awarded the Nobel Peace Prize","113 individuals, 28 organisations (to 2025)."],
+ mfp:["cities in Mayors for Peace","As of 1 April 2023."],
+ crane:["paper cranes reach the Children's Peace Monument each year","About ten million, about 10 tonnes a year (updated Feb 2025)."],
+ museum:["visits to the Hiroshima Peace Memorial Museum","From its opening in 1955 to 6 February 2026 (provisional)."]}},
+zh:{cntH:"数一数人类的努力",cntFoot:"均为外部公开资料中的数字，并非本站的收录数。数字以各出处所载时间为准。",hum:{
+ pax:["份和平协议","1990年至2025年12月签订。"],
+ pko:["余人参加过联合国维和行动","1948年以来，共71项任务。"],
+ nobel:["位个人和团体获得诺贝尔和平奖","个人113、团体28（截至2025年）。"],
+ mfp:["座城市加入平和首长会议","截至2023年4月1日。"],
+ crane:["只纸鹤每年送到原爆之子像","每年约一千万只，约10吨（2025年2月更新）。"],
+ museum:["人次参观广岛和平纪念资料馆","自1955年开馆至2026年2月6日（速报值）。"]}},
+ko:{cntH:"인류의 노력을 세다",cntFoot:"모두 외부 공개 자료의 숫자이며 이 사이트의 수록 건수가 아니다. 각 출처에 적힌 시점 기준.",hum:{
+ pax:["건의 평화협정","1990년~2025년 12월에 체결된 것."],
+ pko:["명 이상이 유엔 평화유지활동에 참여","1948년 이후 71개 임무에서."],
+ nobel:["명·단체가 노벨 평화상을 받았다","개인 113, 단체 28 (2025년까지)."],
+ mfp:["개 도시가 평화시장회의에 가맹","2023년 4월 1일 기준."],
+ crane:["마리의 종이학이 해마다 원폭 어린이상에 닿는다","연간 약 1천만 마리, 약 10톤 (2025년 2월 갱신)."],
+ museum:["명이 히로시마 평화기념자료관을 찾았다","1955년 개관부터 2026년 2월 6일까지 (잠정치)."]}},
+es:{cntH:"Contar los esfuerzos de la humanidad",cntFoot:"Todas las cifras proceden de fuentes públicas externas, no de los registros de este sitio. Cada una corresponde a la fecha que indica su fuente.",hum:{
+ pax:["acuerdos de paz","Firmados de 1990 a diciembre de 2025."],
+ pko:["personas o más han servido en misiones de paz de la ONU","Desde 1948, en 71 misiones."],
+ nobel:["personas y organizaciones con el Premio Nobel de la Paz","113 personas, 28 organizaciones (hasta 2025)."],
+ mfp:["ciudades en Alcaldes por la Paz","A 1 de abril de 2023."],
+ crane:["grullas de papel llegan cada año al Monumento a la Paz de los Niños","Unos diez millones, unas 10 toneladas al año (actualizado feb. 2025)."],
+ museum:["visitas al Museo Conmemorativo de la Paz de Hiroshima","Desde su apertura en 1955 hasta el 6 de febrero de 2026 (provisional)."]}},
+fr:{cntH:"Compter les efforts de l'humanité",cntFoot:"Toutes les données viennent de sources publiques extérieures, pas des entrées de ce site. Chacune vaut à la date indiquée par sa source.",hum:{
+ pax:["accords de paix","Signés de 1990 à décembre 2025."],
+ pko:["personnes et plus ont servi dans le maintien de la paix de l'ONU","Depuis 1948, dans 71 missions."],
+ nobel:["personnes et organisations lauréates du prix Nobel de la paix","113 personnes, 28 organisations (jusqu'en 2025)."],
+ mfp:["villes membres de Maires pour la paix","Au 1er avril 2023."],
+ crane:["grues en papier arrivent chaque année au Monument de la paix des enfants","Environ dix millions, environ 10 tonnes par an (mis à jour en février 2025)."],
+ museum:["visites au Musée du mémorial de la paix d'Hiroshima","De son ouverture en 1955 au 6 février 2026 (provisoire)."]}},
+pt:{cntH:"Contar os esforços da humanidade",cntFoot:"Todos os números vêm de fontes públicas externas, não dos registros deste site. Cada um vale para a data indicada pela fonte.",hum:{
+ pax:["acordos de paz","Assinados de 1990 a dezembro de 2025."],
+ pko:["pessoas ou mais serviram em missões de paz da ONU","Desde 1948, em 71 missões."],
+ nobel:["pessoas e organizações receberam o Prêmio Nobel da Paz","113 pessoas, 28 organizações (até 2025)."],
+ mfp:["cidades no Prefeitos pela Paz","Em 1º de abril de 2023."],
+ crane:["tsurus de papel chegam todo ano ao Monumento da Paz das Crianças","Cerca de dez milhões, cerca de 10 toneladas por ano (atualizado em fev. 2025)."],
+ museum:["visitas ao Museu Memorial da Paz de Hiroshima","Da abertura em 1955 até 6 de fevereiro de 2026 (provisório)."]}},
+ar:{cntH:"عدّ جهود البشرية",cntFoot:"كل الأرقام من مصادر عامة خارجية، وليست عدد سجلات هذا الموقع. كل رقم بتاريخ مصدره.",hum:{
+ pax:["اتفاق سلام","وُقّعت بين 1990 وديسمبر 2025."],
+ pko:["شخص وأكثر خدموا في عمليات حفظ السلام الأممية","منذ 1948 في 71 بعثة."],
+ nobel:["من الأفراد والمنظمات نالوا جائزة نوبل للسلام","113 فردًا و28 منظمة (حتى 2025)."],
+ mfp:["مدينة في منظمة رؤساء البلديات من أجل السلام","حتى 1 أبريل 2023."],
+ crane:["طائر ورقي يصل كل عام إلى نصب سلام الأطفال","نحو عشرة ملايين، نحو 10 أطنان سنويًا (حُدّث فبراير 2025)."],
+ museum:["زيارة لمتحف هيروشيما التذكاري للسلام","من افتتاحه عام 1955 حتى 6 فبراير 2026 (أولي)."]}},
+};
+Object.keys(HUMT).forEach(k=>Object.assign(P[k],HUMT[k]));
+// more humanity figures
+const HUM2={
+ja:{pole:["本以上のピースポールが世界に立つ","1955年に日本で始まった運動。2018年の資料による。"],pc:["人近くがピースコープのボランティアとして活動","1961年から。"],unv:["人の国連ボランティアが1年間に活動","2024年。過去最多。"],rotary:["人以上がロータリー平和フェローとして学んだ","2002年から。"]},
+en:{pole:["peace poles and more stand around the world","A movement begun in Japan in 1955. Figure from a 2018 source."],pc:["Peace Corps Volunteers (close to)","Since 1961."],unv:["UN Volunteers served in one year","2024, the highest number so far."],rotary:["Rotary Peace Fellows and more trained","Since 2002."]},
+zh:{pole:["根以上的和平柱立在世界各地","1955年始于日本的运动。依据2018年的资料。"],pc:["人左右担任过和平队志愿者","自1961年起。"],unv:["名联合国志愿人员在一年中服务","2024年，历来最多。"],rotary:["人以上成为扶轮和平学者","自2002年起。"]},
+ko:{pole:["개 이상의 피스폴이 세계에 서 있다","1955년 일본에서 시작된 운동. 2018년 자료 기준."],pc:["명 가까이 평화봉사단으로 활동","1961년부터."],unv:["명의 유엔봉사단이 1년간 활동","2024년, 역대 최다."],rotary:["명 이상이 로터리 평화 펠로로 배웠다","2002년부터."]},
+es:{pole:["postes de la paz o más en el mundo","Movimiento iniciado en Japón en 1955. Cifra de una fuente de 2018."],pc:["voluntarios del Cuerpo de Paz (casi)","Desde 1961."],unv:["Voluntarios de la ONU en un año","2024, la cifra más alta hasta ahora."],rotary:["becarios de Rotary por la Paz o más","Desde 2002."]},
+fr:{pole:["mâts de la paix et plus dans le monde","Mouvement né au Japon en 1955. Chiffre d'une source de 2018."],pc:["volontaires du Peace Corps (près de)","Depuis 1961."],unv:["Volontaires des Nations unies en un an","2024, le nombre le plus élevé à ce jour."],rotary:["boursiers Rotary pour la paix et plus","Depuis 2002."]},
+pt:{pole:["postes da paz ou mais no mundo","Movimento iniciado no Japão em 1955. Número de uma fonte de 2018."],pc:["voluntários do Peace Corps (quase)","Desde 1961."],unv:["Voluntários da ONU em um ano","2024, o maior número até agora."],rotary:["bolsistas Rotary pela Paz ou mais","Desde 2002."]},
+ar:{pole:["عمود سلام وأكثر حول العالم","حركة بدأت في اليابان عام 1955. الرقم من مصدر عام 2018."],pc:["متطوع في فيلق السلام (قرابة)","منذ 1961."],unv:["متطوع أممي في عام واحد","2024، أعلى عدد حتى الآن."],rotary:["زميل روتاري للسلام وأكثر","منذ 2002."]},
+};
+Object.keys(HUM2).forEach(k=>Object.assign(P[k].hum,HUM2[k]));
+const CHRPER={ja:c=>`点1つ＝${c}件`,en:c=>`1 dot = ${c} records`,zh:c=>`每点＝${c}条`,ko:c=>`점 1개＝${c}건`,es:c=>`1 punto = ${c} registros`,fr:c=>`1 point = ${c} entrées`,pt:c=>`1 ponto = ${c} registros`,ar:c=>`نقطة واحدة = ${c} سجلًا`};
+Object.keys(CHRPER).forEach(k=>{P[k].chrPer=CHRPER[k]});
+
+// Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
+const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
+const NET={nodes:[],links:[],sim:null,ready:false};
+function buildNet(){
+ const hubs=CATS.map(c=>({id:"c:"+c[0],hub:true,cat:c[0],n:E.filter(e=>e.cat===c[0]).length}));
+ const ents=E.map(e=>({id:"e:"+e.id,e,year:e.year}));
+ const links=[];
+ ents.forEach(d=>links.push({source:"c:"+d.e.cat,target:d.id,type:"cat",year:d.year}));
+ const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t;const h=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+ const tail=u=>u.split("/").pop().split("#")[0];
+ const nobel=E.find(e=>tail(e.src)==="Nobel_Peace_Center");
+ for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];const y=Math.max(a.year,b.year);
+  if(km(a,b)<30)links.push({source:"e:"+a.id,target:"e:"+b.id,type:"place",year:y});
+  else if(tail(a.src)===tail(b.src))links.push({source:"e:"+a.id,target:"e:"+b.id,type:"source",year:y});}
+ if(nobel)E.forEach(e=>{if(e!==nobel&&/ノーベル平和賞/.test(e.sum.ja))links.push({source:"e:"+e.id,target:"e:"+nobel.id,type:"nobel",year:Math.max(e.year,nobel.year)})});
+ REL.forEach(([a,b])=>{const x=E.find(e=>tail(e.src)===a),y=E.find(e=>tail(e.src)===b);if(x&&y)links.push({source:"e:"+x.id,target:"e:"+y.id,type:"influence",year:Math.max(x.year,y.year)})});
+ NET.nodes=[...hubs,...ents];NET.links=links;
+}
+function initNet(){
+ // Tree rings: the oldest record sits at the centre, newer ones further out. Each field owns a sector sized by its count.
+ // Lines between records are bundled through their fields' hubs near the centre.
+ const box=$("net");if(!box)return;
+ buildNet();
+ const cv=box.querySelector("canvas"),ctx=cv.getContext("2d"),tip=$("net-tip");
+ const hubs=NET.nodes.filter(n=>n.hub),ents=NET.nodes.filter(n=>!n.hub),hubOf=new Map(hubs.map(h=>[h.cat,h]));
+ const xl=NET.links.filter(l=>l.type!=="cat").map(l=>({...l,a:NET.nodes.find(n=>n.id===l.source),b:NET.nodes.find(n=>n.id===l.target)}));
+ NET.xl=xl;
+ let W=0,H=0,CX=0,CY=0,R=0,R0=0,small=false;const dpr=Math.min(2,window.devicePixelRatio||1);
+ // Radius comes from the data: the disc up to year y holds an area proportional to the number of records before y.
+ // Every record gets the same area, so the ring years bunch up where history left few records and spread where it left many.
+ const YS=E.map(e=>e.year).sort((a,b)=>a-b),NY=YS.length;
+ const F=y=>{let lo=0,hi=NY;while(lo<hi){const m=(lo+hi)>>1;if(YS[m]<y)lo=m+1;else hi=m}let eq=lo;while(eq<NY&&YS[eq]===y)eq++;return (lo+(eq-lo)/2)/NY};
+ const TT=y=>Math.sqrt(F(y));
+ const YAT=t=>{const k=Math.min(NY-1,Math.max(0,Math.floor(t*t*NY)));return YS[k]};
+ const RAD=y=>R0+(R-R0)*TT(y);
+ const RINGS=[-500,0,1000,1500,1800,1900,1945,1970,1990,2000,2010];
+ const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+ const INK=css("--ink"),MUTE=css("--ink-3"),RULE=css("--rule"),FONT=css("--font-sans"),MONO=css("--font-mono");
+ const GAP_TOP=.075*Math.PI*2; // an empty wedge at 12 o'clock carries the ring years
+ function layout(){
+  W=box.clientWidth;small=W<640;H=Math.round(small?W*.98:Math.min(860,Math.max(560,W*.74)));
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
+  CX=W/2;CY=H/2+(small?10:12);R=small?Math.min(W/2-66,H/2-40):Math.min(H/2-44,W/2-200);R0=R*.07;
+  const wt=h=>Math.max(h.n,1.4),tot=hubs.reduce((s,h)=>s+wt(h),0),gap=.006*Math.PI*2,span=Math.PI*2-GAP_TOP-gap*(hubs.length-1);
+  let a=-Math.PI/2+GAP_TOP/2;
+  hubs.forEach(h=>{const w=span*wt(h)/tot;h.a0=a;h.a1=a+w;h.am=a+w/2;h.hx=CX+Math.cos(h.am)*R*.3;h.hy=CY+Math.sin(h.am)*R*.3;a+=w+gap});
+  ents.forEach(n=>{const h=hubOf.get(n.e.cat);if(n.u==null){const k=ents.filter(m=>m.e.cat===n.e.cat&&m.e.id<n.e.id).length;n.u=.5+(k%2?1:-1)*.002*Math.ceil(k/2);n.v=0}n.r=RAD(n.year);n.tt=TT(n.year);place(n)});
+  hubs.forEach(h=>{h.x=CX+Math.cos(h.am)*(R+14);h.y=CY+Math.sin(h.am)*(R+14)});
+ }
+ function place(n){const h=hubOf.get(n.e.cat);n.ang=h.a0+(h.a1-h.a0)*n.u;n.x=CX+Math.cos(n.ang)*n.r;n.y=CY+Math.sin(n.ang)*n.r}
+ // Angle inside a field is not chosen by hand: a small simulation runs live. Linked records pull towards each other,
+ // records at the same radius push apart, and the field's edges hold them in. What you see settling is that computation.
+ let heat=1;
+ function simTick(){if(heat<.004)return;const sec=new Map();ents.forEach(n=>{n.f=0;(sec.get(n.e.cat)||sec.set(n.e.cat,[]).get(n.e.cat)).push(n)});
+  for(const l of xl){const a=l.a,b=l.b;if(a.e.cat===b.e.cat){const d=b.u-a.u;a.f+=d*.04;b.f-=d*.04}else{
+   const ha=hubOf.get(a.e.cat),hb=hubOf.get(b.e.cat);let da=hb.am-ha.am;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;a.f+=Math.sign(da)*.006;b.f-=Math.sign(da)*.006}}
+  sec.forEach((ns,cat)=>{const h=hubOf.get(cat),arc=Math.max(1e-3,h.a1-h.a0);
+   for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const a=ns[i],b=ns[j],rr=(a.r+b.r)/2,du=(b.u-a.u)*arc*rr,dr=b.r-a.r,d2=du*du+dr*dr,min=small?9:14;
+    if(d2<min*min*4){const d=Math.sqrt(d2)||.01,push=(min*2-d)/(min*2)*.02*(du>=0?1:-1)/(arc*rr/60);a.f-=push;b.f+=push}}
+   ns.forEach(n=>{n.f+=(.5-n.u)*.004})});
+  ents.forEach(n=>{n.v=(n.v+n.f*heat)*.6;n.u=Math.max(.06,Math.min(.94,n.u+n.v));place(n)});heat*=.985}
+ layout();
+ const RM2=RM,t0=performance.now(),INTRO=RM2?0:3200,SWEEP=16000,PAUSE=2500;let prevSw=-1;let hover=null,hoverHub=null,last=t0;const pulses=[];
+ const grow=el=>INTRO?1-Math.pow(1-Math.min(1,el/INTRO),3):1;
+ const bez=(l,t)=>{const a=l.a,b=l.b,ha=hubOf.get(a.e.cat),hb=hubOf.get(b.e.cat),u=1-t;
+  const c1x=ha===hb?(a.x+ha.hx)/2:ha.hx,c1y=ha===hb?(a.y+ha.hy)/2:ha.hy,c2x=ha===hb?(b.x+hb.hx)/2:hb.hx,c2y=ha===hb?(b.y+hb.hy)/2:hb.hy;
+  return t==null?[c1x,c1y,c2x,c2y]:[u*u*u*a.x+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*b.x,u*u*u*a.y+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*b.y]};
+ function nbrs(n){const s=new Set([n]);xl.forEach(l=>{if(l.a===n)s.add(l.b);if(l.b===n)s.add(l.a)});return s}
+ function draw(now){
+  const el=now-t0,g=grow(el),Rg=R0+(R-R0)*g;ctx.clearRect(0,0,W,H);simTick();simTick();
+  // the sweep: after the first growth, a ring keeps passing outward through time at a constant number of records per second.
+  // Each record lights when the ring reaches its year and sends a pulse back along its links to older records.
+  let sw=-1;if(!RM2&&g>=1&&!document.hidden){const c=(el-INTRO)%(SWEEP+PAUSE);sw=c<SWEEP?c/SWEEP:-1}
+  if(sw>=0){const p0=prevSw>sw?-1:prevSw;for(const n of ents)if(n.tt>p0&&n.tt<=sw){n.flash=now;for(const l of xl){const o=l.a===n?l.b:l.b===n?l.a:null;if(o&&o.tt<=n.tt)pulses.push({l,t:now,dir:l.a===n?1:0})}}}
+  prevSw=sw;
+  const nb=hover?nbrs(hover):null,hh=hover?hubOf.get(hover.e.cat):hoverHub;
+  // rings
+  ctx.lineWidth=1;ctx.font=`500 10px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";
+  let lastR=-99;RINGS.forEach(y=>{const r=RAD(y);if(r>Rg+.5)return;ctx.strokeStyle=RULE;ctx.beginPath();ctx.arc(CX,CY,r,-Math.PI/2+GAP_TOP*.32,-Math.PI/2-GAP_TOP*.32+Math.PI*2);ctx.stroke();
+   if(r-lastR>=13&&r>24){ctx.fillStyle=MUTE;ctx.fillText(y<0?fmtYear({year:y,approx:false}):String(y),CX,CY-r);lastR=r}});
+  // growth front / sweep ring with the year it has reached
+  {const t=g<1?g:sw;if(t>=0){const r=R0+(R-R0)*t;ctx.strokeStyle=INK;ctx.lineWidth=1;ctx.globalAlpha=g<1?.6:.35;ctx.beginPath();ctx.arc(CX,CY,r,0,7);ctx.stroke();ctx.globalAlpha=1;
+   const y=YAT(Math.max(0,Math.min(1,t)));ctx.font=`700 ${small?12:14}px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=INK;ctx.fillText(fmtYear({year:y,approx:false}),CX,CY)}}
+  // sector arcs on the rim
+  hubs.forEach(h=>{const on=hh===h;ctx.globalAlpha=(hh&&!on?.3:1)*Math.min(1,el/800+.001);ctx.strokeStyle=h.n?INK:MUTE;ctx.lineWidth=on?3:h.n?1.5:1;ctx.setLineDash(h.n?[]:[2,3]);ctx.beginPath();ctx.arc(CX,CY,R+5,h.a0,h.a1);ctx.stroke()});
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  // links, bundled through the centre
+  for(const l of xl){const tv=Math.max(l.a.tt,l.b.tt),vis=Math.min(1,Math.max(0,(g-tv)*8));if(vis<=0)continue;
+   const on=nb&&(nb.has(l.a)&&nb.has(l.b))&&(l.a===hover||l.b===hover);const [c1x,c1y,c2x,c2y]=bez(l);
+   ctx.strokeStyle=INK;ctx.globalAlpha=(on?.9:nb?.05:.16)*vis;ctx.lineWidth=on?1.4:1;ctx.beginPath();ctx.moveTo(l.a.x,l.a.y);ctx.bezierCurveTo(c1x,c1y,c2x,c2y,l.b.x,l.b.y);ctx.stroke()}
+  ctx.globalAlpha=1;
+  // pulses travel along the lines once grown
+  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i],k=(now-p.t)/1300;if(k>=1){(p.dir?p.l.b:p.l.a).flash2=now;pulses.splice(i,1);continue}
+   const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,[x,y]=bez(p.l,p.dir?e:1-e);ctx.fillStyle=INK;ctx.globalAlpha=Math.sin(k*Math.PI)*(nb?.3:1);ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  // records
+  for(const n of ents){if(n.tt>g)continue;const ap=g>=1?1:Math.min(1,(g-n.tt)*10),fl=Math.max(n.flash?Math.max(0,1-(now-n.flash)/700):0,n.flash2?.6*Math.max(0,1-(now-n.flash2)/500):0);
+   const dim=nb?!nb.has(n):hh?n.e.cat!==hh.cat:false;ctx.globalAlpha=(dim?.18:1)*ap;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(n.x,n.y,(small?2:2.6)+fl*1.8+(hover===n?2.4:0),0,7);ctx.fill();
+   if(hover===n){ctx.globalAlpha=1;ctx.strokeStyle=INK;ctx.beginPath();ctx.arc(n.x,n.y,9,0,7);ctx.stroke()}}
+  ctx.globalAlpha=1;
+  // field labels outside the rim, horizontal; skipped if they collide
+  {const fs=small?10:12;const placed=[];const order=[...hubs].sort((a,b)=>(b===hh)-(a===hh)||b.n-a.n);
+   for(const h of order){const c=String(h.n);ctx.font=`700 ${fs}px ${FONT}`;
+    // narrow screens: wrap the field name at spaces or "・" so it fits beside the rim
+    const maxW=small?60:1e4,parts=catName(h.cat).split(/(?<=[ ・])/),lines=[];let cur="";for(const p of parts){if(cur&&ctx.measureText(cur+p).width>maxW){lines.push(cur.trim());cur=p}else cur+=p}lines.push(cur.trim());
+    const tw=Math.max(...lines.map(l=>ctx.measureText(l).width));ctx.font=`500 ${fs-1}px ${MONO}`;const cw=ctx.measureText(c).width,lw=ctx.measureText(lines[lines.length-1]).width,w=small?tw:tw+6+cw,lh=fs+3,th=lh*lines.length+(small?lh:0);
+    const cs=Math.cos(h.am),sn=Math.sin(h.am),ax=CX+cs*(R+14),ay=CY+sn*(R+14)+sn*th*.55;let x=cs>.2?ax:cs<-.2?ax-w:ax-w/2;x=Math.max(2,Math.min(W-w-2,x));const y0=ay-th/2+lh/2;
+    const r={x:x-2,y:y0-lh/2-1,w:w+4,h:th+2};h.lr=r;if(placed.some(p=>r.x<p.x+p.w&&p.x<r.x+r.w&&r.y<p.y+p.h&&p.y<r.y+r.h)){h.lr=null;continue}placed.push(r);
+    ctx.globalAlpha=(hh&&hh!==h?.3:1)*Math.min(1,el/800+.001);ctx.textBaseline="middle";ctx.textAlign=small?(cs>.2?"left":cs<-.2?"right":"center"):"left";const tx=small?(cs>.2?x:cs<-.2?x+w:x+w/2):x;
+    ctx.font=`700 ${fs}px ${FONT}`;ctx.fillStyle=h.n?INK:MUTE;lines.forEach((l,i)=>ctx.fillText(l,tx,y0+i*lh));ctx.font=`500 ${fs-1}px ${MONO}`;ctx.fillStyle=MUTE;
+    if(small)ctx.fillText(c,tx,y0+lines.length*lh);else{ctx.textAlign="left";ctx.fillText(c,x+tw+6,y0+.5)}}}
+  ctx.globalAlpha=1;last=now;
+  if(!RM2||el<50)requestAnimationFrame(draw);
+ }
+ requestAnimationFrame(draw);
+ function pick(ev){const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=110;for(const n of ents){const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=n}}
+  let hub=null;if(!best){for(const h of hubs)if(h.lr&&x>=h.lr.x&&x<=h.lr.x+h.lr.w&&y>=h.lr.y&&y<=h.lr.y+h.lr.h)hub=h;
+   if(!hub){const dx=x-CX,dy=y-CY,d=Math.hypot(dx,dy);if(d>R0&&d<R+12){let a=Math.atan2(dy,dx);for(const h of hubs){let b=a;while(b<h.a0)b+=Math.PI*2;if(b<=h.a1){hub=h;break}}}}}
+  return [best,hub,x,y]}
+ // Preview card instead of a jump: image (the source page's lead image), year, name, summary and the source's domain, like a link preview.
+ const card=document.createElement("div");card.className="net-card";card.hidden=true;box.appendChild(card);let pinned=null;
+ const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}};
+ function showCard(n,x,y,pin){const e=n.e,t=L(),fb=isFallback(e)?' dir="ltr" lang="en"':"";
+  card.innerHTML=`${e.img?`<img src="${esc(e.img.src)}" alt="">`:`<div class="nc-noimg">${esc(catName(e.cat))}</div>`}<div class="nc-b"><p class="nc-m"><span class="y">${esc(fmtYear(e))}</span> · ${esc(catName(e.cat))}</p><p class="nc-t"${fb}>${esc(nameOf(e))}</p><p class="nc-s"${fb}>${esc(sumOf(e))}</p><p class="nc-d">${pin?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:esc(dom(e.src))}${e.img?`<span class="nc-c">${t.imgL}: ${esc(e.img.by||"—")} / ${esc(e.img.lic)}</span>`:""}</p></div>`;
+  card.classList.toggle("pin",!!pin);card.hidden=false;const cw=card.offsetWidth,ch=card.offsetHeight;
+  let lx=x+16;if(lx+cw>W-4)lx=x-16-cw;lx=Math.max(4,lx);let ly=y-ch/2;ly=Math.max(4,Math.min(H-ch-4,ly));card.style.left=lx+"px";card.style.top=ly+"px"}
+ cv.addEventListener("pointermove",ev=>{const [n,h,x,y]=pick(ev);if(!pinned){hover=n;hoverHub=h}cv.style.cursor=n?"pointer":"default";
+  if(!pinned){if(n){tip.hidden=true;showCard(n,n.x,n.y,false)}else{card.hidden=true;if(h){tip.hidden=false;tip.textContent=`${catName(h.cat)} · ${h.n}`;tip.style.left=Math.max(4,Math.min(x+12,W-tip.offsetWidth-4))+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true}}
+  if(RM2)requestAnimationFrame(draw)});
+ cv.addEventListener("pointerleave",()=>{if(!pinned){hover=null;hoverHub=null;card.hidden=true}tip.hidden=true;if(RM2)requestAnimationFrame(draw)});
+ // click (or tap) pins the card so its source link can be used; clicking elsewhere lets it go
+ cv.addEventListener("click",ev=>{const [n]=pick(ev);if(n){pinned=n;hover=n;hoverHub=null;tip.hidden=true;showCard(n,n.x,n.y,true)}else{pinned=null;hover=null;card.hidden=true}if(RM2)requestAnimationFrame(draw)});
+ document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&pinned){pinned=null;hover=null;card.hidden=true}});
+ let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(RM2)requestAnimationFrame(draw)},150)});
+ NET.caption=()=>L().netCap(E.length,CATS.length,xl.length);
+ $("net-cap").textContent=NET.caption();
+}
+
+
+
+const ASOF=(typeof DBSTATS!=="undefined"&&DBSTATS.asof||"").slice(0,10), PAGE=50;
+const CATS=[
+ ["research","学術研究","Research",0],["history","歴史","History",0],["thought","思想・宗教・神話","Thought, religion & myth",1],
+ ["person","人物","People",1],["music","音楽","Music",1],["art","アート・カルチャー","Art & culture",0],
+ ["place","場所","Places",1],["org","活動・組織","Movements & organisations",1],["treaty","条約・合意・宣言","Treaties & declarations",1],
+ ["day","記念日・祭り・儀式","Days & ceremonies",0],["words","言葉・ことわざ・あいさつ","Words & greetings",0],["symbol","シンボル","Symbols",0],
+ ["edu","教育・子ども","Education & children",0],["sport","スポーツ","Sport",0],["law","法制度・政策","Law & policy",0],
+ ["everyday","日常と近い平和","Everyday peace",0],["survey","世論・意識調査","Surveys",0],["observe","定点観測（ニュース・SNS）","Daily observation",0]
+];
+const REG={AS:["アジア","Asia"],ME:["中東","Middle East"],EU:["ヨーロッパ","Europe"],AF:["アフリカ","Africa"],NA:["北米","North America"],LA:["中南米","Latin America"],OC:["オセアニア","Oceania"]};
+const CTRY={CN:["中国","China","AS"],IN:["インド","India","AS"],IL:["イスラエル","Israel","ME"],JP:["日本","Japan","AS"],CH:["スイス","Switzerland","EU"],NL:["オランダ","Netherlands","EU"],DE:["ドイツ","Germany","EU"],RU:["ロシア","Russia","EU"],US:["アメリカ","United States","NA"],AT:["オーストリア","Austria","EU"],LT:["リトアニア","Lithuania","EU"],ZA:["南アフリカ","South Africa","AF"],AF:["アフガニスタン","Afghanistan","AS"],KE:["ケニア","Kenya","AF"],PK:["パキスタン","Pakistan","AS"],FR:["フランス","France","EU"],GB:["イギリス","United Kingdom","EU"],CA:["カナダ","Canada","NA"],JM:["ジャマイカ","Jamaica","LA"],AR:["アルゼンチン","Argentina","LA"],NO:["ノルウェー","Norway","EU"],IS:["アイスランド","Iceland","EU"],SY:["シリア","Syria","ME"],CO:["コロンビア","Colombia","LA"],AU:["オーストラリア","Australia","OC"],IT:["イタリア","Italy","EU"],BE:["ベルギー","Belgium","EU"],LV:["ラトビア","Latvia","EU"],GR:["ギリシャ","Greece","EU"],CR:["コスタリカ","Costa Rica","LA"]};
+const MEDIA={text:["文書","Text"],person:["人物","Person"],audio:["音楽","Audio"],place:["場所・建造物","Place"],org:["組織","Organisation"],event:["出来事","Event"],image:["画像・絵","Image"],video:["映像","Video"]};
+const BINS=[["b0",-1e4,-1,"〜前1","–1 BCE"],["b1",0,999,"1–999","1–999"],["b2",1000,1799,"1000–1799","1000–1799"],["b3",1800,1899,"1800–1899","1800–1899"],["b4",1900,1944,"1900–1944","1900–1944"],["b5",1945,1969,"1945–1969","1945–1969"],["b6",1970,1989,"1970–1989","1970–1989"],["b7",1990,2009,"1990–2009","1990–2009"],["b8",2010,2100,"2010–","2010–"]];
+const T={
+ ja:{brand:"LOVE & PEACE PORTAL",navTime:"時間",navPlace:"地域",navCat:"カテゴリ",navExplore:"探す",navMethod:"数え方",navPolicy:"編集方針",hPol:"編集方針",polNote:"ポジティブな側面を中心にすることと、不都合な事実を排除することは違う。例えば知覧を取り上げるなら、戦争の悲惨さや歴史的背景を隠すのではなく、その記憶がどのように平和への意思として継承されているのかに着目する。",pol:[["平和への希求を中心に置く","戦争そのものではなく、平和を望み、考え、実践した人類の営みを主役にする。"],["事実を蓄積する","思想への賛同を求めるより、参照可能な事実を提示する。"],["時代と国境を越える","特定の国家、宗教、思想に偏らない。"],["学問と文化を横断する","論文も音楽も映画も、市民活動も扱う。"],["検証可能性を担保する","出典・原典・調査方法・権利情報を明示する。"],["平和の多様性を認める","非暴力、抑止、共存、公正、対話など、異なる平和観も扱う。"]],
+  lede:"人類が「LOVE & PEACE」へ寄せてきた関心を集める。",
+  note:"試作版。エントリは公開情報（主にWikipedia）をもとに手作業で作成した見本で、すべて未確認。",
+  kTotal:"収録エントリ",uItems:"件",kPeace:"タグ「平和」",kLove:"タグ「愛」",kCountries:"国・地域",
+  hTime:"時間",mTime:"代表年で数える。区間幅は不均等。",hPlace:"地域",mPlace:"代表地点で数える。偏りは収集の偏りを含む。",
+  regions:"地域別",countries:"国・地域別（上位8）",
+  hCat:"カテゴリ",mCat:"18カテゴリ。0件は未収集。",mvp:"MVP対象",
+  hExp:"探す",mExp:"カテゴリ、年代、地域の順に絞り込む。1ページ50件。",
+  all:"すべて",pickCat:"カテゴリ",pickPeriod:"年代",pickRegion:"地域",
+  search:"検索",searchPh:"名前・要約を検索",sort:"並び順",reset:"条件を解除",
+  sorts:{year:"年の古い順",yearDesc:"年の新しい順",name:"名前順"},
+  prompt:"カテゴリを選ぶか、検索すると一覧を表示します。",none:"該当するエントリはありません。",
+  range:(a,b,t)=>`${a}–${b} / 全${t}件`,
+  tagP:"平和",tagL:"愛",unverified:"未確認",source:"出典",
+  hDef:"数え方",defs:[["エントリ","思想、作品、場所、合意、組織、人物、出来事など、平和または愛に向けた営み1つを1件と数える。"],["タグ","「平和」と「愛（恋愛・家族愛・隣人愛を含む）」。両方付くものは両方で数える。"],["代表年","作品は発表年、人物は代表的な活動の年、場所は開設年、組織は設立年。古代は推定値。"],["代表地点","発表・設立・出来事の場所。国名は現在の国境で表す。"],["確認状態","未確認は、出典とメディア種別を編集者がまだ確認していないもの。内容の良し悪しは確認しない。"],["収録しないもの","スパム、違法なもの、個人情報を含むものだけ。"]],
+  foot:"LOVE & PEACE PORTAL 試作版 0.2",asof:d=>`${d.replace(/-/g,".")} 時点`},
+ en:{brand:"LOVE & PEACE PORTAL",navTime:"Time",navPlace:"Place",navCat:"Categories",navExplore:"Explore",navMethod:"Method",navPolicy:"Editorial policy",hPol:"Editorial policy",polNote:"Centring the positive is not the same as excluding inconvenient facts. An entry on Chiran, for example, does not hide the horror of war or its historical background; it looks at how that memory is carried on as a will toward peace.",pol:[["Centre the longing for peace","The subject is not war itself but what people did to wish for, think about and practise peace."],["Accumulate facts","Present facts that can be checked, rather than asking for agreement with an idea."],["Cross eras and borders","Favour no particular nation, religion or ideology."],["Cross scholarship and culture","Papers, music, film and civic action are all in scope."],["Keep everything verifiable","State the source, original, method of research and rights for every entry."],["Accept many kinds of peace","Non-violence, deterrence, coexistence, justice, dialogue: different views of peace are all included."]],
+  lede:"Gathering the interest humanity has shown in LOVE & PEACE.",
+  note:"Prototype. Entries are hand-made samples from public sources (mainly Wikipedia). All unverified.",
+  kTotal:"Entries",uItems:"",kPeace:"Tagged peace",kLove:"Tagged love",kCountries:"Countries",
+  hTime:"Time",mTime:"Counted by reference year. Bins have unequal widths.",hPlace:"Place",mPlace:"Counted by reference location. Skew includes collection bias.",
+  regions:"By region",countries:"By country (top 8)",
+  hCat:"Categories",mCat:"18 categories. 0 means not yet collected.",mvp:"MVP scope",
+  hExp:"Explore",mExp:"Narrow by category, period, then region. 50 per page.",
+  all:"All",pickCat:"Category",pickPeriod:"Period",pickRegion:"Region",
+  search:"Search",searchPh:"Search names and summaries",sort:"Order",reset:"Clear",
+  sorts:{year:"Oldest first",yearDesc:"Newest first",name:"Name"},
+  prompt:"Choose a category or search to list entries.",none:"No matching entries.",
+  range:(a,b,t)=>`${a}–${b} / ${t}`,
+  tagP:"Peace",tagL:"Love",unverified:"Unverified",source:"Source",
+  hDef:"Method",defs:[["Entry","One work, idea, place, agreement, organisation, person or event directed toward peace or love counts as one."],["Tags","Peace, and love (romantic, family and neighbourly). An entry with both is counted in both."],["Reference year","Works: release. People: a representative act. Places: opening. Organisations: founding. Ancient dates are estimates."],["Reference location","Where it was released, founded or took place. Countries use present-day borders."],["Status","Unverified means an editor has not yet checked the source and media type. Content is never judged."],["Excluded","Only spam, illegal material and personal information."]],
+  foot:"LOVE & PEACE PORTAL prototype 0.2",asof:d=>`As of ${d}`}
+};
+const E=RAW.map((r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:(CTRY[r[5]]||[])[2],bin:BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])[0]}));
+const wpKey=u=>{try{return decodeURIComponent((u.split("/wiki/")[1]||"").split("#")[0]).replace(/_/g," ")}catch(e){return ""}};
+const IMGBY=new Map(IMGS.map(r=>[r[0],{src:r[1],lic:r[2],by:r[3],page:r[4],ratio:r[5]}]));
+E.forEach(e=>{const m=IMGBY.get(wpKey(e.src));if(m)e.img=m});
+const credit=m=>`${L().imgL}: ${esc(m.by||"—")} / <a href="${esc(m.page)}" target="_blank" rel="noopener">${esc(m.lic)} · Wikimedia Commons</a>`;
+Object.entries(DATES).forEach(([i,d])=>{E[+i].date=d;E[+i].md=d.slice(5)});
+const DATED=E.filter(e=>e.md);
+const now0=new Date();let otd=new Date(2000,now0.getMonth(),now0.getDate());
+const mdOf=d=>String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const CODES=LANGS.map(l=>l[0]);
+let lang=null;try{const s=localStorage.getItem("lp-lang");if(CODES.includes(s))lang=s}catch(e){}
+if(!lang){for(const l of (navigator.languages||[navigator.language||"ja"])){const c=String(l).slice(0,2).toLowerCase();if(CODES.includes(c)){lang=c;break}}}
+if(!lang)lang="en";
+const st={cat:"",bin:"",region:"",q:"",sort:"year",page:1};
+const $=id=>document.getElementById(id);
+const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{},P.en,P[lang]);t.navPlace=t.hPlace;t.defs=t.defs.map((d,i)=>i===1?t.defLP:i===3?t.defLoc:d).concat(t.defImg?[t.defImg]:[]);return t};
+const li=()=>lang==="ja"?0:1, isX=()=>!!X[lang];
+const regName=k=>isX()?X[lang].regs[REGK.indexOf(k)]:REG[k][li()];
+const ctryName=c=>isX()?X[lang].ctry[CTRK.indexOf(c)]:CTRY[c][li()];
+const mediaName=m=>isX()?X[lang].media[MEDK.indexOf(m)]:MEDIA[m][li()];
+const nameOf=e=>e.name[lang]||e.name.en, sumOf=e=>e.sum[lang]||e.sum.en, isFallback=e=>!e.name[lang];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const catName=k=>{if(isX())return X[lang].cats[CATK.indexOf(k)];const c=CATS.find(c=>c[0]===k);return lang==="ja"?c[1]:c[2]};
+const binName=k=>{const b=BINS.find(b=>b[0]===k);if(isX())return k==="b0"?"–1 "+X[lang].bce:b[4];return lang==="ja"?b[3]:b[4]};
+const fmtYear=e=>{const y=e.year;if(isX())return X[lang].year(y,e.approx);if(lang==="ja")return (y<0?`前${-y}`:`${y}`)+"年"+(e.approx?"頃":"");return (e.approx?"c. ":"")+(y<0?`${-y} BCE`:`${y}`)};
+const n=v=>v.toLocaleString(isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US");
+
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const seen=new Set();
+function once(el,cb){if(!el)return;if(RM||!("IntersectionObserver" in window)){cb();return}const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();cb()}},{threshold:.2});io.observe(el)}
+function countUp(el,to){if(RM){el.textContent=n(to);return}const t0=performance.now(),ease=t=>1-Math.pow(1-t,4);(function f(now){const t=Math.min(1,(now-t0)/1400);el.textContent=n(Math.round(to*ease(t)));if(t<1)requestAnimationFrame(f)})(t0)}
+function renderStatic(){
+ document.documentElement.lang=lang;document.documentElement.dir=isX()&&X[lang].dir?X[lang].dir:"ltr";
+ $("langbar").innerHTML=LANGS.map(([c,nm])=>`<button type="button" lang="${c}" data-lang="${c}" aria-current="${c===lang}">${nm}</button>`).join("");
+ if(NET.caption)$("net-cap").textContent=NET.caption();
+ document.querySelectorAll("[data-i]").forEach(el=>{const v=L()[el.dataset.i];if(typeof v==="string")el.textContent=v});
+ 
+ if($("asof"))$("asof").textContent=L().asof(ASOF);
+ $("f-q").placeholder=L().searchPh;
+ $("f-sort").innerHTML=Object.entries(L().sorts).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");$("f-sort").value=st.sort;
+ $("policy-list").innerHTML=L().pol.map((p,i)=>`<li style="--i:${i}"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join("");
+ $("defs").innerHTML=L().defs.map(d=>`<div><b>${esc(d[0])}</b>${esc(d[1])}</div>`).join("");
+ document.title=L().brand;
+}
+// counter: each digit is a reel 0–9 repeated; it rolls to its digit, the lower places spinning more turns
+function setCount(el,v,roll){const t=n(v);if(el.dataset.v===t&&!roll)return;el.dataset.v=t;el.setAttribute("aria-label",t);const ds=[...t];let k=0;
+ el.innerHTML=ds.map((c,i)=>{if(!/[0-9]/.test(c))return `<span class="sp" aria-hidden="true">${esc(c)}</span>`;const place=ds.slice(0,i).filter(x=>/[0-9]/.test(x)).length,turns=roll?Math.min(4,place+1):0,to=+c+turns*10,reel=Array.from({length:to+1},(_,j)=>`<i>${j%10}</i>`).join("");
+  return `<span class="dg" aria-hidden="true"><span style="--to:${roll?0:to};--roll:${1100+place*180}ms" data-to="${to}">${reel}</span></span>`}).join("");
+ if(roll)requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".dg>span").forEach(s=>s.style.setProperty("--to",s.dataset.to))))}
+// Humanity's own numbers, each from a public source with its date. Not counts of this site's records.
+const HUM=[ // ordered by the year each effort began
+ {k:"nobel",y:1901,v:141,src:"https://en.wikipedia.org/wiki/List_of_Nobel_Peace_Prize_laureates",by:"Wikipedia"},
+ {k:"pko",y:1948,v:2000000,src:"https://peacekeeping.un.org/",by:"United Nations Peacekeeping"},
+ {k:"pole",y:1955,v:200000,src:"https://en.wikipedia.org/wiki/Peace_pole",by:"Wikipedia"},
+ {k:"museum",y:1955,v:82408566,src:"https://www.pcf.city.hiroshima.jp/hpcf/oshirase/PressReleases/2026/080207_unei.pdf",by:"広島平和文化センター"},
+ {k:"crane",y:1958,v:10000000,src:"https://www.city.hiroshima.lg.jp/site/faq/9428.html",by:"広島市"},
+ {k:"pc",y:1961,v:250000,src:"https://files.peacecorps.gov/documents/20260630_PC_FastFacts.pdf",by:"Peace Corps"},
+ {k:"unv",y:1971,v:14631,src:"https://unv.org/annual-report/annual-report-2024",by:"UN Volunteers"},
+ {k:"mfp",y:1982,v:8247,src:"https://www.city.hiroshima.lg.jp/site/english/331066.html",by:"City of Hiroshima"},
+ {k:"pax",y:1990,v:2257,src:"https://www.peaceagreements.org/about",by:"PA-X Peace Agreement Database"},
+ {k:"rotary",y:2002,v:1900,src:"https://www.rotary.org/en/our-programs/peace-fellowships",by:"Rotary International"},
+];
+let cntDone=false;
+function renderTotals(anim){
+ const t=L(),rows=$("cnt-rows");
+ rows.innerHTML=HUM.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="c-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><b>${esc(t.hum[h.k][0])}</b><small>${esc(t.hum[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
+ const els=[...rows.querySelectorAll(".cnt")];
+ if(anim&&!RM&&!cntDone){els.forEach(r=>r.classList.add("pre"));HUM.forEach(h=>setCount($("c-"+h.k),0));
+  once($("counts"),()=>{cntDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("c-"+HUM[i].k),HUM[i].v,true)},180+i*420))})}
+ else{els.forEach(r=>r.classList.add("go"));HUM.forEach(h=>setCount($("c-"+h.k),h.v))}
+}
+function renderTimeline(){
+ const W=1040,H=240,pl=32,pt=20,pb=36,nb=BINS.length,bw=(W-pl)/nb;
+ const counts=BINS.map(b=>E.filter(e=>e.bin===b[0]).length);
+ const max=Math.max(4,...counts),step=max>40?20:max>20?10:5,top=Math.ceil(max/step)*step,y=v=>pt+(H-pt-pb)*(1-v/top);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L().hTime)}">`;
+ for(let v=step;v<=top;v+=step)s+=`<line class="grid" x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ counts.forEach((c,i)=>{const x=pl+i*bw+bw*.3,w=bw*.4;s+=`<rect class="bar" style="--i:${i}" x="${x}" y="${y(c)}" width="${w}" height="${y(0)-y(c)}"><title>${binName(BINS[i][0])}: ${c}</title></rect>`;if(c)s+=`<text class="value" style="--i:${i}" x="${x+w/2}" y="${y(c)-6}" text-anchor="middle">${c}</text>`;s+=`<text class="axis" x="${x+w/2}" y="${H-12}" text-anchor="middle">${binName(BINS[i][0])}</text>`});
+ s+=`<line class="base" x1="${pl}" x2="${W}" y1="${y(0)+.5}" y2="${y(0)+.5}"/>`;
+ $("timeline").innerHTML=s+"</svg>";
+}
+let map=null,mapMode="";
+function renderMap(){
+ const pts=E.map(e=>({name:fmtYear(e)+" "+nameOf(e),coords:[e.lat,e.lon]}));
+ $("map").setAttribute("aria-label",L().hPlace);
+ if(window.jsVectorMap&&mapMode!=="fallback"){
+  try{$("map").innerHTML="";map=new jsVectorMap({selector:"#map",map:"world",zoomButtons:false,zoomOnScroll:false,showTooltip:true,markers:pts,markerStyle:{initial:{r:3,fill:"#111",stroke:"#fff",strokeWidth:1},hover:{r:4.5}},regionStyle:{initial:{fill:"#efefef"},hover:{fillOpacity:1}}});mapMode="jvm";stampMap();return}
+  catch(err){console.warn("map fallback",err);mapMode="fallback"}
+ }
+ const W=720,H=360,x=lo=>(lo+180)/360*W,y=la=>(90-la)/180*H;
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ for(let lo=-150;lo<=150;lo+=30)s+=`<line x1="${x(lo)}" x2="${x(lo)}" y1="0" y2="${H}" stroke="var(--rule)"/>`;
+ for(let la=-60;la<=60;la+=30)s+=`<line x1="0" x2="${W}" y1="${y(la)}" y2="${y(la)}" stroke="var(--rule)"/>`;
+ E.forEach(e=>{s+=`<circle cx="${x(e.lon)}" cy="${y(e.lat)}" r="3" fill="var(--data-1)"><title>${esc(fmtYear(e)+" "+nameOf(e))}</title></circle>`});
+ $("map").innerHTML=s+"</svg>";stampMap();
+}
+function stampMap(){const ms=$("map").querySelectorAll(".jvm-marker, circle");const order=E.map((e,i)=>[e.year,i]).sort((a,b)=>a[0]-b[0]);const rank=[];order.forEach(([,i],r)=>rank[i]=r);ms.forEach((m,i)=>{if(rank[i]!==undefined)m.style.setProperty("--d",Math.round(rank[i]/E.length*1600)+"ms")})}
+function renderRegions(){return;
+ const rs=Object.keys(REG).map(k=>[regName(k),E.filter(e=>e.reg===k).length]).sort((a,b)=>b[1]-a[1]);
+ const cs=Object.entries(E.reduce((a,e)=>(a[e.c]=(a[e.c]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8).map(([c,v])=>[ctryName(c),v]);
+ const mx=Math.max(...rs.map(r=>r[1]));
+ const rows=a=>a.map(([k,v],i)=>`<div class="hbar"><span>${esc(k)}</span><span class="t"><i style="--i:${i};width:${v/mx*100}%"></i></span><span class="n">${v}</span></div>`).join("");
+ $("regions").innerHTML=`<div class="label hbar-head">${L().regions}</div>${rows(rs)}<div class="label hbar-head">${L().countries}</div>${rows(cs)}`;
+}
+function renderCats(){
+ $("cats").innerHTML=CATS.map(c=>{const k=E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span>${c[3]?`<span class="scope">${L().mvp}</span>`:""}</span><span class="cc">${k}</span></button>`}).join("");
+}
+// explore
+const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||(e.name.ja+e.name.en+e.sum.ja+e.sum.en).toLowerCase().includes(q)};
+const lvl=(upto)=>E.filter(e=>matchQ(e)&&(upto<1||!st.cat||e.cat===st.cat)&&(upto<2||!st.bin||e.bin===st.bin));
+const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
+function renderExplore(){
+ const all=lvl(0),c1=lvl(1),c2=lvl(2),c3=lvl(3);
+ // path
+ let p=`<button type="button" data-go="root">${L().all}<span class="n">${all.length}</span></button>`;
+ const crumbs=[];if(st.cat)crumbs.push(["cat",catName(st.cat),c1.length]);if(st.bin)crumbs.push(["bin",binName(st.bin),c2.length]);
+ crumbs.forEach((c,i)=>{p+=`<span class="sep">/</span>`+(i===crumbs.length-1?`<span class="cur">${esc(c[1])}<span class="n">${c[2]}</span></span>`:`<button type="button" data-go="${c[0]}">${esc(c[1])}<span class="n">${c[2]}</span></button>`)});
+ if(!crumbs.length)p=p.replace('<button type="button" data-go="root">','<span class="cur">').replace(/<\/button>$/,"</span>");
+ $("drill").innerHTML=p;
+ // next step chips
+ const chips=(items,key,cur)=>`<div class="chips">${items.map(([k,label,cnt])=>`<button type="button" class="chip" data-${key}="${k}" aria-pressed="${cur===k}" ${cnt?"":"disabled"}><bdi>${esc(label)}</bdi> <span class="c">${cnt}</span></button>`).join("")}</div>`;
+ let steps="";
+ if(!st.cat){const base=all;steps+=`<div class="step in"><span class="label">${L().pickCat}</span>${chips(CATS.map(c=>[c[0],catName(c[0]),base.filter(e=>e.cat===c[0]).length]).filter(x=>x[2]),"cat",st.cat)}</div>`}
+ else if(!st.bin){steps+=`<div class="step in"><span class="label">${L().pickPeriod}</span>${chips(BINS.map(b=>[b[0],binName(b[0]),c1.filter(e=>e.bin===b[0]).length]),"bin",st.bin)}</div>`}
+
+ $("steps").innerHTML=steps;
+ // results
+ if(!st.cat&&!st.q.trim()){$("results").innerHTML=`<p class="empty-state">${L().prompt}</p>`;return}
+ const list=[...c3];
+ const by={year:(a,b)=>a.year-b.year,yearDesc:(a,b)=>b.year-a.year,name:(a,b)=>nameOf(a).localeCompare(nameOf(b),lang)}[st.sort];
+ list.sort((a,b)=>by(a,b)||a.id-b.id);
+ if(!list.length){$("results").innerHTML=`<p class="empty-state">${L().none}</p>`;return}
+ const pages=Math.ceil(list.length/PAGE);st.page=Math.min(st.page,pages);
+ const a=(st.page-1)*PAGE,slice=list.slice(a,a+PAGE);
+ const pager=()=>{let b=`<button type="button" data-page="${st.page-1}" ${st.page>1?"":"disabled"} aria-label="prev">←</button>`;for(let i=1;i<=pages;i++)b+=`<button type="button" data-page="${i}" ${i===st.page?'aria-current="page"':""}>${i}</button>`;b+=`<button type="button" data-page="${st.page+1}" ${st.page<pages?"":"disabled"} aria-label="next">→</button>`;return `<nav class="pager"><span class="range">${L().range(a+1,a+slice.length,n(list.length))}</span><span class="pages">${b}</span></nav>`};
+ $("results").innerHTML=`<ol class="entries">${slice.map((e,i)=>entryRow(e,i)).join("")}</ol>${pager()}`;
+}
+// Strip: images hang from the top edge at uneven heights and drift right to left. Order is shuffled once per visit.
+const SP={off:0,v:0,drag:null,moved:0,hover:false,boost:0,last:0,run:false,w:0,order:null};
+function hash(n){n=Math.imul(n^61,0x2c1b3c6d);n^=n>>>15;return ((n>>>0)%1000)/1000}
+function renderWall(){if(!$("wall"))return;const xs=E.filter(e=>e.img);
+ if(!SP.order){SP.order=xs.map(e=>e.id);for(let k=SP.order.length-1;k>0;k--){const r=(Math.random()*(k+1))|0;[SP.order[k],SP.order[r]]=[SP.order[r],SP.order[k]]}}
+ const H=$("strip").clientHeight||400;
+ const tile=e=>{const h=Math.round(H*(.58+.42*hash(e.id+7))),w=Math.round(h/e.img.ratio);return [w,`<button type="button" class="st" data-id="${e.id}" style="--h:${h}px;width:${w}px" aria-label="${esc(fmtYear(e)+" "+nameOf(e))}"><img src="${esc(e.img.src)}" alt="" draggable="false"><span class="st-cap"><b${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</b><i><span class="y">${esc(fmtYear(e))}</span> · ${esc(catName(e.cat))}</i><i>${esc(e.img.by||"")} · ${esc(e.img.lic)}</i></span></button>`]};
+ const parts=SP.order.map(id=>tile(E[id]));SP.w=parts.reduce((a,p)=>a+p[0],0);const set=parts.map(p=>p[1]).join("");
+ $("wall").innerHTML=set.repeat(Math.max(2,Math.ceil(innerWidth*2.5/SP.w)+1));
+ if(!SP.run){SP.run=true;requestAnimationFrame(stripTick)}}
+function stripTick(now){const dt=Math.min(.05,(now-(SP.last||now))/1000);SP.last=now;
+ const base=RM?0:38,target=SP.drag?0:(SP.hover?0:base)*(1+SP.boost);SP.boost*=Math.pow(.06,dt);
+ if(!SP.drag){SP.v+=(target-SP.v)*Math.min(1,dt*(SP.hover?6:2.5));SP.off+=SP.v*dt}
+ if(SP.w){let x=SP.off%SP.w;if(x<0)x+=SP.w;$("wall").style.transform=`translate3d(${-x}px,0,0)`}
+ requestAnimationFrame(stripTick)}
+// Text that resolves from shuffled characters of itself (works in any script)
+function scramble(el,text,dur=900){if(RM||!text){el.textContent=text;return}const pool=[...text.replace(/\s/g,"")],chars=[...text],t0=performance.now();
+ (function f(now){const k=Math.min(1,(now-t0)/dur),done=Math.floor(chars.length*k);el.textContent=chars.map((c,i)=>i<done||/\s/.test(c)?c:pool[(Math.random()*pool.length)|0]).join("");if(k<1)requestAnimationFrame(f)})(t0)}
+// Depth field: every image is a card in 3D space drifting toward the viewer. No order; each new card picks a random image.
+const DF={cards:[],imgs:new Map(),pool:[],speed:1,boost:0,hover:null,mx:0,my:0,cx:0,cy:0,run:false,W:0,H:0,last:0};
+function renderDepth(){const xs=E.filter(e=>e.img);
+ $("m-img").textContent=L().mImg.replace("{n}",n(xs.length)).replace("{t}",n(E.length));
+ if(!xs.length)return;DF.pool=xs;xs.forEach(e=>{if(!DF.imgs.has(e.id)){const im=new Image();im.src=e.img.src;DF.imgs.set(e.id,im)}});
+ if(!DF.run){DF.run=true;dfSize();const N=innerWidth<640?20:34;for(let k=0;k<N;k++)DF.cards.push(dfSpawn(k/N));DF.bg=[];const NB=innerWidth<640?70:150;for(let k=0;k<NB;k++)DF.bg.push(dfSpawnBg(.25+.75*k/NB));requestAnimationFrame(dfTick)}}
+function dfSpawn(z){const e=DF.pool[(Math.random()*DF.pool.length)|0];let x,y;do{x=(Math.random()*2-1)*.72;y=(Math.random()*2-1)*.54}while(Math.abs(x)<.05&&Math.abs(y)<.05);return {e,x,y,z}}
+function dfSpawnBg(z){const e=DF.pool[(Math.random()*DF.pool.length)|0];return {e,x:(Math.random()*2-1)*4,y:(Math.random()*2-1)*2.6,z}}
+function dfSize(){const cv=$("depth-cv"),r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);DF.W=r.width;DF.H=r.height;cv.width=DF.W*dpr;cv.height=DF.H*dpr;cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}
+function dfProj(c){const d=.035+c.z*4.5,q=Math.pow(d,.6),base=Math.min(DF.H*(innerWidth<640?.075:.085),52),cx=DF.W/2-DF.cx*DF.W*.06/d,cy=DF.H/2-DF.cy*DF.H*.06/d;
+ const h=base/d,w=h/c.e.img.ratio;return {x:cx+c.x*DF.W*.18/q-w/2,y:cy+c.y*DF.H*.18/q-h/2,w,h,d}}
+function dfAlpha(c){return Math.min(1,Math.pow(Math.max(0,1-c.z)/.8,1.3),c.z/.012)} // far cards dissolve into the white like haze
+function dfTick(now){const dt=Math.min(.05,(now-(DF.last||now))/1000);DF.last=now;const cv=$("depth-cv"),ctx=cv.getContext("2d");
+ const target=RM?0:(DF.hover?0:.022)*(1+DF.boost);DF.boost*=Math.pow(.08,dt);DF.speed=DF.hover?0:DF.speed+(target-DF.speed)*Math.min(1,dt*2.5);
+ DF.cx+=(DF.mx-DF.cx)*Math.min(1,dt*2);DF.cy+=(DF.my-DF.cy)*Math.min(1,dt*2);
+ const vis=DF.vis!==false;
+ if(vis){for(const c of DF.cards){c.z-=DF.speed*dt*(.25+c.z*.9);if(c.z<=0)Object.assign(c,dfSpawn(1))}
+  for(const c of DF.bg){c.z-=DF.speed*dt*.5;if(c.z<=.25)Object.assign(c,dfSpawnBg(1))}
+  ctx.clearRect(0,0,DF.W,DF.H);DF.cards.sort((a,b)=>b.z-a.z);DF.bg.sort((a,b)=>b.z-a.z);
+  for(const c of DF.bg){const im=DF.imgs.get(c.e.id);if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c),k=1.5,w=p.w*k,h=p.h*k;
+   ctx.globalAlpha=Math.min(1,(1-c.z)/.25,(c.z-.25)/.12)*(DF.hover?.2:.6);ctx.drawImage(im,p.x+p.w/2-w/2,p.y+p.h/2-h/2,w,h)}
+  for(const c of DF.cards){const im=DF.imgs.get(c.e.id);if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c);c.p=p;
+   if(c===DF.hover)continue;let a=dfAlpha(c);if(DF.hover)a*=.35;ctx.globalAlpha=a;ctx.drawImage(im,p.x,p.y,p.w,p.h)}
+  if(DF.hover){const c=DF.hover,im=DF.imgs.get(c.e.id),p=dfProj(c);c.p=p;ctx.globalAlpha=1;ctx.drawImage(im,p.x,p.y,p.w,p.h)} // hovered card: fully opaque, on top
+  ctx.globalAlpha=1}
+ requestAnimationFrame(dfTick)}
+function dfHit(mx,my){for(let k=DF.cards.length-1;k>=0;k--){const c=DF.cards[k],p=c.p;if(p&&(c===DF.hover||dfAlpha(c)>.25)&&mx>=p.x&&mx<=p.x+p.w&&my>=p.y&&my<=p.y+p.h)return c}return null}
+function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US",md=mdOf(otd);
+ const fmt=d=>new Intl.DateTimeFormat(loc,{month:"long",day:"numeric"}).format(d);
+ $("otd-date").textContent=fmt(otd);$("otd-date").setAttribute("datetime","--"+md);
+ $("otd-prev").setAttribute("aria-label",t.dayPrev);$("otd-next").setAttribute("aria-label",t.dayNext);
+ $("otd-today").hidden=md===mdOf(new Date(2000,now0.getMonth(),now0.getDate()));
+ const hit=DATED.filter(e=>e.md===md).sort((a,b)=>a.year-b.year);
+ const row=(e,i)=>`<li style="--i:${i}"><span class="y">${esc(fmtYear(e))}</span><span><a href="${esc(e.src)}" target="_blank" rel="noopener"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</a><span class="k">${esc(catName(e.cat))}</span></span></li>`;
+ let h=hit.map(row).join("");
+ if(!hit.length){const nx=DATED.filter(e=>e.md>md).sort((a,b)=>a.md<b.md?-1:a.md>b.md?1:a.year-b.year)[0]||DATED.slice().sort((a,b)=>a.md<b.md?-1:1)[0];
+  const nd=new Date(2000,+nx.md.slice(0,2)-1,+nx.md.slice(3));
+  h=`<li class="empty">${esc(t.dayNone)}</li><li style="--i:1"><span class="y">${esc(t.dayNextRec)}</span><span><button type="button" class="textbtn" id="otd-jump" data-md="${nx.md}">${esc(fmt(nd))}</button></span></li>`}
+ $("otd-list").innerHTML=h;$("otd-note").textContent=t.dayNote.replace("{n}",n(DATED.length))}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderChrono(first)}
+$("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
+$("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
+$("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
+$("otd-today").addEventListener("click",()=>{otd=new Date(2000,now0.getMonth(),now0.getDate());renderOTD()});
+$("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump");if(!b)return;otd=new Date(2000,+b.dataset.md.slice(0,2)-1,+b.dataset.md.slice(3));renderOTD()});
+(()=>{const sp=$("strip"),pill=$("pill");if(!sp)return;
+ sp.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest(".st");SP.hover=!!t;pill.hidden=!t;if(t){pill.textContent=L().viewRec;pill.style.left=e.clientX+"px";pill.style.top=e.clientY+"px";if(SP.cur!==t){SP.cur=t;const b=t.querySelector(".st-cap b");scramble(b,nameOf(E[+t.dataset.id]),500)}}else SP.cur=null});
+ sp.addEventListener("pointerleave",()=>{SP.hover=false;pill.hidden=true;SP.cur=null});
+ sp.addEventListener("pointerdown",e=>{if(e.button)return;SP.drag={x:e.clientX,off:SP.off,t:performance.now()};SP.v=0;SP.moved=0;sp.classList.add("drag")});
+ addEventListener("pointermove",e=>{if(!SP.drag)return;const dx=e.clientX-SP.drag.x;SP.moved=Math.max(SP.moved,Math.abs(dx));SP.off=SP.drag.off-dx;const t=performance.now();const iv=-(e.movementX||0)/Math.max(.016,(t-SP.drag.t)/1000);SP.v=SP.v*.7+iv*.3;SP.drag.t=t});
+ addEventListener("pointerup",()=>{if(!SP.drag)return;SP.drag=null;sp.classList.remove("drag");SP.v=SP.moved>6?Math.max(-900,Math.min(900,SP.v)):SP.v});
+ sp.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();SP.off+=e.deltaX}},{passive:false});
+ let ly=scrollY;addEventListener("scroll",()=>{const d=Math.abs(scrollY-ly);ly=scrollY;DF.boost=Math.min(1,DF.boost+d/400)},{passive:true});
+ let rw=innerWidth,rh=innerHeight;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>60||Math.abs(innerHeight-rh)>120){rw=innerWidth;rh=innerHeight;renderWall()}});
+})();
+(()=>{const cv=$("depth-cv"),cap=$("depth-cap");
+ const show=(c,mx,my)=>{if(!c){cap.hidden=true;cv.classList.remove("hit");return}const e=c.e;cap.innerHTML=`<span class="y">${esc(fmtYear(e))}</span>${esc(nameOf(e))}<small>${esc(e.img.by||"")} · ${esc(e.img.lic)}</small>`;cap.hidden=false;cv.classList.add("hit");
+  const r=cap.getBoundingClientRect();cap.style.left=Math.min(DF.W-r.width-8,mx+14)+"px";cap.style.top=Math.min(DF.H-r.height-8,my+14)+"px"};
+ cv.addEventListener("pointermove",ev=>{const b=cv.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;DF.mx=(mx/DF.W-.5)*2;DF.my=(my/DF.H-.5)*2;if(ev.pointerType!=="mouse")return;const c=dfHit(mx,my);DF.hover=c;show(c,mx,my)});
+ cv.addEventListener("pointerleave",()=>{DF.hover=null;DF.mx=DF.my=0;show(null)});
+ cv.addEventListener("click",ev=>{const b=cv.getBoundingClientRect(),c=dfHit(ev.clientX-b.left,ev.clientY-b.top);if(!c)return;const e=c.e;Object.assign(st,{cat:e.cat,bin:"",region:"",q:nameOf(e),page:1});$("f-q").value=st.q;renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+ 
+ addEventListener("resize",()=>dfSize());
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{DF.vis=es[0].isIntersecting}).observe(cv);
+})();
+$("wall")&&$("wall").addEventListener("click",ev=>{if(SP.moved>6){SP.moved=0;return}const b=ev.target.closest(".st");if(!b)return;const e=E[+b.dataset.id];Object.assign(st,{cat:e.cat,bin:"",region:"",q:nameOf(e),page:1});$("f-q").value=st.q;renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+$("cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;Object.assign(st,{cat:b.dataset.cat,bin:"",region:"",page:1});renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+$("steps").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;if(b.dataset.cat!==undefined)st.cat=b.dataset.cat;if(b.dataset.bin!==undefined)st.bin=b.dataset.bin;if(b.dataset.region!==undefined)st.region=b.dataset.region;st.page=1;renderExplore()});
+$("drill").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=b.dataset.go;if(g==="root")Object.assign(st,{cat:"",bin:""});if(g==="cat")Object.assign(st,{bin:"",region:""});if(g==="bin")st.region="";st.page=1;renderExplore()});
+$("results").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b||b.disabled)return;st.page=+b.dataset.page;renderExplore();$("drill").scrollIntoView({behavior:RM?"auto":"smooth"})});
+$("f-q").addEventListener("input",e=>{st.q=e.target.value;st.page=1;renderExplore()});
+$("f-sort").addEventListener("change",e=>{st.sort=e.target.value;renderExplore()});
+$("f-reset").addEventListener("click",()=>{Object.assign(st,{cat:"",bin:"",region:"",q:"",page:1});$("f-q").value="";renderExplore()});
+function fitMast(){const h=$("masthead").parentElement,a=$("masthead");h.style.fontSize="100px";const w=a.getBoundingClientRect().width;if(w)h.style.fontSize=(100*h.clientWidth/w*0.995)+"px"}
+fitMast();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitMast);
+let mastW=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==mastW){mastW=w;fitMast()}}).observe(document.querySelector(".wrap"));
+document.documentElement.classList.add("hero-in");
+// Chronology: every record on one time axis. Zooming is the drill-down: far out, records stack as dots per column;
+// once names fit without overlapping, they appear. A list appears only when the visible span holds few enough records.
+const TL={a:0,b:0,ta:0,tb:0,min:0,max:0,S:[],page:1,sel:null,raf:0,last:0,W:0,H:0,mode:"",ma:1,hits:[],ptr:new Map(),pinch:null,drag:null,lt:0};
+const LISTMAX=200,LABELMAX=300;
+function tlYearFmt(y){return fmtYear({year:Math.round(y),approx:false})}
+function tlInit(){
+ TL.S=[...E].sort((p,q)=>p.year-q.year||p.id-q.id);const lo=TL.S[0].year,hi=TL.S[TL.S.length-1].year,pad=Math.max(5,(hi-lo)*.02);
+ TL.min=lo-pad;TL.max=hi+pad;TL.a=TL.ta=TL.min;TL.b=TL.tb=TL.max;
+ const cv=$("chr-cv"),ov=$("chr-ovc");
+ const X=(ev,el)=>ev.clientX-el.getBoundingClientRect().left;
+ cv.addEventListener("pointerdown",ev=>{if(ev.button)return;cv.setPointerCapture(ev.pointerId);TL.ptr.set(ev.pointerId,X(ev,cv));
+  if(TL.ptr.size===2){const [p,q]=[...TL.ptr.values()];TL.pinch={d:Math.abs(p-q)||1,a:TL.a,b:TL.b,c:(p+q)/2};TL.drag=null}else TL.drag={x:X(ev,cv),a:TL.a,b:TL.b,moved:0}});
+ cv.addEventListener("pointermove",ev=>{const x=X(ev,cv);if(TL.ptr.has(ev.pointerId))TL.ptr.set(ev.pointerId,x);
+  if(TL.pinch&&TL.ptr.size===2){const [p,q]=[...TL.ptr.values()],k=TL.pinch.d/(Math.abs(p-q)||1),pa=TL.pinch,yc=pa.a+(pa.b-pa.a)*pa.c/TL.W;tlSet(yc-(yc-pa.a)*k,yc+(pa.b-yc)*k,true);return}
+  if(TL.drag){const dx=x-TL.drag.x;TL.drag.moved=Math.max(TL.drag.moved,Math.abs(dx));if(TL.drag.moved>3){const dy=-dx*(TL.drag.b-TL.drag.a)/TL.W;tlSet(TL.drag.a+dy,TL.drag.b+dy,true);cv.style.cursor="grabbing";$("chr-tip").hidden=true;return}}
+  tlHover(ev)});
+ const up=ev=>{TL.ptr.delete(ev.pointerId);if(TL.ptr.size<2)TL.pinch=null;const d=TL.drag;TL.drag=null;cv.style.cursor="";if(d&&d.moved<=3&&ev.type==="pointerup")tlClick(ev)};
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+ cv.addEventListener("pointerleave",()=>{$("chr-tip").hidden=true;TL.hov=null;tlKick()});
+ // plain vertical scrolling keeps scrolling the page; pinch (ctrl+wheel) zooms, sideways scrolling pans
+ cv.addEventListener("wheel",ev=>{const x=X(ev,cv),s=TL.tb-TL.ta;
+  if(ev.ctrlKey||ev.metaKey){ev.preventDefault();const k=Math.exp(ev.deltaY*.01),yc=TL.ta+s*x/TL.W;tlSet(yc-(yc-TL.ta)*k,yc+(TL.tb-yc)*k)}
+  else if(Math.abs(ev.deltaX)>Math.abs(ev.deltaY)){ev.preventDefault();const d=ev.deltaX*s/TL.W;tlSet(TL.ta+d,TL.tb+d,true)}},{passive:false});
+ cv.addEventListener("dblclick",ev=>tlZoomAt(X(ev,cv)/TL.W,.5));
+ $("chr-in").addEventListener("click",()=>tlZoomAt(.5,.5));$("chr-out").addEventListener("click",()=>tlZoomAt(.5,2));
+ $("chr-periods").addEventListener("click",ev=>{const b=ev.target.closest("[data-p]");if(!b)return;if(b.dataset.p==="all")return tlSet(TL.min,TL.max);const p=BINS.find(x=>x[0]===b.dataset.p);const a=Math.max(TL.min,p[1]),z=Math.min(TL.max,p[2]+1),pad=(z-a)*.02;tlSet(a-pad,z+pad)});
+ // overview: drag the window or press anywhere to move there
+ ov.addEventListener("pointerdown",ev=>{ov.setPointerCapture(ev.pointerId);const x=X(ev,ov),fy=y=>(y-TL.min)/(TL.max-TL.min)*TL.W,wa=fy(TL.ta),wb=fy(TL.tb),s=TL.tb-TL.ta;
+  if(x<wa||x>wb){const yc=TL.min+(TL.max-TL.min)*x/TL.W;tlSet(yc-s/2,yc+s/2)}TL.ovd={x,a:TL.ta,b:TL.tb}});
+ ov.addEventListener("pointermove",ev=>{if(!TL.ovd)return;const dy=(X(ev,ov)-TL.ovd.x)*(TL.max-TL.min)/TL.W;tlSet(TL.ovd.a+dy,TL.ovd.b+dy,true)});
+ ov.addEventListener("pointerup",()=>TL.ovd=null);ov.addEventListener("pointercancel",()=>TL.ovd=null);
+ $("chr-list").addEventListener("click",ev=>{const b=ev.target.closest("[data-tp]");if(!b||b.disabled)return;TL.page=+b.dataset.tp;TL.sel=null;tlList(true)});
+ new ResizeObserver(()=>{tlSize();tlKick()}).observe($("chr"));
+ tlSize();
+}
+function tlSize(){const cv=$("chr-cv"),ov=$("chr-ovc"),dpr=Math.min(2,devicePixelRatio||1);TL.W=$("chr").clientWidth;TL.H=Math.round(Math.max(260,Math.min(400,TL.W*.32)));
+ cv.width=TL.W*dpr;cv.height=TL.H*dpr;cv.style.height=TL.H+"px";cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+ ov.width=TL.W*dpr;ov.height=44*dpr;ov.style.height="44px";ov.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}
+function tlSet(a,b,now){let s=Math.max(3,Math.min(TL.max-TL.min,b-a));if(a<TL.min){a=TL.min}if(a+s>TL.max){a=TL.max-s}b=a+s;TL.ta=a;TL.tb=b;if(now||RM){TL.a=a;TL.b=b}tlKick()}
+function tlZoomAt(f,k){const s=TL.tb-TL.ta,yc=TL.ta+s*f;tlSet(yc-(yc-TL.ta)*k,yc+(TL.tb-yc)*k)}
+function tlKick(){if(!TL.raf)TL.raf=requestAnimationFrame(tlFrame)}
+function tlFrame(now){TL.raf=0;const dt=Math.min(.05,(now-(TL.last||now))/1000)||.016;TL.last=now;
+ const k=1-Math.exp(-dt*9);TL.a+=(TL.ta-TL.a)*k;TL.b+=(TL.tb-TL.b)*k;const moving=Math.abs(TL.ta-TL.a)+Math.abs(TL.tb-TL.b)>(TL.b-TL.a)*1e-4;if(!moving){TL.a=TL.ta;TL.b=TL.tb}
+ if(TL.ma<1)TL.ma=Math.min(1,TL.ma+dt*4);
+ tlDraw();tlDrawOv();
+ if(!moving)tlList(false);
+ if(moving||TL.ma<1||TL.intro<1)TL.raf=requestAnimationFrame(tlFrame);else TL.last=0}
+function tlVis(a,b){const S=TL.S;let lo=0,hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(S[m].year<a)lo=m+1;else hi=m}let i=lo;lo=i;hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(S[m].year<=b)lo=m+1;else hi=m}return [i,lo]}
+function tlStep(span,px){const want=span/Math.max(1,px/96);for(const s of [1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000])if(s>=want)return s;return 10000}
+function tlDraw(){
+ // Density first: time runs along a baseline at the bottom and records pile up from it, so crowded eras read as mass.
+ const cv=$("chr-cv"),ctx=cv.getContext("2d"),W=TL.W,H=TL.H,a=TL.a,b=TL.b,sx=y=>(y+.5-a)/(b-a)*W;
+ const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();const INK=css("--ink"),MUTE=css("--ink-3"),RULE=css("--rule"),FONT=css("--font-sans"),MONO=css("--font-mono"),PAPER=css("--paper");
+ ctx.clearRect(0,0,W,H);const AX=H-24,TOP=6;
+ const step=tlStep(b-a,W);ctx.font=`500 11px ${MONO}`;ctx.textBaseline="alphabetic";ctx.textAlign="center";
+ for(let y=Math.ceil(a/step)*step;y<=b;y+=step){const x=sx(y)-.5*W/(b-a);if(x<0||x>W)continue;ctx.fillStyle=RULE;ctx.fillRect(Math.round(x),TOP,1,AX-TOP);ctx.fillStyle=MUTE;const t=tlYearFmt(y),tw=ctx.measureText(t).width;ctx.fillText(t,Math.max(tw/2,Math.min(W-tw/2,x)),H-6)}
+ ctx.fillStyle=INK;ctx.fillRect(0,AX,W,1);
+ const [i0,i1]=tlVis(Math.floor(a),Math.ceil(b)),vis=TL.S.slice(i0,i1);TL.hits=[];TL.per=1;
+ // names appear only when every visible record gets its own lane
+ let lanes=null;const laneH=17,nl=Math.floor((AX-TOP-4)/laneH),FS=11;
+ if(vis.length&&vis.length<=LABELMAX){ctx.font=`700 ${FS}px ${FONT}`;const ends=new Array(nl).fill(-1e9),pos=[];lanes=[];
+  for(const e of vis){const x=sx(e.year),nm=nameOf(e),w=Math.min(200,ctx.measureText(nm).width)+14;let li=ends.findIndex(v=>v<x);if(li<0){lanes=null;break}ends[li]=x+w;pos.push([e,x,li,nm,w])}if(lanes)lanes=pos}
+ const mode=lanes?"label":"dot";if(mode!==TL.mode){if(TL.mode)TL.ma=0;TL.mode=mode}
+ ctx.globalAlpha=TL.ma*Math.min(1,TL.intro);
+ if(lanes){ctx.textBaseline="middle";const ly=li=>AX-8-li*laneH;
+  for(const [e,x,li] of lanes){const on=TL.hov===e||TL.sel===e.id;ctx.fillStyle=on?INK:RULE;ctx.fillRect(Math.round(x),ly(li),1,AX-ly(li))}
+  for(const [e,x,li,nm,w] of lanes){const y=ly(li),on=TL.hov===e||TL.sel===e.id;
+   ctx.fillStyle=PAPER;ctx.fillRect(x-4,y-7,w-2,14);ctx.fillStyle=INK;ctx.beginPath();ctx.arc(x,y,on?3.5:2.5,0,7);ctx.fill();
+   ctx.save();ctx.beginPath();ctx.rect(x+6,y-8,w-10,16);ctx.clip();ctx.font=`700 ${FS}px ${FONT}`;ctx.textAlign="left";ctx.fillText(nm,x+6,y+.5);ctx.restore();
+   if(on)ctx.fillRect(x+6,y+7,w-14,1);TL.hits.push({e,x0:x-5,x1:x+w-6,y0:y-laneH/2,y1:y+laneH/2})}}
+ else{const cw=W<640?4:5,cap=Math.max(2,Math.floor((AX-TOP-2)/cw)),cols=new Map();
+  for(const e of vis){const c=Math.floor(sx(e.year)/cw);(cols.get(c)||cols.set(c,[]).get(c)).push(e)}
+  let mx=0;cols.forEach(es=>mx=Math.max(mx,es.length));const per=Math.max(1,Math.ceil(mx/cap));TL.per=per; // one dot = per records when a column would overflow
+  ctx.fillStyle=INK;
+  cols.forEach((es,c)=>{const x=c*cw+cw/2,nd=Math.ceil(es.length/per),on=TL.hov&&TL.hov.col===c;ctx.globalAlpha=TL.ma*Math.min(1,TL.intro)*(TL.hov&&!on?.35:1);
+   for(let k=0;k<nd;k++){ctx.beginPath();ctx.arc(x,AX-3-k*cw,cw*.36,0,7);ctx.fill()}
+   TL.hits.push({col:c,es,x0:c*cw,x1:(c+1)*cw,y0:TOP,y1:AX+4})})}
+ ctx.globalAlpha=1;
+ $("chr-range").textContent=L().chrRange(tlYearFmt(Math.max(a,TL.S[0].year)),tlYearFmt(Math.min(b,TL.S[TL.S.length-1].year)),n(vis.length))+(TL.per>1?"　"+L().chrPer(n(TL.per)):"");
+}
+function tlDrawOv(){const ov=$("chr-ovc"),ctx=ov.getContext("2d"),W=TL.W,H=44,css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+ ctx.clearRect(0,0,W,H);const bw=2,nb=Math.ceil(W/bw),cnt=new Array(nb).fill(0),f=y=>(y+.5-TL.min)/(TL.max-TL.min)*W;
+ TL.S.forEach(e=>{cnt[Math.min(nb-1,Math.floor(f(e.year)/bw))]++});const mx=Math.max(...cnt);ctx.fillStyle=css("--ink-3");
+ cnt.forEach((c,i)=>{if(!c)return;const h=Math.max(2,Math.sqrt(c/mx)*(H-8));ctx.fillRect(i*bw,H-h,bw-.5,h)});
+ const wa=f(TL.a-.5),wb=f(TL.b-.5);ctx.fillStyle="rgba(17,17,17,.06)";ctx.fillRect(wa,0,wb-wa,H);ctx.strokeStyle=css("--ink");ctx.lineWidth=1;ctx.strokeRect(Math.round(wa)+.5,.5,Math.max(2,Math.round(wb-wa)-1),H-1);
+ ctx.fillStyle=css("--rule");ctx.fillRect(0,H-1,W,1)}
+function tlHover(ev){const r=$("chr-cv").getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,h=TL.hits.find(h=>x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1),tip=$("chr-tip");
+ TL.hov=h?(h.e||{col:h.col}):null;$("chr-cv").style.cursor=h?"pointer":"grab";
+ if(h){tip.hidden=false;tip.textContent=h.e?`${fmtYear(h.e)}  ${nameOf(h.e)}`:(h.es[0].year===h.es[h.es.length-1].year?fmtYear(h.es[0]):`${fmtYear(h.es[0])}–${fmtYear(h.es[h.es.length-1])}`)+` · ${L().chrN(n(h.es.length))}`;tip.style.left=Math.max(4,Math.min(x+12,TL.W-tip.offsetWidth-4))+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true;tlKick()}
+function tlClick(ev){const r=$("chr-cv").getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,h=TL.hits.find(h=>x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1);if(!h)return;
+ if(h.e){TL.sel=h.e.id;tlList(true,true);return}
+ const a=h.es[0].year,b=h.es[h.es.length-1].year,s=Math.max(6,(b-a)*3,(TL.tb-TL.ta)/5),c=(a+b)/2;tlSet(c-s/2,c+s/2)}
+function tlList(force,scroll){const [i0,i1]=tlVis(Math.floor(TL.ta),Math.ceil(TL.tb)),cnt=i1-i0,key=i0+":"+i1+":"+lang;
+ if(!force&&key===TL.key)return;if(key!==TL.key&&!force)TL.page=1;TL.key=key;const box=$("chr-list");
+ if(cnt>LISTMAX){box.innerHTML=`<p class="empty-state">${esc(L().chrMany(n(cnt),n(LISTMAX)))}</p>`;return}
+ const list=TL.S.slice(i0,i1),pages=Math.max(1,Math.ceil(list.length/PAGE));if(TL.sel!=null){const k=list.findIndex(e=>e.id===TL.sel);if(k>=0)TL.page=Math.floor(k/PAGE)+1}TL.page=Math.min(TL.page,pages);
+ const a=(TL.page-1)*PAGE,slice=list.slice(a,a+PAGE);let pb=`<button type="button" data-tp="${TL.page-1}" ${TL.page>1?"":"disabled"} aria-label="prev">←</button>`;for(let i=1;i<=pages;i++)pb+=`<button type="button" data-tp="${i}" ${i===TL.page?'aria-current="page"':""}>${i}</button>`;pb+=`<button type="button" data-tp="${TL.page+1}" ${TL.page<pages?"":"disabled"} aria-label="next">→</button>`;
+ box.innerHTML=`<ol class="entries">${slice.map((e,i)=>entryRow(e,i,TL.sel===e.id)).join("")}</ol><nav class="pager"><span class="range">${L().range(a+1,a+slice.length,n(list.length))}</span><span class="pages">${pb}</span></nav>`;
+ if(scroll){const el=box.querySelector(".entry.sel");if(el)el.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"})}}
+function renderChrono(first){
+ $("m-chr").textContent=L().mChr(n(E.length));
+ $("chr-periods").innerHTML=`<button type="button" class="chip" data-p="all">${esc(L().chrAll)}</button>`+BINS.map(b=>`<button type="button" class="chip" data-p="${b[0]}">${esc(binName(b[0]))}</button>`).join("");
+ $("chr-in").setAttribute("aria-label",L().chrIn);$("chr-out").setAttribute("aria-label",L().chrOut);
+ if(first){TL.intro=RM?1:0;once($("chr"),()=>{const t0=performance.now();(function f(now){TL.intro=Math.min(1,(now-t0)/700);tlKick();if(TL.intro<1)requestAnimationFrame(f)})(t0)})}
+ TL.key=null;tlKick();tlList(true);
+}
+
+tlInit();
+initNet();
+renderAll(true);
+document.querySelector(".hero").classList.add("go");
+document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
+</script>

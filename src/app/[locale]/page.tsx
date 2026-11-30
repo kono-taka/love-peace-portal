@@ -42,7 +42,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       </p>
       {lastRun && (
         <p className="small">
-          {t.updated} {new Date(lastRun).toLocaleString(locale)}
+          {t.updated} {new Date(lastRun).toLocaleString(locale, { timeZone: "Asia/Tokyo", timeZoneName: "short" })}
         </p>
       )}
     </main>

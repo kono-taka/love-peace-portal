@@ -1,0 +1,69 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { publicClient } from "@/lib/supabase";
+
+// Feeds the design prototype (template2.html) with live rows, in the prototype's own
+// data format, so design and data can move independently.
+//
+// RAW row: [cat, year, approx, lat, lon, country, media, tags, nameJa, nameEn, sumJa, sumEn, src]
+//   country and tags are always null: the portal does not group by country, and has no peace/love tags.
+// IMGS row: [nameEn, src, licence, author, page, ratio(height/width)]
+// DATES: { rowIndex: "YYYY-MM-DD" }
+//
+// The browser cannot hold hundreds of thousands of rows, so the client gets a uniform
+// random sample (entries are keyed by random UUIDs, so the first N by id are a random
+// sample — nothing is chosen by value). Totals are counted over the whole database.
+export const SAMPLE = 3000;
+
+type Row = {
+  id: string;
+  category: string | null;
+  media: string;
+  year_start: number | null;
+  approx: boolean;
+  lat: number | null;
+  lon: number | null;
+  date_iso: string | null;
+  month_day: string | null;
+  entry_texts: { lang: string; title: string; summary: string | null }[];
+  sources: { url: string }[];
+  assets: { file_url: string | null; original_url: string; license: string; author: string | null; width: number | null; height: number | null }[];
+};
+
+export async function getPortalData() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("entries");
+  const db = publicClient();
+  if (!db) return { raw: [], imgs: [], dates: {}, stats: { total: 0, sample: 0, asof: null } };
+
+  const rows: Row[] = [];
+  for (let from = 0; rows.length < SAMPLE; from += 1000) {
+    const { data, error } = await db
+      .from("entries")
+      .select("id, category, media, year_start, approx, lat, lon, date_iso, month_day, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)")
+      .not("year_start", "is", null)
+      .not("category", "is", null)
+      .order("id")
+      .range(from, Math.min(from + 999, SAMPLE - 1));
+    if (error) throw error;
+    rows.push(...(data as Row[]));
+    if (data.length < 1000) break;
+  }
+  const { count } = await db.from("entries").select("id", { count: "exact", head: true });
+
+  const raw: unknown[] = [];
+  const imgs: unknown[] = [];
+  const dates: Record<number, string> = {};
+  for (const r of rows) {
+    const t = (l: string) => r.entry_texts.find((x) => x.lang === l);
+    const ja = t("ja");
+    const en = t("en") ?? r.entry_texts.find((x) => x.lang !== "ja") ?? ja;
+    if (!en) continue;
+    const i = raw.length;
+    raw.push([r.category, r.year_start, r.approx ? 1 : 0, r.lat, r.lon, null, r.media, null, ja?.title ?? null, en.title, ja?.summary ?? null, en.summary ?? "", r.sources[0]?.url ?? null]);
+    if (r.month_day && r.date_iso) dates[i] = r.date_iso;
+    const a = r.assets[0];
+    if (a?.file_url && a.width && a.height) imgs.push([en.title, a.file_url, a.license, a.author ?? "", a.original_url, +(a.height / a.width).toFixed(3)]);
+  }
+  return { raw, imgs, dates, stats: { total: count ?? 0, sample: raw.length, asof: new Date().toISOString() } };
+}
