@@ -844,8 +844,8 @@ function renderRegions(){return;
  $("regions").innerHTML=`<div class="label hbar-head">${L().regions}</div>${rows(rs)}<div class="label hbar-head">${L().countries}</div>${rows(cs)}`;
 }
 function renderCats(){
- const BC=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat;const cRest=BC?Math.max(0,TOTAL-CATS.reduce((s,c)=>s+(BC[c[0]]||0),0)):0;$("m-cat").textContent=L().cNote(CATS.length,cRest?n(cRest):"");$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace;
- $("cats").innerHTML=CATS.map(c=>{const k=BC?(BC[c[0]]||0):E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span>${c[3]?`<span class="scope">${L().mvp}</span>`:""}</span><span class="cc">${n(k)}</span></button>`}).join("");
+ const BC=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat;const cRest=BC?Math.max(0,TOTAL-CATS.reduce((s,c)=>s+(BC[c[0]]||0),0)):0;$("m-cat").textContent="";$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace;
+ $("cats").innerHTML=CATS.map(c=>{const k=BC?(BC[c[0]]||0):E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span></span><span class="cc">${n(k)}</span></button>`}).join("");
 }
 // explore
 const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
