@@ -806,6 +806,25 @@ fr:(p,s)=>`${s} fiches tirées au hasard parmi les ${p} dont l'année et le doma
 pt:(p,s)=>`Mostrando ${s} registros escolhidos ao acaso entre os ${p} com ano e campo conhecidos. O número ao lado de cada campo conta todos os registros.`,
 ar:(p,s)=>`نعرض ${s} سجلًا اختيرت عشوائيًا من ${p} سجلًا معروفة السنة والمجال. الرقم بجانب كل مجال يعدّ كل السجلات.`};
 Object.keys(NETS).forEach(k=>P[k].netSample=NETS[k]);
+const NETCAP2={
+ja:(n,c,l,r)=>`${n}件の記録と${c}の分野、${l}本のつながり。記録は年の順に現れ、つながる古い記録から線を伸ばす。中心が古く、外側が新しい。円の面積は記録の数に比例するので、年の輪の間隔は、その時代に残っている記録の多さを表す。円周上の位置は決めていない。つながった記録は引き合い、近い記録は押し合い、同じ分野は寄り集まる計算を毎フレーム解き直していて、記録が加わるたびに全体の形が変わる。線の上の粒は、古い記録から新しい記録へ流れる。${r?"線は Wikidata に記された関係（影響、参加、受賞、作者、作品、所属、同じ場所など）。":"線は同じ場所、同じ出典、ノーベル平和賞、影響関係から引いている。"}点に触れると内容のプレビューが出る。押すと固定され、出典を開ける。`,
+en:(n,c,l,r)=>`${n} records, ${c} fields, ${l} connections. Records appear in order of year, each growing a line from the older record it connects to. Oldest at the centre, newest at the edge. Area is proportional to the number of records, so the spacing of the year rings shows how many records each era left. Position around the circle is not assigned: linked records pull together, nearby records push apart and each field gathers, solved again every frame, so the whole shape changes as each record arrives. Grains on the lines flow from the older record to the newer one. ${r?"Lines are relations recorded in Wikidata (influence, participation, award, creator, work, part of, same place and so on).":"Lines join the same place, the same source, the Nobel Peace Prize and stated influences."} Hover a point for a preview; select it to keep the preview open with its source link.`,
+zh:(n,c,l,r)=>`${n}条记录、${c}个领域、${l}条连接。记录按年份依次出现，从相连的更早记录伸出线。中心最早，外缘最新。圆的面积与记录数成正比，因此年轮的间距表示各时代留下的记录多少。圆周上的位置并非指定：相连的记录相互吸引，相近的记录相互排斥，同一领域聚拢，每一帧重新计算，因此每增加一条记录，整体形状都会改变。线上的粒子从较早的记录流向较新的记录。${r?"连线是 Wikidata 记载的关系（影响、参与、获奖、作者、作品、所属、相同地点等）。":"连线来自相同地点、相同出处、诺贝尔和平奖和影响关系。"}将指针移到节点上可预览内容，点击可固定并打开出处。`,
+ko:(n,c,l,r)=>`${n}개 기록, ${c}개 분야, ${l}개의 연결. 기록은 연도 순으로 나타나며, 연결된 과거 기록에서 선을 뻗는다. 중심이 오래되고 바깥이 최근. 원의 넓이가 기록 수에 비례하므로 연륜의 간격은 그 시대에 남은 기록의 많고 적음을 나타낸다. 원둘레 위의 위치는 정하지 않았다. 연결된 기록은 끌어당기고, 가까운 기록은 밀어내며, 같은 분야는 모이는 계산을 매 프레임 다시 풀기 때문에 기록이 더해질 때마다 전체 모양이 바뀐다. 선 위의 알갱이는 오래된 기록에서 새 기록으로 흐른다. ${r?"선은 Wikidata에 기록된 관계(영향, 참가, 수상, 작자, 작품, 소속, 같은 장소 등).":"선은 같은 장소, 같은 출처, 노벨 평화상, 영향 관계에서 그었다."} 점에 올리면 미리보기가 나오고, 누르면 고정되어 출처를 열 수 있다.`,
+es:(n,c,l,r)=>`${n} registros, ${c} campos, ${l} conexiones. Los registros aparecen por orden de año y cada uno traza una línea desde el registro anterior al que se conecta. Lo más antiguo en el centro, lo más reciente en el borde. El área es proporcional al número de registros, así que la separación de los anillos muestra cuántos registros dejó cada época. La posición alrededor del círculo no está asignada: los registros conectados se atraen, los cercanos se repelen y cada campo se agrupa; se recalcula en cada fotograma, así que la forma cambia con cada registro nuevo. Los granos fluyen por las líneas del registro más antiguo al más reciente. ${r?"Las líneas son relaciones registradas en Wikidata (influencia, participación, premio, autor, obra, parte de, mismo lugar, etc.).":"Las líneas unen el mismo lugar, la misma fuente, el Premio Nobel de la Paz e influencias documentadas."} Pasa sobre un punto para ver una vista previa; púlsalo para fijarla con el enlace a la fuente.`,
+fr:(n,c,l,r)=>`${n} entrées, ${c} domaines, ${l} liens. Les entrées apparaissent par ordre d'année, chacune tirant une ligne depuis l'entrée plus ancienne à laquelle elle est liée. Le plus ancien au centre, le plus récent au bord. L'aire est proportionnelle au nombre d'entrées : l'écart entre les anneaux montre combien chaque époque en a laissé. La position autour du cercle n'est pas fixée : les entrées liées s'attirent, les voisines se repoussent et chaque domaine se regroupe ; le calcul est refait à chaque image, la forme change donc à chaque nouvelle entrée. Des grains circulent sur les lignes de l'entrée ancienne vers la plus récente. ${r?"Les lignes sont des relations inscrites dans Wikidata (influence, participation, prix, auteur, œuvre, partie de, même lieu, etc.).":"Les lignes relient un même lieu, une même source, le prix Nobel de la paix et les influences attestées."} Survolez un point pour un aperçu ; touchez-le pour le garder ouvert avec le lien vers la source.`,
+pt:(n,c,l,r)=>`${n} registros, ${c} campos, ${l} conexões. Os registros aparecem por ordem de ano, cada um puxando uma linha do registro mais antigo a que se liga. O mais antigo no centro, o mais recente na borda. A área é proporcional ao número de registros, então o espaçamento dos anéis mostra quantos registros cada época deixou. A posição ao redor do círculo não é atribuída: registros ligados se atraem, vizinhos se repelem e cada campo se agrupa; o cálculo é refeito a cada quadro, então a forma muda a cada novo registro. Grãos correm pelas linhas do registro mais antigo ao mais novo. ${r?"As linhas são relações registradas no Wikidata (influência, participação, prêmio, autor, obra, parte de, mesmo lugar etc.).":"As linhas ligam o mesmo lugar, a mesma fonte, o Prêmio Nobel da Paz e influências registradas."} Passe sobre um ponto para ver a prévia; toque para fixá-la com o link da fonte.`,
+ar:(n,c,l,r)=>`${n} سجلًا و${c} مجالًا و${l} صلة. تظهر السجلات بترتيب السنين، ويمدّ كل منها خطًا من السجل الأقدم المرتبط به. الأقدم في المركز والأحدث عند الحافة. المساحة متناسبة مع عدد السجلات، لذا تُظهر المسافات بين حلقات السنين كم ترك كل عصر. الموضع حول الدائرة غير محدد: السجلات المترابطة تتجاذب والمتجاورة تتنافر وكل مجال يتجمع، ويُعاد الحساب في كل إطار، فيتغير الشكل كله مع كل سجل جديد. تجري حبيبات على الخطوط من السجل الأقدم إلى الأحدث. ${r?"الخطوط علاقات مسجلة في ويكي بيانات (تأثير، مشاركة، جائزة، مؤلف، عمل، جزء من، المكان نفسه وغيرها).":"تربط الخطوط المكان نفسه والمصدر نفسه وجائزة نوبل للسلام وعلاقات التأثير."} مرّر فوق نقطة لمعاينتها، واضغطها لتثبيت المعاينة مع رابط المصدر.`};
+Object.keys(NETCAP2).forEach(k=>{P[k].netCap=NETCAP2[k]});
+const NETSL={ja:(p,k,s)=>`年と分野がわかる${p}件のうち、ほかの記録との関係がある${k}件を優先し、無作為に${s}件を表示している。分野の横の数字は全件での件数。`,
+en:(p,k,s)=>`Showing ${s} records drawn at random from the ${p} with a known year and field, taking first the ${k} that have a relation to another record. The number beside each field counts all records.`,
+zh:(p,k,s)=>`在已知年份和领域的${p}条中，优先选取与其他记录有关系的${k}条，随机显示${s}条。领域旁的数字为全部记录中的条数。`,
+ko:(p,k,s)=>`연도와 분야를 아는 ${p}건 중 다른 기록과 관계가 있는 ${k}건을 우선해 무작위로 ${s}건을 표시한다. 분야 옆 숫자는 전체 건수.`,
+es:(p,k,s)=>`Se muestran ${s} registros elegidos al azar entre los ${p} con año y campo conocidos, tomando primero los ${k} que tienen relación con otro registro. El número junto a cada campo cuenta todos los registros.`,
+fr:(p,k,s)=>`${s} fiches tirées au hasard parmi les ${p} dont l'année et le domaine sont connus, en prenant d'abord les ${k} liées à une autre fiche. Le nombre à côté de chaque domaine compte toutes les fiches.`,
+pt:(p,k,s)=>`Mostrando ${s} registros escolhidos ao acaso entre os ${p} com ano e campo conhecidos, tomando primeiro os ${k} que têm relação com outro registro. O número ao lado de cada campo conta todos os registros.`,
+ar:(p,k,s)=>`نعرض ${s} سجلًا اختيرت عشوائيًا من ${p} سجلًا معروفة السنة والمجال، مع تقديم ${k} سجلًا لها علاقة بسجل آخر. الرقم بجانب كل مجال يعدّ كل السجلات.`};
+Object.keys(NETSL).forEach(k=>P[k].netSampleL=NETSL[k]);
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -830,109 +849,116 @@ function buildNet(){
   else{const k=la+":"+lo;(cell.get(k)||cell.set(k,[]).get(k)).push(e)}}
  if(nobel)E.forEach(e=>{if(e!==nobel&&/ノーベル平和賞/.test(e.sum.ja||""))links.push({source:"e:"+e.id,target:"e:"+nobel.id,type:"nobel",year:Math.max(e.year,nobel.year)})});
  REL.forEach(([a,b])=>{const x=E.find(e=>tail(e.src)===a),y=E.find(e=>tail(e.src)===b);if(x&&y)links.push({source:"e:"+x.id,target:"e:"+y.id,type:"influence",year:Math.max(x.year,y.year)})});
+ if(typeof RELS!=="undefined"&&Array.isArray(RELS)&&RELS.length){const have=new Set(E.map(e=>String(e.id)));links.length=0;ents.forEach(d=>links.push({source:"c:"+d.e.cat,target:d.id,type:"cat",year:d.year}));
+  const yr=new Map(E.map(e=>[String(e.id),e.year]));RELS.forEach(([a,b,k])=>{a=String(a);b=String(b);if(have.has(a)&&have.has(b)&&a!==b)links.push({source:"e:"+a,target:"e:"+b,type:k||"rel",year:Math.max(yr.get(a),yr.get(b))})})}
  NET.nodes=[...hubs,...ents];NET.links=links;
 }
 function initNet(){
- // Tree rings: the oldest record sits at the centre, newer ones further out. Each field owns a sector sized by its count.
- // Lines between records are bundled through their fields' hubs near the centre.
+ // Growth: records arrive in the order of their year. Each one sprouts from the older record it links to,
+ // and the whole web re-solves its shape every frame (links pull, neighbours push), so it shifts as it grows.
+ // Distance from the centre is time (area per record is equal); the angle is not assigned, it comes out of the forces.
+ // Grains run along every line from the older record to the newer one.
  const box=$("net");if(!box)return;
  buildNet();
  const cv=box.querySelector("canvas"),ctx=cv.getContext("2d"),tip=$("net-tip");
- const hubs=NET.nodes.filter(n=>n.hub),ents=NET.nodes.filter(n=>!n.hub),hubOf=new Map(hubs.map(h=>[h.cat,h]));
- const xl=NET.links.filter(l=>l.type!=="cat").map(l=>({...l,a:NET.nodes.find(n=>n.id===l.source),b:NET.nodes.find(n=>n.id===l.target)}));
+ const hubs=NET.nodes.filter(n=>n.hub),ents=NET.nodes.filter(n=>!n.hub),byId=new Map(NET.nodes.map(n=>[n.id,n]));
+ const xl=NET.links.filter(l=>l.type!=="cat").map(l=>({...l,a:byId.get(l.source),b:byId.get(l.target)})).filter(l=>l.a&&l.b);
+ xl.forEach(l=>{if(l.a.year>l.b.year||(l.a.year===l.b.year&&l.a.e.id>l.b.e.id)){const t=l.a;l.a=l.b;l.b=t}}); // a = older, b = newer
  NET.xl=xl;
+ const adj=new Map(ents.map(d=>[d,[]]));xl.forEach(l=>{adj.get(l.a).push(l);adj.get(l.b).push(l)});
  let W=0,H=0,CX=0,CY=0,R=0,R0=0,small=false;const dpr=Math.min(2,window.devicePixelRatio||1);
- // Radius comes from the data: the disc up to year y holds an area proportional to the number of records before y.
- // Every record gets the same area, so the ring years bunch up where history left few records and spread where it left many.
  const YS=E.map(e=>e.year).sort((a,b)=>a-b),NY=YS.length;
  const F=y=>{let lo=0,hi=NY;while(lo<hi){const m=(lo+hi)>>1;if(YS[m]<y)lo=m+1;else hi=m}let eq=lo;while(eq<NY&&YS[eq]===y)eq++;return (lo+(eq-lo)/2)/NY};
- const TT=y=>Math.sqrt(F(y));
- const YAT=t=>{const k=Math.min(NY-1,Math.max(0,Math.floor(t*t*NY)));return YS[k]};
- const RAD=y=>R0+(R-R0)*TT(y);
+ const RAD=y=>R0+(R-R0)*Math.sqrt(F(y));
  const RINGS=[-500,0,1000,1500,1800,1900,1945,1970,1990,2000,2010];
  const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
- const INK=css("--ink"),MUTE=css("--ink-3"),RULE=css("--rule"),FONT=css("--font-sans"),MONO=css("--font-mono");
- const GAP_TOP=.075*Math.PI*2; // an empty wedge at 12 o'clock carries the ring years
+ const INK=css("--ink"),MUTE=css("--ink-3"),RULE=css("--rule"),FONT=css("--font-sans"),MONO=css("--font-mono"),PAPER=css("--paper");
+ const hash=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967296};
+ // birth order = year order; one record per BIRTH ms, so the pace shows how many records each era left
+ const order=[...ents].sort((p,q)=>p.year-q.year||p.e.id-q.e.id);order.forEach((d,i)=>{d.k=i;d.alive=false;d.born=0});
+ const DENSE=Math.min(1,Math.sqrt(220/Math.max(1,ents.length))),LDENSE=Math.min(1,Math.sqrt(160/Math.max(1,ents.length+1)));
+ const GROW=Math.min(26000,Math.max(9000,ents.length*9)),HOLD=9000,FADE=1600,BIRTH=GROW/Math.max(1,ents.length);
+ // the field of each record pulls it toward the current mean angle of its own field (no fixed sectors)
+ const fieldOf=new Map(hubs.map(h=>[h.cat,{h,cx:0,cy:0,n:0}]));
  function layout(){
-  W=box.clientWidth;small=W<640;H=Math.round(small?W*.98:Math.min(860,Math.max(560,W*.74)));
-  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
-  CX=W/2;CY=H/2+(small?10:12);R=small?Math.min(W/2-66,H/2-40):Math.min(H/2-44,W/2-200);R0=R*.07;
-  const wt=h=>Math.max(h.n,1.4),tot=hubs.reduce((s,h)=>s+wt(h),0),gap=.006*Math.PI*2,span=Math.PI*2-GAP_TOP-gap*(hubs.length-1);
-  let a=-Math.PI/2+GAP_TOP/2;
-  hubs.forEach(h=>{const w=span*wt(h)/tot;h.a0=a;h.a1=a+w;h.am=a+w/2;h.hx=CX+Math.cos(h.am)*R*.3;h.hy=CY+Math.sin(h.am)*R*.3;a+=w+gap});
-  ents.forEach(n=>{const h=hubOf.get(n.e.cat);if(n.u==null){const k=ents.filter(m=>m.e.cat===n.e.cat&&m.e.id<n.e.id).length;n.u=.5+(k%2?1:-1)*.002*Math.ceil(k/2);n.v=0}n.r=RAD(n.year);n.tt=TT(n.year);place(n)});
-  hubs.forEach(h=>{h.x=CX+Math.cos(h.am)*(R+14);h.y=CY+Math.sin(h.am)*(R+14)});
- }
- function place(n){const h=hubOf.get(n.e.cat);n.ang=h.a0+(h.a1-h.a0)*n.u;n.x=CX+Math.cos(n.ang)*n.r;n.y=CY+Math.sin(n.ang)*n.r}
- // Angle inside a field is not chosen by hand: a small simulation runs live. Linked records pull towards each other,
- // records at the same radius push apart, and the field's edges hold them in. What you see settling is that computation.
- let heat=1;
- function simTick(){if(heat<.004)return;const sec=new Map();ents.forEach(n=>{n.f=0;(sec.get(n.e.cat)||sec.set(n.e.cat,[]).get(n.e.cat)).push(n)});
-  for(const l of xl){const a=l.a,b=l.b;if(a.e.cat===b.e.cat){const d=b.u-a.u;a.f+=d*.04;b.f-=d*.04}else{
-   const ha=hubOf.get(a.e.cat),hb=hubOf.get(b.e.cat);let da=hb.am-ha.am;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;a.f+=Math.sign(da)*.006;b.f-=Math.sign(da)*.006}}
-  sec.forEach((ns,cat)=>{const h=hubOf.get(cat),arc=Math.max(1e-3,h.a1-h.a0);
-   ns.sort((p,q)=>p.r-q.r);const mn=small?9:14;
-   for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length&&ns[j].r-ns[i].r<mn*2;j++){const a=ns[i],b=ns[j],rr=(a.r+b.r)/2,du=(b.u-a.u)*arc*rr,dr=b.r-a.r,d2=du*du+dr*dr,min=small?9:14;
-    if(d2<min*min*4){const d=Math.sqrt(d2)||.01,push=(min*2-d)/(min*2)*.02*(du>=0?1:-1)/(arc*rr/60);a.f-=push;b.f+=push}}
-   ns.forEach(n=>{n.f+=(.5-n.u)*.004})});
-  ents.forEach(n=>{n.v=(n.v+n.f*heat)*.6;n.u=Math.max(.06,Math.min(.94,n.u+n.v));place(n)});heat*=.985}
+  W=box.clientWidth;small=W<640;H=Math.round(small?W*1.02:Math.min(860,Math.max(560,W*.74)));
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
+  CX=W/2;CY=H/2;R=Math.min(W,H)/2-(small?34:64);R0=small?10:16;ents.forEach(d=>{d.r=RAD(d.year)})}
  layout();
- const RM2=RM,t0=performance.now(),INTRO=RM2?0:3200,SWEEP=16000,PAUSE=2500;let prevSw=-1;let hover=null,hoverHub=null,last=t0;const pulses=[];
- const grow=el=>INTRO?1-Math.pow(1-Math.min(1,el/INTRO),3):1;
- const bez=(l,t)=>{const a=l.a,b=l.b,ha=hubOf.get(a.e.cat),hb=hubOf.get(b.e.cat),u=1-t;
-  const c1x=ha===hb?(a.x+ha.hx)/2:ha.hx,c1y=ha===hb?(a.y+ha.hy)/2:ha.hy,c2x=ha===hb?(b.x+hb.hx)/2:hb.hx,c2y=ha===hb?(b.y+hb.hy)/2:hb.hy;
-  return t==null?[c1x,c1y,c2x,c2y]:[u*u*u*a.x+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*b.x,u*u*u*a.y+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*b.y]};
- function nbrs(n){const s=new Set([n]);xl.forEach(l=>{if(l.a===n)s.add(l.b);if(l.b===n)s.add(l.a)});return s}
+ function place(d){ // a new record starts beside the older record it links to; otherwise at a deterministic angle
+  const p=adj.get(d).map(l=>l.a===d?l.b:l.a).filter(o=>o.alive).sort((p,q)=>q.year-p.year)[0];
+  const a=p?Math.atan2(p.y-CY,p.x-CX)+(hash(d.id)-.5)*.3:hash(d.id+"a")*Math.PI*2;
+  d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r;d.vx=0;d.vy=0;d.from=p||null}
+ // grid for neighbour repulsion
+ let cell=30,grid=new Map();
+ function tick(alpha){
+  const live=order.filter(d=>d.alive);if(!live.length)return;
+  fieldOf.forEach(f=>{f.cx=0;f.cy=0;f.n=0});
+  for(const d of live){const f=fieldOf.get(d.e.cat);if(f){f.cx+=d.x-CX;f.cy+=d.y-CY;f.n++}}
+  grid.clear();for(const d of live){const k=((d.x/cell)|0)+":"+((d.y/cell)|0);(grid.get(k)||grid.set(k,[]).get(k)).push(d)}
+  for(const d of live){const gx=(d.x/cell)|0,gy=(d.y/cell)|0;
+   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=grid.get((gx+i)+":"+(gy+j));if(!c)continue;
+    for(const o of c){if(o===d)continue;const dx=d.x-o.x,dy=d.y-o.y,q=dx*dx+dy*dy;if(q>cell*cell||q===0)continue;const f=(cell*cell-q)/(cell*cell)*1.2*alpha;const s=Math.sqrt(q);d.vx+=dx/s*f;d.vy+=dy/s*f}}}
+  for(const l of xl){if(!l.a.alive||!l.b.alive)continue;const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,s=Math.hypot(dx,dy)||1,f=(s-14)/s*.02*alpha;l.a.vx+=dx*f;l.a.vy+=dy*f;l.b.vx-=dx*f;l.b.vy-=dy*f}
+  // keep the whole web balanced around the centre: the mass as a whole is pushed back from the side it leans to
+  let gx=0,gy=0;for(const d of live){gx+=d.x-CX;gy+=d.y-CY}gx/=live.length;gy/=live.length;
+  // fields push one another apart around the circle, so a field's place comes from the others, not from a fixed sector
+  const fa=[];fieldOf.forEach(f=>{if(f.n)fa.push([f,Math.atan2(f.cy,f.cx)])});
+  fa.forEach(p=>{p[0].push=0;fa.forEach(q=>{if(p===q)return;let d=p[1]-q[1];while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;p[0].push+=Math.sign(d)*Math.exp(-Math.abs(d)*3)*Math.sqrt(q[0].n)})});
+  for(const d of live){const f=fieldOf.get(d.e.cat),dx=d.x-CX,dy=d.y-CY,s=Math.hypot(dx,dy)||1;
+   d.vx-=gx*.03*alpha;d.vy-=gy*.03*alpha;
+   if(f&&f.push){const k=f.push*.12*alpha;d.vx+=-dy/s*k;d.vy+=dx/s*k}}
+  for(const d of live){const f=fieldOf.get(d.e.cat);if(f&&f.n>1){const m=Math.hypot(f.cx,f.cy)||1,tx=CX+f.cx/m*d.r,ty=CY+f.cy/m*d.r;d.vx+=(tx-d.x)*.0025*alpha;d.vy+=(ty-d.y)*.0025*alpha}
+   d.vx*=.82;d.vy*=.82;d.x+=d.vx;d.y+=d.vy;
+   const dx=d.x-CX,dy=d.y-CY,s=Math.hypot(dx,dy)||1;d.x=CX+dx/s*d.r;d.y=CY+dy/s*d.r}} // time fixes the radius
+ const RM2=RM;let t0=performance.now(),hover=null,hoverHub=null,phase="grow",cyc=0,lastBorn=-1;
+ // labels: each field's name sits outside the web at its records' mean angle, and moves with them
+ function labels(){const out=[];fieldOf.forEach(f=>{if(!f.n)return;out.push({h:f.h,a:Math.atan2(f.cy,f.cx)})});
+  out.sort((p,q)=>p.a-q.a);const fs=small?10:12;ctx.font=`700 ${fs}px ${FONT}`;const placed=[];
+  for(const o of out){const x=CX+Math.cos(o.a)*(R+(small?10:16)),y=CY+Math.sin(o.a)*(R+(small?10:16));const left=Math.cos(o.a)<0;const t=catName(o.h.cat),c=" "+o.h.full.toLocaleString("en-US");
+   const w=ctx.measureText(t).width+ctx.measureText(c).width;const bx=left?x-w:x,by=y-fs/2;
+   if(placed.some(p=>bx<p.x+p.w+6&&bx+w+6>p.x&&by<p.y+fs+3&&by+fs+3>p.y))continue;if(bx<2||bx+w>W-2)continue;placed.push({x:bx,y:by,w});o.h.lr={x:bx,y:by,w,h:fs};
+   const on=hoverHub===o.h||(hover&&hover.e.cat===o.h.cat);ctx.globalAlpha=hover&&!on?.35:1;ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle=INK;ctx.font=`700 ${fs}px ${FONT}`;const tw=ctx.measureText(t).width;ctx.fillText(t,bx,y);
+   ctx.fillStyle=MUTE;ctx.font=`500 ${fs-1}px ${MONO}`;ctx.fillText(c,bx+tw,y);ctx.font=`700 ${fs}px ${FONT}`}
+  ctx.globalAlpha=1}
  function draw(now){
-  const el=now-t0,g=grow(el),Rg=R0+(R-R0)*g;ctx.clearRect(0,0,W,H);simTick();simTick();
-  // the sweep: after the first growth, a ring keeps passing outward through time at a constant number of records per second.
-  // Each record lights when the ring reaches its year and sends a pulse back along its links to older records.
-  let sw=-1;if(!RM2&&g>=1&&!document.hidden){const c=(el-INTRO)%(SWEEP+PAUSE);sw=c<SWEEP?c/SWEEP:-1}
-  if(sw>=0){const p0=prevSw>sw?-1:prevSw;for(const n of ents)if(n.tt>p0&&n.tt<=sw){n.flash=now;for(const l of xl){const o=l.a===n?l.b:l.b===n?l.a:null;if(o&&o.tt<=n.tt)pulses.push({l,t:now,dir:l.a===n?1:0})}}}
-  prevSw=sw;
-  const nb=hover?nbrs(hover):null,hh=hover?hubOf.get(hover.e.cat):hoverHub;
-  // rings
-  ctx.lineWidth=1;ctx.font=`500 10px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";
-  let lastR=-99;RINGS.forEach(y=>{const r=RAD(y);if(r>Rg+.5)return;ctx.strokeStyle=RULE;ctx.beginPath();ctx.arc(CX,CY,r,-Math.PI/2+GAP_TOP*.32,-Math.PI/2-GAP_TOP*.32+Math.PI*2);ctx.stroke();
-   if(r-lastR>=13&&r>24){ctx.fillStyle=MUTE;ctx.fillText(y<0?fmtYear({year:y,approx:false}):String(y),CX,CY-r);lastR=r}});
-  // growth front / sweep ring with the year it has reached
-  {const t=g<1?g:sw;if(t>=0){const r=R0+(R-R0)*t;ctx.strokeStyle=INK;ctx.lineWidth=1;ctx.globalAlpha=g<1?.6:.35;ctx.beginPath();ctx.arc(CX,CY,r,0,7);ctx.stroke();ctx.globalAlpha=1;
-   const y=YAT(Math.max(0,Math.min(1,t)));ctx.font=`700 ${small?12:14}px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=INK;ctx.fillText(fmtYear({year:y,approx:false}),CX,CY)}}
-  // sector arcs on the rim
-  hubs.forEach(h=>{const on=hh===h;ctx.globalAlpha=(hh&&!on?.3:1)*Math.min(1,el/800+.001);ctx.strokeStyle=h.n?INK:MUTE;ctx.lineWidth=on?3:h.n?1.5:1;ctx.setLineDash(h.n?[]:[2,3]);ctx.beginPath();ctx.arc(CX,CY,R+5,h.a0,h.a1);ctx.stroke()});
-  ctx.setLineDash([]);ctx.globalAlpha=1;
-  // links, bundled through the centre
-  for(const l of xl){const tv=Math.max(l.a.tt,l.b.tt),vis=Math.min(1,Math.max(0,(g-tv)*8));if(vis<=0)continue;
-   const on=nb&&(nb.has(l.a)&&nb.has(l.b))&&(l.a===hover||l.b===hover);const [c1x,c1y,c2x,c2y]=bez(l);
-   ctx.strokeStyle=INK;ctx.globalAlpha=(on?.9:nb?.05:.16)*vis;ctx.lineWidth=on?1.4:1;ctx.beginPath();ctx.moveTo(l.a.x,l.a.y);ctx.bezierCurveTo(c1x,c1y,c2x,c2y,l.b.x,l.b.y);ctx.stroke()}
-  ctx.globalAlpha=1;
-  // pulses travel along the lines once grown
-  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i],k=(now-p.t)/1300;if(k>=1){(p.dir?p.l.b:p.l.a).flash2=now;pulses.splice(i,1);continue}
-   const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,[x,y]=bez(p.l,p.dir?e:1-e);ctx.fillStyle=INK;ctx.globalAlpha=Math.sin(k*Math.PI)*(nb?.3:1);ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill()}
-  ctx.globalAlpha=1;
+  let el=now-t0;
+  if(RM2){order.forEach(d=>{if(!d.alive){d.alive=true;place(d)}});if(!NET.settled){for(let i=0;i<260;i++)tick(.6);NET.settled=true}phase="hold";el=GROW}
+  else if(phase==="grow"){const k=Math.min(order.length-1,Math.floor(el/BIRTH));for(let i=lastBorn+1;i<=k;i++){const d=order[i];d.alive=true;d.born=now;place(d)}lastBorn=k;if(el>GROW+400){phase="hold";t0=now}}
+  else if(phase==="hold"&&el>HOLD){phase="fade";t0=now}
+  else if(phase==="fade"&&el>FADE){order.forEach(d=>{d.alive=false});lastBorn=-1;phase="grow";t0=now;cyc++;el=0}
+  const fade=phase==="fade"?1-el/FADE:1;
+  if(!RM2)tick(phase==="grow"?.9:.35);
+  ctx.clearRect(0,0,W,H);
+  // year rings
+  ctx.lineWidth=1;ctx.strokeStyle=RULE;ctx.fillStyle=MUTE;ctx.font=`500 ${small?9:10}px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";
+  const now_year=phase==="grow"&&!RM2?(order[Math.max(0,lastBorn)]||order[0]).year:Infinity;let ly=-1e9;
+  for(const y of RINGS){if(y<YS[0]||y>YS[NY-1])continue;const r=RAD(y);ctx.globalAlpha=(y<=now_year?.9:.25)*fade;ctx.beginPath();ctx.arc(CX,CY,r,0,Math.PI*2);ctx.stroke();
+   const yy=CY-r;if(Math.abs(yy-ly)>12){ly=yy;ctx.fillStyle=PAPER;ctx.fillRect(CX-18,yy-6,36,12);ctx.fillStyle=MUTE;ctx.fillText(y<0?`${-y} BCE`:String(y),CX,yy)}}
+  // lines: grow from the older record to the newer one at birth, then carry grains in that direction
+  const hl=hover?new Set(adj.get(hover)):null;
+  ctx.lineWidth=1;
+  for(const l of xl){if(!l.a.alive||!l.b.alive)continue;const age=now-l.b.born,g=RM2?1:Math.min(1,age/700);
+   const mx=(l.a.x+l.b.x)/2,my=(l.a.y+l.b.y)/2,bx=CX+(mx-CX)*.86,by=CY+(my-CY)*.86;
+   ctx.globalAlpha=(hl?(hl.has(l)?.9:.04*LDENSE):.22*LDENSE+.04)*fade;ctx.strokeStyle=INK;ctx.beginPath();ctx.moveTo(l.a.x,l.a.y);
+   if(g<1){const steps=16;for(let s=1;s<=steps*g;s++){const t=s/steps,u=1-t;ctx.lineTo(u*u*l.a.x+2*u*t*bx+t*t*l.b.x,u*u*l.a.y+2*u*t*by+t*t*l.b.y)}}
+   else ctx.quadraticCurveTo(bx,by,l.b.x,l.b.y);ctx.stroke();
+   if(!RM2&&g>=1){const len=Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)+1,sp=40/len;const t=((now/1000)*sp+hash(l.source+l.target))%1,u=1-t;
+    ctx.globalAlpha=(hl?(hl.has(l)?1:.08):.35+.4*LDENSE)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(u*u*l.a.x+2*u*t*bx+t*t*l.b.x,u*u*l.a.y+2*u*t*by+t*t*l.b.y,small?1:1.3,0,Math.PI*2);ctx.fill()}}
   // records
-  for(const n of ents){if(n.tt>g)continue;const ap=g>=1?1:Math.min(1,(g-n.tt)*10),fl=Math.max(n.flash?Math.max(0,1-(now-n.flash)/700):0,n.flash2?.6*Math.max(0,1-(now-n.flash2)/500):0);
-   const dim=nb?!nb.has(n):hh?n.e.cat!==hh.cat:false;ctx.globalAlpha=(dim?.18:1)*ap;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(n.x,n.y,(small?2:2.6)+fl*1.8+(hover===n?2.4:0),0,7);ctx.fill();
-   if(hover===n){ctx.globalAlpha=1;ctx.strokeStyle=INK;ctx.beginPath();ctx.arc(n.x,n.y,9,0,7);ctx.stroke()}}
+  for(const d of order){if(!d.alive)continue;const age=now-d.born,pulse=RM2?0:Math.max(0,1-age/900);
+   const on=hover===d||(hl&&adj.get(d).some(l=>hl.has(l)));ctx.globalAlpha=(hover&&!on?.25:1)*fade;ctx.fillStyle=INK;
+   const rr=(small?1.1:1.3)+(small?.5:.8)*DENSE+(on?1.4:0);ctx.beginPath();ctx.arc(d.x,d.y,rr,0,Math.PI*2);ctx.fill();
+   if(pulse>0){ctx.globalAlpha=pulse*.6*DENSE*fade;ctx.strokeStyle=INK;ctx.beginPath();ctx.arc(d.x,d.y,rr+10*(1-pulse),0,Math.PI*2);ctx.stroke()}}
+  ctx.globalAlpha=fade;labels();
+  // current year at the centre while growing
+  if(phase==="grow"&&!RM2&&lastBorn>=0){const y=order[lastBorn].year;ctx.globalAlpha=1;ctx.fillStyle=INK;ctx.font=`700 ${small?11:13}px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(y<0?`${-y} BCE`:String(y),CX,CY)}
   ctx.globalAlpha=1;
-  // field labels outside the rim, horizontal; skipped if they collide
-  {const fs=small?10:12;const placed=[];const order=[...hubs].sort((a,b)=>(b===hh)-(a===hh)||b.n-a.n);
-   for(const h of order){const c=h.full.toLocaleString("en-US");ctx.font=`700 ${fs}px ${FONT}`;
-    // narrow screens: wrap the field name at spaces or "・" so it fits beside the rim
-    const maxW=small?60:1e4,parts=catName(h.cat).split(/(?<=[ ・])/),lines=[];let cur="";for(const p of parts){if(cur&&ctx.measureText(cur+p).width>maxW){lines.push(cur.trim());cur=p}else cur+=p}lines.push(cur.trim());
-    const tw=Math.max(...lines.map(l=>ctx.measureText(l).width));ctx.font=`500 ${fs-1}px ${MONO}`;const cw=ctx.measureText(c).width,lw=ctx.measureText(lines[lines.length-1]).width,w=small?tw:tw+6+cw,lh=fs+3,th=lh*lines.length+(small?lh:0);
-    const cs=Math.cos(h.am),sn=Math.sin(h.am),ax=CX+cs*(R+14),ay=CY+sn*(R+14)+sn*th*.55;let x=cs>.2?ax:cs<-.2?ax-w:ax-w/2;x=Math.max(2,Math.min(W-w-2,x));const y0=ay-th/2+lh/2;
-    const r={x:x-2,y:y0-lh/2-1,w:w+4,h:th+2};h.lr=r;if(placed.some(p=>r.x<p.x+p.w&&p.x<r.x+r.w&&r.y<p.y+p.h&&p.y<r.y+r.h)){h.lr=null;continue}placed.push(r);
-    ctx.globalAlpha=(hh&&hh!==h?.3:1)*Math.min(1,el/800+.001);ctx.textBaseline="middle";ctx.textAlign=small?(cs>.2?"left":cs<-.2?"right":"center"):"left";const tx=small?(cs>.2?x:cs<-.2?x+w:x+w/2):x;
-    ctx.font=`700 ${fs}px ${FONT}`;ctx.fillStyle=h.n?INK:MUTE;lines.forEach((l,i)=>ctx.fillText(l,tx,y0+i*lh));ctx.font=`500 ${fs-1}px ${MONO}`;ctx.fillStyle=MUTE;
-    if(small)ctx.fillText(c,tx,y0+lines.length*lh);else{ctx.textAlign="left";ctx.fillText(c,x+tw+6,y0+.5)}}}
-  ctx.globalAlpha=1;last=now;
-  if(!RM2||el<50)requestAnimationFrame(draw);
+  if(!RM2)requestAnimationFrame(draw);
  }
  requestAnimationFrame(draw);
- function pick(ev){const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=110;for(const n of ents){const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=n}}
-  let hub=null;if(!best){for(const h of hubs)if(h.lr&&x>=h.lr.x&&x<=h.lr.x+h.lr.w&&y>=h.lr.y&&y<=h.lr.y+h.lr.h)hub=h;
-   if(!hub){const dx=x-CX,dy=y-CY,d=Math.hypot(dx,dy);if(d>R0&&d<R+12){let a=Math.atan2(dy,dx);for(const h of hubs){let b=a;while(b<h.a0)b+=Math.PI*2;if(b<=h.a1){hub=h;break}}}}}
+ function pick(ev){const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=110;for(const n of ents){if(!n.alive)continue;const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=n}}
+  let hub=null;if(!best){for(const h of hubs)if(h.lr&&x>=h.lr.x&&x<=h.lr.x+h.lr.w&&y>=h.lr.y-2&&y<=h.lr.y+h.lr.h+2)hub=h}
   return [best,hub,x,y]}
  // Preview card instead of a jump: image (the source page's lead image), year, name, summary and the source's domain, like a link preview.
  const card=document.createElement("div");card.className="net-card";card.hidden=true;box.appendChild(card);let pinned=null;
@@ -948,9 +974,10 @@ function initNet(){
  // click (or tap) pins the card so its source link can be used; clicking elsewhere lets it go
  cv.addEventListener("click",ev=>{const [n]=pick(ev);if(n){pinned=n;hover=n;hoverHub=null;tip.hidden=true;showCard(n,n.x,n.y,true)}else{pinned=null;hover=null;card.hidden=true}if(RM2)requestAnimationFrame(draw)});
  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&pinned){pinned=null;hover=null;card.hidden=true}});
- let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(RM2)requestAnimationFrame(draw)},150)});
+ let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();ents.forEach(d=>{if(d.alive){const a=Math.atan2(d.y-CY,d.x-CX);d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r}});if(RM2)requestAnimationFrame(draw)},150)});
  const PLOT=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.plottable)||0;
- NET.caption=()=>(PLOT&&PLOT>E.length?L().netSample(n(PLOT),n(E.length))+" ":SAMPLED?sampleNote()+" ":"")+L().netCap(E.length,CATS.length,xl.length);
+ const LINKED=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.linked)||0,HASREL=typeof RELS!=="undefined"&&Array.isArray(RELS)&&RELS.length>0;
+ NET.caption=()=>(PLOT&&PLOT>E.length?(HASREL&&LINKED?L().netSampleL(n(PLOT),n(LINKED),n(E.length)):L().netSample(n(PLOT),n(E.length)))+" ":SAMPLED?sampleNote()+" ":"")+L().netCap(n(E.length),CATS.length,n(xl.length),HASREL);
  $("net-cap").textContent=NET.caption();
 }
 
