@@ -1668,7 +1668,7 @@ function initMass(){
  draw(0);MASS.drive=true;const tot=$("c-total");cntHold(tot,TOTAL);setCount(tot,0);let fr=0;
  const DUR=Math.min(9000,Math.max(3200,N*.16));
  // equal time per record: the year counter races through eras that left few records and slows where they are many
- once(box,()=>{if(massDone)return;massDone=true;start=performance.now();
+ once($("c-total")||box,()=>{if(massDone)return;massDone=true;start=performance.now(); // starts with the total, so the number and the dots move together
   (function step(now){const p=Math.min(1,(now-start)/DUR),k=Math.round(N*p);draw(k,true);if(p>=1){tot._cu=(tot._cu||0)+1;tot.dataset.v="";setCount0(tot,TOTAL)}else if((fr++&1)===0){const s=n(Math.round(TOTAL*k/N));if(tot.textContent!==s)tot.textContent=s}if(p<1)requestAnimationFrame(step)})(start)});
  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();draw(massDone?N:0);if(sel>=0&&!card.hidden)place(sel)},150)})}
 function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
@@ -2061,7 +2061,7 @@ async function renderGeo(){if(GEO.done)return GEO.pts&&GEO.pts.length>E.length;G
  if(RM){draw(N);return true}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)});return true}
 
 tlInit();
-lazy("net",()=>{initNet();renderWander()});$("quo-next").addEventListener("click",()=>quShow(1));$("quo-box").addEventListener("pointerenter",()=>{QU.hold=true;clearTimeout(QU.tm)});$("quo-box").addEventListener("pointerleave",()=>{QU.hold=false;quShow(0)});lazy("mass",initMass);
+lazy("net",()=>{initNet();renderWander()});$("quo-next").addEventListener("click",()=>quShow(1));$("quo-box").addEventListener("pointerenter",()=>{QU.hold=true;clearTimeout(QU.tm)});$("quo-box").addEventListener("pointerleave",()=>{QU.hold=false;quShow(0)});MASS.drive=!!$("mass-cv")&&!RM;lazy("mass",initMass,"c-total"); // the dot field alone drives the total, so it never counts twice
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
