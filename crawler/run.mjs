@@ -8,6 +8,7 @@ import * as mottos from "./sources/mottos.mjs";
 import * as counts from "./sources/counts.mjs";
 import * as openalex from "./sources/openalex.mjs";
 import * as commons from "./sources/commons.mjs";
+import * as pageimages from "./sources/pageimages.mjs";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), [])
@@ -22,6 +23,7 @@ const SOURCES = [
   { key: "wikidata:mottos", description: "Mottos (P1451) of organisations, universities, cities … that name peace or love", run: mottos.crawl },
   // Off by default until the database plan is decided (hundreds of thousands of rows).
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
+  { key: "wikipedia:page-images", description: "Free lead image of the Wikipedia article, for items with no Wikidata image", run: pageimages.crawl },
   { key: "commons:image-rights", description: "Licence and credit for images named on Wikidata items", run: commons.crawl },
   // Last, so the site's own totals include today's collection.
   { key: "counts:daily", description: "Daily counts: outside sources and this site's own totals", run: counts.crawl },

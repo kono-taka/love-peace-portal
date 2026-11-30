@@ -1,0 +1,64 @@
+// Images for entries whose Wikidata item names no image (P18).
+// Asks the item's Wikipedia article (first in a fixed language order) for its lead
+// image, restricted by the API to freely licensed files (pilicense=free). The file
+// name goes into raw.image; the Commons rights check then reads the licence, author
+// and credit as for any other image, so the same rights rules apply.
+// Each entry is checked once (raw.pageimage_checked); a full run checks them again.
+import { db, getJSON, sleep } from "../lib.mjs";
+
+const WIKIS = ["en", "ja", "fr", "es", "pt", "zh", "ko", "ar", "de", "ru", "it", "nl", "pl", "sv", "hi"];
+
+async function todo(mode) {
+  const out = [];
+  let after = "00000000-0000-0000-0000-000000000000";
+  for (;;) {
+    let q = db.from("entries").select("id, source_key, media, wikidata_id, raw")
+      .not("wikidata_id", "is", null).is("raw->>image", null).gt("id", after).order("id").limit(1000);
+    if (mode !== "full") q = q.is("raw->>pageimage_checked", null);
+    const { data, error } = await q;
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) return out;
+    after = data[data.length - 1].id;
+  }
+}
+
+async function leadImages(lang, titles) {
+  const j = await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=name&pilicense=free&titles=${encodeURIComponent(titles.join("|"))}`);
+  const back = new Map();
+  for (const n of [...(j.query?.normalized ?? []), ...(j.query?.redirects ?? [])]) back.set(n.to, back.get(n.from) ?? n.from);
+  const out = new Map();
+  for (const p of Object.values(j.query?.pages ?? {})) if (p.pageimage) out.set(back.get(p.title) ?? p.title, p.pageimage);
+  return out;
+}
+
+export async function crawl(run, _key, { mode, limit } = {}) {
+  let list = await todo(mode);
+  if (limit) list = list.slice(0, limit);
+  const today = new Date().toISOString().slice(0, 10);
+  for (let i = 0; i < list.length; i += 50) {
+    const batch = list.slice(i, i + 50);
+    const j = await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&ids=${batch.map((r) => r.wikidata_id).join("|")}`);
+    const byWiki = new Map(); // lang -> [{row, title}]
+    for (const r of batch) {
+      const links = j.entities?.[r.wikidata_id]?.sitelinks ?? {};
+      const lang = WIKIS.find((l) => links[`${l}wiki`]);
+      if (lang) (byWiki.get(lang) ?? byWiki.set(lang, []).get(lang)).push({ r, title: links[`${lang}wiki`].title });
+    }
+    const found = new Map(); // entry id -> [file, lang]
+    for (const [lang, items] of byWiki) {
+      const imgs = await leadImages(lang, items.map((x) => x.title));
+      for (const x of items) if (imgs.get(x.title)) found.set(x.r.id, [imgs.get(x.title), lang]);
+    }
+    const rows = batch.map((r) => {
+      run.fetched++;
+      const f = found.get(r.id);
+      const raw = { ...(r.raw ?? {}), pageimage_checked: today };
+      if (f) { raw.image = f[0].replace(/_/g, " "); raw.image_via = `wikipedia:${f[1]}`; run.updated++; }
+      return { id: r.id, source_key: r.source_key, media: r.media, raw };
+    });
+    const { error } = await db.from("entries").upsert(rows, { onConflict: "id" });
+    if (error) throw error;
+    await sleep(300);
+  }
+}
