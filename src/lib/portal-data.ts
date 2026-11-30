@@ -5,6 +5,7 @@ import { publicClient } from "@/lib/supabase";
 // data format, so design and data can move independently.
 //
 // RAW row: [cat, year, approx, lat, lon, country, media, tags, nameJa, nameEn, sumJa, sumEn, src, firstSeen(YYYY-MM-DD)]
+// NEWS: [[date, lang, headline, url, publisher]] — latest news records, newest first
 // RELS: [[rowIndexA, rowIndexB, kind]] — relations stated on Wikidata between rows of the sample
 //   country and tags are always null: the portal does not group by country, and has no peace/love tags.
 // IMGS row: [key, src, licence, author, page, ratio(height/width)]
@@ -47,7 +48,7 @@ export async function getPortalData() {
   cacheLife("hours");
   cacheTag("entries");
   const db = publicClient();
-  if (!db) return { raw: [], imgs: [], dates: {}, rels: [], metrics: { day: null, v: {} }, stats: { total: 0, plottable: 0, linked: 0, byCat: {}, byYearCat: {}, sample: 0, asof: null } };
+  if (!db) return { raw: [], imgs: [], dates: {}, rels: [], news: [], metrics: { day: null, v: {} }, stats: { total: 0, plottable: 0, linked: 0, byCat: {}, byYearCat: {}, sample: 0, asof: null } };
 
   // Paged read of a whole table/filter, 1000 rows at a time, keyed on a unique column.
   async function pageAll<T extends Record<string, unknown>>(build: (after: string) => PromiseLike<{ data: T[] | null; error: unknown }>, key: keyof T) {
@@ -141,6 +142,17 @@ export async function getPortalData() {
     const a = index.get(r.from_id), b = index.get(r.to_id);
     if (a !== undefined && b !== undefined) relsOut.push([a, b, r.kind]);
   }
+  // NEWS: the 40 most recent news records (category "observe"), newest first:
+  // [date, lang, headline, url, publisher]. Ordered by date only.
+  const { data: newsRows } = await db.from("entries")
+    .select("date_iso, first_seen_at, entry_texts(lang,title), sources(url,publisher)")
+    .eq("category", "observe").not("date_iso", "is", null)
+    .order("date_iso", { ascending: false }).order("first_seen_at", { ascending: false }).limit(40);
+  const news = (newsRows ?? []).map((n) => {
+    const t = (n.entry_texts as { lang: string; title: string }[])[0];
+    const src = (n.sources as { url: string; publisher: string | null }[])[0];
+    return [n.date_iso, t?.lang ?? null, t?.title ?? "", src?.url ?? null, src?.publisher ?? null];
+  });
   // Latest daily counts: METRICS.v[metric][subject] = value, all taken on METRICS.day.
   const metrics: { day: string | null; v: Record<string, Record<string, number>> } = { day: null, v: {} };
   const { data: last } = await db.from("metrics_daily").select("day").order("day", { ascending: false }).limit(1);
@@ -152,5 +164,5 @@ export async function getPortalData() {
       (metrics.v[m.metric] ??= {})[m.subject] = Number(m.value);
     }
   }
-  return { raw, imgs, dates, rels: relsOut, metrics, stats: { total: count ?? 0, plottable: plottable ?? 0, linked: linkedIds.length, byCat, byYearCat, sample: raw.length, asof: new Date().toISOString() } };
+  return { raw, imgs, dates, rels: relsOut, news, metrics, stats: { total: count ?? 0, plottable: plottable ?? 0, linked: linkedIds.length, byCat, byYearCat, sample: raw.length, asof: new Date().toISOString() } };
 }
