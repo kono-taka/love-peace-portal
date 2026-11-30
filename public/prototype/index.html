@@ -906,12 +906,23 @@ ar:{talH:"أعداد أحصاها هذا الموقع",talFoot:d=>`يستعلم 
 Object.keys(TALLYT).forEach(k=>Object.assign(P[k],TALLYT[k]));
 const OGL={ja:"リンクプレビュー",en:"Link preview",zh:"链接预览",ko:"링크 미리보기",es:"Vista previa del enlace",fr:"Aperçu du lien",pt:"Pré-visualização do link",ar:"معاينة الرابط"};
 Object.keys(OGL).forEach(k=>P[k].ogL=OGL[k]);
+const NETS={ja:(p,s)=>`年と分野がわかる${p}件から、無作為に${s}件を表示している。分野の横の数字は全件での件数。`,
+en:(p,s)=>`Showing ${s} records chosen at random from the ${p} with a known year and field. The number beside each field counts all records.`,
+zh:(p,s)=>`从已知年份和领域的${p}条中随机显示${s}条。领域旁的数字为全部记录中的条数。`,
+ko:(p,s)=>`연도와 분야를 아는 ${p}건 중 무작위로 ${s}건을 표시한다. 분야 옆 숫자는 전체 건수.`,
+es:(p,s)=>`Se muestran ${s} registros elegidos al azar entre los ${p} con año y campo conocidos. El número junto a cada campo cuenta todos los registros.`,
+fr:(p,s)=>`${s} fiches tirées au hasard parmi les ${p} dont l'année et le domaine sont connus. Le nombre à côté de chaque domaine compte toutes les fiches.`,
+pt:(p,s)=>`Mostrando ${s} registros escolhidos ao acaso entre os ${p} com ano e campo conhecidos. O número ao lado de cada campo conta todos os registros.`,
+ar:(p,s)=>`نعرض ${s} سجلًا اختيرت عشوائيًا من ${p} سجلًا معروفة السنة والمجال. الرقم بجانب كل مجال يعدّ كل السجلات.`};
+Object.keys(NETS).forEach(k=>P[k].netSample=NETS[k]);
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
 const NET={nodes:[],links:[],sim:null,ready:false};
 function buildNet(){
- const hubs=CATS.map(c=>({id:"c:"+c[0],hub:true,cat:c[0],n:E.filter(e=>e.cat===c[0]).length}));
+ const BYCAT=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat)||null;
+ // n = records drawn (sets the sector size); full = all records in that field when production sends DBSTATS.byCat (the label shows this)
+ const hubs=CATS.map(c=>{const k=E.filter(e=>e.cat===c[0]).length,f=BYCAT&&typeof BYCAT[c[0]]==="number"?BYCAT[c[0]]:k;return {id:"c:"+c[0],hub:true,cat:c[0],n:k,full:f}});
  const ents=E.map(e=>({id:"e:"+e.id,e,year:e.year}));
  const links=[];
  ents.forEach(d=>links.push({source:"c:"+d.e.cat,target:d.id,type:"cat",year:d.year}));
@@ -1015,7 +1026,7 @@ function initNet(){
   ctx.globalAlpha=1;
   // field labels outside the rim, horizontal; skipped if they collide
   {const fs=small?10:12;const placed=[];const order=[...hubs].sort((a,b)=>(b===hh)-(a===hh)||b.n-a.n);
-   for(const h of order){const c=String(h.n);ctx.font=`700 ${fs}px ${FONT}`;
+   for(const h of order){const c=h.full.toLocaleString("en-US");ctx.font=`700 ${fs}px ${FONT}`;
     // narrow screens: wrap the field name at spaces or "・" so it fits beside the rim
     const maxW=small?60:1e4,parts=catName(h.cat).split(/(?<=[ ・])/),lines=[];let cur="";for(const p of parts){if(cur&&ctx.measureText(cur+p).width>maxW){lines.push(cur.trim());cur=p}else cur+=p}lines.push(cur.trim());
     const tw=Math.max(...lines.map(l=>ctx.measureText(l).width));ctx.font=`500 ${fs-1}px ${MONO}`;const cw=ctx.measureText(c).width,lw=ctx.measureText(lines[lines.length-1]).width,w=small?tw:tw+6+cw,lh=fs+3,th=lh*lines.length+(small?lh:0);
@@ -1040,14 +1051,15 @@ function initNet(){
   card.classList.toggle("pin",!!pin);card.hidden=false;const cw=card.offsetWidth,ch=card.offsetHeight;
   let lx=x+16;if(lx+cw>W-4)lx=x-16-cw;lx=Math.max(4,lx);let ly=y-ch/2;ly=Math.max(4,Math.min(H-ch-4,ly));card.style.left=lx+"px";card.style.top=ly+"px"}
  cv.addEventListener("pointermove",ev=>{const [n,h,x,y]=pick(ev);if(!pinned){hover=n;hoverHub=h}cv.style.cursor=n?"pointer":"default";
-  if(!pinned){if(n){tip.hidden=true;showCard(n,n.x,n.y,false)}else{card.hidden=true;if(h){tip.hidden=false;tip.textContent=`${catName(h.cat)} · ${h.n}`;tip.style.left=Math.max(4,Math.min(x+12,W-tip.offsetWidth-4))+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true}}
+  if(!pinned){if(n){tip.hidden=true;showCard(n,n.x,n.y,false)}else{card.hidden=true;if(h){tip.hidden=false;tip.textContent=`${catName(h.cat)} · ${h.full.toLocaleString("en-US")}`;tip.style.left=Math.max(4,Math.min(x+12,W-tip.offsetWidth-4))+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true}}
   if(RM2)requestAnimationFrame(draw)});
  cv.addEventListener("pointerleave",()=>{if(!pinned){hover=null;hoverHub=null;card.hidden=true}tip.hidden=true;if(RM2)requestAnimationFrame(draw)});
  // click (or tap) pins the card so its source link can be used; clicking elsewhere lets it go
  cv.addEventListener("click",ev=>{const [n]=pick(ev);if(n){pinned=n;hover=n;hoverHub=null;tip.hidden=true;showCard(n,n.x,n.y,true)}else{pinned=null;hover=null;card.hidden=true}if(RM2)requestAnimationFrame(draw)});
  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&pinned){pinned=null;hover=null;card.hidden=true}});
  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(RM2)requestAnimationFrame(draw)},150)});
- NET.caption=()=>(SAMPLED?sampleNote()+" ":"")+L().netCap(E.length,CATS.length,xl.length);
+ const PLOT=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.plottable)||0;
+ NET.caption=()=>(PLOT&&PLOT>E.length?L().netSample(n(PLOT),n(E.length))+" ":SAMPLED?sampleNote()+" ":"")+L().netCap(E.length,CATS.length,xl.length);
  $("net-cap").textContent=NET.caption();
 }
 

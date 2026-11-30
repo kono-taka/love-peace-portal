@@ -382,3 +382,12 @@ ar:{talH:"أعداد أحصاها هذا الموقع",talFoot:d=>`يستعلم 
 Object.keys(TALLYT).forEach(k=>Object.assign(P[k],TALLYT[k]));
 const OGL={ja:"リンクプレビュー",en:"Link preview",zh:"链接预览",ko:"링크 미리보기",es:"Vista previa del enlace",fr:"Aperçu du lien",pt:"Pré-visualização do link",ar:"معاينة الرابط"};
 Object.keys(OGL).forEach(k=>P[k].ogL=OGL[k]);
+const NETS={ja:(p,s)=>`年と分野がわかる${p}件から、無作為に${s}件を表示している。分野の横の数字は全件での件数。`,
+en:(p,s)=>`Showing ${s} records chosen at random from the ${p} with a known year and field. The number beside each field counts all records.`,
+zh:(p,s)=>`从已知年份和领域的${p}条中随机显示${s}条。领域旁的数字为全部记录中的条数。`,
+ko:(p,s)=>`연도와 분야를 아는 ${p}건 중 무작위로 ${s}건을 표시한다. 분야 옆 숫자는 전체 건수.`,
+es:(p,s)=>`Se muestran ${s} registros elegidos al azar entre los ${p} con año y campo conocidos. El número junto a cada campo cuenta todos los registros.`,
+fr:(p,s)=>`${s} fiches tirées au hasard parmi les ${p} dont l'année et le domaine sont connus. Le nombre à côté de chaque domaine compte toutes les fiches.`,
+pt:(p,s)=>`Mostrando ${s} registros escolhidos ao acaso entre os ${p} com ano e campo conhecidos. O número ao lado de cada campo conta todos os registros.`,
+ar:(p,s)=>`نعرض ${s} سجلًا اختيرت عشوائيًا من ${p} سجلًا معروفة السنة والمجال. الرقم بجانب كل مجال يعدّ كل السجلات.`};
+Object.keys(NETS).forEach(k=>P[k].netSample=NETS[k]);
