@@ -1,0 +1,47 @@
+name: crawl
+
+# Collection never ends: run every day, and on demand for a full crawl.
+on:
+  schedule:
+    - cron: "0 18 * * *"   # 03:00 JST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full = re-crawl everything, incremental = daily"
+        type: choice
+        options: [incremental, full]
+        default: incremental
+      only:
+        description: "Run a single source key (optional)"
+        required: false
+
+concurrency:
+  group: crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Crawl
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node crawler/run.mjs --mode "${{ inputs.mode || 'incremental' }}" ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
+      - name: Update the site
+        if: always()
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          if [ -n "$SITE_URL" ]; then
+            curl -fsS -X POST -H "Authorization: Bearer $REVALIDATE_SECRET" "$SITE_URL/api/revalidate"
+          fi

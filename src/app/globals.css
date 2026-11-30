@@ -1,0 +1,13 @@
+/* Tokens come from the design system (tokens.css). Pure white ground. */
+:root {
+  --font-sans: var(--font-plex-sans), "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+body { font-family: var(--font-sans); font-weight: 500; }
+a { color: inherit; }
+.page { max-width: var(--content-width); margin: 0 auto; padding: var(--space-12) var(--space-4); }
+.langs { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-12); font-weight: 700; font-size: 13px; }
+.langs a { text-decoration: none; color: var(--ink-3); }
+.langs a[aria-current="page"] { color: var(--ink); }

@@ -1,0 +1,46 @@
+/* LOVE & PEACE PORTAL — generated from tokens.json */
+:root, [data-theme="light"] {
+  --paper: #ffffff;
+  --paper-hover: #f6f6f6;
+  --ink: #111111;
+  --ink-2: #4d4d4d;
+  --ink-3: #6e6e6e;
+  --on-ink: #ffffff;
+  --rule: #e6e6e6;
+  --rule-strong: #111111;
+  --control-border: #8a8a8a;
+  --focus: #111111;
+  --data-1: #111111;
+  --data-2: #7a7a7a;
+  --data-3: #c4c4c4;
+  --data-track: #efefef;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-0: 0;
+  --radius-1: 2px;
+  --radius-full: 9999px;
+  --measure: 40em;
+  --content-width: 1120px;
+  --hairline: 1px;
+  --font-sans: "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+.figure-xl { font-family: var(--font-sans); font-size: 88px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+.figure-l { font-family: var(--font-sans); font-size: 40px; line-height: 1.1; font-weight: 700; }
+.title { font-family: var(--font-sans); font-size: 28px; line-height: 1.4; font-weight: 700; }
+.heading { font-family: var(--font-sans); font-size: 17px; line-height: 1.6; font-weight: 700; }
+.subheading { font-family: var(--font-sans); font-size: 15px; line-height: 1.7; font-weight: 700; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 1.9; font-weight: 500; }
+.small { font-family: var(--font-sans); font-size: 13px; line-height: 1.8; font-weight: 500; }
+.label { font-family: var(--font-sans); font-size: 11px; line-height: 1.6; font-weight: 700; letter-spacing: 0.08em; }
+.data { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; font-weight: 500; }
+.axis { font-family: var(--font-mono); font-size: 11px; line-height: 1.4; font-weight: 500; }
