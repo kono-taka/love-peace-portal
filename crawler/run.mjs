@@ -9,6 +9,7 @@ import * as counts from "./sources/counts.mjs";
 import * as openalex from "./sources/openalex.mjs";
 import * as commons from "./sources/commons.mjs";
 import * as pageimages from "./sources/pageimages.mjs";
+import * as ogimage from "./sources/ogimage.mjs";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), [])
@@ -25,6 +26,8 @@ const SOURCES = [
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
   { key: "wikipedia:page-images", description: "Free lead image of the Wikipedia article, for items with no Wikidata image", run: pageimages.crawl },
   { key: "commons:image-rights", description: "Licence and credit for images named on Wikidata items", run: commons.crawl },
+  // After the Commons check: only entries that still have no image at all.
+  { key: "web:og-image", description: "Link-preview image (og:image) of the entry's official website, shown from the site itself with its source", run: ogimage.crawl },
   // Last, so the site's own totals include today's collection.
   { key: "counts:daily", description: "Daily counts: outside sources and this site's own totals", run: counts.crawl },
 ];

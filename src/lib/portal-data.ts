@@ -77,7 +77,9 @@ export async function getPortalData() {
     const a = r.assets[0];
     const src = r.sources[0]?.url ?? "";
     const key = wpKey(src);
-    if (a?.file_url && a.width && a.height && key && srcCount.get(src) === 1) imgs.push([key, a.file_url, a.license, a.author ?? "", a.original_url, +(a.height / a.width).toFixed(3)]);
+    // og:image link previews often state no size; 1200×630 is the format's usual shape.
+    const ratio = a?.width && a?.height ? +(a.height / a.width).toFixed(3) : a?.license === "og:image" ? 0.525 : null;
+    if (a?.file_url && ratio && key && srcCount.get(src) === 1) imgs.push([key, a.file_url, a.license, a.author ?? "", a.original_url, ratio]);
   }
   // Latest daily counts: METRICS.v[metric][subject] = value, all taken on METRICS.day.
   const metrics: { day: string | null; v: Record<string, Record<string, number>> } = { day: null, v: {} };
