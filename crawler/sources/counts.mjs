@@ -93,7 +93,11 @@ export async function crawl(run) {
         const titles = (r.items ?? []).map((i) => i.snippet?.title ?? "");
         console.log(`youtube ${w}: ${titles.filter((t) => new RegExp(`\\b${w}`, "i").test(t)).length} of ${titles.length} first results have "${w}" in the title`);
         if (n >= 1e6) throw new Error(`totalResults at the cap (${n})`);
-        return n;
+        // The estimate moves by about 30% between calls for the same day (たか 2026-11-30:
+        // show it rounded, as 約76万本), so only two significant digits are stored.
+        const p = 10 ** Math.max(0, Math.floor(Math.log10(n || 1)) - 1);
+        console.log(`youtube ${w}: totalResults ${n}, stored ${Math.round(n / p) * p}`);
+        return Math.round(n / p) * p;
       });
     }
   } else console.warn("skip youtube: YOUTUBE_API_KEY not set");
