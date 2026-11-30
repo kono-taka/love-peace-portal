@@ -6,7 +6,11 @@ import { publicClient } from "@/lib/supabase";
 //
 // RAW row: [cat, year, approx, lat, lon, country, media, tags, nameJa, nameEn, sumJa, sumEn, src]
 //   country and tags are always null: the portal does not group by country, and has no peace/love tags.
-// IMGS row: [nameEn, src, licence, author, page, ratio(height/width)]
+// IMGS row: [key, src, licence, author, page, ratio(height/width)]
+//   key is what the template derives from the row's source URL (the part after /wiki/).
+//   Rows link to their own image by it, so it must be unique to the entry: an image is
+//   only sent when the entry's source URL is not shared with any other row (Wikidata
+//   items are; Wikiquote theme pages are shared by many quotes and never carry images).
 // DATES: { rowIndex: "YYYY-MM-DD" }
 // METRICS: { day, v: { metric: { subject: value } } } — latest daily counts (see crawler/sources/counts.mjs)
 //
@@ -14,6 +18,11 @@ import { publicClient } from "@/lib/supabase";
 // random sample (entries are keyed by random UUIDs, so the first N by id are a random
 // sample — nothing is chosen by value). Totals are counted over the whole database.
 export const SAMPLE = 3000;
+
+// Same key as the template's wpKey().
+const wpKey = (u: string) => {
+  try { return decodeURIComponent((u.split("/wiki/")[1] || "").split("#")[0]).replace(/_/g, " "); } catch { return ""; }
+};
 
 type Row = {
   id: string;
@@ -52,6 +61,8 @@ export async function getPortalData() {
   }
   const { count } = await db.from("entries").select("id", { count: "exact", head: true });
 
+  const srcCount = new Map<string, number>();
+  for (const r of rows) { const u = r.sources[0]?.url ?? ""; srcCount.set(u, (srcCount.get(u) ?? 0) + 1); }
   const raw: unknown[] = [];
   const imgs: unknown[] = [];
   const dates: Record<number, string> = {};
@@ -64,7 +75,9 @@ export async function getPortalData() {
     raw.push([r.category, r.year_start, r.approx ? 1 : 0, r.lat, r.lon, null, r.media, null, ja?.title ?? null, en.title, ja?.summary ?? null, en.summary ?? "", r.sources[0]?.url ?? null]);
     if (r.month_day && r.date_iso) dates[i] = r.date_iso;
     const a = r.assets[0];
-    if (a?.file_url && a.width && a.height) imgs.push([en.title, a.file_url, a.license, a.author ?? "", a.original_url, +(a.height / a.width).toFixed(3)]);
+    const src = r.sources[0]?.url ?? "";
+    const key = wpKey(src);
+    if (a?.file_url && a.width && a.height && key && srcCount.get(src) === 1) imgs.push([key, a.file_url, a.license, a.author ?? "", a.original_url, +(a.height / a.width).toFixed(3)]);
   }
   // Latest daily counts: METRICS.v[metric][subject] = value, all taken on METRICS.day.
   const metrics: { day: string | null; v: Record<string, Record<string, number>> } = { day: null, v: {} };

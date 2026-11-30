@@ -23,9 +23,22 @@ export const PAGES = {
 const SKIP_SECTIONS = /see also|external links|references|関連項目|外部リンク|voir aussi|véase también|ver também|参见|같이 보기|انظر أيضا/i;
 const clean = (s) => s.replace(/\[\d+\]/g, "").replace(/\s+/g, " ").trim();
 
+// Year from a source line. Only unambiguous forms count, so that chapter, verse,
+// page or issue numbers (e.g. "Psalm 122:7") are never read as years:
+//   * a four-digit year 1000–2099 not part of "n:n" and not after psalm/chapter/p./no./vol.
+//   * any year written with an era marker (AD/CE, BC/BCE → astronomical year).
+// Anything else is left without a date rather than guessed.
 function yearOf(line) {
-  const m = line.match(/\b(1\d{3}|20\d{2}|[1-9]\d{2})\b/); // first plausible year in the source line
-  return m ? parseInt(m[1], 10) : null;
+  let m = line.match(/\b(\d{1,4})\s*(?:BCE|BC|B\.C\.E?\.?)(?![a-z])/i);
+  if (m) return 1 - parseInt(m[1], 10);
+  m = line.match(/\b(?:AD|A\.D\.)\s*(\d{1,4})\b/) ?? line.match(/\b(\d{1,4})\s*(?:AD|CE|A\.D\.|C\.E\.)(?![a-z])/);
+  if (m) return parseInt(m[1], 10);
+  for (const x of line.matchAll(/(?<![\d:.,])\b(1\d{3}|20\d{2})\b(?![:\d])/g)) {
+    const before = line.slice(0, x.index);
+    if (/(psalms?|chapter|ch\.|chap\.|verse|line|p\.|pp\.|page|no\.|vol\.|issue|§)\s*$/i.test(before)) continue;
+    return parseInt(x[1], 10);
+  }
+  return null;
 }
 
 function extract(html) {
