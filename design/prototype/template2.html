@@ -426,7 +426,7 @@ const MEDIA={text:["文書","Text"],person:["人物","Person"],audio:["音楽","
 const BINS=[["b0",-1e4,-1,"〜前1","–1 BCE"],["b1",0,999,"1–999","1–999"],["b2",1000,1799,"1000–1799","1000–1799"],["b3",1800,1899,"1800–1899","1800–1899"],["b4",1900,1944,"1900–1944","1900–1944"],["b5",1945,1969,"1945–1969","1945–1969"],["b6",1970,1989,"1970–1989","1970–1989"],["b7",1990,2009,"1990–2009","1990–2009"],["b8",2010,2100,"2010–","2010–"]];
 const T={
  ja:{brand:"LOVE & PEACE PORTAL",navTime:"時間",navPlace:"地域",navCat:"カテゴリ",navExplore:"探す",navMethod:"数え方",navPolicy:"編集方針",hPol:"編集方針",polNote:"ポジティブな側面を中心にすることと、不都合な事実を排除することは違う。例えば知覧を取り上げるなら、戦争の悲惨さや歴史的背景を隠すのではなく、その記憶がどのように平和への意思として継承されているのかに着目する。",pol:[["平和への希求を中心に置く","戦争そのものではなく、平和を望み、考え、実践した人類の営みを主役にする。"],["事実を蓄積する","思想への賛同を求めるより、参照可能な事実を提示する。"],["時代と国境を越える","特定の国家、宗教、思想に偏らない。"],["学問と文化を横断する","論文も音楽も映画も、市民活動も扱う。"],["検証可能性を担保する","出典・原典・調査方法・権利情報を明示する。"],["平和の多様性を認める","非暴力、抑止、共存、公正、対話など、異なる平和観も扱う。"]],
-  lede:"人類が「LOVE & PEACE」へ寄せてきた関心を集める。",
+  lede:"人類が「LOVE & PEACE」に寄せてきた関心を集める。",
   note:"試作版。エントリは公開情報（主にWikipedia）をもとに手作業で作成した見本で、すべて未確認。",
   kTotal:"収録エントリ",uItems:"件",kPeace:"タグ「平和」",kLove:"タグ「愛」",kCountries:"国・地域",
   hTime:"時間",mTime:"代表年で数える。区間幅は不均等。",hPlace:"地域",mPlace:"代表地点で数える。偏りは収集の偏りを含む。",
@@ -525,7 +525,7 @@ const HUM=[ // ordered by the year each effort began
 ];
 let cntDone=false;
 function renderCollected(anim){const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
- const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;$("col-note").textContent=L().colNote(asof.slice(0,10).replace(/-/g,"."));
+ const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;const ad=new Date(asof),ds=isNaN(ad)||!/T/.test(asof)?asof.slice(0,10).replace(/-/g,"."):`${ad.getFullYear()}.${String(ad.getMonth()+1).padStart(2,"0")}.${String(ad.getDate()).padStart(2,"0")}`;$("col-note").textContent=L().colNote(ds);
  if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,TOTAL,true)})}else setCount(el,TOTAL)}
 let colDone=false;
 function renderTotals(anim){renderCollected(anim);
