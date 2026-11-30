@@ -358,7 +358,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .now-list a:hover{text-decoration:underline;text-underline-offset:3px}
 .now-list small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
 @media (max-width:640px){.now-list li{grid-template-columns:5.5em minmax(0,1fr)}.now-list .l{display:none}}
-.stance{margin:var(--space-6) 0 0;font-size:clamp(15px,1.4vw,18px);line-height:1.8;font-weight:700;max-width:36em;text-wrap:pretty;word-break:auto-phrase}
+.stance{white-space:pre-line;margin:var(--space-6) 0 0;font-size:clamp(15px,1.4vw,18px);line-height:1.8;font-weight:700;max-width:36em;text-wrap:pretty;word-break:auto-phrase}
 .viz{margin-block:var(--space-16)}.viz>.label{display:block;margin:0 0 var(--space-4)}
 #rain-cv,#nam-cv{display:block}
 /* animated canvases get their own layer, so their frames do not repaint the page around them */
@@ -378,6 +378,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .quo .tr{margin:0;font-size:clamp(15px,1.5vw,19px);line-height:1.7;font-weight:500;max-width:40em}.quo .tr.none{font-size:12px;color:var(--ink-3)}
 .quo .by{margin:0;font-size:12px;color:var(--ink-3);font-weight:500}.quo .by a{color:inherit}
 .quo.in>*{animation:rise .6s var(--ease-out) both}.quo.in>*:nth-child(2){animation-delay:.12s}.quo.in>*:nth-child(3){animation-delay:.2s}
+.cnt-ap{display:inline-flex;align-items:flex-end;gap:.2em;flex:none}.cnt-a{font-weight:700;font-size:clamp(18px,3.2cqi,40px);line-height:1;padding-bottom:.25em;white-space:nowrap}
 </style>
 
 <div class="wrap">
@@ -661,8 +662,8 @@ const TALLY=[
  {k:"pvp",m:"wikipedia:pageviews_all_languages/peace",v:601,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
  {k:"gdl",m:"gdelt:news_articles_24h/love",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
  {k:"gdp",m:"gdelt:news_articles_24h/peace",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
- {k:"ytl",m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"},
- {k:"ytp",m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
+ {k:"ytl",approx:1,m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"},
+ {k:"ytp",approx:1,m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
 ];
 const TALLY_ASOF="2026-11-30";
 const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
@@ -699,7 +700,7 @@ let talDone=false;
 function renderTally(anim){
  const t=L(),rows=$("tal-rows");if(!rows)return;
  const asof=(MET&&MET.day)||TALLY_ASOF;$("tal-foot").textContent=t.talFoot(String(asof).slice(0,10).replace(/-/g,"."));
- rows.innerHTML=TALLY.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="t-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><b>${esc(t.tal[h.k][0])}</b><small>${esc(t.tal[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
+ rows.innerHTML=TALLY.map((h,i)=>`<div class="cnt" style="--i:${i}">${h.approx?`<span class="cnt-ap"><span class="cnt-a">${esc(t.approx||"")}</span>`:""}<span class="cnt-v" id="t-${h.k}" style="--len:${n(h.v).length+(h.approx?2:0)}"></span>${h.approx?"</span>":""}<span class="cnt-l"><b>${esc(t.tal[h.k][0])}</b><small>${esc(t.tal[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
  const els=[...rows.querySelectorAll(".cnt")];
  if(anim&&!RM&&!talDone){els.forEach(r=>r.classList.add("pre"));TALLY.forEach(h=>setCount($("t-"+h.k),0));
   once($("tally"),()=>{talDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("t-"+TALLY[i].k),TALLY[i].v,true)},180+i*420))})}
