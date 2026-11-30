@@ -56,7 +56,7 @@ a{color:var(--ink)}
 .nc-m{font-size:11px;font-weight:500;color:var(--ink-3)}.nc-m .y{font-family:var(--font-mono);unicode-bidi:plaintext}
 .nc-t{font-size:14px;font-weight:700;line-height:1.45}
 .nc-s{font-size:12px;font-weight:500;line-height:1.65;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.nc-d{font-size:11px;font-weight:500;color:var(--ink-3);display:grid;gap:2px}.nc-d a{color:var(--ink)}.nc-c{font-size:10px;overflow-wrap:anywhere}
+.nc-d{font-size:11px;font-weight:500;color:var(--ink-3);display:grid;gap:2px}.nc-d a{color:var(--ink)}.nc-c{font-size:11px;overflow-wrap:anywhere}
 .net-card .nc-w{height:28px;font-size:12px;font-weight:700;justify-self:start}
 .net-cap{font-size:13px;color:var(--ink-3);margin:0 0 var(--space-16)}
 .lede{margin-bottom:var(--space-8)!important}
@@ -72,7 +72,8 @@ a{color:var(--ink)}
 .lp-lang button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 /* hero */
-.hero{padding-block:var(--space-12) var(--space-12)}
+.hero{padding-block:var(--space-24) 0}
+@media (max-width:640px){.hero{padding-top:var(--space-16)}}
 .lede{font-size:28px;line-height:1.5;font-weight:700;letter-spacing:.01em;margin:0 0 var(--space-16);max-width:22em;text-wrap:balance}
 .figs{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:var(--space-12) var(--space-8);align-items:end}
 .fig{display:grid;gap:var(--space-2);align-content:start;min-width:0}
@@ -87,7 +88,7 @@ a{color:var(--ink)}
 /* sections */
 .sec{padding-top:var(--space-24)}
 @media (max-width:640px){.sec{padding-top:var(--space-16)}}
-.sh{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--space-2) var(--space-6);padding-bottom:var(--space-3);margin:0 0 var(--space-8)}
+.sh{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--space-2) var(--space-6);padding-bottom:var(--space-3);margin:0 0 var(--space-6)}
 .sh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--hairline);background:var(--rule-strong);transform-origin:0 50%}
 .sh h2{margin:0;font-size:17px;line-height:1.6;font-weight:700}
 .sh .note{font-size:13px;color:var(--ink-3)}
@@ -186,14 +187,16 @@ a{color:var(--ink)}
 @media (max-width:760px){.cover-mid{grid-template-columns:1fr}.cover-side{justify-items:start}.cover-side .lp-nav,.cover-side .langbar{justify-content:flex-start}.strip{height:clamp(220px,40svh,360px)}}
 /* the site's own total: everything collected so far, one number */
 .collected{padding-top:var(--space-16);container-type:inline-size}
-.col-h{font-size:clamp(17px,2.2vw,26px);font-weight:700;line-height:1.5;margin:0 0 var(--space-2);max-width:34em}
+.col-h{font-size:28px;font-weight:700;line-height:1.4;margin:0 0 var(--space-2);max-width:34em}
+@media (max-width:760px){.col-h{font-size:22px}}
 .col-n{display:flex;align-items:flex-end;gap:.08em;margin:0;padding-bottom:.25em;border-bottom:var(--hairline) solid var(--rule-strong)}
 .col-n .cnt-v{font-size:min(300px,calc(86cqi / (var(--len,3) * .6)))}
 .col-u{font-size:clamp(20px,3vw,40px);font-weight:700;padding-bottom:.35em}
 .col-note{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 0}
 /* counts: the totals hit one after another, digits rolling into place like counters */
-.counts{padding-top:var(--space-16);container-type:inline-size}
-.counts>.label{display:block;margin:0 0 var(--space-3)}
+.counts{container-type:inline-size}
+/* the heading line is the top line of the first row */
+.counts .sh{margin-bottom:0}.counts .sh+div>.cnt:first-child{border-top:0}
 .cnt{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--space-6);border-top:var(--hairline) solid var(--rule-strong);padding:var(--space-2) 0 var(--space-3);min-width:0}
 .cnt-v{font-weight:700;font-size:min(232px,19cqi,calc(68cqi / (var(--len,3) * .6)));line-height:.84;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;overflow-x:visible;overflow-y:clip;padding-block:.04em;padding-inline:.04em;direction:ltr}
 .cnt-v .dg{display:inline-block;height:1em;overflow-x:visible;overflow-y:clip;position:relative}
@@ -253,7 +256,7 @@ a{color:var(--ink)}
 .depth canvas.hit{cursor:pointer}
 .depth-cap{position:absolute;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;line-height:1.5;font-weight:700;padding:6px 10px;max-width:min(320px,80vw)}
 .depth-cap small{display:block;font-weight:500;font-size:11px;opacity:.75}
-.depth-card{position:absolute;left:var(--space-6);bottom:var(--space-6);width:min(420px,calc(100% - 32px));background:var(--paper,#fff);color:var(--ink);border:2px solid var(--ink);padding:var(--space-5,20px);display:grid;gap:8px;animation:rise .35s var(--ease-out) both;max-height:calc(100% - 48px);overflow:auto}
+.depth-card{position:absolute;left:var(--space-6);bottom:var(--space-6);width:min(420px,calc(100% - 32px));background:var(--paper,#fff);color:var(--ink);border:var(--hairline) solid var(--ink);padding:var(--space-6);display:grid;gap:8px;animation:rise .35s var(--ease-out) both;max-height:calc(100% - 48px);overflow:auto}
 .depth-card .m{margin:0;font-size:12px;font-weight:500;color:var(--ink-3)}.depth-card h3{margin:0;font-size:20px;line-height:1.35;font-weight:700}
 .depth-card p.s{margin:0;font-size:14px;line-height:1.7;font-weight:500}.depth-card .cr{font-size:11px;color:var(--ink-3);margin:0}
 .depth-card .acts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:4px;font-size:13px;font-weight:700}.depth-card .acts a{color:inherit}
@@ -285,7 +288,7 @@ a{color:var(--ink)}
 .tile{all:unset;position:relative;display:block;height:150px;overflow:hidden;cursor:pointer;background:var(--rule)}
 .tile img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 600ms var(--ease-out),filter 600ms var(--ease-out)}
 .tile .cap{position:absolute;inset:auto 0 0 0;padding:28px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:12px;line-height:1.5;font-weight:700;opacity:0;transform:translateY(6px);transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)}
-.tile .cap small{display:block;font-weight:500;font-size:10.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .cap small{display:block;font-weight:500;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .cap .y{font-family:var(--font-mono);font-weight:500;margin-inline-end:6px;unicode-bidi:plaintext}
 .tile:hover img,.tile:focus-visible img{transform:scale(1.04)}
 .tile:hover .cap,.tile:focus-visible .cap{opacity:1;transform:none}
@@ -302,7 +305,7 @@ a{color:var(--ink)}
 .pager button{all:unset;cursor:pointer;min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;color:var(--ink-2)}
 .pager button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .pager button[aria-current="page"]{background:var(--ink);color:var(--on-ink);text-decoration:none}
-.pager button:disabled{color:var(--rule);cursor:default}
+.pager button:disabled{color:var(--ink-3);cursor:default}
 .pager button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .policy{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule)}
 .policy li{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr);gap:var(--space-2) var(--space-8);padding:var(--space-6) 0;border-bottom:var(--hairline) solid var(--rule)}
@@ -351,13 +354,13 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .w-cur .w-src{font-size:12px;color:var(--ink-3)}
 .w-cur img{width:100%;height:auto;max-height:14em;object-fit:cover;display:block;background:var(--rule)}
 .w-next{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:var(--space-4) var(--space-8)}
-.w-grp h4{font-size:12px;font-weight:700;color:var(--ink-3);margin:0 0 var(--space-2);padding-bottom:var(--space-1);border-bottom:var(--hairline) solid var(--rule)}
+.w-grp h4{font-size:11px;line-height:1.6;letter-spacing:.08em;font-weight:700;color:var(--ink-3);margin:0 0 var(--space-2);padding-bottom:var(--space-1);border-bottom:var(--hairline) solid var(--rule)}
 .w-grp ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
 .w-grp button{all:unset;cursor:pointer;display:block;font-size:14px;font-weight:700;line-height:1.45}
 .w-grp button small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
 .w-grp button:hover span,.w-grp button:focus-visible span{text-decoration:underline;text-underline-offset:3px}
 .w-grp .w-none{font-size:12px;color:var(--ink-3)}
-.sub-h{font-size:13px;font-weight:700;margin:0;padding-top:var(--space-3);border-top:var(--hairline) solid var(--rule-strong)}
+.sub-h{font-size:15px;line-height:1.7;font-weight:700;margin:0;padding-top:var(--space-3);border-top:var(--hairline) solid var(--rule-strong)}
 @media (max-width:640px){.w-cur{grid-template-columns:1fr}.w-cur figure{order:-1}}
 .mass{position:relative;margin-top:var(--space-6)}
 .mass canvas{display:block;width:100%;touch-action:manipulation}
@@ -365,20 +368,20 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .mass-hov i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--ink);border-radius:50%;background:var(--paper,#fff);box-sizing:border-box}
 .mass-hov i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
 .mass-hov span{position:absolute;left:12px;top:-30px;white-space:nowrap;background:var(--ink);color:var(--on-ink,#fff);font:700 12px/1 var(--font-mono);padding:5px 8px}
-.mass .mass-card{bottom:auto;right:auto;width:min(420px,100%);z-index:3;box-shadow:0 2px 0 var(--ink)}
+.mass .mass-card{bottom:auto;right:auto;width:min(420px,100%);z-index:3}
 .mass-y{position:absolute;right:0;top:-1.6em;margin:0;font:700 13px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
-.cnt-tag{display:inline-block;font-size:10px;font-weight:700;border:var(--hairline) solid var(--ink-3);color:var(--ink-3);padding:0 5px;margin-inline-end:6px;line-height:1.6;vertical-align:1px}
-.now{margin-block:var(--space-16)}
+.cnt-tag{display:inline-block;font-size:11px;font-weight:700;border:var(--hairline) solid var(--ink-3);color:var(--ink-3);padding:0 5px;margin-inline-end:6px;line-height:1.6;vertical-align:1px}
+.sh+.now-list{border-top:0}
 .now-list{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule-strong)}
 .now-list li{display:grid;grid-template-columns:6.5em 3em minmax(0,1fr);gap:var(--space-1) var(--space-4);padding:var(--space-3) 0;border-bottom:var(--hairline) solid var(--rule);align-items:baseline;animation:wIn var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i)*24ms)}
 .now-list .d{font:500 12px var(--font-mono);color:var(--ink-3)}
-.now-list .l{font:700 10px var(--font-mono);color:var(--ink-3);text-transform:uppercase}
+.now-list .l{font:700 11px var(--font-mono);letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase}
 .now-list a{font-size:15px;font-weight:700;line-height:1.5;color:var(--ink);text-decoration:none}
 .now-list a:hover{text-decoration:underline;text-underline-offset:3px}
 .now-list small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
 @media (max-width:640px){.now-list li{grid-template-columns:5.5em minmax(0,1fr)}.now-list .l{display:none}}
-.stance{margin:var(--space-6) 0 0;font-size:clamp(15px,1.4vw,18px);line-height:1.8;font-weight:700;max-width:36em;text-wrap:pretty;word-break:auto-phrase}
-.viz{margin-block:var(--space-16)}.viz>.label{display:block;margin:0 0 var(--space-4)}
+.stance{white-space:pre-line;margin:var(--space-6) 0 0;font-size:clamp(15px,1.4vw,18px);line-height:1.8;font-weight:700;max-width:36em;text-wrap:pretty;word-break:auto-phrase}
+
 #rain-cv,#nam-cv{display:block}
 /* animated canvases get their own layer, so their frames do not repaint the page around them */
 #rain-cv,#nam-cv,#depth-cv,#net canvas,#mass-cv,#chr-cv{will-change:transform;transform:translateZ(0)}
@@ -386,6 +389,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 /* quotes: every collected quotation as one wall of original text that never stops drifting;
    now and then one turns black and is read in full below (a tap does the same, without stopping the wall) */
 .qwall{position:relative;height:clamp(260px,44vh,480px);overflow:hidden;width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+@media (min-width:900px){.qwall{height:clamp(520px,78vh,940px)}}
 .qw-in{position:absolute;inset:0 0 auto 0;will-change:transform;font-size:11px;line-height:1.6;font-weight:500;color:var(--data-3);text-align:justify;overflow-wrap:anywhere;padding-block:var(--space-8)}
 .qw-in span{cursor:pointer;transition:color var(--dur-base) var(--ease-out)}
 .qw-in span:hover{color:var(--ink-2)}
@@ -397,6 +401,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .quo .tr{margin:0;font-size:clamp(15px,1.5vw,19px);line-height:1.7;font-weight:500;max-width:40em}.quo .tr.none{font-size:12px;color:var(--ink-3)}
 .quo .by{margin:0;font-size:12px;color:var(--ink-3);font-weight:500}.quo .by a{color:inherit}
 .quo.in>*{animation:rise .6s var(--ease-out) both}.quo.in>*:nth-child(2){animation-delay:.12s}.quo.in>*:nth-child(3){animation-delay:.2s}
+.cnt-ap{display:inline-flex;align-items:flex-end;gap:.2em;flex:none}.cnt-a{font-weight:700;font-size:clamp(18px,3.2cqi,40px);line-height:1;padding-bottom:.25em;white-space:nowrap}
 </style>
 
 <div class="wrap">
@@ -422,38 +427,38 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <p class="col-note" id="mass-note"></p>
   </section>
 
-  <section class="counts" id="counts" aria-labelledby="cnt-h">
-    <h2 class="label" id="cnt-h" data-i="cntH"></h2>
+  <section class="sec counts" id="counts" aria-labelledby="cnt-h">
+    <div class="sh"><h2 id="cnt-h" data-i="cntH"></h2></div>
     <div id="cnt-rows"></div>
     <p class="cnt-foot" data-i="cntFoot"></p>
   </section>
 
-  <section class="counts" id="feats" aria-labelledby="ft-h">
-    <h2 class="label" id="ft-h" data-i="ftH"></h2>
+  <section class="sec counts" id="feats" aria-labelledby="ft-h">
+    <div class="sh"><h2 id="ft-h" data-i="ftH"></h2></div>
     <div id="ft-rows"></div>
     <p class="cnt-foot" data-i="ftFoot"></p>
   </section>
 
-  <section class="now" id="now" aria-labelledby="now-h" hidden>
-    <h2 class="label" id="now-h" data-i="nowH"></h2>
+  <section class="sec now" id="now" aria-labelledby="now-h" hidden>
+    <div class="sh"><h2 id="now-h" data-i="nowH"></h2></div>
     <ol class="now-list" id="now-list"></ol>
     <p class="cnt-foot" id="now-foot"></p>
   </section>
 
-  <section class="counts" id="tally" aria-labelledby="tal-h">
-    <h2 class="label" id="tal-h" data-i="talH"></h2>
+  <section class="sec counts" id="tally" aria-labelledby="tal-h">
+    <div class="sh"><h2 id="tal-h" data-i="talH"></h2></div>
     <div id="tal-rows"></div>
     <p class="cnt-foot" id="tal-foot"></p>
   </section>
 
-  <section class="viz" id="rain" aria-labelledby="rain-h" hidden>
-    <h2 class="label" id="rain-h" data-i="rainH"></h2>
+  <section class="sec viz" id="rain" aria-labelledby="rain-h" hidden>
+    <div class="sh"><h2 id="rain-h" data-i="rainH"></h2></div>
     <canvas id="rain-cv" role="img" aria-hidden="true"></canvas>
     <p class="cnt-foot" id="rain-note"></p>
   </section>
 
-  <section class="viz" id="quotes" aria-labelledby="quo-h" hidden>
-    <h2 class="label" id="quo-h" data-i="quoH"></h2>
+  <section class="sec viz" id="quotes" aria-labelledby="quo-h" hidden>
+    <div class="sh"><h2 id="quo-h" data-i="quoH"></h2></div>
     <div class="qwall" id="qwall"><div class="qw-in" id="qw-in"></div></div>
     <div class="quo" id="quo-box" aria-live="polite"></div>
     <p class="cnt-foot" id="quo-note"></p>
@@ -1279,6 +1284,10 @@ fr:{colNote:d=>`Au ${d}. Collecte quotidienne.`,massNote:()=>"Chaque point est u
 pt:{colNote:d=>`Em ${d}. Recolhido todos os dias.`,massNote:()=>"Cada ponto é um vestígio.",massTap:"",talH:"Contagem de vestígios",mImg:"",netCap:()=>"",ftFoot:"Números baseados em tradição ou estimativa seguem as fontes.",namNote:n=>`${n} nomes registrados nos vestígios.`},
 ar:{colNote:d=>`حتى ${d}. نجمعها كل يوم.`,massNote:()=>"كل نقطة أثر واحد.",massTap:"",talH:"عدد الآثار",mImg:"",netCap:()=>"",ftFoot:"الأرقام القائمة على رواية متوارثة أو تقدير مأخوذة من مصادرها.",namNote:n=>`${n} اسمًا مذكورًا في الآثار.`}};
 Object.keys(W2).forEach(k=>Object.assign(P[k],W2[k],{note:"",foot:"LOVE & PEACE PORTAL"}));
+const YTA={ja:["約","YouTube の検索が示す推定値で、取るたびに変わります。上2桁に丸めています。"],en:["about","An estimate from YouTube search that changes each time it is taken, rounded to two significant digits."],zh:["约","YouTube 搜索给出的估计值，每次获取都会变化，取前两位有效数字。"],ko:["약","YouTube 검색이 보여 주는 추정치로, 가져올 때마다 달라집니다. 앞 두 자리로 반올림했습니다."],es:["unos","Estimación de la búsqueda de YouTube que cambia cada vez; redondeada a dos cifras."],fr:["environ","Estimation de la recherche YouTube, qui change à chaque relevé ; arrondie à deux chiffres."],pt:["cerca de","Estimativa da pesquisa do YouTube, que muda a cada leitura; arredondada a dois algarismos."],ar:["نحو","تقدير من بحث يوتيوب يتغيّر في كل مرة، مقرَّب إلى رقمين."]};
+Object.keys(YTA).forEach(k=>{P[k].approx=YTA[k][0];if(P[k].tal)for(const x of ["ytl","ytp"])if(P[k].tal[x])P[k].tal[x]=[P[k].tal[x][0],YTA[k][1]]});
+const SBR={ja:"比べない。",en:"does not compare them.",zh:"也不加以比较。",ko:"비교하지 않는다.",es:"ni los compara.",fr:"ne les compare pas.",pt:"nem os compara.",ar:"ولا تقارن بينها."};
+Object.keys(SBR).forEach(k=>{const s=P[k].stance,m=SBR[k],i=s?s.indexOf(m):-1;if(i>=0)P[k].stance=s.slice(0,i+m.length)+"\n"+s.slice(i+m.length).trim()});
 // Chronology v2 (overview band + walk down the ages)
 const CHR2={
 ja:{chrHint2:"上の帯は全期間で、今に近い年ほど幅が広い。押すか、なぞると、下の年表がその時代へ動く。下の年表はスクロールで時代を下る。点はひとつずつ痕跡で、押すとその痕跡が出る。",chrStep:(s,f)=>`${f}年ごと`,chrEnd:u=>`ここが今。年がわからない痕跡が、ほかに${u}件ある。`,chrEnd0:"ここが今。"},
@@ -1602,8 +1611,8 @@ const TALLY=[
  {k:"pvp",m:"wikipedia:pageviews_all_languages/peace",v:601,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
  {k:"gdl",m:"gdelt:news_articles_24h/love",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
  {k:"gdp",m:"gdelt:news_articles_24h/peace",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
- {k:"ytl",m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"},
- {k:"ytp",m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
+ {k:"ytl",approx:1,m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"},
+ {k:"ytp",approx:1,m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
 ];
 const TALLY_ASOF="2026-11-30";
 const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
@@ -1640,7 +1649,7 @@ let talDone=false;
 function renderTally(anim){
  const t=L(),rows=$("tal-rows");if(!rows)return;
  const asof=(MET&&MET.day)||TALLY_ASOF;$("tal-foot").textContent=t.talFoot(String(asof).slice(0,10).replace(/-/g,"."));
- rows.innerHTML=TALLY.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="t-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><b>${esc(t.tal[h.k][0])}</b><small>${esc(t.tal[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
+ rows.innerHTML=TALLY.map((h,i)=>`<div class="cnt" style="--i:${i}">${h.approx?`<span class="cnt-ap"><span class="cnt-a">${esc(t.approx||"")}</span>`:""}<span class="cnt-v" id="t-${h.k}" style="--len:${n(h.v).length+(h.approx?2:0)}"></span>${h.approx?"</span>":""}<span class="cnt-l"><b>${esc(t.tal[h.k][0])}</b><small>${esc(t.tal[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
  const els=[...rows.querySelectorAll(".cnt")];
  if(anim&&!RM&&!talDone){els.forEach(r=>r.classList.add("pre"));TALLY.forEach(h=>setCount($("t-"+h.k),0));
   once($("tally"),()=>{talDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("t-"+TALLY[i].k),TALLY[i].v,true)},180+i*420))})}
