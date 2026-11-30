@@ -105,6 +105,7 @@ export async function crawl(run) {
       console.warn(`skip ${f.metric}: ${e.message}`);
     }
   }
+  for (const r of rows) console.log(`count ${r.metric} ${r.subject} ${r.day} ${r.value}`);
   run.fetched = rows.length;
   const { error } = await db.from("metrics_daily").upsert(rows, { onConflict: "metric,subject,day" });
   if (error) throw error;
