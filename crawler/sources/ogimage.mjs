@@ -123,7 +123,7 @@ export async function crawl(run, _key, { mode, limit } = {}) {
         if (error) throw error;
         run.inserted++;
       } catch (e) {
-        if (typeof e?.code === "string") throw e; // database errors (string codes) stop the run; network errors and timeouts skip the site
+        if (e && typeof e === "object" && "hint" in e) throw e; // database (PostgREST) errors stop the run; bad URLs, network errors and timeouts skip the site
       }
       await sleep(1000);
     }
