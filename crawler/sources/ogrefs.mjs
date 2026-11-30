@@ -71,20 +71,30 @@ async function pool(list, n, fn, until) {
   }));
 }
 
+// Wikimedia APIs answer "You are making too many requests" in plain text when busy: wait and retry.
+async function wjson(url) {
+  for (let i = 1; ; i++) {
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    const t = await r.text();
+    try { if (r.ok) return JSON.parse(t); } catch { /* not JSON */ }
+    if (i >= 6) throw new Error(`${r.status} ${t.slice(0, 80)} ${url.slice(0, 120)}`);
+    await sleep(30000 * i);
+  }
+}
+
 async function wikiLinks(qids) {
   const out = new Map(); // qid → [urls]
   for (let i = 0; i < qids.length; i += 50) {
-    const r = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=${WIKIS.map((w) => w + "wiki").join("|")}&ids=${qids.slice(i, i + 50).join("|")}`, { headers: { "User-Agent": UA } });
-    const j = await r.json();
+    const j = await wjson(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=${WIKIS.map((w) => w + "wiki").join("|")}&ids=${qids.slice(i, i + 50).join("|")}`);
     for (const [q, e] of Object.entries(j.entities ?? {})) {
       for (const w of WIKIS) {
         const t = e.sitelinks?.[w + "wiki"]?.title;
         if (!t) continue;
-        const k = await (await fetch(`https://${w}.wikipedia.org/w/api.php?action=query&format=json&prop=extlinks&ellimit=500&titles=${encodeURIComponent(t)}`, { headers: { "User-Agent": UA } })).json();
+        const k = await wjson(`https://${w}.wikipedia.org/w/api.php?action=query&format=json&prop=extlinks&ellimit=500&titles=${encodeURIComponent(t)}`);
         const urls = (Object.values(k.query?.pages ?? {})[0]?.extlinks ?? []).map((x) => x["*"])
           .filter((u) => /^https?:\/\//.test(u) && !SKIP.test(u)).map((u) => u.replace(/^http:/, "https:"));
         out.set(q, [...new Set([...(out.get(q) ?? []), ...urls])]);
-        await sleep(100);
+        await sleep(250);
       }
     }
   }
@@ -92,7 +102,8 @@ async function wikiLinks(qids) {
 }
 
 async function gdelt() {
-  const r = await fetch(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent("(peace OR love)")}&mode=artlist&format=json&maxrecords=250&timespan=24h&sort=datedesc`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
+  let r;
+  for (let i = 0; i < 3; i++) { if (i) await sleep(15000); r = await fetch(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent("(peace OR love)")}&mode=artlist&format=json&maxrecords=250&timespan=24h&sort=datedesc`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) }); if (r.status !== 429) break; }
   if (!r.ok) { console.log(`ogrefs: gdelt ${r.status}`); return []; }
   const j = await r.json().catch(() => ({}));
   return (j.articles ?? []).filter((a) => /^https:/.test(a.socialimage ?? "") && WORDS.test(a.title ?? ""))
@@ -131,7 +142,8 @@ export async function crawl(run, _key, { limit } = {}) {
   const batchSize = limit ?? 400;
   for (let i = 0; i < qids.length && Date.now() < until; i += batchSize) {
     const slice = qids.slice(i, i + batchSize);
-    const links = await wikiLinks(slice);
+    let links;
+    try { links = await wikiLinks(slice); } catch (e) { console.log(`ogrefs: stopping early, ${e.message}`); break; }
     const jobs = [...links].flatMap(([q, urls]) => urls.map((u) => [q, u]));
     await pool(jobs, 12, async ([q, u]) => {
       run.fetched++;
