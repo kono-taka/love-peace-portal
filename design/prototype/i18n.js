@@ -639,7 +639,7 @@ Object.keys(VOICE).forEach(k=>Object.assign(P[k],VOICE[k]));
 "出典・原典・調査方法・権利情報を明示する。":"出典、原典、調べ方、権利の情報を明らかにします。",
 "思想、作品、場所、合意、組織、人物、出来事など、平和または愛に向けた営み1つを1件と数える。":"考え、作品、場所、合意、組織、人物、出来事など、平和や愛に向けた営み1つを1件と数えています。",
 "発表・設立・出来事の場所を座標で持つ。国や地域で区切って数えない。":"発表や設立、出来事のあった場所を座標で持っています。国や地域で区切って数えることはしません。",
-"未確認は、出典とメディア種別を編集者がまだ確認していないもの。内容の良し悪しは確認しない。":"「未確認」は、出典と種類をまだ編集者が確かめていない記録です。内容の良し悪しは判断しません。",
+"未確認は、出典とメディア種別を編集者がまだ確認していないもの。内容の良し悪しは確認しない。":"「未確認」は、出典と種類をまだ編集者が確かめていない痕跡です。内容の良し悪しは判断しません。",
 "パブリックドメイン、CC0、CC BY、CC BY-SAの画像だけを載せる。作者・ライセンス・原典ページを必ず表示する。団体のロゴや紋章は載せない。":"載せるのは、パブリックドメイン、CC0、CC BY、CC BY-SA の画像だけです。作者、ライセンス、元のページを必ず添えます。団体のロゴや紋章は載せません。"};
 const fix=a=>Array.isArray(a)?a.map(x=>Array.isArray(x)?x.map(s=>R[s]||s):(R[x]||x)):a;
 window.JAFIX=fix;
@@ -724,3 +724,10 @@ fr:{ytl:"vidéos publiées hier sur YouTube avaient love dans le titre",ytp:"vid
 pt:{ytl:"vídeos publicados ontem no YouTube tinham love no título",ytp:"vídeos publicados ontem no YouTube tinham peace no título"},
 ar:{ytl:"فيديو نُشر أمس على يوتيوب يحمل عنوانه كلمة love",ytp:"فيديو نُشر أمس على يوتيوب يحمل عنوانه كلمة peace"}};
 Object.keys(YTD).forEach(k=>{if(P[k].tal){for(const x of ["ytl","ytp"])if(P[k].tal[x])P[k].tal[x]=[YTD[k][x],P[k].tal[x][1]]}});
+// たか 2026-11-30: what the site collects is called 痕跡 / artifacts, never 記録 / records, in every language.
+(()=>{const R={ja:[[/記録/g,"痕跡"]],en:[[/\bRecords\b/g,"Artifacts"],[/\brecords\b/g,"artifacts"],[/\bRecord\b/g,"Artifact"],[/\brecord\b/g,"artifact"]],zh:[[/记录/g,"痕迹"]],ko:[[/기록/g,"흔적"]],
+ es:[[/\bregistros\b/g,"rastros"],[/\bregistro\b/g,"rastro"],[/\bRegistros\b/g,"Rastros"],[/\bRegistro\b/g,"Rastro"]],fr:[[/\bfiches\b/g,"traces"],[/\bfiche\b/g,"trace"],[/\bFiches\b/g,"Traces"],[/\bFiche\b/g,"Trace"],[/\bentrées\b/g,"traces"]],
+ pt:[[/\bregistros\b/g,"vestígios"],[/\bregistro\b/g,"vestígio"],[/\bRegistros\b/g,"Vestígios"],[/\bRegistro\b/g,"Vestígio"]],ar:[[/سجلات/g,"آثار"],[/سجلًا/g,"أثرًا"],[/السجل/g,"الأثر"],[/سجل/g,"أثر"]]};
+ const fx=(rs,v)=>typeof v==="string"?rs.reduce((s,[a,b])=>s.replace(a,b),v):typeof v==="function"?(...a)=>fx(rs,v(...a)):Array.isArray(v)?v.map(x=>fx(rs,x)):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fx(rs,x)])):v;
+ window.TRACEFIX=(lang,obj)=>R[lang]?fx(R[lang],obj):obj;
+ Object.keys(R).forEach(l=>{if(P[l])P[l]=fx(R[l],P[l])})})();
