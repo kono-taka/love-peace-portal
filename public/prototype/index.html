@@ -700,14 +700,14 @@ ar:{cntH:"ما جُمع حتى الآن",cntRec:"سجلًا",cntYrs:"سنة مم
 Object.keys(CNT).forEach(k=>Object.assign(P[k],CNT[k]));
 // humanity's numbers (labels, notes). Figures and sources live in the page (HUM).
 const HUMT={
-ja:{cntH:"人類の取り組みを数える",cntFoot:"どれも外部の公開資料の数字で、このサイトの収録件数ではない。数字は各出典に書かれた時点のもの。",hum:{
+ja:{cntH:"人類の取り組みを数える",cntFoot:"どれも外部の公開資料の数字で、取り組みが始まった年の順に並べている。数字は各出典に書かれた時点のもの。",hum:{
  pax:["件の和平合意","1990年〜2025年12月に結ばれたもの。"],
  pko:["人以上が国連の平和維持活動に参加","1948年以降、71のミッションで。"],
  nobel:["の個人と団体がノーベル平和賞を受賞","個人113、団体28（2025年まで）。"],
  mfp:["の都市が平和首長会議に加盟","2023年4月1日時点。"],
  crane:["羽の折り鶴が毎年、原爆の子の像に届く","年間約1千万羽、約10トン（2025年2月更新）。"],
  museum:["人が広島平和記念資料館を訪れた","1955年の開館から2026年2月6日まで（速報値）。"]}},
-en:{cntH:"Counting humanity's efforts",cntFoot:"All figures come from outside public sources, not from this site's records. Each is as of the date its source gives.",hum:{
+en:{cntH:"Counting humanity's efforts",cntFoot:"All figures come from outside public sources, listed by the year each effort began. Each is as of the date its source gives.",hum:{
  pax:["peace agreements","Signed from 1990 to December 2025."],
  pko:["people and more have served in UN peacekeeping","Since 1948, in 71 missions."],
  nobel:["people and organisations awarded the Nobel Peace Prize","113 individuals, 28 organisations (to 2025)."],
@@ -758,6 +758,18 @@ ar:{cntH:"عدّ جهود البشرية",cntFoot:"كل الأرقام من مص
  museum:["زيارة لمتحف هيروشيما التذكاري للسلام","من افتتاحه عام 1955 حتى 6 فبراير 2026 (أولي)."]}},
 };
 Object.keys(HUMT).forEach(k=>Object.assign(P[k],HUMT[k]));
+// more humanity figures
+const HUM2={
+ja:{pole:["本以上のピースポールが世界に立つ","1955年に日本で始まった運動。2018年の資料による。"],pc:["人近くがピースコープのボランティアとして活動","1961年から。"],unv:["人の国連ボランティアが1年間に活動","2024年。過去最多。"],rotary:["人以上がロータリー平和フェローとして学んだ","2002年から。"]},
+en:{pole:["peace poles and more stand around the world","A movement begun in Japan in 1955. Figure from a 2018 source."],pc:["Peace Corps Volunteers (close to)","Since 1961."],unv:["UN Volunteers served in one year","2024, the highest number so far."],rotary:["Rotary Peace Fellows and more trained","Since 2002."]},
+zh:{pole:["根以上的和平柱立在世界各地","1955年始于日本的运动。依据2018年的资料。"],pc:["人左右担任过和平队志愿者","自1961年起。"],unv:["名联合国志愿人员在一年中服务","2024年，历来最多。"],rotary:["人以上成为扶轮和平学者","自2002年起。"]},
+ko:{pole:["개 이상의 피스폴이 세계에 서 있다","1955년 일본에서 시작된 운동. 2018년 자료 기준."],pc:["명 가까이 평화봉사단으로 활동","1961년부터."],unv:["명의 유엔봉사단이 1년간 활동","2024년, 역대 최다."],rotary:["명 이상이 로터리 평화 펠로로 배웠다","2002년부터."]},
+es:{pole:["postes de la paz o más en el mundo","Movimiento iniciado en Japón en 1955. Cifra de una fuente de 2018."],pc:["voluntarios del Cuerpo de Paz (casi)","Desde 1961."],unv:["Voluntarios de la ONU en un año","2024, la cifra más alta hasta ahora."],rotary:["becarios de Rotary por la Paz o más","Desde 2002."]},
+fr:{pole:["mâts de la paix et plus dans le monde","Mouvement né au Japon en 1955. Chiffre d'une source de 2018."],pc:["volontaires du Peace Corps (près de)","Depuis 1961."],unv:["Volontaires des Nations unies en un an","2024, le nombre le plus élevé à ce jour."],rotary:["boursiers Rotary pour la paix et plus","Depuis 2002."]},
+pt:{pole:["postes da paz ou mais no mundo","Movimento iniciado no Japão em 1955. Número de uma fonte de 2018."],pc:["voluntários do Peace Corps (quase)","Desde 1961."],unv:["Voluntários da ONU em um ano","2024, o maior número até agora."],rotary:["bolsistas Rotary pela Paz ou mais","Desde 2002."]},
+ar:{pole:["عمود سلام وأكثر حول العالم","حركة بدأت في اليابان عام 1955. الرقم من مصدر عام 2018."],pc:["متطوع في فيلق السلام (قرابة)","منذ 1961."],unv:["متطوع أممي في عام واحد","2024، أعلى عدد حتى الآن."],rotary:["زميل روتاري للسلام وأكثر","منذ 2002."]},
+};
+Object.keys(HUM2).forEach(k=>Object.assign(P[k].hum,HUM2[k]));
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1006,13 +1018,17 @@ function setCount(el,v,roll){const t=n(v);if(el.dataset.v===t&&!roll)return;el.d
   return `<span class="dg" aria-hidden="true"><span style="--to:${roll?0:to};--roll:${1100+place*180}ms" data-to="${to}">${reel}</span></span>`}).join("");
  if(roll)requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".dg>span").forEach(s=>s.style.setProperty("--to",s.dataset.to))))}
 // Humanity's own numbers, each from a public source with its date. Not counts of this site's records.
-const HUM=[
- {k:"pax",v:2257,src:"https://www.peaceagreements.org/about",by:"PA-X Peace Agreement Database"},
- {k:"pko",v:2000000,src:"https://peacekeeping.un.org/",by:"United Nations Peacekeeping"},
- {k:"nobel",v:141,src:"https://en.wikipedia.org/wiki/List_of_Nobel_Peace_Prize_laureates",by:"Wikipedia"},
- {k:"mfp",v:8247,src:"https://www.city.hiroshima.lg.jp/site/english/331066.html",by:"City of Hiroshima"},
- {k:"crane",v:10000000,src:"https://www.city.hiroshima.lg.jp/site/faq/9428.html",by:"広島市"},
- {k:"museum",v:82408566,src:"https://www.pcf.city.hiroshima.jp/hpcf/oshirase/PressReleases/2026/080207_unei.pdf",by:"広島平和文化センター"},
+const HUM=[ // ordered by the year each effort began
+ {k:"nobel",y:1901,v:141,src:"https://en.wikipedia.org/wiki/List_of_Nobel_Peace_Prize_laureates",by:"Wikipedia"},
+ {k:"pko",y:1948,v:2000000,src:"https://peacekeeping.un.org/",by:"United Nations Peacekeeping"},
+ {k:"pole",y:1955,v:200000,src:"https://en.wikipedia.org/wiki/Peace_pole",by:"Wikipedia"},
+ {k:"museum",y:1955,v:82408566,src:"https://www.pcf.city.hiroshima.jp/hpcf/oshirase/PressReleases/2026/080207_unei.pdf",by:"広島平和文化センター"},
+ {k:"crane",y:1958,v:10000000,src:"https://www.city.hiroshima.lg.jp/site/faq/9428.html",by:"広島市"},
+ {k:"pc",y:1961,v:250000,src:"https://files.peacecorps.gov/documents/20260630_PC_FastFacts.pdf",by:"Peace Corps"},
+ {k:"unv",y:1971,v:14631,src:"https://unv.org/annual-report/annual-report-2024",by:"UN Volunteers"},
+ {k:"mfp",y:1982,v:8247,src:"https://www.city.hiroshima.lg.jp/site/english/331066.html",by:"City of Hiroshima"},
+ {k:"pax",y:1990,v:2257,src:"https://www.peaceagreements.org/about",by:"PA-X Peace Agreement Database"},
+ {k:"rotary",y:2002,v:1900,src:"https://www.rotary.org/en/our-programs/peace-fellowships",by:"Rotary International"},
 ];
 let cntDone=false;
 function renderTotals(anim){

@@ -9,6 +9,7 @@ import { db, getJSON, UA } from "../lib.mjs";
 export const PAGE_FIGURES = [
   { metric: "pax:agreements", url: "https://www.peaceagreements.org/about", re: /([\d,]+)\s+agreements\s+in\s+over/i },
   { metric: "un_peacekeeping:missions_served", url: "https://peacekeeping.un.org/", re: /served in\s+([\d,]+)\s+missions/i },
+  { metric: "rotary:peace_fellows", url: "https://www.rotary.org/en/our-programs/peace-fellowships", re: /more than\s+([\d,]+)\s+(?:Rotary\s+)?(?:Peace\s+)?fellows/i },
   { metric: "mayors_for_peace:member_cities", url: "https://www.mayorsforpeace.org/en/", re: /([\d,]{4,})\s*(?:member\s+)?cities/i },
 ];
 
