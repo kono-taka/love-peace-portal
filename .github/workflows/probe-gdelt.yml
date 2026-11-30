@@ -14,8 +14,8 @@ jobs:
           node-version: 22
       - run: npm ci
       - env:
-          GKG_DEBUG: '1'
-        run: node -e 'import("./crawler/sources/news-gdelt.mjs").then(async m=>{const d=await m.collect();require("fs").writeFileSync("gdelt.json",JSON.stringify(d))})'
+          GKG_DEBUG: ''
+        run: node -e 'import("./crawler/sources/news-gdelt.mjs").then(async m=>{const d=await m.collect();const by={};for(const x of d.items)(by[x[1]]??=[]).push(x);for(const [l,xs] of Object.entries(by))for(const x of xs.filter((_,i)=>i%Math.max(1,Math.floor(xs.length/6))===0).slice(0,6))console.log("S",l,x[3],x[0].slice(0,120))})'
       - uses: actions/upload-artifact@v4
         with:
           name: gdelt
