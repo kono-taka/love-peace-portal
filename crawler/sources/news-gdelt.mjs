@@ -112,6 +112,7 @@ export function match(lang, title) {
   return (t[0].test(title) ? 1 : 0) | (t[1].test(title) ? 2 : 0);
 }
 
+const own = (s) => Buffer.from(s, "utf8").toString("utf8");
 const stamp = (ms) => new Date(ms).toISOString().replace(/[-:T]/g, "").slice(0, 14);
 const parseStamp = (s) => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(8, 10), +s.slice(10, 12), +s.slice(12, 14));
 
@@ -157,7 +158,8 @@ export async function collect(run = { fetched: 0 }) {
         if (!w) continue;
         const cur = byUrl.get(url);
         if (cur) cur.w |= w;
-        else byUrl.set(url, { t: title.slice(0, 300), l: ISO[lang] ?? lang, u: url, s: c[1] ?? "", w });
+        // Copies, so the kept strings do not hold the whole 40 MB file in memory.
+        else byUrl.set(url, { t: own(title.slice(0, 300)), l: ISO[lang] ?? lang, u: own(url), s: own(c[1] ?? ""), w });
       }
     }
   }
