@@ -29,7 +29,8 @@ export async function GET(req: NextRequest) {
   const db = publicClient();
   if (!db) return Response.json({ total: 0, rows: [] }, { status: 503 });
 
-  let idx: IndexRow[] = await getListIndex();
+  // Records with no category are not in any field, and not in "All" on the page either.
+  let idx: IndexRow[] = (await getListIndex()).filter((r) => r[1] !== null);
   let byCat: Record<string, number> | undefined, byBin: Record<string, number> | undefined;
   if (q) {
     // Words in names and summaries (Japanese and English texts, as on the page).
