@@ -126,6 +126,45 @@ a{color:var(--ink)}
 .cat .cc{font-family:var(--font-mono);font-size:14px;font-variant-numeric:tabular-nums}
 .cat.empty .cn,.cat.empty .cc{color:var(--ink-3)}
 
+/* たどる: field of every record (bands = fields, across = time), the current record, the web of records met, the list */
+.tf{position:relative;width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2)}
+.tf-field{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.tf-field canvas{position:absolute;inset:0 auto auto 0;display:block;width:100%}
+.tf-bl{position:absolute;inset:0;pointer-events:none}
+.tf-b{all:unset;position:absolute;left:0;display:flex;align-items:baseline;gap:var(--space-2);pointer-events:auto;cursor:pointer;font-size:11px;font-weight:700;line-height:1.3;color:var(--ink);background:rgba(255,255,255,.88);padding:1px var(--space-2) 1px 0;white-space:nowrap}
+.tf-b .c{font:500 11px var(--font-mono);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.tf-b.zero .n{color:var(--ink-3)}
+.tf-b .n{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--dur-fast) var(--ease-out)}
+.tf-b:hover .n{background-size:100% 1px}
+.tf-b[aria-pressed="true"] .n{background:var(--ink);color:var(--on-ink);padding:0 var(--space-1)}
+.tf-b:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tf-tip{position:absolute;z-index:3;pointer-events:none;background:var(--paper);border:var(--hairline) solid var(--ink);padding:var(--space-2) var(--space-3);max-width:22em;font-size:12px;line-height:1.5}
+.tf-tip b{display:block;font-size:14px;line-height:1.4}
+.tf-tip small{display:block;color:var(--ink-3);font-size:11px}
+.tf-axis{position:relative;overflow:hidden;height:22px;font:500 11px var(--font-mono);color:var(--ink-3);border-top:var(--hairline) solid var(--ink);font-variant-numeric:tabular-nums}
+.tf-axis span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.tf-axis span.l{transform:none}
+.tf-legend{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);font-size:11px;color:var(--ink-3);margin-top:var(--space-1)}
+.tf-legend i{display:inline-block;width:8px;height:8px;margin-inline-end:var(--space-2)}
+.tf-legend i.named{background:var(--data-2)}.tf-legend i.walked{background:var(--ink)}
+.tf-webw{position:relative;margin-top:var(--space-12);border-top:var(--hairline) solid var(--rule);border-bottom:var(--hairline) solid var(--rule)}
+.tf-webw svg{display:block;width:100%;height:clamp(380px,60vh,600px)}
+.tf-wcnt{position:absolute;top:var(--space-2);left:0;display:flex;gap:var(--space-4);font-size:12px;color:var(--ink-3);pointer-events:none}
+.tf-wcnt b{font:700 15px var(--font-mono);color:var(--ink);margin-inline-end:var(--space-1);font-variant-numeric:tabular-nums}
+.tf-node{cursor:pointer}
+.tf-node text{font-family:var(--font-sans);paint-order:stroke;stroke-width:4px;stroke-linejoin:round}
+.tf-node:hover text,.tf-node:focus-visible text{text-decoration:underline}
+.tf-node:focus-visible{outline:none}.tf-node:focus-visible circle{stroke:var(--ink);stroke-width:2px}
+#explore .wander{margin-top:var(--space-12)}
+.tf-acts{display:flex;flex-wrap:wrap;gap:0 var(--space-6)}
+#explore .w-trail{margin-top:var(--space-3)}
+.tf-lh{margin-top:var(--space-12)}
+.tf-chips{margin:var(--space-4) 0 var(--space-6)}
+.tf-row{cursor:pointer;transition:background-color var(--dur-fast) var(--ease-out)}
+.tf-row:hover{background:var(--paper-hover)}
+.tf-row:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.pager .gap{min-width:20px;text-align:center;color:var(--ink-3);font-family:var(--font-mono);font-size:12px;align-self:center}
+#tf-list[aria-busy="true"]{opacity:.5;transition:opacity var(--dur-fast)}
 /* explore */
 .drill{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-3);font-size:13px;padding-block:var(--space-3);border-bottom:var(--hairline) solid var(--rule)}
 .drill button{all:unset;cursor:pointer;color:var(--ink-2)}
@@ -306,7 +345,6 @@ a{color:var(--ink)}
 .pager button{all:unset;cursor:pointer;min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;color:var(--ink-2)}
 .pager button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .pager button[aria-current="page"]{background:var(--ink);color:var(--on-ink);text-decoration:none}
-.pager .gap{min-width:16px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:12px}
 .pager button:disabled{color:var(--ink-3);cursor:default}
 .pager button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .policy{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule)}
@@ -373,15 +411,9 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .mass .mass-card{bottom:auto;right:auto;width:min(420px,100%);z-index:3}
 .mass-y{position:absolute;right:0;top:-1.6em;margin:0;font:700 13px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .cnt-tag{display:inline-block;font-size:11px;font-weight:700;border:var(--hairline) solid var(--ink-3);color:var(--ink-3);padding:0 5px;margin-inline-end:6px;line-height:1.6;vertical-align:1px}
-.sh+.now-list{border-top:0}
-.now-list{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule-strong)}
-.now-list li{display:grid;grid-template-columns:6.5em 3em minmax(0,1fr);gap:var(--space-1) var(--space-4);padding:var(--space-3) 0;border-bottom:var(--hairline) solid var(--rule);align-items:baseline;animation:wIn var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i)*24ms)}
-.now-list .d{font:500 12px var(--font-mono);color:var(--ink-3)}
-.now-list .l{font:700 11px var(--font-mono);letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase}
-.now-list a{font-size:15px;font-weight:700;line-height:1.5;color:var(--ink);text-decoration:none}
-.now-list a:hover{text-decoration:underline;text-underline-offset:3px}
-.now-list small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
-@media (max-width:640px){.now-list li{grid-template-columns:5.5em minmax(0,1fr)}.now-list .l{display:none}}
+.nwall{margin-top:var(--space-6)}.nwall .qw-in{text-align:start}
+.nw-box .hl{margin:0;font-size:clamp(20px,2.6vw,32px);line-height:1.45;font-weight:700;max-width:32em;text-wrap:pretty;overflow-wrap:anywhere}
+.nw-box .by .l{font:700 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
 .stance{white-space:pre-line;margin:var(--space-6) 0 0;font-size:clamp(15px,1.4vw,18px);line-height:1.8;font-weight:700;max-width:36em;text-wrap:pretty;word-break:auto-phrase}
 
 #rain-cv,#nam-cv{display:block}
@@ -404,6 +436,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .quo .by{margin:0;font-size:12px;color:var(--ink-3);font-weight:500}.quo .by a{color:inherit}
 .quo.in>*{animation:rise .6s var(--ease-out) both}.quo.in>*:nth-child(2){animation-delay:.12s}.quo.in>*:nth-child(3){animation-delay:.2s}
 .cnt-ap{display:inline-flex;align-items:flex-end;gap:.2em;flex:none}.cnt-a{font-weight:700;font-size:clamp(18px,3.2cqi,40px);line-height:1;padding-bottom:.25em;white-space:nowrap}
+/* page images: link-preview images of the traces' pages, falling in columns; the hovered column stops */
+.pgfall{position:relative;width:100vw;margin-inline:calc(50% - 50vw);height:clamp(520px,92svh,1000px);overflow:hidden;contain:strict;overflow-anchor:none}
+@media (max-width:640px){.pgfall{height:clamp(420px,72svh,640px)}}
+.pgfall canvas{display:block;width:100%;height:100%;cursor:default;will-change:transform;transform:translateZ(0)}
+.pgfall canvas.hit{cursor:pointer}
+#pg-cap small{font-family:var(--font-mono);word-break:break-all}
 </style>
 
 <div class="wrap">
@@ -413,7 +451,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
       <div class="cover-side">
         <nav class="langbar" id="langbar" aria-label="Language / 言語 / 语言 / Idioma / Langue / اللغة"></nav>
         <nav class="lp-nav">
-          <a href="#images" data-i="navImg"></a><a href="#chrono" data-i="navChr"></a><a href="#time" data-i="navTime"></a><a href="#place" data-i="navPlace"></a><a href="#categories" data-i="navCat"></a><a href="#explore" data-i="navExplore"></a><a href="#policy" data-i="navPolicy"></a><a href="#method" data-i="navMethod"></a>
+          <a href="#images" data-i="navImg"></a><a href="#chrono" data-i="navChr"></a><a href="#time" data-i="navTime"></a><a href="#place" data-i="navPlace"></a><a href="#explore" data-i="navExplore"></a><a href="#policy" data-i="navPolicy"></a><a href="#method" data-i="navMethod"></a>
         </nav>
       </div>
     </div>
@@ -441,9 +479,11 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <p class="cnt-foot" data-i="ftFoot"></p>
   </section>
 
-  <section class="sec now" id="now" aria-labelledby="now-h" hidden>
+  <section class="sec counts now" id="now" aria-labelledby="now-h" hidden>
     <div class="sh"><h2 id="now-h" data-i="nowH"></h2></div>
-    <ol class="now-list" id="now-list"></ol>
+    <div><div class="cnt" id="now-cnt"><span class="cnt-v" id="now-v"></span><span class="cnt-l"><b id="now-l"></b><small id="now-s"></small></span></div></div>
+    <div class="qwall nwall" id="nwall"><div class="qw-in" id="nw-in"></div></div>
+    <div class="quo nw-box" id="nw-box" aria-live="polite"></div>
     <p class="cnt-foot" id="now-foot"></p>
   </section>
 
@@ -482,6 +522,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <p class="wall-foot" data-i="imgFoot"></p>
   </section>
 
+  <section class="sec" id="pages" aria-labelledby="h-pg" hidden>
+    <div class="sh"><h2 id="h-pg"></h2><span class="note" id="m-pg"></span></div>
+    <div class="pgfall" id="pgfall"><canvas id="pg-cv" role="img"></canvas><div class="depth-cap" id="pg-cap" hidden></div></div>
+    <p class="wall-foot"><span id="pg-foot"></span> <a href="/removal" id="pg-rm" style="color:inherit"></a></p>
+  </section>
+
   <section class="sec" id="chrono" aria-labelledby="h-chr">
     <div class="sh"><h2 id="h-chr" data-i="hChr"></h2><span class="note" id="m-chr"></span></div>
     <div class="chr" id="chr"><canvas id="chr-cv" role="img"></canvas><div class="net-tip" id="chr-tip" hidden></div></div>
@@ -499,23 +545,18 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div id="map" role="img"></div>
   </section>
 
-  <section class="sec" id="categories" aria-labelledby="h-cat">
-    <div class="sh"><h2 id="h-cat" data-i="hCat"></h2><span class="note" id="m-cat"></span></div>
-    <div class="cats" id="cats"></div>
-  </section>
-
   <section class="sec" id="explore" aria-labelledby="h-exp">
-    <div class="sh"><h2 id="h-exp" data-i="hExp"></h2><span class="note" data-i="mExp"></span></div>
-    <div class="wander" id="wander" aria-live="polite"></div>
-    <h3 class="sub-h" data-i="wDrill"></h3>
-    <nav class="drill" id="drill" aria-label="path"></nav>
-    <div id="steps"></div>
-    <div class="tools">
-      <label class="field" for="f-q"><span class="label" data-i="search"></span><input class="input" type="search" id="f-q" autocomplete="off"></label>
-      <label class="field" for="f-sort"><span class="label" data-i="sort"></span><select class="select" id="f-sort"></select></label>
-      <button type="button" class="textbtn" id="f-reset" data-i="reset"></button>
+    <div class="sh"><h2 id="h-exp" data-i="hExp"></h2><span class="note" data-i="tfLegend"></span></div>
+    <div class="tf" dir="ltr">
+      <div class="tf-field" id="tf-field"><canvas id="tf-cv0"></canvas><canvas id="tf-cv1"></canvas><div class="tf-bl" id="tf-bl"></div><div class="tf-tip" id="tf-tip" hidden></div></div>
+      <div class="tf-axis" id="tf-axis"></div>
+      <div class="tf-legend" id="tf-legend"></div>
     </div>
-    <div id="results"></div>
+    <div class="tf-webw"><svg id="tf-web" role="group" aria-label="web"></svg><div class="tf-wcnt" id="tf-wcnt"></div></div>
+    <div class="wander" id="wander" aria-live="polite"></div>
+    <h3 class="sub-h tf-lh" id="tf-lh"></h3>
+    <div class="chips tf-chips" id="tf-chips"></div>
+    <div id="tf-list"></div>
   </section>
 
   <section class="sec" id="policy" aria-labelledby="h-pol">
@@ -1314,6 +1355,37 @@ Object.keys(PV1).forEach(k=>{if(P[k].tal)P[k].tal.pv=PV1[k];else P[k].tal={pv:PV
 const YT1={ja:"本の動画が、きのう YouTube に投稿され、タイトルに love か peace が入っていた",en:"videos posted to YouTube yesterday had love or peace in the title",zh:"个视频昨天上传到 YouTube，标题中含有 love 或 peace",ko:"개의 동영상이 어제 YouTube에 올라왔고, 제목에 love나 peace가 들어 있었다",es:"vídeos subidos ayer a YouTube llevaban love o peace en el título",fr:"vidéos publiées hier sur YouTube avaient love ou peace dans le titre",pt:"vídeos publicados ontem no YouTube tinham love ou peace no título",ar:"مقطعًا نُشر أمس على يوتيوب وفي عنوانه love أو peace"};
 Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k][1]]});
 
+// Now (2026-11-30): the day's count and every headline behind it.
+const NOW3={
+ja:{nowL:"本の記事が、この24時間に世界のニュースで平和や愛にふれた",nowS:(p,l)=>`平和 ${p}本・愛 ${l}本。`,nowFoot:d=>`${d}までの24時間に、GDELT が世界の約65言語のニュースから見つけた記事の見出しです。元の言葉のまま、見つかった順に流れています。押すと下に出ます。`,nowRead:"記事を開く"},
+en:{nowL:"news articles touched on peace or love in the last 24 hours",nowS:(p,l)=>`Peace ${p} · Love ${l}.`,nowFoot:d=>`Headlines of the articles GDELT found in world news, in about 65 languages, in the 24 hours to ${d}. They run in their original language, in the order they were found. Tap one to read it below.`,nowRead:"Open article"},
+zh:{nowL:"篇新闻报道在过去24小时提及和平或爱",nowS:(p,l)=>`和平 ${p}篇 · 爱 ${l}篇。`,nowFoot:d=>`截至${d}的24小时内，GDELT 在全球约65种语言的新闻中找到的报道标题。保留原文，按找到的顺序流动。点击一条，会在下方显示。`,nowRead:"打开报道"},
+ko:{nowL:"건의 기사가 지난 24시간 세계 뉴스에서 평화나 사랑을 다뤘다",nowS:(p,l)=>`평화 ${p}건 · 사랑 ${l}건.`,nowFoot:d=>`${d}까지 24시간 동안 GDELT가 세계 약 65개 언어의 뉴스에서 찾은 기사 제목입니다. 원어 그대로, 찾은 순서대로 흐릅니다. 누르면 아래에 나옵니다.`,nowRead:"기사 열기"},
+es:{nowL:"noticias mencionaron la paz o el amor en las últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Titulares de los artículos que GDELT encontró en las noticias del mundo, en unos 65 idiomas, en las 24 horas hasta ${d}. Pasan en su idioma original, en el orden en que se encontraron. Toque uno para leerlo abajo.`,nowRead:"Abrir el artículo"},
+fr:{nowL:"articles ont évoqué la paix ou l'amour ces dernières 24 heures",nowS:(p,l)=>`Paix ${p} · Amour ${l}.`,nowFoot:d=>`Titres des articles trouvés par GDELT dans l'actualité mondiale, en quelque 65 langues, durant les 24 heures précédant ${d}. Ils défilent dans leur langue d'origine, dans l'ordre où ils ont été trouvés. Touchez-en un pour le lire ci-dessous.`,nowRead:"Ouvrir l'article"},
+pt:{nowL:"notícias mencionaram a paz ou o amor nas últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Títulos dos artigos que o GDELT encontrou nas notícias do mundo, em cerca de 65 idiomas, nas 24 horas até ${d}. Passam no idioma original, na ordem em que foram encontrados. Toque em um para lê-lo abaixo.`,nowRead:"Abrir o artigo"},
+ar:{nowL:"مقالًا إخباريًا تناول السلام أو الحب في آخر 24 ساعة",nowS:(p,l)=>`السلام ${p} · الحب ${l}.`,nowFoot:d=>`عناوين المقالات التي وجدها GDELT في أخبار العالم بنحو 65 لغة خلال الساعات الأربع والعشرين حتى ${d}. تمر بلغتها الأصلية وبالترتيب الذي وُجدت به. اضغط على أحدها لتقرأه أدناه.`,nowRead:"فتح المقال"}};
+Object.keys(NOW3).forEach(k=>Object.assign(P[k],NOW3[k]));
+// たどる: one field of every record (fields × time), the path, the web of records met, the list.
+const TRACE={
+ja:{mExp:"",tfLegend:"点1つが痕跡1件。帯は分野、横は時間で、幅は件数に比例。",tfUnknown:"年不明",tfNoField:"分野なし",tfNamed:"名前を読み込んだ痕跡",tfWalked:"たどった痕跡",tfMet:"出会った痕跡",tfOpen:"押すと開く",tfHere:"この分野と時代を並べる",tfAll:"すべての分野",
+ tfKind:{same_creator:"同じ作者",same_award:"同じ賞",same_place:"同じ場所",location:"所在地",part_of:"一部をなす",same_event:"同じ出来事"}},
+en:{mExp:"",tfLegend:"One dot is one artifact. Bands are fields; across is time, with width in proportion to the count.",tfUnknown:"Year unknown",tfNoField:"No field",tfNamed:"Artifacts loaded by name",tfWalked:"Artifacts visited",tfMet:"Artifacts met",tfOpen:"Click to open",tfHere:"List this field and period",tfAll:"All fields",
+ tfKind:{same_creator:"Same creator",same_award:"Same award",same_place:"Same place",location:"Location",part_of:"Part of",same_event:"Same event"}},
+zh:{mExp:"",tfLegend:"一个点是一条痕迹。横带是领域，横向是时间，宽度与条数成正比。",tfUnknown:"年份不明",tfNoField:"无领域",tfNamed:"已载入名称的痕迹",tfWalked:"走过的痕迹",tfMet:"遇到的痕迹",tfOpen:"点击打开",tfHere:"列出这个领域和时代",tfAll:"所有领域",
+ tfKind:{same_creator:"同一作者",same_award:"同一奖项",same_place:"同一地点",location:"所在地",part_of:"组成部分",same_event:"同一事件"}},
+ko:{mExp:"",tfLegend:"점 하나가 흔적 한 건. 띠는 분야, 가로는 시간이며 폭은 건수에 비례한다.",tfUnknown:"연도 미상",tfNoField:"분야 없음",tfNamed:"이름을 불러온 흔적",tfWalked:"따라간 흔적",tfMet:"만난 흔적",tfOpen:"누르면 열린다",tfHere:"이 분야와 시대를 나열",tfAll:"모든 분야",
+ tfKind:{same_creator:"같은 작가",same_award:"같은 상",same_place:"같은 장소",location:"소재지",part_of:"일부",same_event:"같은 사건"}},
+es:{mExp:"",tfLegend:"Cada punto es una huella. Las bandas son campos; de izquierda a derecha, el tiempo, con anchura proporcional al número.",tfUnknown:"Año desconocido",tfNoField:"Sin campo",tfNamed:"Huellas con nombre cargado",tfWalked:"Huellas recorridas",tfMet:"Huellas encontradas",tfOpen:"Pulsa para abrir",tfHere:"Listar este campo y periodo",tfAll:"Todos los campos",
+ tfKind:{same_creator:"Mismo autor",same_award:"Mismo premio",same_place:"Mismo lugar",location:"Ubicación",part_of:"Parte de",same_event:"Mismo acontecimiento"}},
+fr:{mExp:"",tfLegend:"Un point, une trace. Les bandes sont les domaines ; de gauche à droite, le temps, la largeur suit le nombre.",tfUnknown:"Année inconnue",tfNoField:"Sans domaine",tfNamed:"Traces dont le nom est chargé",tfWalked:"Traces parcourues",tfMet:"Traces rencontrées",tfOpen:"Cliquer pour ouvrir",tfHere:"Lister ce domaine et cette période",tfAll:"Tous les domaines",
+ tfKind:{same_creator:"Même auteur",same_award:"Même prix",same_place:"Même lieu",location:"Emplacement",part_of:"Partie de",same_event:"Même événement"}},
+pt:{mExp:"",tfLegend:"Cada ponto é um vestígio. As faixas são campos; da esquerda para a direita, o tempo, com largura proporcional ao número.",tfUnknown:"Ano desconhecido",tfNoField:"Sem campo",tfNamed:"Vestígios com nome carregado",tfWalked:"Vestígios percorridos",tfMet:"Vestígios encontrados",tfOpen:"Clique para abrir",tfHere:"Listar este campo e período",tfAll:"Todos os campos",
+ tfKind:{same_creator:"Mesmo autor",same_award:"Mesmo prêmio",same_place:"Mesmo lugar",location:"Localização",part_of:"Parte de",same_event:"Mesmo acontecimento"}},
+ar:{mExp:"",tfLegend:"كل نقطة أثر واحد. الأشرطة مجالات، والمحور الأفقي هو الزمن، وعرضه بحسب العدد.",tfUnknown:"سنة غير معروفة",tfNoField:"بلا مجال",tfNamed:"آثار حُمّلت أسماؤها",tfWalked:"آثار تتبّعتها",tfMet:"آثار صادفتها",tfOpen:"اضغط للفتح",tfHere:"اعرض هذا المجال وهذه الفترة",tfAll:"كل المجالات",
+ tfKind:{same_creator:"المؤلف نفسه",same_award:"الجائزة نفسها",same_place:"المكان نفسه",location:"الموقع",part_of:"جزء من",same_event:"الحدث نفسه"}}};
+Object.keys(TRACE).forEach(k=>Object.assign(P[k],TRACE[k]));
+
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
 const NET={nodes:[],links:[],sim:null,ready:false};
@@ -1478,7 +1550,7 @@ function initNet(){
  // click (or tap) pins the card so its source link can be used; clicking elsewhere lets it go
  cv.addEventListener("click",ev=>{const [n]=pick(ev);if(n){pinned=n;hover=n;hoverHub=null;tip.hidden=true;showCard(n,n.x,n.y,true)}else{pinned=null;hover=null;card.hidden=true}if(RM2)requestAnimationFrame(draw)});
  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&pinned){pinned=null;hover=null;card.hidden=true}});
- let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();dustYear=null;ents.forEach(d=>{if(d.alive){const a=Math.atan2(d.y-CY,d.x-CX);d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r}});if(RM2)requestAnimationFrame(draw)},150)});
+ let rt,rw0=innerWidth;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth===rw0)return;rw0=innerWidth;layout();dustYear=null;ents.forEach(d=>{if(d.alive){const a=Math.atan2(d.y-CY,d.x-CX);d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r}});if(RM2)requestAnimationFrame(draw)},150)});
  const PLOT=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.plottable)||0;
  const LINKED=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.linked)||0,HASREL=typeof RELS!=="undefined"&&Array.isArray(RELS)&&RELS.length>0;
  NET.caption=()=>(DUST.length?L().dustNote(n(DUST.length))+" ":"")+(PLOT&&PLOT>E.length?(HASREL&&LINKED?L().netSampleL(n(PLOT),n(LINKED),n(E.length)):L().netSample(n(PLOT),n(E.length)))+" ":SAMPLED?sampleNote()+" ":"")+L().netCap(n(E.length),CATS.length,n(xl.length),HASREL);
@@ -1580,8 +1652,6 @@ function renderStatic(){
  document.querySelectorAll("[data-i]").forEach(el=>{const v=L()[el.dataset.i];if(typeof v==="string")el.textContent=v});
  
  if($("asof"))$("asof").textContent=L().asof(ASOF);
- $("f-q").placeholder=L().searchPh;
- $("f-sort").innerHTML=Object.entries(L().sorts).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");$("f-sort").value=st.sort;
  $("policy-list").innerHTML=L().pol.map((p,i)=>`<li style="--i:${i}"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join("");
  $("defs").innerHTML=L().defs.map(d=>`<div><b>${esc(d[0])}</b>${esc(d[1])}</div>`).join("");
  document.title=L().brand;
@@ -1651,12 +1721,43 @@ function renderFeats(anim){
   once($("feats"),()=>{ftDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("f-"+FEATS[i].k),FEATS[i].v,true)},180+i*420))})}
  else{els.forEach(r=>r.classList.add("go"));FEATS.forEach(h=>setCount($("f-"+h.k),h.v))}
 }
-// Now: news headlines of the last days that carry a peace or love word, in their own language, newest first.
-function renderNow(){const box=$("now"),N=typeof NEWS!=="undefined"&&Array.isArray(NEWS)?NEWS:[];if(!box)return;if(!N.length){box.hidden=true;return}box.hidden=false;
- const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
- $("now-list").innerHTML=N.slice(0,40).map((r,i)=>{const [d,lg,h,u,pub]=r;const rtl=lg==="ar"?' dir="rtl"':' dir="ltr"';
-  return `<li style="--i:${Math.min(i,20)}"><span class="d">${esc(String(d).replace(/-/g,"."))}</span><span class="l">${esc(lg||"")}</span><span><a href="${esc(u)}" target="_blank" rel="noopener" lang="${esc(lg||"")}"${rtl}>${esc(h)}</a><small>${esc(pub||dom(u))}</small></span></li>`}).join("");
- $("now-foot").textContent=L().nowFoot(n(Math.min(40,N.length)))}
+// Now: every news headline of the last 24 hours that touches on peace or love, in its own language,
+// drifting as one wall in the order GDELT found them. Every few seconds one in view is read below;
+// a tap reads that one instead. The wall never stops.
+const NW={d:null,loading:false,built:false,run:false,vis:true,off:0,next:0,on:null,rolled:false};
+const nwDom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
+async function renderNow(){const sec=$("now");if(!sec)return;
+ if(!NW.d&&!NW.loading){NW.loading=true;const j=await API("/api/portal/headlines");NW.loading=false;
+  if(j&&Array.isArray(j.items)&&j.items.length)NW.d=j;
+  else{const N=typeof NEWS!=="undefined"&&Array.isArray(NEWS)?NEWS:[];if(N.length)NW.d={at:null,counts:null,items:N.map(r=>[r[2],r[1],r[3],0])}}}
+ if(!NW.d){sec.hidden=true;return}sec.hidden=false;
+ const t=L(),c=NW.d.counts||{},gp=metVal("gdelt:news_articles_24h/peace"),gl=metVal("gdelt:news_articles_24h/love");
+ const p=c.peace!=null?c.peace:gp,l=c.love!=null?c.love:gl,ge=metVal("gdelt:news_articles_24h/either"),all=c.all!=null?c.all:ge!=null?ge:NW.d.items.length;
+ const v=$("now-v");v.style.setProperty("--len",n(all).length);
+ if(!NW.rolled&&!RM){NW.rolled=true;setCount(v,0);requestAnimationFrame(()=>setCount(v,all,true))}else setCount(v,all);
+ $("now-l").textContent=t.nowL;
+ $("now-s").innerHTML=(p!=null&&l!=null?esc(t.nowS(n(p),n(l)))+" ":"")+`<a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT</a>`;
+ const at=NW.d.at?new Date(NW.d.at):null;
+ $("now-foot").textContent=at&&!isNaN(at)?t.nowFoot(at.toLocaleString(isX()?X[lang].locale:lang,{dateStyle:"long",timeStyle:"short"})):"";
+ if(!NW.built)nwBuild();else if(NW.on)nwShow(+NW.on.dataset.k)}
+const nwRtl=l=>/^(ar|he|fa|ur|ps)/.test(l||"")?' dir="rtl"':' dir="ltr"';
+function nwBuild(){const xs=NW.d.items,inn=$("nw-in");NW.built=true;
+ inn.innerHTML=xs.map((r,k)=>`<span data-k="${k}" lang="${esc(r[1]||"")}"${nwRtl(r[1])}>${esc(r[0])}</span>`).join("<i>/</i>");
+ NW.spans=[...inn.children].filter(e=>e.tagName==="SPAN");NW.off=0;NW.on=null;NW.next=0;
+ if(NW.run)return;NW.run=true;const wall=$("nwall");
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!NW.vis){NW.vis=true;NW.last=performance.now();requestAnimationFrame(nwTick)}else NW.vis=v}).observe(wall);
+ inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){nwMark(sp);NW.next=performance.now()+20000}});
+ const box=$("nw-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")NW.hold=true});box.addEventListener("pointerleave",()=>{NW.hold=false;NW.next=Math.max(NW.next,performance.now()+3000)});
+ NW.last=performance.now();requestAnimationFrame(nwTick)}
+function nwTick(now){if(!NW.vis)return;const dt=Math.min(.05,(now-NW.last)/1000);NW.last=now;const wall=$("nwall"),inn=$("nw-in");
+ if(!RM){NW.off+=dt*16;const max=inn.offsetHeight-wall.clientHeight;if(NW.off>max)NW.off=0;inn.style.transform=`translate3d(0,${-NW.off}px,0)`}
+ if(now>NW.next&&!NW.hold){NW.next=now+6000;const H=wall.clientHeight,top=NW.off+H*.3,bot=NW.off+H*.7;const vis=NW.spans.filter(s=>{const y=s.offsetTop;return y>top&&y<bot});if(vis.length)nwMark(vis[(Math.random()*vis.length)|0])}
+ requestAnimationFrame(nwTick)}
+function nwMark(sp){if(NW.on)NW.on.classList.remove("on");NW.on=sp;sp.classList.add("on");nwShow(+sp.dataset.k)}
+function nwShow(k){const r=NW.d&&NW.d.items[k];if(!r)return;const t=L(),box=$("nw-box");
+ box.classList.remove("in");void box.offsetWidth;
+ box.innerHTML=`<p class="hl" lang="${esc(r[1]||"")}"${nwRtl(r[1])}>${esc(r[0])}</p><p class="by"><span class="l">${esc(r[1]||"")}</span> · ${esc(nwDom(r[2]))}${r[2]?` · <a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(t.nowRead)} ↗</a>`:""}</p>`;
+ box.classList.add("in")}
 let talDone=false;
 function renderTally(anim){
  const t=L(),rows=$("tal-rows");if(!rows)return;
@@ -1735,7 +1836,7 @@ function initMass(){
  // equal time per record: the year counter races through eras that left few records and slows where they are many
  once($("c-total")||box,()=>{if(massDone)return;massDone=true;start=performance.now(); // starts with the total, so the number and the dots move together
   (function step(now){const p=Math.min(1,(now-start)/DUR),k=Math.round(N*p);draw(k,true);if(p>=1){tot._cu=(tot._cu||0)+1;tot.dataset.v="";setCount0(tot,TOTAL)}else if((fr++&1)===0){const s=n(Math.round(TOTAL*k/N));if(tot.textContent!==s)tot.textContent=s}if(p<1)requestAnimationFrame(step)})(start)});
- let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();draw(massDone?N:0);if(sel>=0&&!card.hidden)place(sel)},150)})}
+ onWidth(()=>{layout();draw(massDone?N:0);if(sel>=0&&!card.hidden)place(sel)})}
 function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
  const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;const ad=new Date(asof),ds=isNaN(ad)||!/T/.test(asof)?asof.slice(0,10).replace(/-/g,"."):`${ad.getFullYear()}.${String(ad.getMonth()+1).padStart(2,"0")}.${String(ad.getDate()).padStart(2,"0")}`;$("col-note").textContent=L().colNote(ds);
  if(MASS.drive){if(!massDone)setCount(el,0)}else if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,TOTAL,true)})}else setCount(el,TOTAL)}
@@ -1784,111 +1885,188 @@ function renderRegions(){return;
  const rows=a=>a.map(([k,v],i)=>`<div class="hbar"><span>${esc(k)}</span><span class="t"><i style="--i:${i};width:${v/mx*100}%"></i></span><span class="n">${v}</span></div>`).join("");
  $("regions").innerHTML=`<div class="label hbar-head">${L().regions}</div>${rows(rs)}<div class="label hbar-head">${L().countries}</div>${rows(cs)}`;
 }
-function renderCats(){
- const BC=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat;const cRest=BC?Math.max(0,TOTAL-CATS.reduce((s,c)=>s+(BC[c[0]]||0),0)):0;$("m-cat").textContent="";$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace;
- $("cats").innerHTML=CATS.map(c=>{const k=BC?(BC[c[0]]||0):E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span></span><span class="cc">${n(k)}</span></button>`}).join("");
-}
-// explore
-const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
-const lvl=(upto)=>E.filter(e=>matchQ(e)&&(upto<1||!st.cat||e.cat===st.cat)&&(upto<2||!st.bin||e.bin===st.bin));
 const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)&&L().fallback?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
-// Wander: start from one record chosen at random and move along its traces: its connections, the records nearest in time,
-// and the records just before and after it in the same field. Nothing is ranked; neighbours are found by plain distance in years.
+// Fields, wandering and the list are one view ("たどる").
+// A field of every record: one dot per record, bands = fields, across = time (width in proportion to the
+// number of records, so every dot has the same area). Records with no year sit together at the right.
+// Counts come from DBSTATS.byYearCat (whole database); the records the page holds take the first dots of
+// their field and year and can be read by name. Any other dot opens the record at the same place in
+// /api/portal/list (same field, same order: year, then id). Wandering draws its path over the field (A)
+// and grows a web of every record met on the way (B). Nothing is ranked; neighbours are found by year.
+const TF={slots:[],grid:null,cat:null,bin:null,page:1,hover:-1,t0:0,adj:null,met:new Set(),web:{nodes:new Map(),links:new Map(),sim:null},lay:null,listSeq:0};
 let wCur=null,wTrail=[];
+const tfBin=y=>y==null?"u":(BINS.find(b=>y>=b[1]&&y<=b[2])||BINS[BINS.length-1])[0];
+const tfBinName=k=>k==="u"?L().tfUnknown:binName(k);
+const tfCatName=k=>k==="_"?L().tfNoField:catName(k);
+const tfBands=()=>CATS.map(c=>c[0]).concat(TF.slots.some(s=>s.c==="_")?["_"]:[]);
+function tfAdj(){if(TF.adj)return TF.adj;const A=new Map();const add=(a,b,k)=>{if(!a||!b||a===b)return;if(!A.has(a))A.set(a,[]);A.get(a).push({e:b,k})};
+ if(typeof RELS!=="undefined"&&Array.isArray(RELS)&&RELS.length)RELS.forEach(([a,b,k])=>{add(E[a],E[b],k);add(E[b],E[a],k)});
+ else if(typeof NET!=="undefined"&&NET&&NET.xl)NET.xl.forEach(l=>{if(l.a&&l.b){add(l.a.e,l.b.e,l.type);add(l.b.e,l.a.e,l.type)}});
+ return TF.adj=A}
+const tfLinks=e=>(tfAdj().get(e)||[]);
+function tfSlots(){
+ const by=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat;const groups=[];
+ if(by)Object.entries(by).forEach(([c,v])=>Object.entries(v).forEach(([y,k])=>groups.push({c,y:y==="?"?null:+y,k})));
+ else{const m={};E.forEach(e=>{const key=e.cat+"|"+e.year;m[key]=(m[key]||0)+1});Object.entries(m).forEach(([key,k])=>{const [c,y]=key.split("|");groups.push({c,y:y==="null"?null:+y,k})})}
+ const order=c=>{const i=CATS.findIndex(x=>x[0]===c);return i<0?99:i};
+ const named={};E.forEach(e=>{const key=e.cat+"|"+e.year;(named[key]=named[key]||[]).push(e)});
+ Object.values(named).forEach(a=>a.sort((p,q)=>p.id-q.id));
+ const yTot={};groups.forEach(g=>{if(g.y!=null)yTot[g.y]=(yTot[g.y]||0)+g.k});const yS={};let acc=0;Object.keys(yTot).map(Number).sort((a,b)=>a-b).forEach(y=>{yS[y]=acc;acc+=yTot[y]});
+ const S=[];
+ // within one year every field is spread over the year's whole width
+ groups.forEach(g=>{const nm=named[g.c+"|"+g.y]||[];for(let j=0;j<g.k;j++){S.push({c:g.c,y:g.y,j,e:nm[j]||null,r:g.y==null?-1:yS[g.y]+(j+.5)*yTot[g.y]/g.k,o:order(g.c)})}});
+ S.sort((a,b)=>(a.y==null)-(b.y==null)||a.r-b.r||a.o-b.o);
+ S.forEach((s,i)=>{if(s.e)s.e.tfSlot=i});
+ TF.slots=S;TF.Nd=acc;TF.Nu=S.length-acc;TF.adj=null;
+ TF.catTot={};TF.byCat={};S.forEach(s=>{TF.catTot[s.c]=(TF.catTot[s.c]||0)+1;(TF.byCat[s.c]=TF.byCat[s.c]||[]).push(s)});
+}
+function tfLayout(){
+ const box=$("tf-field");if(!box||!TF.slots.length)return;const W=box.clientWidth;if(!W)return;
+ const S=TF.slots,bands=tfBands(),U={},Nc={};S.forEach(s=>{if(s.y==null)U[s.c]=(U[s.c]||0)+1;else Nc[s.c]=(Nc[s.c]||0)+1});
+ const target=Math.min(980,Math.max(420,W*.68));let lay=null;
+ for(const s of [4,3,2]){
+  const C=Math.floor(W/s),gap=TF.Nu?Math.max(3,Math.round(16/s)):0,Cd=TF.Nu?Math.max(1,Math.round((C-gap)*TF.Nd/(TF.Nd+TF.Nu))):C,Cu=Math.max(1,C-gap-Cd);
+  const colOf=r=>Math.min(Cd-1,Math.floor(r*Cd/Math.max(1,TF.Nd)));
+  const minRows=Math.ceil(15/s);let top=0;const band={};
+  // Each field fills its band column by column in time order: a record never sits left of its time;
+  // when a moment holds more records than the band is tall, they spill to the right.
+  for(const c of bands){const mine=(TF.byCat[c]||[]).filter(x=>x.y!=null);let R=Math.max(1,Math.ceil((Nc[c]||0)/Cd),Math.ceil((U[c]||0)/Cu)),pos;
+   for(;;){pos=[];let col=-1,h=R;for(const x of mine){const t=colOf(x.r);if(t>col){col=t;h=0}if(h>=R){col++;h=0}pos.push([x,col,h]);h++}if(col<Cd)break;R=Math.ceil(R*1.08)+1}
+   const H=Math.max(R,minRows)+1;band[c]={top,R,H,pos};top+=H}
+  lay={s,C,gap,Cd,Cu,band,rows:top,colOf,W};if(top*s<=target)break}
+ TF.lay=lay;const {s,band,Cd,gap}=lay;lay.H=Math.ceil(lay.rows*s);
+ lay.grid=new Int32Array(lay.C*lay.rows).fill(-1);const idx=new Map(S.map((x,i)=>[x,i]));
+ const put=(x,col,row)=>{x.col=col;x.row=row;x.px=col*s+s/2;x.py=row*s+s/2;if(col<lay.C&&row>=0)lay.grid[row*lay.C+col]=idx.get(x)};
+ bands.forEach(c=>{const b=band[c];b.pos.forEach(([x,col,h])=>put(x,col,b.top+b.H-1-h));let h=0;(TF.byCat[c]||[]).forEach(x=>{if(x.y==null){put(x,Cd+gap+Math.floor(h/b.R),b.top+b.H-1-(h%b.R));h++}})});
+ const dpr=Math.min(2,devicePixelRatio||1);
+ for(const id of ["tf-cv0","tf-cv1"]){const c=$(id);c.width=Math.round(W*dpr);c.height=Math.round(lay.H*dpr);c.style.height=lay.H+"px";c.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}
+ box.style.height=lay.H+"px";
+ tfLabels();
+ // time axis: marks at years the field actually reaches; width in proportion to records
+ const xOf=y=>{let lo=TF.Nd-1;for(const x of S){if(x.y!=null&&x.y>=y){lo=x.r;break}}return lay.colOf(lo)*s};
+ const fy=y=>isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}`:`${y}`):(y<0?`${-y} BCE`:`${y}`);
+ let last=-99,html="";[-1000,1000,1500,1800,1900,1950,1980,2000,2010,2020].forEach(y=>{const x=xOf(y);if(x-last<(last<28?64:48)||x>Cd*s-30)return;last=x;html+=`<span${x<28?' class="l"':""} style="left:${x}px">${esc(fy(y))}</span>`});
+ if(TF.Nu)html+=`<span class="l" style="left:${(Cd+gap)*s}px">${esc(L().tfUnknown)} ${n(TF.Nu)}</span>`;
+ $("tf-axis").innerHTML=html;
+}
+function tfLabels(){const lay=TF.lay;if(!lay)return;
+ $("tf-bl").innerHTML=tfBands().map(c=>{const b=lay.band[c],t=TF.catTot[c]||0;return `<button type="button" class="tf-b${t?"":" zero"}" data-c="${c}" aria-pressed="${TF.cat===c}" style="top:${b.top*lay.s}px"><span class="n">${esc(tfCatName(c))}</span><span class="c">${n(t)}</span></button>`}).join("");
+ $("tf-legend").innerHTML=`<span><i class="named"></i>${esc(L().tfNamed)}</span><span><i class="walked"></i>${esc(L().tfWalked)}</span>`}
+function tfDraw(){const lay=TF.lay;if(!lay)return;const c=$("tf-cv0").getContext("2d"),{s,W,H}=lay,d=s-1,S=TF.slots;c.clearRect(0,0,W,H);
+ if(TF.bin){const xs=S.filter(x=>tfBin(x.y)===TF.bin);if(xs.length){let a=1e9,b=-1;xs.forEach(x=>{a=Math.min(a,x.col);b=Math.max(b,x.col)});c.fillStyle=CSSV("--data-track");c.fillRect(a*s,0,(b-a+1)*s,H)}}
+ const c2=CSSV("--data-2"),c3=CSSV("--data-3");
+ const g=[[],[],[],[]];for(const x of S){const on=!TF.cat||x.c===TF.cat;g[(on?0:2)+((x.e||(TF.cat&&on))?0:1)].push(x)}
+ g.forEach((xs,k)=>{if(!xs.length)return;c.globalAlpha=k<2?1:.35;c.fillStyle=k%2?c3:c2;c.beginPath();for(const x of xs)c.rect(x.col*s,x.row*s,d,d);c.fill()});c.globalAlpha=1}
+const CSSV=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||"#999";
+function tfOver(){const lay=TF.lay;if(!lay)return;const c=$("tf-cv1").getContext("2d"),{s,W,H}=lay;c.clearRect(0,0,W,H);const ink=CSSV("--ink"),ink2=CSSV("--ink-2");
+ const P=e=>{const x=e&&e.tfSlot!=null?TF.slots[e.tfSlot]:null;return x?[x.px,x.py]:null};
+ const p0=P(wCur);
+ if(p0){c.lineWidth=1;c.strokeStyle=ink2;tfLinks(wCur).forEach(({e})=>{const p=P(e);if(!p)return;const mx=(p0[0]+p[0])/2,my=Math.min(p0[1],p[1])-Math.max(16,Math.abs(p[0]-p0[0])*.18);c.beginPath();c.moveTo(...p0);c.quadraticCurveTo(mx,my,...p);c.stroke();c.fillStyle=ink;c.fillRect(p[0]-2,p[1]-2,4,4)})}
+ const pts=[...wTrail,wCur].map(P).filter(Boolean),prog=RM?1:Math.min(1,(performance.now()-TF.t0)/480);
+ c.lineWidth=2;c.strokeStyle=ink;c.lineJoin="round";c.beginPath();pts.forEach((p,i)=>{if(!i)c.moveTo(...p);else if(i<pts.length-1)c.lineTo(...p);else{const q=pts[i-1];c.lineTo(q[0]+(p[0]-q[0])*prog,q[1]+(p[1]-q[1])*prog)}});c.stroke();
+ c.fillStyle=ink;pts.slice(0,-1).forEach(p=>{c.beginPath();c.arc(p[0],p[1],3,0,7);c.fill()});
+ if(p0){c.beginPath();c.arc(p0[0],p0[1],4,0,7);c.fill();c.lineWidth=1.5;c.beginPath();c.arc(p0[0],p0[1],9,0,7);c.stroke()}
+ if(TF.hover>=0){const x=TF.slots[TF.hover];c.lineWidth=1;c.strokeStyle=ink;c.strokeRect(x.col*s-1.5,x.row*s-1.5,s+3,s+3)}
+ if(prog<1)requestAnimationFrame(tfOver)}
+function tfPick(px,py){const lay=TF.lay;if(!lay)return -1;const {s,C,rows,grid}=lay,c0=Math.floor(px/s),r0=Math.floor(py/s),R=Math.ceil(7/s);let best=-1,bd=1e9;
+ for(let r=r0-R;r<=r0+R;r++)for(let c=c0-R;c<=c0+R;c++){if(r<0||c<0||r>=rows||c>=C)continue;const i=grid[r*C+c];if(i<0)continue;const x=TF.slots[i],dd=(x.px-px)**2+(x.py-py)**2-(x.e?40:0);if(dd<bd){bd=dd;best=i}}return best}
+// The record at a dot: same field, same position among that field's records in list order (year, then id).
+function tfIndexInField(x){let k=0;for(const y of TF.slots){if(y===x)break;if(y.c===x.c&&(y.y==null?1e9:y.y)<(x.y==null?1e9:x.y))k++}return k+x.j}
+async function tfRange(cat,start,count){
+ const per=50,p0=Math.floor(start/per)+1,p1=Math.floor((start+count-1)/per)+1,out=[];
+ for(let p=p0;p<=p1;p++){const r=await fetch(`/api/portal/list?cat=${encodeURIComponent(cat||"")}&sort=year&lang=${lang}&page=${p}`);if(!r.ok)throw new Error("list");const j=await r.json();
+  (j.rows||[]).forEach((x,i)=>{const e=rowToE(x.row,-1);const im=IMGBY.get(wpKey(e.src));if(x.img||im)e.img=x.img||im;out[(p-1)*per+i-start]=e})}
+ return out.slice(0,count).filter(Boolean)}
+async function tfOpen(i){const x=TF.slots[i];if(x.e){wGo(x.e);return}
+ try{const [e]=await tfRange(x.c,tfIndexInField(x),1);if(e){const inS=E.find(q=>q.src&&q.src===e.src);const r=inS||e;if(r.tfSlot==null){r.tfSlot=i;x.e=r}wGo(r)}}catch(_){}}
+function tfBind(e){if(e.tfSlot!=null)return;const x=TF.slots.find(s=>!s.e&&s.c===(e.cat||"_")&&s.y===(e.year??null));if(x){x.e=e;e.tfSlot=TF.slots.indexOf(x)}}
 function wNeighbours(e){
- const xl=(NET&&NET.xl)||[],links=[];xl.forEach(l=>{if(l.a&&l.b){if(l.a.e===e)links.push(l.b.e);else if(l.b.e===e)links.push(l.a.e)}});
- const uniq=[...new Set(links)].sort((p,q)=>p.year-q.year||p.id-q.id);
- const era=E.filter(x=>x!==e).sort((p,q)=>Math.abs(p.year-e.year)-Math.abs(q.year-e.year)||p.id-q.id).slice(0,4).sort((p,q)=>p.year-q.year||p.id-q.id);
- const same=E.filter(x=>x.cat===e.cat).sort((p,q)=>p.year-q.year||p.id-q.id),i=same.indexOf(e);
- const field=[same[i-1],same[i+1]].filter(Boolean);
- return {links:uniq.slice(0,8),era,field}}
-function wGo(e,push=true){if(!e)return;if(push&&wCur&&wCur!==e){wTrail.push(wCur);if(wTrail.length>8)wTrail.shift()}wCur=e;renderWander(true)}
+ const links=tfLinks(e).slice().sort((p,q)=>(p.e.year??1e4)-(q.e.year??1e4)||p.e.id-q.e.id);
+ const era=E.filter(x=>x!==e&&x.src!==e.src&&x.year!=null&&e.year!=null).sort((p,q)=>Math.abs(p.year-e.year)-Math.abs(q.year-e.year)||p.id-q.id).slice(0,5).sort((p,q)=>p.year-q.year||p.id-q.id);
+ const same=E.filter(x=>x.cat===e.cat&&x.src!==e.src).concat(e).sort((p,q)=>(p.year??1e4)-(q.year??1e4)||p.id-q.id),k=same.indexOf(e);
+ const field=[same[k-2],same[k-1],same[k+1],same[k+2]].filter(x=>x&&!era.includes(x));
+ return {links:links.slice(0,12),era,field}}
+function wGo(e,push=true){if(!e)return;if(push&&wCur&&wCur!==e){wTrail.push(wCur);if(wTrail.length>40)wTrail.shift()}wCur=e;tfBind(e);TF.t0=performance.now();renderWander(true);tfOver();tfWebAdd(e)}
 function renderWander(focus){
- const box=$("wander");if(!box||!E.length)return;const t=L();if(!wCur)wCur=E[Math.floor(Math.random()*E.length)];
+ const box=$("wander");if(!box||!E.length)return;const t=L();if(!wCur){const ls=E.filter(e=>tfLinks(e).length);const pool=ls.length?ls:E;wCur=pool[Math.floor(Math.random()*pool.length)];tfBind(wCur);tfWebAdd(wCur)}
  const e=wCur,nb=wNeighbours(e),fb=isFallback(e)?' dir="ltr" lang="en"':"";
- const item=x=>`<li><button type="button" data-w="${x.id}"><small>${esc(fmtYear(x))} · ${esc(catName(x.cat))}</small><span${isFallback(x)?' dir="ltr" lang="en"':""}>${esc(nameOf(x))}</span></button></li>`;
- const grp=(h,xs,none)=>`<div class="w-grp"><h4>${esc(h)}</h4>${xs.length?`<ul>${xs.map(item).join("")}</ul>`:`<p class="w-none">${esc(none)}</p>`}</div>`;
+ const item=(x,k)=>`<li><button type="button" data-w="${E.indexOf(x)}"><small>${esc(fmtYear(x))} · ${esc(catName(x.cat))}${k?` · ${esc((t.tfKind&&t.tfKind[k])||"")}`:""}</small><span${isFallback(x)?' dir="ltr" lang="en"':""}>${esc(nameOf(x))}</span></button></li>`;
+ const grp=(h,xs,none)=>`<div class="w-grp"><h4>${esc(h)}</h4>${xs.length?`<ul>${xs.join("")}</ul>`:`<p class="w-none">${esc(none)}</p>`}</div>`;
  const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
- box.innerHTML=`${wTrail.length?`<div class="w-trail"><span>${esc(t.wTrail)}</span>${wTrail.map((x,i)=>`<button type="button" data-wt="${i}">${esc(nameOf(x))}</button><span>→</span>`).join("")}<span>${esc(nameOf(e))}</span></div>`:""}
- <article class="w-cur" tabindex="-1"><div><p class="w-m">${esc(fmtYear(e))} · ${esc(catName(e.cat))}</p><h3 class="w-t"${fb}>${esc(nameOf(e))}</h3><p class="w-s"${fb}>${esc(sumOf(e))}</p>
+ box.innerHTML=`<article class="w-cur" tabindex="-1"><div><p class="w-m">${esc(fmtYear(e))} · ${esc(catName(e.cat))}</p><h3 class="w-t"${fb}>${esc(nameOf(e))}</h3><p class="w-s"${fb}>${esc(sumOf(e))}</p>
  <p class="w-src">${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:""}</p>
- <button type="button" class="textbtn" data-wr="1">${esc(t.wRandom)}</button></div>
+ <div class="tf-acts"><button type="button" class="textbtn" data-wr="1">${esc(t.wRandom)}</button><button type="button" class="textbtn" data-wh="1">${esc(t.tfHere)}</button></div>
+ ${wTrail.length?`<div class="w-trail"><span>${esc(t.wTrail)}</span>${wTrail.slice(-6).map(x=>`<button type="button" data-wt="${wTrail.lastIndexOf(x)}">${esc(nameOf(x))}</button><span>→</span>`).join("")}<span>${esc(nameOf(e))}</span></div>`:""}</div>
  ${e.img?`<figure style="margin:0"><img src="${esc(e.img.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption class="credit" style="font-size:11px;color:var(--ink-3);margin-top:4px">${credit(e.img)}</figcaption></figure>`:""}</article>
- <div class="w-next">${grp(t.wLinks,nb.links,t.wNoLinks)}${grp(t.wEra,nb.era,"")}${grp(t.wField(catName(e.cat)),nb.field,"")}</div>`;
- if(focus){const a=box.querySelector(".w-cur");a&&a.focus({preventScroll:true});const r=box.getBoundingClientRect();if(r.top<0)box.scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})}}
+ <div class="w-next">${grp(t.wLinks,nb.links.map(l=>item(l.e,l.k)),t.wNoLinks)}${grp(t.wEra,nb.era.map(x=>item(x)),"")}${grp(t.wField(catName(e.cat)),nb.field.filter(x=>E.includes(x)).map(x=>item(x)),"")}</div>`;
+ if(focus){const a=box.querySelector(".w-cur");a&&a.focus({preventScroll:true})}}
 document.addEventListener("click",ev=>{const b=ev.target.closest("#wander button");if(!b)return;
  if(b.dataset.w!=null)wGo(E[+b.dataset.w]);else if(b.dataset.wr){let x;do{x=E[Math.floor(Math.random()*E.length)]}while(E.length>1&&x===wCur);wGo(x)}
+ else if(b.dataset.wh){TF.cat=wCur.cat||"_";TF.bin=tfBin(wCur.year);TF.page=1;tfSel();$("tf-lh").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})}
  else if(b.dataset.wt!=null){const i=+b.dataset.wt,x=wTrail[i];wTrail=wTrail.slice(0,i);wGo(x,false)}});
-// Production: the page holds only a sample, so the list is counted and paged over the whole database.
-// Counts without words come from DBSTATS.byYearCat; the rows (and counts with words) come from /api/portal/list.
-const LIVE=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat?DBSTATS.byYearCat:null;
-const binOfY=y=>y==null?"":(BINS.find(b=>y>=b[1]&&y<=b[2])||(y<0?BINS[0]:BINS[BINS.length-1]))[0];
-const XL={seq:0,timer:0,cache:new Map()};
-function liveCounts(){const byCat={},byBin={};CATS.forEach(c=>{const ys=LIVE[c[0]]||{};let k=0;for(const y in ys){k+=ys[y];if(c[0]===st.cat&&y!=="?"){const b=binOfY(+y);byBin[b]=(byBin[b]||0)+ys[y]}}byCat[c[0]]=k});return {byCat,byBin}}
-function renderExplore(){
- if(!LIVE)return renderExploreLocal();
- const q=st.q.trim(),key=JSON.stringify([st.cat,st.bin,q,st.sort,lang,st.page]),seq=++XL.seq;
- const go=()=>{const hit=XL.cache.get(key);if(hit){if(seq===XL.seq)paintExplore(hit);return}
-  if(!st.cat&&!q){paintExplore(null);return}
-  $("results").setAttribute("aria-busy","true");
-  fetch(`/api/portal/list?cat=${encodeURIComponent(st.cat)}&bin=${encodeURIComponent(st.bin)}&q=${encodeURIComponent(q)}&sort=${st.sort}&lang=${lang}&page=${st.page}`).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
-   if(j){XL.cache.set(key,j);if(XL.cache.size>60)XL.cache.delete(XL.cache.keys().next().value)}
-   if(seq!==XL.seq)return;$("results").removeAttribute("aria-busy");paintExplore(j||{total:0,rows:[],err:1})})};
- clearTimeout(XL.timer);
- // counts and chips at once; rows after a short pause while typing
- if(!q){const c=liveCounts();paintCounts(c.byCat,c.byBin)}
- if(q&&!XL.cache.has(key))XL.timer=setTimeout(go,250);else go()}
-function paintCounts(byCat,byBin){
- const cats=CATS.reduce((s,c)=>s+(byCat[c[0]]||0),0),catN=st.cat?(byCat[st.cat]||0):cats,binN=st.bin?(byBin[st.bin]||0):catN;
- let p=`<button type="button" data-go="root">${L().all}<span class="n">${n(cats)}</span></button>`;
- const crumbs=[];if(st.cat)crumbs.push(["cat",catName(st.cat),catN]);if(st.bin)crumbs.push(["bin",binName(st.bin),binN]);
- crumbs.forEach((c,i)=>{p+=`<span class="sep">/</span>`+(i===crumbs.length-1?`<span class="cur">${esc(c[1])}<span class="n">${n(c[2])}</span></span>`:`<button type="button" data-go="${c[0]}">${esc(c[1])}<span class="n">${n(c[2])}</span></button>`)});
- if(!crumbs.length)p=p.replace('<button type="button" data-go="root">','<span class="cur">').replace(/<\/button>$/,"</span>");
- $("drill").innerHTML=p;
- const chips=(items,key,cur)=>`<div class="chips">${items.map(([k,label,cnt])=>`<button type="button" class="chip" data-${key}="${k}" aria-pressed="${cur===k}" ${cnt?"":"disabled"}><bdi>${esc(label)}</bdi> <span class="c">${n(cnt)}</span></button>`).join("")}</div>`;
- let steps="";
- if(!st.cat)steps=`<div class="step in"><span class="label">${L().pickCat}</span>${chips(CATS.map(c=>[c[0],catName(c[0]),byCat[c[0]]||0]).filter(x=>x[2]),"cat",st.cat)}</div>`;
- else if(!st.bin)steps=`<div class="step in"><span class="label">${L().pickPeriod}</span>${chips(BINS.map(b=>[b[0],binName(b[0]),byBin[b[0]]||0]),"bin",st.bin)}</div>`;
- $("steps").innerHTML=steps}
-function pagerHtml(pages,a,len,total){const cur=st.page,nums=[];for(let i=1;i<=pages;i++)if(i===1||i===pages||Math.abs(i-cur)<=2)nums.push(i);
- let b=`<button type="button" data-page="${cur-1}" ${cur>1?"":"disabled"} aria-label="prev">←</button>`,last=0;
- for(const i of nums){if(i-last>1)b+=`<span class="gap" aria-hidden="true">…</span>`;b+=`<button type="button" data-page="${i}" ${i===cur?'aria-current="page"':""}>${i}</button>`;last=i}
- b+=`<button type="button" data-page="${cur+1}" ${cur<pages?"":"disabled"} aria-label="next">→</button>`;
- return `<nav class="pager"><span class="range">${L().range(n(a+1),n(a+len),n(total))}</span><span class="pages">${b}</span></nav>`}
-function paintExplore(j){
- if(j&&j.byCat)paintCounts(j.byCat,j.byBin||{});
- if(!j){$("results").innerHTML=`<p class="empty-state">${L().prompt}</p>`;return}
- if(!j.total){$("results").innerHTML=`<p class="empty-state">${L().none}</p>`;return}
- const pages=Math.ceil(j.total/PAGE);if(st.page>pages){st.page=pages;renderExplore();return}
- const a=(st.page-1)*PAGE,list=j.rows.map(x=>{const e=rowToE(x.row,-1);if(x.img)e.img=x.img;return e});
- $("results").innerHTML=`<ol class="entries">${list.map((e,i)=>entryRow(e,i)).join("")}</ol>${pagerHtml(pages,a,list.length,j.total)}`}
-// Prototype (no database): the records in the page are all there is.
-function renderExploreLocal(){
- const all=lvl(0),c1=lvl(1),c2=lvl(2),c3=lvl(3);
- // path
- let p=`<button type="button" data-go="root">${L().all}<span class="n">${all.length}</span></button>`;
- const crumbs=[];if(st.cat)crumbs.push(["cat",catName(st.cat),c1.length]);if(st.bin)crumbs.push(["bin",binName(st.bin),c2.length]);
- crumbs.forEach((c,i)=>{p+=`<span class="sep">/</span>`+(i===crumbs.length-1?`<span class="cur">${esc(c[1])}<span class="n">${c[2]}</span></span>`:`<button type="button" data-go="${c[0]}">${esc(c[1])}<span class="n">${c[2]}</span></button>`)});
- if(!crumbs.length)p=p.replace('<button type="button" data-go="root">','<span class="cur">').replace(/<\/button>$/,"</span>");
- $("drill").innerHTML=p;
- // next step chips
- const chips=(items,key,cur)=>`<div class="chips">${items.map(([k,label,cnt])=>`<button type="button" class="chip" data-${key}="${k}" aria-pressed="${cur===k}" ${cnt?"":"disabled"}><bdi>${esc(label)}</bdi> <span class="c">${cnt}</span></button>`).join("")}</div>`;
- let steps="";
- if(!st.cat){const base=all;steps+=`<div class="step in"><span class="label">${L().pickCat}</span>${chips(CATS.map(c=>[c[0],catName(c[0]),base.filter(e=>e.cat===c[0]).length]).filter(x=>x[2]),"cat",st.cat)}</div>`}
- else if(!st.bin){steps+=`<div class="step in"><span class="label">${L().pickPeriod}</span>${chips(BINS.map(b=>[b[0],binName(b[0]),c1.filter(e=>e.bin===b[0]).length]),"bin",st.bin)}</div>`}
-
- $("steps").innerHTML=steps;
- // results
- if(!st.cat&&!st.q.trim()){$("results").innerHTML=`<p class="empty-state">${L().prompt}</p>`;return}
- const list=[...c3];
- const by={year:(a,b)=>a.year-b.year,yearDesc:(a,b)=>b.year-a.year,name:(a,b)=>nameOf(a).localeCompare(nameOf(b),lang)}[st.sort];
- list.sort((a,b)=>by(a,b)||a.id-b.id);
- if(!list.length){$("results").innerHTML=`<p class="empty-state">${L().none}</p>`;return}
- const pages=Math.ceil(list.length/PAGE);st.page=Math.min(st.page,pages);
- const a=(st.page-1)*PAGE,slice=list.slice(a,a+PAGE);
- const pager=()=>{let b=`<button type="button" data-page="${st.page-1}" ${st.page>1?"":"disabled"} aria-label="prev">←</button>`;for(let i=1;i<=pages;i++)b+=`<button type="button" data-page="${i}" ${i===st.page?'aria-current="page"':""}>${i}</button>`;b+=`<button type="button" data-page="${st.page+1}" ${st.page<pages?"":"disabled"} aria-label="next">→</button>`;return `<nav class="pager"><span class="range">${L().range(a+1,a+slice.length,n(list.length))}</span><span class="pages">${b}</span></nav>`};
- $("results").innerHTML=`<ol class="entries">${slice.map((e,i)=>entryRow(e,i)).join("")}</ol>${pager()}`;
-}
+// B: every record met (connections, same time, same field before and after) stays in a web that grows with each step.
+function tfWebAdd(e){if(typeof d3==="undefined"||!$("tf-web"))return;const W=TF.web,nb=wNeighbours(e);
+ const add=x=>{const k=x.src||("i"+x.id);if(!W.nodes.has(k)){const p=W.nodes.get(e.src||("i"+e.id));W.nodes.set(k,{id:k,e:x,x:p?p.x+(Math.random()-.5)*4:0,y:p?p.y+(Math.random()-.5)*4:0})}return k};
+ const ke=add(e);W.nodes.get(ke).visited=true;
+ const Lk=(a,b,t,k)=>{const key=a<b?a+"|"+b:b+"|"+a;if(!W.links.has(key))W.links.set(key,{source:a,target:b,t,k})};
+ nb.links.forEach(l=>Lk(ke,add(l.e),"link",l.k));nb.era.forEach(x=>Lk(ke,add(x),"era"));nb.field.forEach(x=>Lk(ke,add(x),"field"));
+ if(wTrail.length){const p=wTrail[wTrail.length-1];Lk(p.src||("i"+p.id),ke,"trail")}
+ [e,...nb.links.map(l=>l.e),...nb.era,...nb.field].forEach(x=>TF.met.add(x.src||("i"+x.id)));
+ const cap=180;if(W.nodes.size>cap)for(const [k,v] of W.nodes){if(W.nodes.size<=cap)break;if(!v.visited&&k!==ke){W.nodes.delete(k);for(const [lk,l] of W.links){if(l.source===k||l.target===k)W.links.delete(lk)}}}
+ tfWebDraw()}
+function tfWebDraw(){const el=$("tf-web");if(!el||typeof d3==="undefined"||!wCur)return;const W=TF.web,svg=d3.select(el),w=el.clientWidth||1000,h=el.clientHeight||560;
+ const ink=CSSV("--ink"),ink2=CSSV("--ink-2"),d2=CSSV("--data-2"),d3c=CSSV("--data-3"),paper=CSSV("--paper"),ck=wCur.src||("i"+wCur.id);
+ const nodes=[...W.nodes.values()],links=[...W.links.values()].map(l=>({...l}));
+ svg.attr("viewBox",`${-w/2} ${-h/2} ${w} ${h}`);
+ let gl=svg.select("g.l");if(gl.empty()){gl=svg.append("g").attr("class","l");svg.append("g").attr("class","n")}
+ gl.selectAll("line").data(links,d=>d.source+"~"+d.target).join("line").attr("stroke",d=>d.t==="trail"?ink:d.t==="link"?ink2:d3c).attr("stroke-width",d=>d.t==="trail"?2:1).attr("stroke-dasharray",d=>d.t==="field"?"3 3":null);
+ const ng=svg.select("g.n").selectAll("g.tf-node").data(nodes,d=>d.id).join(en=>{const g=en.append("g").attr("class","tf-node").attr("tabindex",0).attr("role","button");g.append("circle");g.append("text").attr("dy","0.35em").attr("x",8);return g});
+ const cur=d=>d.id===ck;
+ ng.select("circle").attr("r",d=>cur(d)?6:d.visited?4:2.5).attr("fill",d=>d.visited||cur(d)?ink:d2);
+ ng.select("text").text(d=>{const s=nameOf(d.e);return s.length>28?s.slice(0,27)+"…":s}).attr("font-size",d=>cur(d)?16:d.visited?13:11).attr("font-weight",d=>d.visited||cur(d)?700:500).attr("fill",d=>d.visited||cur(d)?ink:ink2).attr("stroke",paper);
+ ng.on("click",(ev,d)=>wGo(d.e)).on("keydown",(ev,d)=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();wGo(d.e)}});
+ if(!W.sim)W.sim=d3.forceSimulation().force("charge",d3.forceManyBody().strength(-260).distanceMax(420)).force("col",d3.forceCollide(d=>d.visited?30:20)).force("x",d3.forceX(0).strength(.02)).force("y",d3.forceY(0).strength(.04))
+  .on("tick",()=>{const ww=el.clientWidth||w,hh=el.clientHeight||h;svg.selectAll("g.l line").attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
+   svg.selectAll("g.tf-node").attr("transform",d=>{d.x=Math.max(-ww/2+10,Math.min(ww/2-170,d.x));d.y=Math.max(-hh/2+34,Math.min(hh/2-12,d.y));return `translate(${d.x},${d.y})`})});
+ W.sim.nodes(nodes).force("link",d3.forceLink(links).id(d=>d.id).distance(d=>d.t==="link"?90:d.t==="trail"?120:140).strength(d=>d.t==="trail"?.4:.25));
+ W.sim.alpha(RM?0:.6).restart();if(RM)for(let i=0;i<200;i++)W.sim.tick();
+ $("tf-wcnt").innerHTML=`<span><b>${n(TF.met.size)}</b>${esc(L().tfMet)}</span><span><b>${n(nodes.filter(d=>d.visited).length)}</b>${esc(L().tfWalked)}</span>`}
+// list: the selected field and period, 50 at a time, from the whole database
+function tfChips(){const cnt={};TF.slots.forEach(x=>{if(TF.cat&&x.c!==TF.cat)return;if(!TF.cat&&x.c==="_")return;const b=tfBin(x.y);cnt[b]=(cnt[b]||0)+1});
+ $("tf-chips").innerHTML=BINS.map(b=>b[0]).concat(cnt.u?["u"]:[]).map(k=>`<button type="button" class="chip" data-bin="${k}" aria-pressed="${TF.bin===k}" ${cnt[k]?"":"disabled"}><bdi>${esc(tfBinName(k))}</bdi> <span class="c">${n(cnt[k]||0)}</span></button>`).join("")}
+async function tfList(){
+ const seq=++TF.listSeq,t=L(),per=50;
+ const inSel=x=>(TF.cat?x.c===TF.cat:x.c!=="_")&&(!TF.bin||tfBin(x.y)===TF.bin);
+ let total=0,start=-1;const order=x=>x.y==null?1e9:x.y;
+ // the period's first position in the field's list order (year, then id; no year last)
+ TF.slots.forEach(x=>{if(inSel(x))total++});
+ if(TF.bin){const lo=TF.bin==="u"?1e9-1:BINS.find(b=>b[0]===TF.bin)[1];start=TF.slots.filter(x=>(TF.cat?x.c===TF.cat:x.c!=="_")&&order(x)<lo).length}else start=0;
+ const pages=Math.max(1,Math.ceil(total/per));TF.page=Math.min(TF.page,pages);
+ $("tf-lh").textContent=`${TF.cat?tfCatName(TF.cat):t.tfAll}${TF.bin?" · "+tfBinName(TF.bin):""}`;
+ const a=(TF.page-1)*per,cnt=Math.min(per,total-a);
+ let rows=[];
+ if(cnt>0){$("tf-list").setAttribute("aria-busy","true");try{rows=await tfRange(TF.cat||"",start+a,cnt)}catch(_){rows=E.filter(e=>(!TF.cat||e.cat===TF.cat)&&(!TF.bin||tfBin(e.year)===TF.bin)).sort((p,q)=>p.year-q.year||p.id-q.id).slice(a,a+per)}$("tf-list").removeAttribute("aria-busy")}
+ if(seq!==TF.listSeq)return;TF.rows=rows;
+ const pg=()=>{const ps=[1];for(let p=Math.max(2,TF.page-2);p<=Math.min(pages-1,TF.page+2);p++)ps.push(p);if(pages>1)ps.push(pages);let b=`<button type="button" data-page="${TF.page-1}" ${TF.page>1?"":"disabled"} aria-label="prev">←</button>`,prev=0;
+  ps.forEach(p=>{if(p-prev>1)b+=`<span class="gap">…</span>`;prev=p;b+=`<button type="button" data-page="${p}" ${p===TF.page?'aria-current="page"':""}>${p}</button>`});
+  b+=`<button type="button" data-page="${TF.page+1}" ${TF.page<pages?"":"disabled"} aria-label="next">→</button>`;return `<nav class="pager"><span class="range">${t.range(n(a+1),n(a+rows.length),n(total))}</span><span class="pages">${b}</span></nav>`};
+ $("tf-list").innerHTML=rows.length?`<ol class="entries">${rows.map((e,i)=>entryRow(e,i).replace('<li class="entry','<li data-k="'+i+'" class="tf-row entry')).join("")}</ol>${pg()}`:`<p class="empty-state">${esc(t.none)}</p>`}
+function tfSel(){[...document.querySelectorAll(".tf-b")].forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===TF.cat));tfDraw();tfOver();tfChips();tfList()}
+function renderCats(){if($("m-place"))$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace}
+function renderExplore(){if(!TF.slots.length){tfSlots();[...wTrail,wCur].forEach(e=>e&&tfBind(e))}tfLayout();tfDraw();tfOver();tfChips();tfList();tfWebDraw()}
+(function(){const f=$("tf-field");if(!f)return;const tip=$("tf-tip");
+ const hide=()=>{tip.hidden=true;f.style.cursor=""};
+ f.addEventListener("pointermove",ev=>{if(ev.target.closest(".tf-b")){hide();if(TF.hover>=0){TF.hover=-1;tfOver()}return}const r=f.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,i=tfPick(x,y);
+  if(i!==TF.hover){TF.hover=i;tfOver()}if(i<0){hide();return}const s=TF.slots[i],e=s.e,yr=s.y==null?L().tfUnknown:fmtYear({year:s.y,approx:false});
+  tip.innerHTML=`<small>${esc(yr)} · ${esc(tfCatName(s.c))}</small>${e?`<b${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</b>`:s.c==="_"?"":`<small>${esc(L().tfOpen)}</small>`}`;
+  tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;let lx=x+14,ly=y+14;if(lx+w>r.width)lx=x-w-14;if(ly+h>r.height)ly=y-h-14;tip.style.left=Math.max(0,lx)+"px";tip.style.top=Math.max(0,ly)+"px";f.style.cursor=e||s.c!=="_"?"pointer":""});
+ f.addEventListener("pointerleave",()=>{TF.hover=-1;hide();tfOver()});
+ f.addEventListener("click",ev=>{const b=ev.target.closest(".tf-b");if(b){TF.cat=TF.cat===b.dataset.c?null:b.dataset.c;TF.bin=null;TF.page=1;tfSel();return}if(TF.hover>=0)tfOpen(TF.hover)});
+ $("tf-chips").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b||b.disabled)return;TF.bin=TF.bin===b.dataset.bin?null:b.dataset.bin;TF.page=1;tfDraw();tfOver();tfChips();tfList()});
+ $("tf-list").addEventListener("click",ev=>{const p=ev.target.closest("[data-page]");if(p){if(p.disabled)return;TF.page=+p.dataset.page;tfList();$("tf-lh").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});return}
+  if(ev.target.closest("a"))return;const li=ev.target.closest(".tf-row");if(!li)return;const e=TF.rows[+li.dataset.k];if(!e)return;const inS=E.find(q=>q.src&&q.src===e.src);wGo(inS||e);$("wander").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})});
+ let rw=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w&&w!==rw){const first=!rw;rw=w;if(!first&&TF.slots.length){tfLayout();tfDraw();tfOver()}}}).observe(f);
+})();
 // Strip: images hang from the top edge at uneven heights and drift right to left. Order is shuffled once per visit.
 const SP={off:0,v:0,drag:null,moved:0,hover:false,boost:0,last:0,run:false,w:0,order:null};
 function hash(n){n=Math.imul(n^61,0x2c1b3c6d);n^=n>>>15;return ((n>>>0)%1000)/1000}
@@ -1914,7 +2092,7 @@ function renderDepth(){const xs=E.filter(e=>e.img);if(!xs.length){$("images").hi
  DF.pool=xs;
  if(!DF.run){DF.run=true;dfSize();const N=innerWidth<640?16:34;for(let k=0;k<N;k++)DF.cards.push(dfSpawn(k/N));DF.bg=[];const NB=innerWidth<640?36:150;for(let k=0;k<NB;k++)DF.bg.push(dfSpawnBg(.25+.75*k/NB));requestAnimationFrame(dfTick)}}
 // Images load only when a card needs one (about 34 at first, then one per new card); the dim background reuses images already loaded.
-function dfImg(e){let im=DF.imgs.get(e.id);if(!im){im=new Image();im.decoding="async";im.referrerPolicy="no-referrer";im.onload=()=>{DF.ok.push(e);if(window.createImageBitmap)createImageBitmap(im,{resizeWidth:128,resizeQuality:"low"}).then(b=>DF.sm.set(e.id,b)).catch(()=>{})};im.src=e.img.src;DF.imgs.set(e.id,im)}return im}
+function dfImg(e){let im=DF.imgs.get(e.id);if(!im){im=new Image();im.decoding="async";im.referrerPolicy="no-referrer";im.onload=()=>{DF.ok.push(e);if(window.createImageBitmap)createImageBitmap(im,{resizeWidth:128,resizeQuality:"low"}).then(b=>DF.sm.set(e.id,b)).catch(()=>{}),createImageBitmap(im,{resizeWidth:Math.min(im.naturalWidth,innerWidth<640?320:480),resizeQuality:"medium"}).then(b=>(DF.md||(DF.md=new Map())).set(e.id,b)).catch(()=>{})};im.src=e.img.src;DF.imgs.set(e.id,im)}return im}
 function dfSpawn(z){const e=DF.pool[(Math.random()*DF.pool.length)|0];dfImg(e);let x,y;do{x=(Math.random()*2-1)*.72;y=(Math.random()*2-1)*.54}while(Math.abs(x)<.05&&Math.abs(y)<.05);return {e,x,y,z}}
 function dfSpawnBg(z){const ok=DF.ok||[],e=ok.length?ok[(Math.random()*ok.length)|0]:DF.pool[(Math.random()*DF.pool.length)|0];return {e,x:(Math.random()*2-1)*4,y:(Math.random()*2-1)*2.6,z}}
 function dfSize(){const cv=$("depth-cv"),r=cv.getBoundingClientRect(),dpr=Math.min(innerWidth<640?1.25:2,devicePixelRatio||1);DF.W=r.width;DF.H=r.height;cv.width=DF.W*dpr;cv.height=DF.H*dpr;cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}
@@ -1932,7 +2110,7 @@ function dfTick(now){if(innerWidth<640&&(DF.sk=!DF.sk)){if(DF.vis!==false)reques
   for(const c of DF.bg){const im=DF.imgs.get(c.e.id);if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c),k=1.5,w=p.w*k,h=p.h*k;
    ctx.globalAlpha=Math.min(1,(1-c.z)/.25,(c.z-.25)/.12)*(DF.hover?.2:.6);ctx.drawImage(DF.sm.get(c.e.id)||im,p.x+p.w/2-w/2,p.y+p.h/2-h/2,w,h)}
   for(const c of DF.cards){const im=DF.imgs.get(c.e.id);if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c);c.p=p;
-   if(c===DF.hover)continue;let a=dfAlpha(c);if(DF.hover)a*=.35;ctx.globalAlpha=a;ctx.drawImage(p.w<110&&p.h<140&&DF.sm.get(c.e.id)||im,p.x,p.y,p.w,p.h)}
+   if(c===DF.hover)continue;let a=dfAlpha(c);if(DF.hover)a*=.35;ctx.globalAlpha=a;ctx.drawImage(p.w<110&&p.h<140&&DF.sm.get(c.e.id)||(DF.md&&DF.md.get(c.e.id))||im,p.x,p.y,p.w,p.h)}
   if(DF.hover){const c=DF.hover,im=DF.imgs.get(c.e.id),p=dfProj(c);c.p=p;ctx.globalAlpha=1;if(im&&im.naturalWidth)ctx.drawImage(im,p.x,p.y,p.w,p.h);if(c===DF.caught){ctx.lineWidth=3;ctx.strokeStyle="#111";ctx.strokeRect(p.x-1.5,p.y-1.5,p.w+3,p.h+3)}} // hovered card: fully opaque, on top
   ctx.globalAlpha=1}
  if(vis)requestAnimationFrame(dfTick);else{DF.last=0;DF.wake=()=>requestAnimationFrame(dfTick)}}
@@ -1955,7 +2133,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);renderTotals(first);renderFeats(first);renderNow();renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"method");renderRegions();renderCats();renderExplore();renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!$("pages").hidden)lazy("pages",renderPages);renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"method");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
@@ -1981,17 +2159,10 @@ $("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump
  addEventListener("keydown",ev=>{if(ev.key==="Escape"&&DF.caught)dfRelease()});
  document.addEventListener("pointerdown",ev=>{if(DF.caught&&!$("depth-card").contains(ev.target)&&ev.target!==cv)dfRelease()});
  
- addEventListener("resize",()=>dfSize());
+ onWidth(dfSize);
  if("IntersectionObserver" in window)new IntersectionObserver(es=>{DF.vis=es[0].isIntersecting;if(DF.vis&&DF.wake){const w=DF.wake;DF.wake=null;w()}}).observe(cv);
 })();
-$("wall")&&$("wall").addEventListener("click",ev=>{if(SP.moved>6){SP.moved=0;return}const b=ev.target.closest(".st");if(!b)return;const e=E[+b.dataset.id];Object.assign(st,{cat:e.cat,bin:"",region:"",q:nameOf(e),page:1});$("f-q").value=st.q;renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
-$("cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;Object.assign(st,{cat:b.dataset.cat,bin:"",region:"",page:1});renderExplore();$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
-$("steps").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;if(b.dataset.cat!==undefined)st.cat=b.dataset.cat;if(b.dataset.bin!==undefined)st.bin=b.dataset.bin;if(b.dataset.region!==undefined)st.region=b.dataset.region;st.page=1;renderExplore()});
-$("drill").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=b.dataset.go;if(g==="root")Object.assign(st,{cat:"",bin:""});if(g==="cat")Object.assign(st,{bin:"",region:""});if(g==="bin")st.region="";st.page=1;renderExplore()});
-$("results").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b||b.disabled)return;st.page=+b.dataset.page;renderExplore();$("drill").scrollIntoView({behavior:RM?"auto":"smooth"})});
-$("f-q").addEventListener("input",e=>{st.q=e.target.value;st.page=1;renderExplore()});
-$("f-sort").addEventListener("change",e=>{st.sort=e.target.value;renderExplore()});
-$("f-reset").addEventListener("click",()=>{Object.assign(st,{cat:"",bin:"",region:"",q:"",page:1});$("f-q").value="";renderExplore()});
+$("wall")&&$("wall").addEventListener("click",ev=>{if(SP.moved>6){SP.moved=0;return}const b=ev.target.closest(".st");if(!b)return;wGo(E[+b.dataset.id]);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
 function fitMast(){const h=$("masthead").parentElement,a=$("masthead");h.style.fontSize="100px";const w=a.getBoundingClientRect().width;if(w)h.style.fontSize=(100*h.clientWidth/w*0.995)+"px"}
 fitMast();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitMast);
 let mastW=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==mastW){mastW=w;fitMast()}}).observe(document.querySelector(".wrap"));
@@ -2111,13 +2282,18 @@ function renderChrono(first){
 // Each loads its own data only when it nears the screen; none of them ranks or selects.
 const API=p=>fetch(p).then(r=>r.ok?r.json():null).catch(()=>null);
 const INK=()=>getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111";
-function cvFit(cv,h){const dpr=Math.min(innerWidth<640?1.5:2,devicePixelRatio||1),w=cv.clientWidth;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return [c,w,h]}
+// Phones fire resize whenever the address bar shows or hides; canvases only need a new size when the width changes.
+function onWidth(fn){let w=innerWidth,rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth!==w){w=innerWidth;fn()}},150)})}
+// Canvas widths are read from a ResizeObserver when it has reported, so sizing a canvas does not force a layout of the whole page.
+const CVW="ResizeObserver" in window?new ResizeObserver(es=>es.forEach(e=>{e.target._w=e.contentRect.width})):null;
+["rain-cv","nam-cv"].forEach(id=>{const c=document.getElementById(id);if(c&&CVW)CVW.observe(c)});
+function cvFit(cv,h){const dpr=Math.min(innerWidth<640?1.5:2,devicePixelRatio||1),w=cv._w||cv.clientWidth;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return [c,w,h]}
 // Rain: one drop per 1,000 reads (or 10,000 when there would be too many), falling on a loop
 const RAIN={run:false};
 function renderRain(){const sec=$("rain");if(!sec)return;const a=metVal("wikipedia:pageviews_all_languages/love"),b=metVal("wikipedia:pageviews_all_languages/peace");
  if(a==null&&b==null){sec.hidden=true;return}sec.hidden=false;const v=(a||0)+(b||0);let unit=1;while(v/unit>8000)unit*=10;const D=Math.max(1,Math.round(v/unit));
  $("rain-note").textContent=L().rainNote(n(v),n(unit),n(a||0),n(b||0));if(RAIN.run)return;RAIN.run=true;
- const cv=$("rain-cv");let ctx,W,H;const fit=()=>{[ctx,W,H]=cvFit(cv,innerWidth<640?220:280)};fit();addEventListener("resize",fit);
+ const cv=$("rain-cv");let ctx,W,H;const fit=()=>{[ctx,W,H]=cvFit(cv,innerWidth<640?220:280)};fit();onWidth(fit);
  const drops=Array.from({length:D},()=>({x:Math.random(),p:Math.random(),s:.8+Math.random()*.4}));const T=14;let vis=true;
  let wake=null;if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&wake){const w=wake;wake=null;w()}}).observe(cv);
  let sk=false;(function f(now){if(innerWidth<640&&(sk=!sk)){if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f);return}if(vis){const t=now/1000;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const L0=10;
@@ -2163,7 +2339,7 @@ async function renderNames(){const sec=$("names");if(!sec)return;
   for(let i=NM.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[NM.list[i],NM.list[k]]=[NM.list[k],NM.list[i]]}}
   else{NM.list=E.filter(e=>e.cat==="person").map(nameOf);NM.total=NM.list.length}}
  if(!NM.list.length){sec.hidden=true;return}sec.hidden=false;$("nam-note").textContent=L().namNote(n(NM.total));if(NM.run)return;NM.run=true;
- const cv=$("nam-cv");let ctx,W,H,cols,cw;const LH=28;const fit=()=>{[ctx,W,H]=cvFit(cv,Math.round(Math.min(innerHeight*.75,720)));cols=Math.max(2,Math.floor(W/230));cw=W/cols};fit();addEventListener("resize",fit);
+ const cv=$("nam-cv");let ctx,W,H,cols,cw;const LH=28;const fit=()=>{[ctx,W,H]=cvFit(cv,Math.round(Math.min(innerHeight*.75,720)));cols=Math.max(2,Math.floor(W/230));cw=W/cols};fit();onWidth(fit);
  let vis=true,last=0,wake=null;const fitC=new Map();if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&wake){const w=wake;wake=null;last=0;w()}}).observe(cv);
  
  const N=NM.list.length;
@@ -2183,7 +2359,7 @@ async function renderGeo(){if(GEO.done)return GEO.pts&&GEO.pts.length>E.length;G
  function X_(y){return X[lang].year(y,false)}
  function draw(k){ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const r=Math.max(.8,W/900);for(let i=0;i<k;i++){const p=pts[i];ctx.globalAlpha=i>k-60?1:.55;ctx.fillRect(PX(p[1])-r,PY(p[0])-r,r*2,r*2)}ctx.globalAlpha=1;$("geo-y").textContent=k<N&&k>0?fy(pts[k-1][2]):""}
  $("m-place").textContent=L().geoNote(n(N));
- addEventListener("resize",()=>{fit();draw(N)});
+ onWidth(()=>{fit();draw(N)});
  if(RM){draw(N);return true}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)});return true}
 
 tlInit();
@@ -2191,4 +2367,72 @@ lazy("net",()=>{initNet();renderWander()});MASS.drive=!!$("mass-cv")&&!RM;lazy("
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
+// ---- Page images: og:image of the pages around each trace, listed daily in Storage by the og-refs crawl.
+// Shown straight from each site (never copied), each opening its own page. Columns fall; the hovered column stops.
+const PGT={ja:{h:"ページの画像",m:"痕跡の出典や公式サイトのページが、共有されるときに見せる画像 {n}枚。押すと元のページが開きます。",f:"画像はそれぞれのページから直接表示しています。",r:"削除のご依頼"},
+ en:{h:"Images from the pages",m:"{n} images that the pages of the artifacts’ sources and official sites show when shared. Click one to open its page.",f:"Each image is shown directly from its own page.",r:"Request removal"},
+ zh:{h:"网页的图像",m:"痕迹的出处和官方网站的网页在分享时显示的图像，共 {n} 张。点击即可打开原网页。",f:"图像直接从各自的网页显示。",r:"申请删除"},
+ ko:{h:"페이지의 이미지",m:"흔적의 출처와 공식 사이트 페이지가 공유될 때 보여 주는 이미지 {n}장. 누르면 원래 페이지가 열립니다.",f:"이미지는 각 페이지에서 직접 표시합니다.",r:"삭제 요청"},
+ es:{h:"Imágenes de las páginas",m:"{n} imágenes que muestran, al compartirse, las páginas de las fuentes y sitios oficiales de los rastros. Haz clic en una para abrir su página.",f:"Cada imagen se muestra directamente desde su propia página.",r:"Solicitar la retirada"},
+ fr:{h:"Images des pages",m:"{n} images qu’affichent, une fois partagées, les pages des sources et sites officiels des traces. Cliquez pour ouvrir la page.",f:"Chaque image est affichée directement depuis sa propre page.",r:"Demander le retrait"},
+ pt:{h:"Imagens das páginas",m:"{n} imagens que as páginas das fontes e sites oficiais dos vestígios mostram ao serem partilhadas. Clique para abrir a página.",f:"Cada imagem é mostrada diretamente a partir da sua página.",r:"Pedir remoção"},
+ ar:{h:"صور الصفحات",m:"{n} صورة تعرضها صفحات مصادر الآثار ومواقعها الرسمية عند مشاركتها. انقر لفتح الصفحة.",f:"تُعرض كل صورة مباشرة من صفحتها.",r:"طلب الإزالة"}};
+const PG={items:[],total:0,started:false,cols:[],on:false,boost:0,hover:null};
+function pgText(){const t=PGT[lang]||PGT.en;$("h-pg").textContent=t.h;$("m-pg").textContent=PG.total?t.m.replace("{n}",n(PG.total)):"";$("pg-foot").textContent=t.f;$("pg-rm").textContent=t.r;$("pg-cv").setAttribute("aria-label",t.h)}
+async function renderPages(){pgText();if(PG.started)return;PG.started=true;
+ const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";
+ try{const ix=await (await fetch(SB+"index.json")).json();PG.total=ix.total;
+  const pick=[...Array(ix.shards).keys()].sort(()=>Math.random()-.5).slice(0,3);
+  for(const s of await Promise.all(pick.map(k=>fetch(SB+"s/"+String(k).padStart(3,"0")+".json").then(r=>r.json()))))for(const [img,page,site,,title] of s)PG.items.push([img,site,page,title]);
+ }catch(_){}
+ if(!PG.items.length){$("pages").hidden=true;return}
+ const it=PG.items;for(let i=it.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[it[i],it[j]]=[it[j],it[i]]}
+ pgText();pgStart()}
+function pgStart(){
+ // Only images that have arrived are shown: no grey placeholders. Each column takes the next ready image when it has room at the top;
+ // a card that falls off the bottom frees its bitmap. Loading runs only near the screen and keeps a small pool ready.
+ const cv=$("pg-cv"),cap=$("pg-cap"),box=$("pgfall"),it=PG.items,GAP=8,RATIO=.525,PHONE=matchMedia("(pointer:coarse)").matches||innerWidth<640;
+ const BW=PHONE?240:320,BH=Math.round(BW*RATIO),CONC=PHONE?4:8,POOL=PHONE?16:40,READY=[];let active=0,cursor=0,last=0,near=false,W0=0,raf=0;
+ const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return""}};
+ const free=b=>{if(b&&b.close)try{b.close()}catch(_){}};
+ function pump(){while(near&&active<CONC&&READY.length+active<POOL){const i=cursor++%it.length;active++;const im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";
+  const done=()=>{active--;im.onload=im.onerror=null;im.src="";pump()};const to=setTimeout(done,12000);
+  im.onload=async()=>{clearTimeout(to);if(im.naturalWidth<80||im.naturalHeight<40){done();return}
+   const W=im.naturalWidth,H=im.naturalHeight,r=Math.max(BW/W,BH/H),sw=BW/r,sh=BH/r;let b=null;
+   try{b=await createImageBitmap(im,(W-sw)/2,(H-sh)/2,sw,sh,{resizeWidth:BW,resizeHeight:BH,resizeQuality:"low"})}catch(_){}
+   if(b)READY.push({i,b,t:0});done();wake()};
+  im.onerror=()=>{clearTimeout(to);done()};im.src=it[i][0]}}
+ function layout(){const r=box.getBoundingClientRect();if(!r.width)return;W0=r.width;const dpr=Math.min(PHONE?1.5:2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  PG.ctx=cv.getContext("2d");PG.ctx.setTransform(dpr,0,0,dpr,0,0);PG.W=r.width;PG.H=r.height;
+  const tw=PG.W<640?120:170,c=Math.max(3,Math.round(PG.W/tw));PG.cw=(PG.W-GAP*(c+1))/c;PG.ch=PG.cw*RATIO;PG.step=PG.ch+22;
+  for(const col of PG.cols||[])for(const k of col.cards)free(k.b);
+  PG.cols=Array.from({length:c},(_,k)=>({v:40+Math.random()*90,s:1,cards:[],x:GAP+k*(PG.cw+GAP),off:Math.random()*PG.step}))}
+ function hitAt(x,y){for(const c of PG.cols)if(x>=c.x&&x<=c.x+PG.cw)for(const k of c.cards)if(y>=k.y&&y<=k.y+PG.ch)return k;return null}
+ const FMIN=PHONE?1000/31:0;let lastDraw=0;
+ function wake(){if(PG.on&&!raf)raf=requestAnimationFrame(frame)}
+ function frame(now){raf=0;if(!PG.on)return;if(now-lastDraw<FMIN){raf=requestAnimationFrame(frame);return}lastDraw=now;
+  const dt=Math.min(.1,(now-(last||now))/1000);last=now;PG.boost*=Math.pow(.05,dt);
+  const ctx=PG.ctx,h=PG.hover;ctx.clearRect(0,0,PG.W,PG.H);ctx.font="500 10px 'IBM Plex Mono',monospace";
+  const hc=h?PG.cols.find(c=>h.x>=c.x-GAP/2&&h.x<=c.x+PG.cw+GAP/2):null;let moving=false;
+  for(const c of PG.cols){c.s+=((c===hc?0:1)-c.s)*Math.min(1,dt*8);const dy=RM?0:c.v*(1+PG.boost)*c.s*dt;for(const k of c.cards)k.y+=dy;
+   while(c.cards.length&&c.cards[c.cards.length-1].y>PG.H){free(c.cards.pop().b)}
+   if(RM&&READY.length&&c.cards.length&&c.cards[c.cards.length-1].y<PG.H-PG.step)for(const k of c.cards)k.y+=PG.step;
+   const top=c.cards.length?c.cards[0].y:PG.H+c.off; // room above the top card: take the next ready image
+   if(top>-PG.ch+GAP&&READY.length){const r=READY.shift();r.t=now;r.y=Math.min(top-PG.step,RM?top-PG.step:-PG.ch);c.cards.unshift(r);pump()}
+   for(const k of c.cards){if(k.y>PG.H||k.y<-PG.step)continue;const a=Math.min(1,(now-k.t)/350);if(a<1)moving=true;ctx.globalAlpha=a;ctx.drawImage(k.b,c.x,k.y,PG.cw,PG.ch);ctx.globalAlpha=1;
+    ctx.fillStyle="#6e6e6e";ctx.fillText(it[k.i][1],c.x,k.y+PG.ch+12,PG.cw)}
+   if(c.s>.01)moving=true}
+  if(h){h.hit=hitAt(h.x,h.y);cv.classList.toggle("hit",!!h.hit);if(h.hit){const c=PG.cols.find(c=>h.x>=c.x&&h.x<=c.x+PG.cw);ctx.strokeStyle="#111";ctx.lineWidth=2;ctx.strokeRect(c.x+1,h.hit.y+1,PG.cw-2,PG.ch-2)}}
+  if((!RM&&moving)||READY.length)raf=requestAnimationFrame(frame)}
+ cv.addEventListener("pointermove",ev=>{if(ev.pointerType==="touch")return;const r=cv.getBoundingClientRect();PG.hover={x:ev.clientX-r.left,y:ev.clientY-r.top};const k=hitAt(PG.hover.x,PG.hover.y);
+  if(k){const t=it[k.i];cap.hidden=false;cap.innerHTML="";const b=document.createElement("b");b.textContent=t[3]||t[1];const s=document.createElement("small");s.textContent=dom(t[2]);cap.append(b,s);cap.style.left=Math.min(PG.hover.x+14,r.width-260)+"px";cap.style.top=(PG.hover.y+14)+"px"}else cap.hidden=true;wake()});
+ cv.addEventListener("pointerleave",()=>{PG.hover=null;cap.hidden=true;cv.classList.remove("hit");wake()});
+ cv.addEventListener("click",ev=>{const r=cv.getBoundingClientRect(),k=hitAt(ev.clientX-r.left,ev.clientY-r.top);if(k)window.open(it[k.i][2],"_blank","noopener")});
+ addEventListener("wheel",()=>{if(PG.on)PG.boost=Math.min(4,PG.boost+.6)},{passive:true});
+ layout();
+ // load from a screen away; draw only while on screen
+ if("IntersectionObserver" in window){new IntersectionObserver(es=>{near=es[0].isIntersecting;pump()},{rootMargin:"100% 0px"}).observe(box);
+  new IntersectionObserver(es=>{PG.on=es[0].isIntersecting;if(PG.on){last=0;wake()}}).observe(box)}else{near=PG.on=true;pump();wake()}
+ // phones resize on every scroll (address bar); only a width change needs a new layout
+ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(box.getBoundingClientRect().width-W0)>1){layout();wake()}},200)})}
 </script>

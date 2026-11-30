@@ -768,3 +768,34 @@ const PV1={ja:["回、「愛」と「平和」の Wikipedia 記事が前日に�
 Object.keys(PV1).forEach(k=>{if(P[k].tal)P[k].tal.pv=PV1[k];else P[k].tal={pv:PV1[k]}});
 const YT1={ja:"本の動画が、きのう YouTube に投稿され、タイトルに love か peace が入っていた",en:"videos posted to YouTube yesterday had love or peace in the title",zh:"个视频昨天上传到 YouTube，标题中含有 love 或 peace",ko:"개의 동영상이 어제 YouTube에 올라왔고, 제목에 love나 peace가 들어 있었다",es:"vídeos subidos ayer a YouTube llevaban love o peace en el título",fr:"vidéos publiées hier sur YouTube avaient love ou peace dans le titre",pt:"vídeos publicados ontem no YouTube tinham love ou peace no título",ar:"مقطعًا نُشر أمس على يوتيوب وفي عنوانه love أو peace"};
 Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k][1]]});
+
+// Now (2026-11-30): the day's count and every headline behind it.
+const NOW3={
+ja:{nowL:"本の記事が、この24時間に世界のニュースで平和や愛にふれた",nowS:(p,l)=>`平和 ${p}本・愛 ${l}本。`,nowFoot:d=>`${d}までの24時間に、GDELT が世界の約65言語のニュースから見つけた記事の見出しです。元の言葉のまま、見つかった順に流れています。押すと下に出ます。`,nowRead:"記事を開く"},
+en:{nowL:"news articles touched on peace or love in the last 24 hours",nowS:(p,l)=>`Peace ${p} · Love ${l}.`,nowFoot:d=>`Headlines of the articles GDELT found in world news, in about 65 languages, in the 24 hours to ${d}. They run in their original language, in the order they were found. Tap one to read it below.`,nowRead:"Open article"},
+zh:{nowL:"篇新闻报道在过去24小时提及和平或爱",nowS:(p,l)=>`和平 ${p}篇 · 爱 ${l}篇。`,nowFoot:d=>`截至${d}的24小时内，GDELT 在全球约65种语言的新闻中找到的报道标题。保留原文，按找到的顺序流动。点击一条，会在下方显示。`,nowRead:"打开报道"},
+ko:{nowL:"건의 기사가 지난 24시간 세계 뉴스에서 평화나 사랑을 다뤘다",nowS:(p,l)=>`평화 ${p}건 · 사랑 ${l}건.`,nowFoot:d=>`${d}까지 24시간 동안 GDELT가 세계 약 65개 언어의 뉴스에서 찾은 기사 제목입니다. 원어 그대로, 찾은 순서대로 흐릅니다. 누르면 아래에 나옵니다.`,nowRead:"기사 열기"},
+es:{nowL:"noticias mencionaron la paz o el amor en las últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Titulares de los artículos que GDELT encontró en las noticias del mundo, en unos 65 idiomas, en las 24 horas hasta ${d}. Pasan en su idioma original, en el orden en que se encontraron. Toque uno para leerlo abajo.`,nowRead:"Abrir el artículo"},
+fr:{nowL:"articles ont évoqué la paix ou l'amour ces dernières 24 heures",nowS:(p,l)=>`Paix ${p} · Amour ${l}.`,nowFoot:d=>`Titres des articles trouvés par GDELT dans l'actualité mondiale, en quelque 65 langues, durant les 24 heures précédant ${d}. Ils défilent dans leur langue d'origine, dans l'ordre où ils ont été trouvés. Touchez-en un pour le lire ci-dessous.`,nowRead:"Ouvrir l'article"},
+pt:{nowL:"notícias mencionaram a paz ou o amor nas últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Títulos dos artigos que o GDELT encontrou nas notícias do mundo, em cerca de 65 idiomas, nas 24 horas até ${d}. Passam no idioma original, na ordem em que foram encontrados. Toque em um para lê-lo abaixo.`,nowRead:"Abrir o artigo"},
+ar:{nowL:"مقالًا إخباريًا تناول السلام أو الحب في آخر 24 ساعة",nowS:(p,l)=>`السلام ${p} · الحب ${l}.`,nowFoot:d=>`عناوين المقالات التي وجدها GDELT في أخبار العالم بنحو 65 لغة خلال الساعات الأربع والعشرين حتى ${d}. تمر بلغتها الأصلية وبالترتيب الذي وُجدت به. اضغط على أحدها لتقرأه أدناه.`,nowRead:"فتح المقال"}};
+Object.keys(NOW3).forEach(k=>Object.assign(P[k],NOW3[k]));
+// たどる: one field of every record (fields × time), the path, the web of records met, the list.
+const TRACE={
+ja:{mExp:"",tfLegend:"点1つが痕跡1件。帯は分野、横は時間で、幅は件数に比例。",tfUnknown:"年不明",tfNoField:"分野なし",tfNamed:"名前を読み込んだ痕跡",tfWalked:"たどった痕跡",tfMet:"出会った痕跡",tfOpen:"押すと開く",tfHere:"この分野と時代を並べる",tfAll:"すべての分野",
+ tfKind:{same_creator:"同じ作者",same_award:"同じ賞",same_place:"同じ場所",location:"所在地",part_of:"一部をなす",same_event:"同じ出来事"}},
+en:{mExp:"",tfLegend:"One dot is one artifact. Bands are fields; across is time, with width in proportion to the count.",tfUnknown:"Year unknown",tfNoField:"No field",tfNamed:"Artifacts loaded by name",tfWalked:"Artifacts visited",tfMet:"Artifacts met",tfOpen:"Click to open",tfHere:"List this field and period",tfAll:"All fields",
+ tfKind:{same_creator:"Same creator",same_award:"Same award",same_place:"Same place",location:"Location",part_of:"Part of",same_event:"Same event"}},
+zh:{mExp:"",tfLegend:"一个点是一条痕迹。横带是领域，横向是时间，宽度与条数成正比。",tfUnknown:"年份不明",tfNoField:"无领域",tfNamed:"已载入名称的痕迹",tfWalked:"走过的痕迹",tfMet:"遇到的痕迹",tfOpen:"点击打开",tfHere:"列出这个领域和时代",tfAll:"所有领域",
+ tfKind:{same_creator:"同一作者",same_award:"同一奖项",same_place:"同一地点",location:"所在地",part_of:"组成部分",same_event:"同一事件"}},
+ko:{mExp:"",tfLegend:"점 하나가 흔적 한 건. 띠는 분야, 가로는 시간이며 폭은 건수에 비례한다.",tfUnknown:"연도 미상",tfNoField:"분야 없음",tfNamed:"이름을 불러온 흔적",tfWalked:"따라간 흔적",tfMet:"만난 흔적",tfOpen:"누르면 열린다",tfHere:"이 분야와 시대를 나열",tfAll:"모든 분야",
+ tfKind:{same_creator:"같은 작가",same_award:"같은 상",same_place:"같은 장소",location:"소재지",part_of:"일부",same_event:"같은 사건"}},
+es:{mExp:"",tfLegend:"Cada punto es una huella. Las bandas son campos; de izquierda a derecha, el tiempo, con anchura proporcional al número.",tfUnknown:"Año desconocido",tfNoField:"Sin campo",tfNamed:"Huellas con nombre cargado",tfWalked:"Huellas recorridas",tfMet:"Huellas encontradas",tfOpen:"Pulsa para abrir",tfHere:"Listar este campo y periodo",tfAll:"Todos los campos",
+ tfKind:{same_creator:"Mismo autor",same_award:"Mismo premio",same_place:"Mismo lugar",location:"Ubicación",part_of:"Parte de",same_event:"Mismo acontecimiento"}},
+fr:{mExp:"",tfLegend:"Un point, une trace. Les bandes sont les domaines ; de gauche à droite, le temps, la largeur suit le nombre.",tfUnknown:"Année inconnue",tfNoField:"Sans domaine",tfNamed:"Traces dont le nom est chargé",tfWalked:"Traces parcourues",tfMet:"Traces rencontrées",tfOpen:"Cliquer pour ouvrir",tfHere:"Lister ce domaine et cette période",tfAll:"Tous les domaines",
+ tfKind:{same_creator:"Même auteur",same_award:"Même prix",same_place:"Même lieu",location:"Emplacement",part_of:"Partie de",same_event:"Même événement"}},
+pt:{mExp:"",tfLegend:"Cada ponto é um vestígio. As faixas são campos; da esquerda para a direita, o tempo, com largura proporcional ao número.",tfUnknown:"Ano desconhecido",tfNoField:"Sem campo",tfNamed:"Vestígios com nome carregado",tfWalked:"Vestígios percorridos",tfMet:"Vestígios encontrados",tfOpen:"Clique para abrir",tfHere:"Listar este campo e período",tfAll:"Todos os campos",
+ tfKind:{same_creator:"Mesmo autor",same_award:"Mesmo prêmio",same_place:"Mesmo lugar",location:"Localização",part_of:"Parte de",same_event:"Mesmo acontecimento"}},
+ar:{mExp:"",tfLegend:"كل نقطة أثر واحد. الأشرطة مجالات، والمحور الأفقي هو الزمن، وعرضه بحسب العدد.",tfUnknown:"سنة غير معروفة",tfNoField:"بلا مجال",tfNamed:"آثار حُمّلت أسماؤها",tfWalked:"آثار تتبّعتها",tfMet:"آثار صادفتها",tfOpen:"اضغط للفتح",tfHere:"اعرض هذا المجال وهذه الفترة",tfAll:"كل المجالات",
+ tfKind:{same_creator:"المؤلف نفسه",same_award:"الجائزة نفسها",same_place:"المكان نفسه",location:"الموقع",part_of:"جزء من",same_event:"الحدث نفسه"}}};
+Object.keys(TRACE).forEach(k=>Object.assign(P[k],TRACE[k]));

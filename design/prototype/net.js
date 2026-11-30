@@ -162,7 +162,7 @@ function initNet(){
  // click (or tap) pins the card so its source link can be used; clicking elsewhere lets it go
  cv.addEventListener("click",ev=>{const [n]=pick(ev);if(n){pinned=n;hover=n;hoverHub=null;tip.hidden=true;showCard(n,n.x,n.y,true)}else{pinned=null;hover=null;card.hidden=true}if(RM2)requestAnimationFrame(draw)});
  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&pinned){pinned=null;hover=null;card.hidden=true}});
- let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();dustYear=null;ents.forEach(d=>{if(d.alive){const a=Math.atan2(d.y-CY,d.x-CX);d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r}});if(RM2)requestAnimationFrame(draw)},150)});
+ let rt,rw0=innerWidth;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth===rw0)return;rw0=innerWidth;layout();dustYear=null;ents.forEach(d=>{if(d.alive){const a=Math.atan2(d.y-CY,d.x-CX);d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r}});if(RM2)requestAnimationFrame(draw)},150)});
  const PLOT=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.plottable)||0;
  const LINKED=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.linked)||0,HASREL=typeof RELS!=="undefined"&&Array.isArray(RELS)&&RELS.length>0;
  NET.caption=()=>(DUST.length?L().dustNote(n(DUST.length))+" ":"")+(PLOT&&PLOT>E.length?(HASREL&&LINKED?L().netSampleL(n(PLOT),n(LINKED),n(E.length)):L().netSample(n(PLOT),n(E.length)))+" ":SAMPLED?sampleNote()+" ":"")+L().netCap(n(E.length),CATS.length,n(xl.length),HASREL);
