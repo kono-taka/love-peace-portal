@@ -364,12 +364,19 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 /* animated canvases get their own layer, so their frames do not repaint the page around them */
 #rain-cv,#nam-cv,#depth-cv,#net canvas,#mass-cv,#chr-cv{will-change:transform;transform:translateZ(0)}
 .nam{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
-.quo{min-height:12em;display:grid;align-content:center;gap:var(--space-3)}
+/* quotes: every collected quotation as one wall of original text that never stops drifting;
+   now and then one turns black and is read in full below (a tap does the same, without stopping the wall) */
+.qwall{position:relative;height:clamp(260px,44vh,480px);overflow:hidden;width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.qw-in{position:absolute;inset:0 0 auto 0;will-change:transform;font-size:11px;line-height:1.6;font-weight:500;color:var(--data-3);text-align:justify;overflow-wrap:anywhere;padding-block:var(--space-8)}
+.qw-in span{cursor:pointer;transition:color var(--dur-base) var(--ease-out)}
+.qw-in span:hover{color:var(--ink-2)}
+.qw-in span.on{color:var(--ink);font-weight:700}
+.qw-in i{font-style:normal;color:var(--rule);padding:0 .4em}
+.quo{min-height:12em;display:grid;align-content:start;gap:var(--space-3);margin-top:var(--space-6)}
 .quo blockquote{margin:0;font-size:clamp(22px,3vw,38px);line-height:1.45;font-weight:700;max-width:30em;text-wrap:pretty;overflow-wrap:anywhere}
 .quo .tr{margin:0;font-size:clamp(15px,1.5vw,19px);line-height:1.7;font-weight:500;max-width:40em}.quo .tr.none{font-size:12px;color:var(--ink-3)}
 .quo .by{margin:0;font-size:12px;color:var(--ink-3);font-weight:500}.quo .by a{color:inherit}
 .quo.in>*{animation:rise .6s var(--ease-out) both}.quo.in>*:nth-child(2){animation-delay:.12s}.quo.in>*:nth-child(3){animation-delay:.2s}
-.quo-ctl{margin-top:var(--space-4)}
 </style>
 
 <div class="wrap">
@@ -427,8 +434,8 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
   <section class="viz" id="quotes" aria-labelledby="quo-h" hidden>
     <h2 class="label" id="quo-h" data-i="quoH"></h2>
+    <div class="qwall" id="qwall"><div class="qw-in" id="qw-in"></div></div>
     <div class="quo" id="quo-box" aria-live="polite"></div>
-    <div class="quo-ctl"><button type="button" class="textbtn" id="quo-next" data-i="quoNext"></button></div>
     <p class="cnt-foot" id="quo-note"></p>
   </section>
 
@@ -2139,18 +2146,35 @@ function renderRain(){const sec=$("rain");if(!sec)return;const a=metVal("wikiped
  let wake=null;if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&wake){const w=wake;wake=null;w()}}).observe(cv);
  let sk=false;(function f(now){if(innerWidth<640&&(sk=!sk)){if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f);return}if(vis){const t=now/1000;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const L0=10;
   for(const d of drops){const y=((t/T*d.s+d.p)%1)*(H+L0)-L0;ctx.fillRect(Math.round(d.x*W),y,1.2,L0)}}if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f)})(performance.now())}
-// Quotes: original text, and the translation in the reader's language when one exists
-const QU={list:null,i:0,tm:0,loading:false};
+// Quotes: every quotation as one wall of original text, drifting without stop. Every few seconds one
+// in view turns black and is read below in full: the original, and the translation in the reader's
+// language when one exists. A tap lights that one instead; the wall keeps moving.
+const QU={list:null,loading:false,on:null,off:0,next:0,run:false,vis:true};
 async function renderQuotes(){const sec=$("quotes");if(!sec)return;
  if(!QU.list&&!QU.loading){QU.loading=true;const j=await API("/api/portal/quotes?lang="+lang);QU.loading=false;QU.list=(j&&(j.quotes||j))||[];QU.lang=lang;
-  for(let i=QU.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[QU.list[i],QU.list[k]]=[QU.list[k],QU.list[i]]}}
+  for(let i=QU.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[QU.list[i],QU.list[k]]=[QU.list[k],QU.list[i]]}QU.built=false}
  else if(QU.list&&QU.lang!==lang){QU.list=null;return renderQuotes()}
- if(!QU.list||!QU.list.length){sec.hidden=true;return}sec.hidden=false;$("quo-note").textContent=L().quoNote(n(QU.list.length));quShow(0)}
-function quShow(step){const xs=QU.list;if(!xs||!xs.length)return;QU.i=(QU.i+step+xs.length)%xs.length;const q=xs[QU.i],t=L(),box=$("quo-box");
- const same=q.olang&&q.olang.split("-")[0]===lang;const tr=same?null:q.tr;const rtl=l=>/^(ar|he|fa|ur)/.test(l||"")?' dir="rtl"':"";
+ if(!QU.list||!QU.list.length){sec.hidden=true;return}sec.hidden=false;$("quo-note").textContent=L().quoNote(n(QU.list.length));
+ if(!QU.built)quBuild();else if(QU.on)quShow(+QU.on.dataset.k)}
+const quRtl=l=>/^(ar|he|fa|ur)/.test(l||"")?' dir="rtl"':"";
+function quBuild(){const xs=QU.list,inn=$("qw-in");QU.built=true;
+ inn.innerHTML=xs.map((q,k)=>{const a=[...String(q.text)];return `<span data-k="${k}" lang="${esc(q.olang||"")}"${quRtl(q.olang)}>${esc(a.length>160?a.slice(0,160).join("")+"…":q.text)}</span>`}).join("<i>/</i>");
+ QU.spans=[...inn.children].filter(e=>e.tagName==="SPAN");QU.off=0;QU.on=null;QU.next=0;
+ if(!QU.run){QU.run=true;const wall=$("qwall");
+  if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!QU.vis){QU.vis=true;QU.last=performance.now();requestAnimationFrame(quTick)}else QU.vis=v}).observe(wall);
+  inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){quMark(sp);QU.next=performance.now()+12000}});
+  QU.last=performance.now();requestAnimationFrame(quTick)}}
+function quTick(now){if(!QU.vis)return;const dt=Math.min(.05,(now-QU.last)/1000);QU.last=now;const wall=$("qwall"),inn=$("qw-in");
+ if(!RM){QU.off+=dt*14;const max=inn.offsetHeight-wall.clientHeight;if(QU.off>max)QU.off=0;inn.style.transform=`translate3d(0,${-QU.off}px,0)`}
+ if(now>QU.next){QU.next=now+7000;quPick()}
+ requestAnimationFrame(quTick)}
+function quPick(){const H=$("qwall").clientHeight,top=QU.off+H*.3,bot=QU.off+H*.7;const vis=QU.spans.filter(s=>{const y=s.offsetTop;return y>top&&y<bot});if(vis.length)quMark(vis[(Math.random()*vis.length)|0])}
+function quMark(sp){if(QU.on)QU.on.classList.remove("on");QU.on=sp;sp.classList.add("on");quShow(+sp.dataset.k)}
+function quShow(k){const q=QU.list&&QU.list[k];if(!q)return;const t=L(),box=$("quo-box");
+ const same=q.olang&&q.olang.split("-")[0]===lang;const tr=same?null:q.tr;const rtl=quRtl;
  box.classList.remove("in");void box.offsetWidth;
  box.innerHTML=`<blockquote lang="${esc(q.olang||"")}"${rtl(q.olang)}>${esc(q.text)}</blockquote>${tr?`<p class="tr"${rtl(lang)}>${esc(tr)}${q.tr_src==="machine"?` <span class="cnt-tag">${esc(t.quoMT)}</span>`:""}</p>`:same?"":`<p class="tr none">${esc(t.quoOrig)}</p>`}<p class="by">${esc(q.by||"")}${q.year!=null?` · ${esc(fmtYear({year:q.year}))}`:""}${q.src?` · <a href="${esc(q.src)}" target="_blank" rel="noopener">${esc(t.source)} ↗</a>`:""}</p>`;
- box.classList.add("in");clearTimeout(QU.tm);if(!RM&&!QU.hold)QU.tm=setTimeout(()=>quShow(1),Math.min(16000,6000+String(q.text).length*40))}
+ box.classList.add("in")}
 // Credits roll: every name, drifting upward in columns, without end
 const NM={list:null,off:0,run:false,hold:false};
 async function renderNames(){const sec=$("names");if(!sec)return;
@@ -2160,7 +2184,7 @@ async function renderNames(){const sec=$("names");if(!sec)return;
  if(!NM.list.length){sec.hidden=true;return}sec.hidden=false;$("nam-note").textContent=L().namNote(n(NM.total));if(NM.run)return;NM.run=true;
  const cv=$("nam-cv");let ctx,W,H,cols,cw;const LH=28;const fit=()=>{[ctx,W,H]=cvFit(cv,Math.round(Math.min(innerHeight*.75,720)));cols=Math.max(2,Math.floor(W/230));cw=W/cols};fit();addEventListener("resize",fit);
  let vis=true,last=0,wake=null;const fitC=new Map();if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&wake){const w=wake;wake=null;last=0;w()}}).observe(cv);
- cv.addEventListener("pointerenter",()=>NM.hold=true);cv.addEventListener("pointerleave",()=>NM.hold=false);
+ 
  const N=NM.list.length;
  let sk=false;(function f(now){if(innerWidth<640&&(sk=!sk)){if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f);return}const dt=Math.min(.1,(now-(last||now))/1000);last=now;if(vis){if(!NM.hold&&!RM)NM.off+=dt*34;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.font=`700 ${W<640?13:15}px ${getComputedStyle(document.body).fontFamily}`;const rows=Math.ceil(N/cols),r0=Math.floor(NM.off/LH);
@@ -2182,7 +2206,7 @@ async function renderGeo(){if(GEO.done)return GEO.pts&&GEO.pts.length>E.length;G
  if(RM){draw(N);return true}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)});return true}
 
 tlInit();
-lazy("net",()=>{initNet();renderWander()});$("quo-next").addEventListener("click",()=>quShow(1));$("quo-box").addEventListener("pointerenter",()=>{QU.hold=true;clearTimeout(QU.tm)});$("quo-box").addEventListener("pointerleave",()=>{QU.hold=false;quShow(0)});MASS.drive=!!$("mass-cv")&&!RM;lazy("mass",initMass,"c-total"); // the dot field alone drives the total, so it never counts twice
+lazy("net",()=>{initNet();renderWander()});MASS.drive=!!$("mass-cv")&&!RM;lazy("mass",initMass,"c-total"); // the dot field alone drives the total, so it never counts twice
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
