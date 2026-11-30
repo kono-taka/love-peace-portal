@@ -33,17 +33,7 @@ async function sparqlCount(q) {
 
 export async function crawl(run) {
   const rows = [];
-  // OpenAlex: total peace-titled works, and works per publication year.
-  const total = await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent(OA_FILTER)}&per-page=1&select=id`);
-  rows.push({ metric: "openalex:peace_works", subject: "*", day: TODAY, value: total.meta.count });
-  const byYear = await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent(OA_FILTER)}&group_by=publication_year`);
-  for (const g of byYear.group_by ?? []) {
-    if (/^-?\d+$/.test(String(g.key))) rows.push({ metric: "openalex:peace_works_by_year", subject: String(g.key), day: TODAY, value: g.count });
-  }
-  // Wikidata: Nobel Peace Prize laureates; items whose main subject is peace / love.
-  rows.push({ metric: "wikidata:nobel_peace_laureates", subject: "*", day: TODAY, value: await sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P166 wd:Q35637 }") });
-  rows.push({ metric: "wikidata:subject_peace", subject: "*", day: TODAY, value: await sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P921 wd:Q454 }") });
-  rows.push({ metric: "wikidata:subject_love", subject: "*", day: TODAY, value: await sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P921 wd:Q316 }") });
+  // Each figure is taken on its own: one source failing (e.g. a 429) skips only that figure.
   const tryPush = async (metric, subject, fn) => {
     try {
       rows.push({ metric, subject, day: TODAY, value: await fn() });
@@ -51,6 +41,22 @@ export async function crawl(run) {
       console.warn(`skip ${metric}/${subject}: ${e.message}`);
     }
   };
+
+  // OpenAlex: total peace-titled works, and works per publication year.
+  await tryPush("openalex:peace_works", "*", async () =>
+    (await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent(OA_FILTER)}&per-page=1&select=id`)).meta.count);
+  try {
+    const byYear = await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent(OA_FILTER)}&group_by=publication_year`);
+    for (const g of byYear.group_by ?? []) {
+      if (/^-?\d+$/.test(String(g.key))) rows.push({ metric: "openalex:peace_works_by_year", subject: String(g.key), day: TODAY, value: g.count });
+    }
+  } catch (e) {
+    console.warn(`skip openalex:peace_works_by_year: ${e.message}`);
+  }
+  // Wikidata: Nobel Peace Prize laureates; items whose main subject is peace / love.
+  await tryPush("wikidata:nobel_peace_laureates", "*", () => sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P166 wd:Q35637 }"));
+  await tryPush("wikidata:subject_peace", "*", () => sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P921 wd:Q454 }"));
+  await tryPush("wikidata:subject_love", "*", () => sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P921 wd:Q316 }"));
 
   // Crossref: scholarly records with peace terms in the title (a second, independent count).
   await tryPush("crossref:peace_title_works", "*", async () =>
@@ -72,14 +78,27 @@ export async function crawl(run) {
     await new Promise((r) => setTimeout(r, 6000)); // GDELT asks for one request every 5 seconds
   }
 
-  // YouTube: videos with the word in the title, as YouTube's own approximate total
+  // YouTube: videos uploaded on the previous UTC day with the word in the title
   // (search.list pageInfo.totalResults; 100 quota units per call, 10,000 free per day).
-  // Needs YOUTUBE_API_KEY; skipped without it. totalResults is an estimate and is known
-  // to saturate at round numbers (e.g. 1,000,000) — shown as YouTube's figure, not ours.
+  // The all-time total saturates at 1,000,000, so only one day is counted.
+  // Needs YOUTUBE_API_KEY; skipped without it. A value at the cap is not stored.
   if (process.env.YOUTUBE_API_KEY) {
+    const end = `${TODAY}T00:00:00Z`;
+    const start = `${new Date(Date.parse(end) - 864e5).toISOString().slice(0, 10)}T00:00:00Z`;
     for (const w of ["peace", "love"]) {
-      await tryPush("youtube:videos_title", w, async () =>
-        (await getJSON(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&maxResults=1&q=${encodeURIComponent(`intitle:${w}`)}&key=${process.env.YOUTUBE_API_KEY}`)).pageInfo.totalResults);
+      await tryPush("youtube:videos_title_day", w, async () => {
+        const r = await getJSON(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50&q=${encodeURIComponent(`intitle:${w}`)}&publishedAfter=${start}&publishedBefore=${end}&key=${process.env.YOUTUBE_API_KEY}`);
+        const n = r.pageInfo.totalResults;
+        // How many of the first results really have the word in the title (a check on what the total counts).
+        const titles = (r.items ?? []).map((i) => i.snippet?.title ?? "");
+        console.log(`youtube ${w}: ${titles.filter((t) => new RegExp(`\\b${w}`, "i").test(t)).length} of ${titles.length} first results have "${w}" in the title`);
+        if (n >= 1e6) throw new Error(`totalResults at the cap (${n})`);
+        // The estimate moves by about 30% between calls for the same day (たか 2026-11-30:
+        // show it rounded, as 約76万本), so only two significant digits are stored.
+        const p = 10 ** Math.max(0, Math.floor(Math.log10(n || 1)) - 1);
+        console.log(`youtube ${w}: totalResults ${n}, stored ${Math.round(n / p) * p}`);
+        return Math.round(n / p) * p;
+      });
     }
   } else console.warn("skip youtube: YOUTUBE_API_KEY not set");
 
