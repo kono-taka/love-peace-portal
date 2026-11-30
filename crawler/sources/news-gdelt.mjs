@@ -6,12 +6,14 @@
 // The day's list is a gzip JSON file in Supabase Storage (bucket "news", public), one file per
 // day plus latest.json.gz — Storage has its own free quota, so the database does not grow.
 //   { day, at, counts: {peace, love, all}, items: [[title, lang, url, w]] }  w: 1 peace, 2 love, 3 both
+//   gaps: windows GDELT did not answer (their articles are missing from the day)
 import zlib from "node:zlib";
 import { db, sleep, UA } from "../lib.mjs";
 
 const WORDS = { peace: 1, love: 2 };
 const BUCKET = "news";
-const CAP = 250; // GDELT returns at most 250 articles per request
+const CAP = 250;
+let gaps = []; // GDELT returns at most 250 articles per request
 
 // GDELT names languages in English; the site uses ISO 639-1 codes.
 const LANG = {
@@ -36,25 +38,26 @@ async function gdelt(word, from, to) {
   if (wait > 0) await sleep(wait);
   last = Date.now();
   const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${word}&mode=artlist&format=json&sort=dateasc&maxrecords=${CAP}&startdatetime=${stamp(from)}&enddatetime=${stamp(to)}`;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 6; i++) {
     try {
       const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60000) });
       const text = await res.text();
-      if (!res.ok) throw new Error(`${res.status} ${text.slice(0, 120)}`);
+      if (!res.ok) throw new Error(`${res.status} ${text.slice(0, 60)}`);
       if (!text.trim()) return []; // an empty window answers with an empty body
       return JSON.parse(text).articles ?? [];
     } catch (e) {
       console.warn(`gdelt ${word} ${stamp(from)}: ${e.message}`);
-      await sleep(10000 * (i + 1));
+      await sleep(20000 * (i + 1)); // shared runners often start out rate-limited
       last = Date.now();
     }
   }
-  throw new Error(`gdelt ${word} ${stamp(from)}: gave up`);
+  return null; // given up: the window is counted as a gap
 }
 
 // One window; split it into quarters while it is full (GDELT's finest step is 15 minutes).
 async function windowed(word, from, to, out) {
   const arts = await gdelt(word, from, to);
+  if (!arts) { gaps.push(`${word} ${stamp(from)}`); return; }
   if (arts.length >= CAP && to - from > 15 * 60e3) {
     const q = (to - from) / 4;
     for (let k = 0; k < 4; k++) await windowed(word, from + k * q, from + (k + 1) * q, out);
@@ -69,6 +72,7 @@ export async function collect(run = { fetched: 0 }) {
   const to = Math.floor(Date.now() / (15 * 60e3)) * 15 * 60e3;
   const from = to - 24 * 3600e3;
   const byUrl = new Map();
+  gaps = [];
   for (const [word, bit] of Object.entries(WORDS)) {
     const arts = [];
     for (let h = from; h < to; h += 3600e3) await windowed(word, h, h + 3600e3, arts);
@@ -90,7 +94,8 @@ export async function collect(run = { fetched: 0 }) {
   const langs = {};
   for (const x of items) langs[x[1]] = (langs[x[1]] ?? 0) + 1;
   console.log(`gdelt headlines: ${JSON.stringify(counts)} langs=${Object.keys(langs).length} ${JSON.stringify(langs)}`);
-  return { day: new Date(to).toISOString().slice(0, 10), at: new Date(to).toISOString(), counts, items };
+  if (gaps.length) console.warn(`gdelt windows not read: ${gaps.join(", ")}`);
+  return { day: new Date(to).toISOString().slice(0, 10), at: new Date(to).toISOString(), counts, gaps: gaps.length, items };
 }
 
 export async function crawl(run) {

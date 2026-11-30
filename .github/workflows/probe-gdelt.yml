@@ -2,7 +2,7 @@ name: probe-gdelt
 on:
   push:
     branches: [claude/project-thread-2j4j5m]
-    paths: [.github/workflows/probe-gdelt.yml]
+    paths: [.github/workflows/probe-gdelt.yml, crawler/sources/news-gdelt.mjs]
 jobs:
   probe:
     runs-on: ubuntu-latest
