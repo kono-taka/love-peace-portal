@@ -21,7 +21,7 @@ async function search(query, limit = 1, offset = 0) {
     let res = null;
     try { res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" } }); } catch (e) { console.log("net", e.cause?.code ?? e.message); }
     if (res?.ok) return res.json();
-    if (i >= 8) throw new Error(`${res?.status} ${url}`);
+    if (i >= 5) throw new Error(`${res?.status} ${url}`);
     if (res) console.log("http", res.status);
     await sleep(Math.min(60000, 3000 * 2 ** i));
   }
@@ -33,31 +33,27 @@ const all = [...TERMS.love, ...TERMS.peace];
 
 const out = { source: "MusicBrainz release groups (CC0)", fetched_at: new Date().toISOString(), terms: TERMS, probe: {}, total: {}, years: {}, byTermDecade: {} };
 
-// Probe which date syntax works.
-for (const v of ["firstreleasedate:1967", yearQ(1967)]) out.probe[v] = (await search(`releasegroup:"love" AND ${v}`)).count;
-console.log("probe", out.probe);
+const save = () => writeFileSync("song-river.json", JSON.stringify(out));
+const safe = async (query, limit) => { try { return await search(query, limit); } catch (e) { console.log("skip", e.message.slice(0, 80)); return null; } };
+const pick = (r) => (r?.["release-groups"] ?? []).map((g) => [g.title, g["first-release-date"] ?? null, g["primary-type"] ?? null, (g["artist-credit"] ?? []).map((a) => a.name + (a.joinphrase ?? "")).join("")]);
 
-out.total.love = (await search(titleQ(TERMS.love))).count;
-out.total.peace = (await search(titleQ(TERMS.peace))).count;
-out.total.all = (await search(titleQ(all))).count;
-out.total.undated_or_before = null;
+for (const [k, terms] of [["love", TERMS.love], ["peace", TERMS.peace], ["all", all]]) out.total[k] = (await safe(titleQ(terms)))?.count ?? null;
 console.log("total", out.total);
 
-for (let y = FROM; y <= TO; y++) {
-  const love = await search(`${titleQ(TERMS.love)} AND ${yearQ(y)}`, 100);
-  const peace = await search(`${titleQ(TERMS.peace)} AND ${yearQ(y)}`, 50);
-  const pick = (r) => (r["release-groups"] ?? []).map((g) => [g.title, g["first-release-date"] ?? null, g["primary-type"] ?? null, (g["artist-credit"] ?? []).map((a) => a.name + (a.joinphrase ?? "")).join("")]);
-  out.years[y] = { love: love.count, peace: peace.count, titles: [...pick(love), ...pick(peace)] };
-  console.log(y, love.count, peace.count);
-}
-for (const t of all) {
-  out.byTermDecade[t] = {};
-  for (let d = FROM; d <= TO; d += 10) {
-    out.byTermDecade[t][d] = (await search(`releasegroup:${q(t)} AND firstreleasedate:[${d}-01-01 TO ${d + 9}-12-31]`)).count;
+// Years are fetched in passes: MusicBrainz is often busy, so a failed year is retried
+// in a later pass instead of stopping the run. Partial results are saved every year.
+for (let pass = 0; pass < 4; pass++) {
+  for (let y = FROM; y <= TO; y++) {
+    const cur = out.years[y] ?? {};
+    if (cur.love == null) { const r = await safe(`${titleQ(TERMS.love)} AND ${yearQ(y)}`, 60); if (r) { cur.love = r.count; cur.loveTitles = pick(r); } }
+    if (cur.peace == null) { const r = await safe(`${titleQ(TERMS.peace)} AND ${yearQ(y)}`, 30); if (r) { cur.peace = r.count; cur.peaceTitles = pick(r); } }
+    out.years[y] = cur;
+    console.log(pass, y, cur.love, cur.peace);
+    save();
   }
-  console.log(t, out.byTermDecade[t]);
+  if (Object.values(out.years).every((v) => v.love != null && v.peace != null)) break;
 }
-// Before FROM
-out.total.before = (await search(`${titleQ(all)} AND firstreleasedate:[0001-01-01 TO ${FROM - 1}-12-31]`)).count;
-writeFileSync("song-river.json", JSON.stringify(out));
+for (const v of Object.values(out.years)) { v.titles = [...(v.loveTitles ?? []), ...(v.peaceTitles ?? [])]; delete v.loveTitles; delete v.peaceTitles; }
+out.total.before = (await safe(`${titleQ(all)} AND firstreleasedate:[0001-01-01 TO ${FROM - 1}-12-31]`))?.count ?? null;
+save();
 console.log("done", out.total);
