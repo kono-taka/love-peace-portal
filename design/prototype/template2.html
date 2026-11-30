@@ -306,6 +306,7 @@ a{color:var(--ink)}
 .pager button{all:unset;cursor:pointer;min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;color:var(--ink-2)}
 .pager button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .pager button[aria-current="page"]{background:var(--ink);color:var(--on-ink);text-decoration:none}
+.pager .gap{min-width:16px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:12px}
 .pager button:disabled{color:var(--ink-3);cursor:default}
 .pager button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .policy{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule)}
@@ -592,7 +593,7 @@ const T={
   hDef:"Method",defs:[["Entry","One work, idea, place, agreement, organisation, person or event directed toward peace or love counts as one."],["Tags","Peace, and love (romantic, family and neighbourly). An entry with both is counted in both."],["Reference year","Works: release. People: a representative act. Places: opening. Organisations: founding. Ancient dates are estimates."],["Reference location","Where it was released, founded or took place. Countries use present-day borders."],["Status","Unverified means an editor has not yet checked the source and media type. Content is never judged."],["Excluded","Only spam, illegal material and personal information."]],
   foot:"LOVE & PEACE PORTAL prototype 0.2",asof:d=>`As of ${d}`}
 };
-const rowToE=(r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:(CTRY[r[5]]||[])[2],bin:(BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])||BINS[BINS.length-1])[0]});const E=RAW.map(rowToE);
+const rowToE=(r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:(CTRY[r[5]]||[])[2],bin:r[1]==null?"":(BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])||(r[1]<0?BINS[0]:BINS[BINS.length-1]))[0]});const E=RAW.map(rowToE);
 // production serves a uniform random sample of the database; the true total comes with it
 const TOTAL=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.total)||E.length,SAMPLED=TOTAL>E.length;
 const sampleNote=()=>SAMPLED?L().sampleNote(n(TOTAL),n(E.length)):"";
@@ -624,7 +625,7 @@ const nameOf=e=>e.name[lang]||e.name.en||e.name.ja||"", sumOf=e=>e.sum[lang]||e.
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const catName=k=>{const c=CATS.find(c=>c[0]===k);if(!c)return k||"";if(isX())return X[lang].cats[CATK.indexOf(k)];return lang==="ja"?c[1]:c[2]};
 const binName=k=>{const b=BINS.find(b=>b[0]===k);if(isX())return k==="b0"?"–1 "+X[lang].bce:b[4];return lang==="ja"?b[3]:b[4]};
-const fmtYear=e=>{const y=e.year;if(isX())return X[lang].year(y,e.approx);if(lang==="ja")return (y<0?`前${-y}`:`${y}`)+"年"+(e.approx?"頃":"");return (e.approx?"c. ":"")+(y<0?`${-y} BCE`:`${y}`)};
+const fmtYear=e=>{const y=e.year;if(y==null)return "—";if(isX())return X[lang].year(y,e.approx);if(lang==="ja")return (y<0?`前${-y}`:`${y}`)+"年"+(e.approx?"頃":"");return (e.approx?"c. ":"")+(y<0?`${-y} BCE`:`${y}`)};
 const n=v=>v.toLocaleString(isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US");
 
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -849,7 +850,7 @@ function renderCats(){
 // explore
 const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
 const lvl=(upto)=>E.filter(e=>matchQ(e)&&(upto<1||!st.cat||e.cat===st.cat)&&(upto<2||!st.bin||e.bin===st.bin));
-const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
+const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)&&L().fallback?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
 // Wander: start from one record chosen at random and move along its traces: its connections, the records nearest in time,
 // and the records just before and after it in the same field. Nothing is ranked; neighbours are found by plain distance in years.
 let wCur=null,wTrail=[];
@@ -877,7 +878,51 @@ function renderWander(focus){
 document.addEventListener("click",ev=>{const b=ev.target.closest("#wander button");if(!b)return;
  if(b.dataset.w!=null)wGo(E[+b.dataset.w]);else if(b.dataset.wr){let x;do{x=E[Math.floor(Math.random()*E.length)]}while(E.length>1&&x===wCur);wGo(x)}
  else if(b.dataset.wt!=null){const i=+b.dataset.wt,x=wTrail[i];wTrail=wTrail.slice(0,i);wGo(x,false)}});
+// Production: the page holds only a sample, so the list is counted and paged over the whole database.
+// Counts without words come from DBSTATS.byYearCat; the rows (and counts with words) come from /api/portal/list.
+const LIVE=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat?DBSTATS.byYearCat:null;
+const binOfY=y=>y==null?"":(BINS.find(b=>y>=b[1]&&y<=b[2])||(y<0?BINS[0]:BINS[BINS.length-1]))[0];
+const XL={seq:0,timer:0,cache:new Map()};
+function liveCounts(){const byCat={},byBin={};CATS.forEach(c=>{const ys=LIVE[c[0]]||{};let k=0;for(const y in ys){k+=ys[y];if(c[0]===st.cat&&y!=="?"){const b=binOfY(+y);byBin[b]=(byBin[b]||0)+ys[y]}}byCat[c[0]]=k});return {byCat,byBin}}
 function renderExplore(){
+ if(!LIVE)return renderExploreLocal();
+ const q=st.q.trim(),key=JSON.stringify([st.cat,st.bin,q,st.sort,lang,st.page]),seq=++XL.seq;
+ const go=()=>{const hit=XL.cache.get(key);if(hit){if(seq===XL.seq)paintExplore(hit);return}
+  if(!st.cat&&!q){paintExplore(null);return}
+  $("results").setAttribute("aria-busy","true");
+  fetch(`/api/portal/list?cat=${encodeURIComponent(st.cat)}&bin=${encodeURIComponent(st.bin)}&q=${encodeURIComponent(q)}&sort=${st.sort}&lang=${lang}&page=${st.page}`).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+   if(j){XL.cache.set(key,j);if(XL.cache.size>60)XL.cache.delete(XL.cache.keys().next().value)}
+   if(seq!==XL.seq)return;$("results").removeAttribute("aria-busy");paintExplore(j||{total:0,rows:[],err:1})})};
+ clearTimeout(XL.timer);
+ // counts and chips at once; rows after a short pause while typing
+ if(!q){const c=liveCounts();paintCounts(c.byCat,c.byBin)}
+ if(q&&!XL.cache.has(key))XL.timer=setTimeout(go,250);else go()}
+function paintCounts(byCat,byBin){
+ const cats=CATS.reduce((s,c)=>s+(byCat[c[0]]||0),0),catN=st.cat?(byCat[st.cat]||0):cats,binN=st.bin?(byBin[st.bin]||0):catN;
+ let p=`<button type="button" data-go="root">${L().all}<span class="n">${n(cats)}</span></button>`;
+ const crumbs=[];if(st.cat)crumbs.push(["cat",catName(st.cat),catN]);if(st.bin)crumbs.push(["bin",binName(st.bin),binN]);
+ crumbs.forEach((c,i)=>{p+=`<span class="sep">/</span>`+(i===crumbs.length-1?`<span class="cur">${esc(c[1])}<span class="n">${n(c[2])}</span></span>`:`<button type="button" data-go="${c[0]}">${esc(c[1])}<span class="n">${n(c[2])}</span></button>`)});
+ if(!crumbs.length)p=p.replace('<button type="button" data-go="root">','<span class="cur">').replace(/<\/button>$/,"</span>");
+ $("drill").innerHTML=p;
+ const chips=(items,key,cur)=>`<div class="chips">${items.map(([k,label,cnt])=>`<button type="button" class="chip" data-${key}="${k}" aria-pressed="${cur===k}" ${cnt?"":"disabled"}><bdi>${esc(label)}</bdi> <span class="c">${n(cnt)}</span></button>`).join("")}</div>`;
+ let steps="";
+ if(!st.cat)steps=`<div class="step in"><span class="label">${L().pickCat}</span>${chips(CATS.map(c=>[c[0],catName(c[0]),byCat[c[0]]||0]).filter(x=>x[2]),"cat",st.cat)}</div>`;
+ else if(!st.bin)steps=`<div class="step in"><span class="label">${L().pickPeriod}</span>${chips(BINS.map(b=>[b[0],binName(b[0]),byBin[b[0]]||0]),"bin",st.bin)}</div>`;
+ $("steps").innerHTML=steps}
+function pagerHtml(pages,a,len,total){const cur=st.page,nums=[];for(let i=1;i<=pages;i++)if(i===1||i===pages||Math.abs(i-cur)<=2)nums.push(i);
+ let b=`<button type="button" data-page="${cur-1}" ${cur>1?"":"disabled"} aria-label="prev">←</button>`,last=0;
+ for(const i of nums){if(i-last>1)b+=`<span class="gap" aria-hidden="true">…</span>`;b+=`<button type="button" data-page="${i}" ${i===cur?'aria-current="page"':""}>${i}</button>`;last=i}
+ b+=`<button type="button" data-page="${cur+1}" ${cur<pages?"":"disabled"} aria-label="next">→</button>`;
+ return `<nav class="pager"><span class="range">${L().range(n(a+1),n(a+len),n(total))}</span><span class="pages">${b}</span></nav>`}
+function paintExplore(j){
+ if(j&&j.byCat)paintCounts(j.byCat,j.byBin||{});
+ if(!j){$("results").innerHTML=`<p class="empty-state">${L().prompt}</p>`;return}
+ if(!j.total){$("results").innerHTML=`<p class="empty-state">${L().none}</p>`;return}
+ const pages=Math.ceil(j.total/PAGE);if(st.page>pages){st.page=pages;renderExplore();return}
+ const a=(st.page-1)*PAGE,list=j.rows.map(x=>{const e=rowToE(x.row,-1);if(x.img)e.img=x.img;return e});
+ $("results").innerHTML=`<ol class="entries">${list.map((e,i)=>entryRow(e,i)).join("")}</ol>${pagerHtml(pages,a,list.length,j.total)}`}
+// Prototype (no database): the records in the page are all there is.
+function renderExploreLocal(){
  const all=lvl(0),c1=lvl(1),c2=lvl(2),c3=lvl(3);
  // path
  let p=`<button type="button" data-go="root">${L().all}<span class="n">${all.length}</span></button>`;
