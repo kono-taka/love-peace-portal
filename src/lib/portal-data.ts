@@ -44,7 +44,7 @@ export async function getPortalData() {
   cacheLife("hours");
   cacheTag("entries");
   const db = publicClient();
-  if (!db) return { raw: [], imgs: [], dates: {}, metrics: { day: null, v: {} }, stats: { total: 0, sample: 0, asof: null } };
+  if (!db) return { raw: [], imgs: [], dates: {}, metrics: { day: null, v: {} }, stats: { total: 0, plottable: 0, byCat: {}, sample: 0, asof: null } };
 
   const rows: Row[] = [];
   for (let from = 0; rows.length < SAMPLE; from += 1000) {
@@ -60,6 +60,16 @@ export async function getPortalData() {
     if (data.length < 1000) break;
   }
   const { count } = await db.from("entries").select("id", { count: "exact", head: true });
+  // Whole-database counts, so the page can state what the sample is drawn from.
+  // byCat: entries per category (any year); plottable: entries with both a year and a category.
+  const { data: cats } = await db.from("categories").select("key");
+  const byCat: Record<string, number> = {};
+  await Promise.all((cats ?? []).map(async ({ key }) => {
+    const { count: n } = await db.from("entries").select("id", { count: "exact", head: true }).eq("category", key);
+    byCat[key] = n ?? 0;
+  }));
+  const { count: plottable } = await db.from("entries").select("id", { count: "exact", head: true })
+    .not("year_start", "is", null).not("category", "is", null);
 
   const srcCount = new Map<string, number>();
   for (const r of rows) { const u = r.sources[0]?.url ?? ""; srcCount.set(u, (srcCount.get(u) ?? 0) + 1); }
@@ -92,5 +102,5 @@ export async function getPortalData() {
       (metrics.v[m.metric] ??= {})[m.subject] = Number(m.value);
     }
   }
-  return { raw, imgs, dates, metrics, stats: { total: count ?? 0, sample: raw.length, asof: new Date().toISOString() } };
+  return { raw, imgs, dates, metrics, stats: { total: count ?? 0, plottable: plottable ?? 0, byCat, sample: raw.length, asof: new Date().toISOString() } };
 }
