@@ -128,7 +128,7 @@ export async function crawl(run, _key, { limit } = {}) {
     if (data.length < 1000) break;
   }
   // 2. today's news
-  for (const row of await gdelt()) add(row);
+  try { for (const row of await gdelt()) add(row); } catch (e) { console.log(`ogrefs: gdelt skipped, ${e.message}`); }
 
   // 3. pages cited by Wikipedia articles, a slice of records per run
   const qids = [];
