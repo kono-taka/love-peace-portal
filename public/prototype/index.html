@@ -1419,6 +1419,8 @@ pt:{0:"No centro está o que as pessoas fizeram para desejar, pensar e praticar 
 ar:{0:"في المركز ما فعله الناس ليتمنّوا الحب والسلام ويفكروا فيهما ويمارسوهما. لا يُحكم على صواب المضمون أو خطئه.",3:"ما دامت تشترك في «الاهتمام بالحب والسلام»، تُعامل الأبحاث والموسيقى والأفلام والعمل المدني دون حواجز بينها."}};
 const PV1={ja:["回、「愛」と「平和」の Wikipedia 記事が前日に読まれた","全言語版の合計。人による閲覧だけ。"],en:["reads of the Wikipedia articles on love and peace yesterday","All language editions combined. Human readers only."],zh:["次，“爱”与“和平”的维基百科条目在前一天被阅读","所有语言版本合计，仅限人工阅读。"],ko:["회, '사랑'과 '평화' 위키백과 문서가 전날 읽혔다","모든 언어판 합계. 사람의 열람만."],es:["lecturas ayer de los artículos de Wikipedia sobre el amor y la paz","Todas las ediciones. Solo lectores humanos."],fr:["lectures hier des articles Wikipédia sur l'amour et la paix","Toutes éditions confondues. Lecteurs humains seulement."],pt:["leituras ontem dos artigos da Wikipédia sobre o amor e a paz","Todas as edições. Apenas leitores humanos."],ar:["قراءة أمس لمقالات ويكيبيديا عن الحب والسلام","مجموع كل الطبعات. القراء البشر فقط."]};
 Object.keys(PV1).forEach(k=>{if(P[k].tal)P[k].tal.pv=PV1[k];else P[k].tal={pv:PV1[k]}});
+const YT1={ja:"本の動画が、きのう YouTube に投稿され、タイトルに love か peace が入っていた",en:"videos posted to YouTube yesterday had love or peace in the title",zh:"个视频昨天上传到 YouTube，标题中含有 love 或 peace",ko:"개의 동영상이 어제 YouTube에 올라왔고, 제목에 love나 peace가 들어 있었다",es:"vídeos subidos ayer a YouTube llevaban love o peace en el título",fr:"vidéos publiées hier sur YouTube avaient love ou peace dans le titre",pt:"vídeos publicados ontem no YouTube tinham love ou peace no título",ar:"مقطعًا نُشر أمس على يوتيوب وفي عنوانه love أو peace"};
+Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k][1]]});
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1731,8 +1733,9 @@ const TALLY=[
  {k:"wel",m:"wikipedia:language_editions/love",v:191,src:"https://www.wikidata.org/wiki/Q316",by:"Wikidata"},
  {k:"wep",m:"wikipedia:language_editions/peace",v:166,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
  {k:"pv",m:["wikipedia:pageviews_all_languages/love","wikipedia:pageviews_all_languages/peace"],v:5205,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"}, // love + peace in one figure (たか 2026-11-30)
- {k:"ytl",approx:1,m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"},
- {k:"ytp",approx:1,m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
+ {k:"yt",approx:1,m:"youtube:videos_title_day",v:null,src:"https://www.youtube.com/",by:"YouTube"}, // love OR peace, one search (たか 2026-11-30)
+ {k:"ytl",approx:1,ifNo:"yt",m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"}, // shown only until the combined figure exists
+ {k:"ytp",approx:1,ifNo:"yt",m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
 ];
 const TALLY_ASOF="2026-11-30";
 const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
@@ -1740,7 +1743,7 @@ const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
 const metVal=k=>{if(!MET)return;const[m,sub]=k.split("/"),o=MET.v[m];let v=o&&o[sub||"*"];
  if(typeof v!=="number"&&sub&&MET.v[m+"_"+sub])v=MET.v[m+"_"+sub]["*"];return typeof v==="number"?v:undefined};
 TALLY.forEach(t=>{let v;if(Array.isArray(t.m)){const a=t.m.map(metVal);if(a.every(x=>x!==undefined))v=a.reduce((s,x)=>s+x,0)}else v=metVal(t.m);if(v!==undefined)t.v=v});
-for(let i=TALLY.length-1;i>=0;i--)if(TALLY[i].v==null)TALLY.splice(i,1); // rows with no figure yet are left out
+for(let i=TALLY.length-1;i>=0;i--)if(TALLY[i].v==null||(TALLY[i].ifNo&&TALLY.some(x=>x.k===TALLY[i].ifNo&&x.v!=null)))TALLY.splice(i,1); // rows with no figure yet are left out
 // What one person did, in numbers. Same rules as the efforts above: a source and its date for every figure;
 // figures that come from legend or estimate carry that word in front.
 const FEATS=[ // ordered by the year the person began
