@@ -204,6 +204,7 @@ a{color:var(--ink)}
 .cnt-v .dg>span>i{font-style:normal;height:1em;line-height:1em;display:block}
 .cnt-v .sp{display:inline-block;line-height:1em;height:1em}
 .cnt-l{display:grid;justify-items:end;text-align:end;gap:var(--space-1);padding-bottom:.4em;min-width:0}
+.cnt-l b{word-break:auto-phrase;text-wrap:balance}
 .cnt-l b{font-size:clamp(15px,1.8vw,22px);font-weight:700;line-height:1.3}
 .cnt-l small a{color:inherit}
 .cnt-foot{font-size:12px;color:var(--ink-3);border-top:var(--hairline) solid var(--rule-strong);padding-top:var(--space-3);margin:0}
@@ -1307,6 +1308,8 @@ es:{0:"En el centro está lo que la gente ha hecho para desear, pensar y practic
 fr:{0:"Au centre, ce que les gens ont fait pour souhaiter, penser et pratiquer l’amour et la paix. On ne juge pas si c’était juste ou bon.",3:"Dès lors qu’ils partagent un intérêt pour l’amour et la paix, articles, musique, cinéma et action citoyenne sont traités sans cloisons."},
 pt:{0:"No centro está o que as pessoas fizeram para desejar, pensar e praticar o amor e a paz. Não se julga se foi certo ou bom.",3:"Desde que partilhem o interesse pelo amor e pela paz, artigos, música, cinema e ação cívica são tratados sem barreiras."},
 ar:{0:"في المركز ما فعله الناس ليتمنّوا الحب والسلام ويفكروا فيهما ويمارسوهما. لا يُحكم على صواب المضمون أو خطئه.",3:"ما دامت تشترك في «الاهتمام بالحب والسلام»، تُعامل الأبحاث والموسيقى والأفلام والعمل المدني دون حواجز بينها."}};
+const PV1={ja:["回、「愛」と「平和」の Wikipedia 記事が前日に読まれた","全言語版の合計。人による閲覧だけ。"],en:["reads of the Wikipedia articles on love and peace yesterday","All language editions combined. Human readers only."],zh:["次，“爱”与“和平”的维基百科条目在前一天被阅读","所有语言版本合计，仅限人工阅读。"],ko:["회, '사랑'과 '평화' 위키백과 문서가 전날 읽혔다","모든 언어판 합계. 사람의 열람만."],es:["lecturas ayer de los artículos de Wikipedia sobre el amor y la paz","Todas las ediciones. Solo lectores humanos."],fr:["lectures hier des articles Wikipédia sur l'amour et la paix","Toutes éditions confondues. Lecteurs humains seulement."],pt:["leituras ontem dos artigos da Wikipédia sobre o amor e a paz","Todas as edições. Apenas leitores humanos."],ar:["قراءة أمس لمقالات ويكيبيديا عن الحب والسلام","مجموع كل الطبعات. القراء البشر فقط."]};
+Object.keys(PV1).forEach(k=>{if(P[k].tal)P[k].tal.pv=PV1[k];else P[k].tal={pv:PV1[k]}});
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1615,10 +1618,7 @@ const TALLY=[
  {k:"wdp",m:"wikidata:subject/peace",v:235,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
  {k:"wel",m:"wikipedia:language_editions/love",v:191,src:"https://www.wikidata.org/wiki/Q316",by:"Wikidata"},
  {k:"wep",m:"wikipedia:language_editions/peace",v:166,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
- {k:"pvl",m:"wikipedia:pageviews_all_languages/love",v:4604,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
- {k:"pvp",m:"wikipedia:pageviews_all_languages/peace",v:601,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
- {k:"gdl",m:"gdelt:news_articles_24h/love",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
- {k:"gdp",m:"gdelt:news_articles_24h/peace",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
+ {k:"pv",m:["wikipedia:pageviews_all_languages/love","wikipedia:pageviews_all_languages/peace"],v:5205,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"}, // love + peace in one figure (たか 2026-11-30)
  {k:"ytl",approx:1,m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"},
  {k:"ytp",approx:1,m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
 ];
@@ -1627,7 +1627,7 @@ const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
 // METRICS={day,v:{metric:{subject:value}}}; "*" = no subject. "a:b/x" also tries metric "a:b_x"/"*".
 const metVal=k=>{if(!MET)return;const[m,sub]=k.split("/"),o=MET.v[m];let v=o&&o[sub||"*"];
  if(typeof v!=="number"&&sub&&MET.v[m+"_"+sub])v=MET.v[m+"_"+sub]["*"];return typeof v==="number"?v:undefined};
-TALLY.forEach(t=>{const v=metVal(t.m);if(v!==undefined)t.v=v});
+TALLY.forEach(t=>{let v;if(Array.isArray(t.m)){const a=t.m.map(metVal);if(a.every(x=>x!==undefined))v=a.reduce((s,x)=>s+x,0)}else v=metVal(t.m);if(v!==undefined)t.v=v});
 for(let i=TALLY.length-1;i>=0;i--)if(TALLY[i].v==null)TALLY.splice(i,1); // rows with no figure yet are left out
 // What one person did, in numbers. Same rules as the efforts above: a source and its date for every figure;
 // figures that come from legend or estimate carry that word in front.
