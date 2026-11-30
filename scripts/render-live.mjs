@@ -13,7 +13,10 @@ for (const locale of ["ja-JP", "en-US"]) {
     [...document.querySelectorAll("figcaption, p, small, .note, [class*=cap], [class*=note]")]
       .map((e) => e.innerText.trim()).filter((t) => /\d[\d,]{2,}/.test(t) && t.length < 400));
   console.log(`--- ${locale}`);
-  for (const t of [...new Set(notes)].slice(0, 15)) console.log("  " + t.replace(/\s+/g, " "));
+  const uniq = [...new Set(notes)];
+  for (const t of uniq.slice(0, 3)) console.log("  " + t.replace(/\s+/g, " "));
+  const net = uniq.filter((t) => /無作為|random|線|lines?\b|links?\b/i.test(t));
+  for (const t of net) console.log("  NET: " + t.replace(/\s+/g, " "));
   console.log(`  errors: ${errors.length ? errors.join(" | ") : "none"}`);
 }
 await browser.close();
