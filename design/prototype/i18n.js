@@ -380,3 +380,5 @@ ar:{talH:"أعداد أحصاها هذا الموقع",talFoot:d=>`يستعلم 
  pvp:["قراءة أمس لمقالات ويكيبيديا عن السلام","مجموع كل الطبعات. القراء البشر فقط."]}},
 };
 Object.keys(TALLYT).forEach(k=>Object.assign(P[k],TALLYT[k]));
+const OGL={ja:"リンクプレビュー",en:"Link preview",zh:"链接预览",ko:"링크 미리보기",es:"Vista previa del enlace",fr:"Aperçu du lien",pt:"Pré-visualização do link",ar:"معاينة الرابط"};
+Object.keys(OGL).forEach(k=>P[k].ogL=OGL[k]);

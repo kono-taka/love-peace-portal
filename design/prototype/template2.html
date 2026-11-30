@@ -50,8 +50,7 @@ a{color:var(--ink)}
 .net-card{position:absolute;z-index:5;width:min(300px,calc(100% - 8px));background:var(--paper);border:var(--hairline) solid var(--ink);pointer-events:none;animation:ncIn 160ms var(--ease-out) both}
 .net-card.pin{pointer-events:auto}
 @keyframes ncIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.net-card img,.net-card .nc-noimg{display:block;width:100%;aspect-ratio:1.91/1;object-fit:cover;background:var(--rule)}
-.net-card .nc-noimg{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink-3);background:var(--paper-hover)}
+.net-card img{display:block;width:100%;aspect-ratio:1.91/1;object-fit:cover;background:var(--rule)}
 .nc-b{padding:10px 12px 12px;display:grid;gap:4px}
 .nc-b p{margin:0}
 .nc-m{font-size:11px;font-weight:500;color:var(--ink-3)}.nc-m .y{font-family:var(--font-mono);unicode-bidi:plaintext}
@@ -471,7 +470,10 @@ const sampleNote=()=>SAMPLED?L().sampleNote(n(TOTAL),n(E.length)):"";
 const wpKey=u=>{try{return decodeURIComponent((u.split("/wiki/")[1]||"").split("#")[0]).replace(/_/g," ")}catch(e){return ""}};
 const IMGBY=new Map(IMGS.map(r=>[r[0],{src:r[1],lic:r[2],by:r[3],page:r[4],ratio:r[5]}]));
 E.forEach(e=>{const m=IMGBY.get(wpKey(e.src));if(m)e.img=m});
-const credit=m=>`${L().imgL}: ${esc(m.by||"—")} / <a href="${esc(m.page)}" target="_blank" rel="noopener">${esc(m.lic)} · Wikimedia Commons</a>`;
+// og:image = the source site's own link-preview image, loaded from that site, not openly licensed: always name the site and link the page.
+const isOg=m=>!!m&&m.lic==="og:image";
+const licTxt=m=>isOg(m)?L().ogL:m.lic;
+const credit=m=>isOg(m)?`${L().ogL}: <a href="${esc(m.page)}" target="_blank" rel="noopener">${esc(m.by||"—")} ↗</a>`:`${L().imgL}: ${esc(m.by||"—")} / <a href="${esc(m.page)}" target="_blank" rel="noopener">${esc(m.lic)} · Wikimedia Commons</a>`;
 Object.entries(DATES).forEach(([i,d])=>{E[+i].date=d;E[+i].md=d.slice(5)});
 const DATED=E.filter(e=>e.md);
 const now0=new Date();let otd=new Date(2000,now0.getMonth(),now0.getDate());
@@ -610,7 +612,7 @@ function renderCats(){
 // explore
 const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
 const lvl=(upto)=>E.filter(e=>matchQ(e)&&(upto<1||!st.cat||e.cat===st.cat)&&(upto<2||!st.bin||e.bin===st.bin));
-const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
+const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
 function renderExplore(){
  const all=lvl(0),c1=lvl(1),c2=lvl(2),c3=lvl(3);
  // path
@@ -643,7 +645,7 @@ function hash(n){n=Math.imul(n^61,0x2c1b3c6d);n^=n>>>15;return ((n>>>0)%1000)/10
 function renderWall(){if(!$("wall"))return;const xs=E.filter(e=>e.img);
  if(!SP.order){SP.order=xs.map(e=>e.id);for(let k=SP.order.length-1;k>0;k--){const r=(Math.random()*(k+1))|0;[SP.order[k],SP.order[r]]=[SP.order[r],SP.order[k]]}}
  const H=$("strip").clientHeight||400;
- const tile=e=>{const h=Math.round(H*(.58+.42*hash(e.id+7))),w=Math.round(h/e.img.ratio);return [w,`<button type="button" class="st" data-id="${e.id}" style="--h:${h}px;width:${w}px" aria-label="${esc(fmtYear(e)+" "+nameOf(e))}"><img src="${esc(e.img.src)}" alt="" draggable="false"><span class="st-cap"><b${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</b><i><span class="y">${esc(fmtYear(e))}</span> · ${esc(catName(e.cat))}</i><i>${esc(e.img.by||"")} · ${esc(e.img.lic)}</i></span></button>`]};
+ const tile=e=>{const h=Math.round(H*(.58+.42*hash(e.id+7))),w=Math.round(h/e.img.ratio);return [w,`<button type="button" class="st" data-id="${e.id}" style="--h:${h}px;width:${w}px" aria-label="${esc(fmtYear(e)+" "+nameOf(e))}"><img src="${esc(e.img.src)}" alt="" draggable="false" referrerpolicy="no-referrer"><span class="st-cap"><b${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</b><i><span class="y">${esc(fmtYear(e))}</span> · ${esc(catName(e.cat))}</i><i>${esc(e.img.by||"")} · ${esc(e.img.lic)}</i></span></button>`]};
  const parts=SP.order.map(id=>tile(E[id]));SP.w=parts.reduce((a,p)=>a+p[0],0);const set=parts.map(p=>p[1]).join("");
  $("wall").innerHTML=set.repeat(Math.max(2,Math.ceil(innerWidth*2.5/SP.w)+1));
  if(!SP.run){SP.run=true;requestAnimationFrame(stripTick)}}
@@ -659,7 +661,7 @@ function scramble(el,text,dur=900){if(RM||!text){el.textContent=text;return}cons
 const DF={cards:[],imgs:new Map(),pool:[],speed:1,boost:0,hover:null,mx:0,my:0,cx:0,cy:0,run:false,W:0,H:0,last:0};
 function renderDepth(){const xs=E.filter(e=>e.img);if(!xs.length){$("images").hidden=true;return}
  $("m-img").textContent=L().mImg.replace("{n}",n(xs.length)).replace("{t}",n(E.length));
- DF.pool=xs;xs.forEach(e=>{if(!DF.imgs.has(e.id)){const im=new Image();im.src=e.img.src;DF.imgs.set(e.id,im)}});
+ DF.pool=xs;xs.forEach(e=>{if(!DF.imgs.has(e.id)){const im=new Image();im.referrerPolicy="no-referrer";im.src=e.img.src;DF.imgs.set(e.id,im)}});
  if(!DF.run){DF.run=true;dfSize();const N=innerWidth<640?20:34;for(let k=0;k<N;k++)DF.cards.push(dfSpawn(k/N));DF.bg=[];const NB=innerWidth<640?70:150;for(let k=0;k<NB;k++)DF.bg.push(dfSpawnBg(.25+.75*k/NB));requestAnimationFrame(dfTick)}}
 function dfSpawn(z){const e=DF.pool[(Math.random()*DF.pool.length)|0];let x,y;do{x=(Math.random()*2-1)*.72;y=(Math.random()*2-1)*.54}while(Math.abs(x)<.05&&Math.abs(y)<.05);return {e,x,y,z}}
 function dfSpawnBg(z){const e=DF.pool[(Math.random()*DF.pool.length)|0];return {e,x:(Math.random()*2-1)*4,y:(Math.random()*2-1)*2.6,z}}
@@ -711,7 +713,7 @@ $("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump
  let rw=innerWidth,rh=innerHeight;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>60||Math.abs(innerHeight-rh)>120){rw=innerWidth;rh=innerHeight;renderWall()}});
 })();
 (()=>{const cv=$("depth-cv"),cap=$("depth-cap");
- const show=(c,mx,my)=>{if(!c){cap.hidden=true;cv.classList.remove("hit");return}const e=c.e;cap.innerHTML=`<span class="y">${esc(fmtYear(e))}</span>${esc(nameOf(e))}<small>${esc(e.img.by||"")} · ${esc(e.img.lic)}</small>`;cap.hidden=false;cv.classList.add("hit");
+ const show=(c,mx,my)=>{if(!c){cap.hidden=true;cv.classList.remove("hit");return}const e=c.e;cap.innerHTML=`<span class="y">${esc(fmtYear(e))}</span>${esc(nameOf(e))}<small>${isOg(e.img)?esc(L().ogL)+" · "+esc(e.img.by||""):esc(e.img.by||"")+" · "+esc(e.img.lic)}</small>`;cap.hidden=false;cv.classList.add("hit");
   const r=cap.getBoundingClientRect();cap.style.left=Math.min(DF.W-r.width-8,mx+14)+"px";cap.style.top=Math.min(DF.H-r.height-8,my+14)+"px"};
  cv.addEventListener("pointermove",ev=>{const b=cv.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;DF.mx=(mx/DF.W-.5)*2;DF.my=(my/DF.H-.5)*2;if(ev.pointerType!=="mouse")return;const c=dfHit(mx,my);DF.hover=c;show(c,mx,my)});
  cv.addEventListener("pointerleave",()=>{DF.hover=null;DF.mx=DF.my=0;show(null)});
