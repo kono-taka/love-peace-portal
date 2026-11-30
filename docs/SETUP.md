@@ -8,7 +8,7 @@ GitHub Actions（毎日 03:00 JST）── 収集 ──▶ Supabase ◀── �
 ```
 
 ## 1. Supabase（データベース）
-1. https://supabase.com で New project。名前 `love-peace-portal`、リージョン Tokyo (ap-northeast-1)。
+1. https://supabase.com で New project。名前 `love-peace-portal`、リージョン Asia-Pacific（Singapore, ap-southeast-1 で作成済み）。
 2. SQL Editor に `supabase/migrations/20261130000000_init.sql` を貼って実行。
 3. Project Settings → API で次の3つを控える：Project URL、anon key、service_role key（service_role は秘密。サイト側には入れない）。
 
