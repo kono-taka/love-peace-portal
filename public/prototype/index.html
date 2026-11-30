@@ -342,6 +342,10 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 @media (max-width:640px){.w-cur{grid-template-columns:1fr}.w-cur figure{order:-1}}
 .mass{position:relative;margin-top:var(--space-6)}
 .mass canvas{display:block;width:100%;touch-action:manipulation}
+.mass-hov{position:absolute;left:0;top:0;pointer-events:none;z-index:2}.mass-hov[hidden]{display:none}
+.mass-hov i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--ink);border-radius:50%;background:var(--paper,#fff);box-sizing:border-box}
+.mass-hov i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
+.mass-hov span{position:absolute;left:12px;top:-30px;white-space:nowrap;background:var(--ink);color:var(--on-ink,#fff);font:700 12px/1 var(--font-mono);padding:5px 8px}
 .mass .mass-card{bottom:auto;right:auto;width:min(420px,100%);z-index:3;box-shadow:0 2px 0 var(--ink)}
 .mass-y{position:absolute;right:0;top:-1.6em;margin:0;font:700 13px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .cnt-tag{display:inline-block;font-size:10px;font-weight:700;border:var(--hairline) solid var(--ink-3);color:var(--ink-3);padding:0 5px;margin-inline-end:6px;line-height:1.6;vertical-align:1px}
@@ -387,7 +391,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <h2 class="col-h" id="col-h" data-i="colH"></h2>
     <p class="col-n"><span class="cnt-v" id="c-total"></span><span class="col-u" data-i="colU"></span></p>
     <p class="col-note" id="col-note"></p>
-    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p><div class="depth-card mass-card" id="mass-card" hidden></div></div>
+    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p><div class="mass-hov" id="mass-hov" hidden><i></i><span></span></div><div class="depth-card mass-card" id="mass-card" hidden></div></div>
     <p class="col-note" id="mass-note"></p>
   </section>
 
@@ -1621,7 +1625,8 @@ function renderStatic(){
 }
 // counter: each digit is a reel 0–9 repeated; it rolls to its digit, the lower places spinning more turns
 // Counts really count: every integer from 0 up to the value is shown in turn (frames skip some when the steps are faster than the screen), easing in and out.
-function setCount(el,v,roll){if(roll&&!RM){const D=Math.min(3200,1200+Math.log10(v+1)*350),t0=performance.now(),id=(el._cu=(el._cu||0)+1);
+function cntHold(el,v){setCount0(el,v);const r=el.getBoundingClientRect();if(r.width){el.style.minWidth=Math.ceil(r.width)+"px";el.style.height=Math.ceil(r.height)+"px";el.style.alignItems="center"}}
+function setCount(el,v,roll){if(roll&&!RM){cntHold(el,v);const D=Math.min(3200,1200+Math.log10(v+1)*350),t0=performance.now(),id=(el._cu=(el._cu||0)+1);
   (function f(now){if(el._cu!==id)return;const p=Math.min(1,(now-t0)/D),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;if(p<1){const s=n(Math.round(v*e));if(el.textContent!==s)el.textContent=s}else{el.dataset.v="";setCount0(el,v)}if(p<1)requestAnimationFrame(f)})(t0);return}
  el._cu=(el._cu||0)+1;setCount0(el,v)}
 function setCount0(el,v){const roll=false;const t=n(v);if(el.dataset.v===t&&!roll)return;el.dataset.v=t;el.setAttribute("aria-label",t);const ds=[...t];let k=0;
@@ -1718,25 +1723,25 @@ function initMass(){
  const box=$("mass"),cv=$("mass-cv"),card=$("mass-card");if(!box||!cv)return;const ctx=cv.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1);
  const {ys,unk,recs}=massYears(),N=ys.length+unk;if(!N)return;
  const first=new Map();ys.forEach((y,i)=>{if(!first.has(y))first.set(y,i)});
- let W=0,H=0,cell=0,cols=0,start=0,GX=0,sel=-1,shown=0,marks=[];
+ const PT=14;let W=0,H=0,cell=0,cols=0,start=0,GX=0,sel=-1,shown=0,marks=[];
  const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--ink").trim(),mute=cs.getPropertyValue("--ink-3").trim();
  const fy=y=>y==null?"":isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
  function layout(){const BW=box.clientWidth;GX=BW<640?44:64;W=BW-GX;const target=Math.min(520,Math.max(220,W*.42)),min=BW<640?3.6:5;
-  cell=Math.max(min,Math.min(16,Math.sqrt(W*target/N)));cols=Math.max(1,Math.floor(W/cell));H=Math.ceil(N/cols)*cell;
+  cell=Math.max(min,Math.min(16,Math.sqrt(W*target/N)));cols=Math.max(1,Math.floor(W/cell));H=Math.ceil(N/cols)*cell+PT;
   cv.width=Math.round(BW*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
   // year marks: the first dot of the first year at or after each mark; skip marks that would crowd the one before
   marks=[];let lastRow=-99;MARKS.forEach(m=>{const i=ys.findIndex(y=>y>=m);if(i<0)return;const row=Math.floor(i/cols);if(row*cell-lastRow*cell<16)return;if(marks.length&&marks[marks.length-1].i===i)return;marks.push({i,row,m});lastRow=row});
   if(unk){const i=ys.length,row=Math.floor(i/cols);if(row*cell-lastRow*cell>=16)marks.push({i,row,m:null})}}
- const pos=i=>[GX+(i%cols)*cell+cell/2,Math.floor(i/cols)*cell+cell/2];
+ const pos=i=>[GX+(i%cols)*cell+cell/2,PT+Math.floor(i/cols)*cell+cell/2];
  let drawn=0;
  function draw(k,inc){if(inc&&k>=drawn&&sel<0){const r=Math.max(1,cell*.3);ctx.fillStyle=ink;for(let i=drawn;i<k;i++){const [x,y]=pos(i);ctx.globalAlpha=i<ys.length?1:.25;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;
-  ctx.font=`700 ${GX<60?10:12}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="middle";marks.forEach(mk=>{if(mk.i<drawn||mk.i>=k)return;const [x,y]=pos(mk.i),ty=mk.row*cell+cell/2;ctx.fillStyle=mute;ctx.fillText(mk.m==null?"?":fy(ys[mk.i]),0,ty);ctx.fillStyle=ink;ctx.fillRect(x-.75,y-cell*.5-6,1.5,6)});
+  ctx.font=`700 ${GX<60?10:12}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="middle";marks.forEach(mk=>{if(mk.i<drawn||mk.i>=k)return;const [x,y]=pos(mk.i),ty=PT+mk.row*cell+cell/2;ctx.fillStyle=mute;ctx.fillText(mk.m==null?"?":fy(ys[mk.i]),0,ty);ctx.fillStyle=ink;ctx.fillRect(x-.75,y-cell*.5-6,1.5,6)});
   drawn=k;shown=k;$("mass-y").textContent=k>0&&k<N&&k<=ys.length?fy(ys[k-1]):"";return}
   drawn=k;shown=k;ctx.clearRect(0,0,W+GX,H);const r=Math.max(1,cell*.3);ctx.fillStyle=ink;
   ctx.globalAlpha=1;for(let i=0;i<Math.min(k,ys.length);i++){const [x,y]=pos(i);ctx.fillRect(x-r,y-r,r*2,r*2)}
   ctx.globalAlpha=.25;for(let i=ys.length;i<k;i++){const [x,y]=pos(i);ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;
   ctx.font=`700 ${GX<60?10:12}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="middle";
-  marks.forEach(mk=>{if(mk.i>=k)return;const [x,y]=pos(mk.i),ty=mk.row*cell+cell/2;ctx.fillStyle=mute;ctx.fillText(mk.m==null?"?":fy(ys[mk.i]),0,ty);
+  marks.forEach(mk=>{if(mk.i>=k)return;const [x,y]=pos(mk.i),ty=PT+mk.row*cell+cell/2;ctx.fillStyle=mute;ctx.fillText(mk.m==null?"?":fy(ys[mk.i]),0,ty);
    ctx.fillStyle=ink;ctx.fillRect(x-.75,y-cell*.5-6,1.5,6)});
   if(sel>=0&&sel<k){const [x,y]=pos(sel);ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,Math.max(6,cell),0,Math.PI*2);ctx.stroke()}
   $("mass-y").textContent=k>0&&k<N&&k<=ys.length?fy(ys[k-1]):""}
@@ -1753,13 +1758,17 @@ function initMass(){
   let e=null;if(recs)e=recs[i]||null;else{try{const r=await fetch(`/api/portal/at?y=${y==null?"?":y}&k=${k}`);if(r.ok){const j=await r.json();if(j&&j.row){e=rowToE(j.row,-1);const im=IMGBY.get(wpKey(e.src));if(j.img||im)e.img=j.img||im;const inS=E.find(x=>x.src&&x.src===e.src&&x.year===e.year);if(inS)e=inS}}}catch(_){}}
   if(my!==req)return;cur=e;card.innerHTML=e?cardHTML(e).replace('<p class="m">',nth+'<p class="m">'):`<button type="button" class="x" data-mc="x" aria-label="${esc(L().catchClose||"Close")}">×</button>${nth}<p class="m">${y==null?esc(L().massUnk):esc(fy(y))}</p><p class="s">${esc(L().massFail)}</p>`;place(i)}
  function close(){sel=-1;cur=null;card.hidden=true;draw(shown)}
- const hit=ev=>{const b=cv.getBoundingClientRect(),x=ev.clientX-b.left-GX,y=ev.clientY-b.top;if(x<-cell)return -1;const c=Math.max(0,Math.min(cols-1,Math.floor(x/cell))),r=Math.floor(y/cell),i=r*cols+c;return i>=0&&i<shown?i:-1};
- cv.addEventListener("click",ev=>{const i=hit(ev);if(i<0||i===sel){close();return}open(i)});
- cv.addEventListener("pointermove",ev=>{if(ev.pointerType==="mouse")cv.style.cursor=hit(ev)>=0?"pointer":"default"});
+ const hit=ev=>{const b=cv.getBoundingClientRect(),x=ev.clientX-b.left-GX,y=ev.clientY-b.top-PT;if(x<-cell||y<0)return -1;const c=Math.max(0,Math.min(cols-1,Math.floor(x/cell))),r=Math.floor(y/cell),i=r*cols+c;return i>=0&&i<shown?i:-1};
+ cv.addEventListener("click",ev=>{const i=hit(ev);hov.hidden=true;if(i<0||i===sel){close();return}open(i)});
+ const hov=$("mass-hov");
+ cv.addEventListener("pointermove",ev=>{if(ev.pointerType!=="mouse")return;const i=hit(ev);cv.style.cursor=i>=0?"pointer":"default";if(i<0||i===sel){hov.hidden=true;return}
+  const [x,y]=pos(i),yr=i<ys.length?fy(ys[i]):L().massUnk;hov.hidden=false;hov.style.transform=`translate(${x}px,${y}px)`;const sp=hov.querySelector("span");sp.textContent=`${yr} · ${L().massNth(n(i+1),n(N))}`;
+  const w=sp.offsetWidth;sp.style.left=(x+12+w>box.clientWidth?-12-w:12)+"px"});
+ cv.addEventListener("pointerleave",()=>{hov.hidden=true});
  card.addEventListener("click",ev=>{const b=ev.target.closest("[data-mc]");if(!b)return;if(b.dataset.mc==="x")close();if(b.dataset.mc==="w"&&cur){const e=cur;close();wGo(e);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})}});
  addEventListener("keydown",ev=>{if(ev.key==="Escape"&&sel>=0)close()});
  if(RM){draw(N);massDone=true;return}
- draw(0);MASS.drive=true;const tot=$("c-total");setCount(tot,0);let fr=0;
+ draw(0);MASS.drive=true;const tot=$("c-total");cntHold(tot,TOTAL);setCount(tot,0);let fr=0;
  const DUR=Math.min(9000,Math.max(3200,N*.16));
  // equal time per record: the year counter races through eras that left few records and slows where they are many
  once(box,()=>{if(massDone)return;massDone=true;start=performance.now();
