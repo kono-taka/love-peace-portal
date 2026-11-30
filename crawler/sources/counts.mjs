@@ -33,17 +33,7 @@ async function sparqlCount(q) {
 
 export async function crawl(run) {
   const rows = [];
-  // OpenAlex: total peace-titled works, and works per publication year.
-  const total = await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent(OA_FILTER)}&per-page=1&select=id`);
-  rows.push({ metric: "openalex:peace_works", subject: "*", day: TODAY, value: total.meta.count });
-  const byYear = await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent(OA_FILTER)}&group_by=publication_year`);
-  for (const g of byYear.group_by ?? []) {
-    if (/^-?\d+$/.test(String(g.key))) rows.push({ metric: "openalex:peace_works_by_year", subject: String(g.key), day: TODAY, value: g.count });
-  }
-  // Wikidata: Nobel Peace Prize laureates; items whose main subject is peace / love.
-  rows.push({ metric: "wikidata:nobel_peace_laureates", subject: "*", day: TODAY, value: await sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P166 wd:Q35637 }") });
-  rows.push({ metric: "wikidata:subject_peace", subject: "*", day: TODAY, value: await sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P921 wd:Q454 }") });
-  rows.push({ metric: "wikidata:subject_love", subject: "*", day: TODAY, value: await sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P921 wd:Q316 }") });
+  // Each figure is taken on its own: one source failing (e.g. a 429) skips only that figure.
   const tryPush = async (metric, subject, fn) => {
     try {
       rows.push({ metric, subject, day: TODAY, value: await fn() });
@@ -51,6 +41,22 @@ export async function crawl(run) {
       console.warn(`skip ${metric}/${subject}: ${e.message}`);
     }
   };
+
+  // OpenAlex: total peace-titled works, and works per publication year.
+  await tryPush("openalex:peace_works", "*", async () =>
+    (await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent(OA_FILTER)}&per-page=1&select=id`)).meta.count);
+  try {
+    const byYear = await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent(OA_FILTER)}&group_by=publication_year`);
+    for (const g of byYear.group_by ?? []) {
+      if (/^-?\d+$/.test(String(g.key))) rows.push({ metric: "openalex:peace_works_by_year", subject: String(g.key), day: TODAY, value: g.count });
+    }
+  } catch (e) {
+    console.warn(`skip openalex:peace_works_by_year: ${e.message}`);
+  }
+  // Wikidata: Nobel Peace Prize laureates; items whose main subject is peace / love.
+  await tryPush("wikidata:nobel_peace_laureates", "*", () => sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P166 wd:Q35637 }"));
+  await tryPush("wikidata:subject_peace", "*", () => sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P921 wd:Q454 }"));
+  await tryPush("wikidata:subject_love", "*", () => sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P921 wd:Q316 }"));
 
   // Crossref: scholarly records with peace terms in the title (a second, independent count).
   await tryPush("crossref:peace_title_works", "*", async () =>
