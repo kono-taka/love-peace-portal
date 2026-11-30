@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>ページの画像 試作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* Full-bleed canvas fields of link-preview images; text column 1,100px. Monotone on white. */
+:root{--paper:#fff;--ink:#111;--ink-2:#4d4d4d;--ink-3:#6e6e6e;--rule:#e6e6e6;--tile:#f2f2f2;--on-ink:#fff;
+  --font-sans:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);font-size:15px;font-weight:500;line-height:1.9;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.col{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.col{padding-block:48px 24px;display:grid;gap:8px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);margin:0}
+h1{margin:0;font-size:28px;line-height:1.4;font-weight:700}
+.lead{margin:0;color:var(--ink-2);max-width:40em}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tabs button{font:700 13px/1 var(--font-sans);padding:10px 14px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;border-radius:9999px}
+.tabs button:hover{background:#f6f6f6}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+.tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;padding-block:24px 12px}
+.big{font-size:88px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{font-size:20px;letter-spacing:0;margin-inline-start:6px}
+.meta{font-family:var(--font-mono);font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+@media (max-width:640px){.big{font-size:56px}}
+.field{position:relative;width:100vw;margin-inline:calc(50% - 50vw);overflow:hidden}
+.fall{height:clamp(520px,92svh,1000px)}
+.field canvas{display:block;width:100%;height:100%}
+.field canvas.hit{cursor:pointer}
+.zoom{height:420vh;overflow:visible}
+.zoom .stick{position:sticky;top:0;height:100svh}
+.cap{position:absolute;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;line-height:1.5;font-weight:700;padding:6px 10px;max-width:min(340px,80vw);z-index:2}
+.cap small{display:block;font-weight:500;font-size:11px;opacity:.75;font-family:var(--font-mono);word-break:break-all}
+.zoomlabel{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:16px;background:var(--paper);border:1px solid var(--ink);padding:6px 10px;font:500 12px/1.4 var(--font-mono);z-index:2}
+footer.col{padding-block:32px 64px;color:var(--ink-3);font-size:13px;display:grid;gap:4px}
+footer p{margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="col">
+  <p class="eyebrow">試作（公開前） / OGP</p>
+  <h1>痕跡のページの画像</h1>
+  <p class="lead">痕跡の出典や公式サイトが、リンクを共有したときに出す画像。画像はそれぞれのサイトから直接読み込み、ここには保存していません。押すと元のページが開きます。</p>
+  <div class="tabs" role="group" aria-label="見せ方">
+    <button type="button" data-m="fall" aria-pressed="true">A 滝</button>
+    <button type="button" data-m="zoom" aria-pressed="false">B 引いていく壁</button>
+  </div>
+</header>
+<div class="col head">
+  <span class="big" id="total">0<small>枚</small></span>
+  <span class="meta" id="live"></span>
+</div>
+<section class="field fall" id="fall"><canvas id="cv-fall" role="img" aria-label="ページの画像が流れ落ちる"></canvas><div class="cap" id="cap" hidden></div></section>
+<section class="field zoom" id="zoom" hidden><div class="stick"><canvas id="cv-zoom" role="img" aria-label="ページの画像の壁"></canvas><div class="zoomlabel" id="zlab"></div></div></section>
+<footer class="col">
+  <p id="mix"></p>
+  <p>掲載している画像の削除のご依頼：（連絡先を確認中）</p>
+</footer>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const items=await (await fetch("items.json")).json(); // [img, site, page, title, kind]
+for(let i=items.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[items[i],items[j]]=[items[j],items[i]]}
+const kinds={};items.forEach(r=>kinds[r[4]]=(kinds[r[4]]||0)+1);
+$("mix").textContent=`この試作の画像 ${items.length.toLocaleString()}枚（痕跡の公式サイト ${kinds.site||0}・痕跡のWikipedia記事が参照するページ ${kinds.ref||0}・きょうのニュース ${kinds.news||0}）`;
+// count up
+{const n=items.length,t0=performance.now(),el=$("total");const f=t=>{const p=RM?1:Math.min(1,(t-t0)/1600),v=Math.round(n*(1-Math.pow(1-p,3)));el.firstChild.nodeValue=v.toLocaleString();if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return""}};
+// image loading: at most 10 at a time, from the sites themselves
+const IM=new Map(),bad=new Set();let active=0,loaded=0;const q=[];
+function want(i){if(IM.has(i)||bad.has(i))return;IM.set(i,{img:null,ok:false,t:0});q.push(i);pump()}
+function pump(){while(active<10&&q.length){const i=q.shift(),e=IM.get(i);if(!e)continue;active++;const im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";
+ im.onload=()=>{active--;if(im.naturalWidth<40){bad.add(i);IM.delete(i)}else{e.img=im;e.ok=true;e.t=performance.now();loaded++}pump()};
+ im.onerror=()=>{active--;bad.add(i);IM.delete(i);pump()};im.src=items[i][0]}}
+let cursor=0;function next(){for(let k=0;k<items.length;k++){const i=cursor++%items.length;if(!bad.has(i))return i}return 0}
+function drawCard(ctx,c,x,y,w,h,now,label){
+ const e=IM.get(c.i);if(!e&&bad.has(c.i)){c.i=next();want(c.i)}
+ ctx.fillStyle="#f2f2f2";ctx.fillRect(x,y,w,h);
+ if(e&&e.ok){const im=e.img,a=Math.min(1,(now-e.t)/400);const r=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/r,sh=h/r;ctx.globalAlpha=a;ctx.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,x,y,w,h);ctx.globalAlpha=1}
+ if(label){ctx.fillStyle="#6e6e6e";ctx.fillText(items[c.i][1],x,y+h+12,w)}
+}
+function sizeCv(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(innerWidth<640?1.5:2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);return{W:r.width,H:r.height,ctx}}
+const RATIO=.525,GAP=8;
+// ---------- A: waterfall ----------
+const A={cols:[],on:false,boost:0};
+function aLayout(){const s=sizeCv($("cv-fall"));Object.assign(A,s);const tw=A.W<640?120:170,n=Math.max(3,Math.round(A.W/tw));A.cw=(A.W-GAP*(n+1))/n;A.ch=A.cw*RATIO;A.step=A.ch+22;
+ A.cols=Array.from({length:n},(_,k)=>{const v=50+Math.random()*110,cards=[];for(let y=-A.step+Math.random()*A.step;y<A.H+A.step;y+=A.step){const i=next();want(i);cards.push({i,y})}return{v,cards,x:GAP+k*(A.cw+GAP)}})}
+let last=0;const hover={A:null,Z:null};
+function aFrame(now){if(!A.on)return;const dt=Math.min(.1,(now-(last||now))/1000);last=now;A.boost*=Math.pow(.05,dt);
+ const ctx=A.ctx;ctx.clearRect(0,0,A.W,A.H);ctx.font="500 10px 'IBM Plex Mono',monospace";let shown=0;
+ for(const c of A.cols){const dy=RM?0:c.v*(1+A.boost)*dt;for(const k of c.cards)k.y+=dy;
+  while(c.cards.length&&c.cards[c.cards.length-1].y>A.H)c.cards.pop();
+  if(!c.cards.length)c.cards.push({i:next(),y:A.H});while(c.cards[0].y>-A.ch){const i=next();want(i);c.cards.unshift({i,y:c.cards[0].y-A.step})}
+  for(const k of c.cards){drawCard(ctx,k,c.x,k.y,A.cw,A.ch,now,true);shown++;
+   if(hover.A&&hover.A.x>=c.x&&hover.A.x<=c.x+A.cw&&hover.A.y>=k.y&&hover.A.y<=k.y+A.ch){hover.A.hit=k;ctx.strokeStyle="#111";ctx.lineWidth=2;ctx.strokeRect(c.x+1,k.y+1,A.cw-2,A.ch-2)}}
+  // preload the next few above
+  for(let p=0;p<2;p++){const i=(cursor+p)%items.length;want(i)}}
+ $("live").textContent=`いま画面に ${shown}枚 ・ 読み込み済み ${loaded.toLocaleString()}枚`;
+ if(!RM)requestAnimationFrame(aFrame)}
+// ---------- B: wall that pulls back as you scroll ----------
+const Z={on:false,grid:[]};
+function zLayout(){Object.assign(Z,sizeCv($("cv-zoom")));Z.grid=[]}
+function zFrame(now){if(!Z.on)return;const sec=$("zoom"),r=sec.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
+ const maxN=Z.W<640?16:36,n=Math.round(3+(maxN-3)*Math.pow(p,1.6)),gap=Math.max(2,8-n/6),cw=(Z.W-gap*(n+1))/n,ch=cw*RATIO,rows=Math.ceil(Z.H/(ch+gap))+1;
+ const drift=RM?0:(now/1000*12)%(ch+gap);const need=n*rows;while(Z.grid.length<need){const i=next();want(i);Z.grid.push({i})}
+ const ctx=Z.ctx;ctx.clearRect(0,0,Z.W,Z.H);let k=0;
+ for(let row=0;row<rows;row++)for(let col=0;col<n;col++){const c=Z.grid[k++],x=gap+col*(cw+gap),y=row*(ch+gap)-drift;drawCard(ctx,c,x,y,cw,ch,now,false);
+  if(hover.Z&&hover.Z.x>=x&&hover.Z.x<=x+cw&&hover.Z.y>=y&&hover.Z.y<=y+ch){hover.Z.hit=c;ctx.strokeStyle="#111";ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,cw-2,ch-2)}}
+ $("zlab").textContent=`${Math.min(need,items.length).toLocaleString()}枚を表示中`;
+ $("live").textContent=`読み込み済み ${loaded.toLocaleString()}枚`;
+ requestAnimationFrame(zFrame)}
+// hover caption (never pauses), click opens the page
+function bindHover(cv,key){const cap=$("cap");
+ cv.addEventListener("pointermove",ev=>{const r=cv.getBoundingClientRect();hover[key]={x:ev.clientX-r.left,y:ev.clientY-r.top,hit:hover[key]&&hover[key].hit};const h=hover[key].hit;cv.classList.toggle("hit",!!h);
+  if(h&&key==="A"){const it=items[h.i];cap.hidden=false;cap.innerHTML="";const b=document.createElement("b");b.textContent=it[3]||it[1];const s=document.createElement("small");s.textContent=dom(it[2]);cap.append(b,s);cap.style.left=Math.min(ev.clientX-r.left+14,r.width-260)+"px";cap.style.top=(ev.clientY-r.top+14)+"px"}else cap.hidden=true});
+ cv.addEventListener("pointerleave",()=>{hover[key]=null;cap.hidden=true;cv.classList.remove("hit")});
+ cv.addEventListener("click",()=>{const h=hover[key]&&hover[key].hit;if(h)window.open(items[h.i][2],"_blank","noopener")})}
+bindHover($("cv-fall"),"A");bindHover($("cv-zoom"),"Z");
+addEventListener("wheel",()=>{A.boost=Math.min(4,A.boost+.6)},{passive:true});
+// only draw while on screen
+new IntersectionObserver(es=>{for(const e of es){if(e.target.id==="fall"){A.on=e.isIntersecting&&!$("fall").hidden;if(A.on){last=0;requestAnimationFrame(aFrame)}}else{Z.on=e.isIntersecting&&!$("zoom").hidden;if(Z.on)requestAnimationFrame(zFrame)}}}).observe($("fall"));
+new IntersectionObserver(es=>{for(const e of es){Z.on=e.isIntersecting&&!$("zoom").hidden;if(Z.on)requestAnimationFrame(zFrame)}}).observe($("zoom"));
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$("fall").hidden)aLayout();if(!$("zoom").hidden)zLayout()},200)});
+aLayout();
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{const m=b.dataset.m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ $("fall").hidden=m!=="fall";$("zoom").hidden=m!=="zoom";A.on=false;Z.on=false;$("cap").hidden=true;
+ requestAnimationFrame(()=>{if(m==="fall"){aLayout();A.on=true;last=0;requestAnimationFrame(aFrame)}else{zLayout();Z.on=true;requestAnimationFrame(zFrame)}})}));
+})();
+</script>
+</body>
+</html>
