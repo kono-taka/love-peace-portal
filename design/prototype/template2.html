@@ -1,4 +1,5 @@
 <title>LOVE &amp; PEACE PORTAL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500;700&family=IBM+Plex+Sans+KR:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@500;700&family=Noto+Sans+SC:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
@@ -1044,7 +1045,10 @@ function tfWebAdd(e){if(typeof d3==="undefined"||!$("tf-web"))return;const W=TF.
  [e,...nb.links.map(l=>l.e),...nb.era,...nb.field].forEach(x=>TF.met.add(x.src||("i"+x.id)));
  const cap=180;if(W.nodes.size>cap)for(const [k,v] of W.nodes){if(W.nodes.size<=cap)break;if(!v.visited&&k!==ke){W.nodes.delete(k);for(const [lk,l] of W.links){if(l.source===k||l.target===k)W.links.delete(lk)}}}
  tfWebDraw()}
-function tfWebDraw(){const el=$("tf-web");if(!el||typeof d3==="undefined"||!wCur)return;const W=TF.web,svg=d3.select(el),w=el.clientWidth||1000,h=el.clientHeight||560;
+// Drawn only while the web is on screen; off screen it is marked and drawn when it comes into view.
+function tfWebDraw(){const el=$("tf-web");if(!el||typeof d3==="undefined"||!wCur)return;
+ if(!TF.webIO&&"IntersectionObserver" in window){TF.webVis=false;TF.webIO=new IntersectionObserver(es=>{TF.webVis=es[0].isIntersecting;if(TF.webVis&&TF.webDirty){TF.webDirty=false;tfWebDraw()}else if(!TF.webVis&&TF.web.sim)TF.web.sim.stop()},{rootMargin:"200px 0px"});TF.webIO.observe(el)}
+ if(TF.webIO&&!TF.webVis){TF.webDirty=true;return}const W=TF.web,svg=d3.select(el),w=el.clientWidth||1000,h=el.clientHeight||560;
  const ink=CSSV("--ink"),ink2=CSSV("--ink-2"),d2=CSSV("--data-2"),d3c=CSSV("--data-3"),paper=CSSV("--paper"),ck=wCur.src||("i"+wCur.id);
  const nodes=[...W.nodes.values()],links=[...W.links.values()].map(l=>({...l}));
  svg.attr("viewBox",`${-w/2} ${-h/2} ${w} ${h}`);
@@ -1056,8 +1060,9 @@ function tfWebDraw(){const el=$("tf-web");if(!el||typeof d3==="undefined"||!wCur
  ng.select("text").text(d=>{const s=nameOf(d.e);return s.length>28?s.slice(0,27)+"…":s}).attr("font-size",d=>cur(d)?16:d.visited?13:11).attr("font-weight",d=>d.visited||cur(d)?700:500).attr("fill",d=>d.visited||cur(d)?ink:ink2).attr("stroke",paper);
  ng.on("click",(ev,d)=>wGo(d.e)).on("keydown",(ev,d)=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();wGo(d.e)}});
  if(!W.sim)W.sim=d3.forceSimulation().force("charge",d3.forceManyBody().strength(-260).distanceMax(420)).force("col",d3.forceCollide(d=>d.visited?30:20)).force("x",d3.forceX(0).strength(.02)).force("y",d3.forceY(0).strength(.04))
-  .on("tick",()=>{const ww=el.clientWidth||w,hh=el.clientHeight||h;svg.selectAll("g.l line").attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
-   svg.selectAll("g.tf-node").attr("transform",d=>{d.x=Math.max(-ww/2+10,Math.min(ww/2-170,d.x));d.y=Math.max(-hh/2+34,Math.min(hh/2-12,d.y));return `translate(${d.x},${d.y})`})});
+  .alphaDecay(.045).on("tick",()=>{const ww=TF.webW,hh=TF.webH,sel=TF.webSel;if(!sel)return;sel.l.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
+   sel.n.attr("transform",d=>{d.x=Math.max(-ww/2+10,Math.min(ww/2-170,d.x));d.y=Math.max(-hh/2+34,Math.min(hh/2-12,d.y));return `translate(${d.x},${d.y})`})});
+ TF.webW=w;TF.webH=h;TF.webSel={l:gl.selectAll("line"),n:svg.select("g.n").selectAll("g.tf-node")};
  W.sim.nodes(nodes).force("link",d3.forceLink(links).id(d=>d.id).distance(d=>d.t==="link"?90:d.t==="trail"?120:140).strength(d=>d.t==="trail"?.4:.25));
  W.sim.alpha(RM?0:.6).restart();if(RM)for(let i=0;i<200;i++)W.sim.tick();
  $("tf-wcnt").innerHTML=`<span><b>${n(TF.met.size)}</b>${esc(L().tfMet)}</span><span><b>${n(nodes.filter(d=>d.visited).length)}</b>${esc(L().tfWalked)}</span>`}
