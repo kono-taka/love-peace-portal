@@ -38,7 +38,7 @@ function tlInit(){
  new ResizeObserver(()=>{tlSize();tlKick()}).observe($("chr"));
  tlSize();
 }
-function tlSize(){const cv=$("chr-cv"),ov=$("chr-ovc"),dpr=Math.min(2,devicePixelRatio||1);TL.W=$("chr").clientWidth;TL.H=Math.round(Math.max(260,Math.min(400,TL.W*.32)));
+function tlSize(){const cv=$("chr-cv"),ov=$("chr-ovc"),dpr=Math.min(innerWidth<640?1.5:2,devicePixelRatio||1);TL.W=$("chr").clientWidth;TL.H=Math.round(Math.max(260,Math.min(400,TL.W*.32)));
  cv.width=TL.W*dpr;cv.height=TL.H*dpr;cv.style.height=TL.H+"px";cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
  ov.width=TL.W*dpr;ov.height=44*dpr;ov.style.height="44px";ov.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}
 function tlSet(a,b,now){let s=Math.max(3,Math.min(TL.max-TL.min,b-a));if(a<TL.min){a=TL.min}if(a+s>TL.max){a=TL.max-s}b=a+s;TL.ta=a;TL.tb=b;if(now||RM){TL.a=a;TL.b=b}tlKick()}

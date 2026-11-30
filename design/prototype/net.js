@@ -38,7 +38,7 @@ function initNet(){
  xl.forEach(l=>{if(l.a.year>l.b.year||(l.a.year===l.b.year&&l.a.e.id>l.b.e.id)){const t=l.a;l.a=l.b;l.b=t}}); // a = older, b = newer
  NET.xl=xl;
  const adj=new Map(ents.map(d=>[d,[]]));xl.forEach(l=>{adj.get(l.a).push(l);adj.get(l.b).push(l)});
- let W=0,H=0,CX=0,CY=0,R=0,R0=0,small=false;const dpr=Math.min(2,window.devicePixelRatio||1);
+ let W=0,H=0,CX=0,CY=0,R=0,R0=0,small=false;const dpr=Math.min(innerWidth<640?1.5:2,window.devicePixelRatio||1);const NV={v:true,wake:null};if("IntersectionObserver" in window)new IntersectionObserver(es=>{NV.v=es[0].isIntersecting;if(NV.v&&NV.wake){const w=NV.wake;NV.wake=null;w()}}).observe(box);
  // Dust: every record the site holds (DBSTATS.byYearCat), one grain each. Radius = its year; it gathers around its field.
  // The sampled records above it carry the lines and the motion. Without byYearCat there is no dust.
  const mix=(i,y,c)=>{let h=Math.imul(i^0x9e3779b9,0x85ebca6b)^Math.imul(y+40000,0xc2b2ae35);for(let k=0;k<c.length;k++)h=Math.imul(h^c.charCodeAt(k),0x27d4eb2d);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return (h>>>0)/4294967296};
@@ -62,8 +62,8 @@ function initNet(){
  function paintDust(upto,fade){ // offscreen, repainted every few frames: grains sit at their year's radius, spread over an arc around their field
   dustCv.width=cv.width;dustCv.height=cv.height;dctx.setTransform(dpr,0,0,dpr,0,0);dctx.fillStyle=INK;
   const ang=new Map();fieldOf.forEach((f,c)=>{if(f.n)ang.set(c,Math.atan2(f.cy,f.cx))});
-  const s=small?.9:1.1;dctx.globalAlpha=Math.min(.6,Math.max(.18,8000/DUST.length*.6))*fade;
-  for(const d of DUST){if(d.year>upto)continue;let a=ang.get(d.cat);if(a===undefined)a=d.h*7;const w=Math.PI*2*(share.get(d.cat)||.02)*.9;
+  const s=small?.9:1.1;const stp=small&&DUST.length>12000?2:1;dctx.globalAlpha=Math.min(.6,Math.max(.18,8000/DUST.length*.6*stp))*fade;
+  for(let di=0;di<DUST.length;di+=stp){const d=DUST[di];if(d.year>upto)continue;let a=ang.get(d.cat);if(a===undefined)a=d.h*7;const w=Math.PI*2*(share.get(d.cat)||.02)*.9;
    const h2=(d.h*7919)%1,th=a+(d.h-.5)*w,r=RAD(d.year)+(h2-.5)*4;dctx.fillRect(CX+Math.cos(th)*r-s/2,CY+Math.sin(th)*r-s/2,s,s)}}
  function layout(){
   W=box.clientWidth;small=W<640;H=Math.round(small?W*1.02:Math.min(860,Math.max(560,W*.74)));
@@ -106,10 +106,11 @@ function initNet(){
    const on=hoverHub===o.h||(hover&&hover.e.cat===o.h.cat);ctx.globalAlpha=hover&&!on?.35:1;ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle=INK;ctx.font=`700 ${fs}px ${FONT}`;const tw=ctx.measureText(t).width;ctx.fillText(t,bx,y);
    ctx.fillStyle=MUTE;ctx.font=`500 ${fs-1}px ${MONO}`;ctx.fillText(c,bx+tw,y);ctx.font=`700 ${fs}px ${FONT}`}
   ctx.globalAlpha=1}
- function draw(now){
+ let skp=false;
+ function draw(now){if(innerWidth<640&&!RM2&&(skp=!skp)){if(NV.v)requestAnimationFrame(draw);else NV.wake=()=>requestAnimationFrame(draw);return} // phones: 30 fps
   let el=now-t0;
   if(RM2){order.forEach(d=>{if(!d.alive){d.alive=true;place(d)}});if(!NET.settled){for(let i=0;i<260;i++)tick(.6);NET.settled=true}phase="hold";el=GROW}
-  else if(phase==="grow"){const k=Math.min(order.length-1,Math.floor(el/BIRTH));for(let i=lastBorn+1;i<=k;i++){const d=order[i];d.alive=true;d.born=now;place(d)}lastBorn=k;if(el>GROW+400){phase="hold";t0=now}}
+  else if(phase==="grow"){const k=Math.min(order.length-1,Math.floor(el/BIRTH));for(let i=lastBorn+1;i<=k;i++){const d=order[i];if(!d)continue;d.alive=true;d.born=now;place(d)}lastBorn=k;if(el>GROW+400){phase="hold";t0=now}}
   else if(phase==="hold"&&el>HOLD){phase="fade";t0=now}
   else if(phase==="fade"&&el>FADE){order.forEach(d=>{d.alive=false});lastBorn=-1;phase="grow";t0=now;cyc++;el=0}
   const fade=phase==="fade"?1-el/FADE:1;
@@ -120,7 +121,7 @@ function initNet(){
   const now_year=phase==="grow"&&!RM2?(order[Math.max(0,lastBorn)]||order[0]).year:Infinity;let ly=-1e9;
   for(const y of RINGS){if(y<YS[0]||y>YS[NY-1])continue;const r=RAD(y);ctx.globalAlpha=(y<=now_year?.9:.25)*fade;ctx.beginPath();ctx.arc(CX,CY,r,0,Math.PI*2);ctx.stroke();
    const yy=CY-r;if(Math.abs(yy-ly)>12){ly=yy;ctx.fillStyle=PAPER;ctx.fillRect(CX-18,yy-6,36,12);ctx.fillStyle=MUTE;ctx.fillText(y<0?`${-y} BCE`:String(y),CX,yy)}}
-  if(DUST.length){const up=now_year;if(++dustFrame%6===1||dustYear!==up&&dustFrame%2===0){paintDust(up,1);dustYear=up}ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=fade;ctx.drawImage(dustCv,0,0);ctx.restore()}
+  if(DUST.length){const up=now_year;++dustFrame;if(dustYear!==up&&(dustYear===null||dustFrame%3===0)){paintDust(up,1);dustYear=up}ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=fade;ctx.drawImage(dustCv,0,0);ctx.restore()}
   // lines: grow from the older record to the newer one at birth, then carry grains in that direction
   const hl=hover?new Set(adj.get(hover)):null;
   ctx.lineWidth=1;
@@ -140,7 +141,7 @@ function initNet(){
   // current year at the centre while growing
   if(phase==="grow"&&!RM2&&lastBorn>=0){const y=order[lastBorn].year;ctx.globalAlpha=1;ctx.fillStyle=INK;ctx.font=`700 ${small?11:13}px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(y<0?`${-y} BCE`:String(y),CX,CY)}
   ctx.globalAlpha=1;
-  if(!RM2)requestAnimationFrame(draw);
+  if(!RM2){if(NV.v)requestAnimationFrame(draw);else NV.wake=()=>requestAnimationFrame(draw)}
  }
  requestAnimationFrame(draw);
  function pick(ev){const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=110;for(const n of ents){if(!n.alive)continue;const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=n}}
@@ -161,7 +162,7 @@ function initNet(){
  // click (or tap) pins the card so its source link can be used; clicking elsewhere lets it go
  cv.addEventListener("click",ev=>{const [n]=pick(ev);if(n){pinned=n;hover=n;hoverHub=null;tip.hidden=true;showCard(n,n.x,n.y,true)}else{pinned=null;hover=null;card.hidden=true}if(RM2)requestAnimationFrame(draw)});
  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&pinned){pinned=null;hover=null;card.hidden=true}});
- let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();ents.forEach(d=>{if(d.alive){const a=Math.atan2(d.y-CY,d.x-CX);d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r}});if(RM2)requestAnimationFrame(draw)},150)});
+ let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();dustYear=null;ents.forEach(d=>{if(d.alive){const a=Math.atan2(d.y-CY,d.x-CX);d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r}});if(RM2)requestAnimationFrame(draw)},150)});
  const PLOT=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.plottable)||0;
  const LINKED=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.linked)||0,HASREL=typeof RELS!=="undefined"&&Array.isArray(RELS)&&RELS.length>0;
  NET.caption=()=>(DUST.length?L().dustNote(n(DUST.length))+" ":"")+(PLOT&&PLOT>E.length?(HASREL&&LINKED?L().netSampleL(n(PLOT),n(LINKED),n(E.length)):L().netSample(n(PLOT),n(E.length)))+" ":SAMPLED?sampleNote()+" ":"")+L().netCap(n(E.length),CATS.length,n(xl.length),HASREL);
