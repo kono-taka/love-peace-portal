@@ -91,16 +91,18 @@ export async function crawl(run) {
       const ent = (await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&ids=${qid}`)).entities[qid];
       const wikis = Object.values(ent.sitelinks ?? {}).filter((l) => /^[a-z_]+wiki$/.test(l.site) && !["commonswiki", "specieswiki", "metawiki", "wikidatawiki"].includes(l.site));
       rows.push({ metric: "wikipedia:language_editions", subject: name, day: TODAY, value: wikis.length });
-      let views = 0;
+      let views = 0, ok = 0, missing = 0;
       for (const l of wikis) {
         const project = `${l.site.replace(/wiki$/, "").replace(/_/g, "-")}.wikipedia.org`;
         const title = encodeURIComponent(l.title.replace(/ /g, "_"));
         try {
           const r = await getJSON(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/${project}/all-access/user/${title}/daily/${yesterday}/${yesterday}`);
           views += r.items?.[0]?.views ?? 0;
-        } catch { /* article without data that day */ }
+          ok++;
+        } catch { missing++; /* article without data that day */ }
         await new Promise((r) => setTimeout(r, 50));
       }
+      console.log(`pageviews ${name} ${yesterday}: ${views} views from ${ok} articles (${missing} without data) of ${wikis.length}`);
       rows.push({ metric: "wikipedia:pageviews_all_languages", subject: name, day: TODAY, value: views });
     } catch (e) {
       console.warn(`skip wikipedia ${name}: ${e.message}`);
