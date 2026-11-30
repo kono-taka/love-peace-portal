@@ -15,11 +15,19 @@ export async function GET(req: NextRequest) {
   }
   const db = publicClient();
   if (!db) return Response.json({ row: null, img: null }, { status: 503 });
-  let q = db.from("entries")
-    .select("id, category, media, year_start, approx, lat, lon, first_seen_at, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)");
+  // Two steps: find the id with a plain query (cheap on the indexes), then read the
+  // record with its texts, sources and image.
+  let q = db.from("entries").select("id");
   q = y === "?" ? q.is("year_start", null) : q.eq("year_start", Number(y));
-  const { data, error } = await q.order("id").range(k, k);
-  if (error) return Response.json({ error: "database", code: error.code, message: error.message }, { status: 502 });
+  const { data: hit, error: e1 } = await q.order("id").range(k, k);
+  if (e1) return Response.json({ error: "database", code: e1.code }, { status: 502 });
+  const id = hit?.[0]?.id;
+  const { data, error } = id
+    ? await db.from("entries")
+      .select("id, category, media, year_start, approx, lat, lon, first_seen_at, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)")
+      .eq("id", id)
+    : { data: [], error: null };
+  if (error) return Response.json({ error: "database", code: error.code }, { status: 502 });
   const r = data?.[0];
   if (!r) return Response.json({ row: null, img: null }, { status: 404, headers: { "cache-control": "public, s-maxage=600" } });
   const texts = r.entry_texts as { lang: string; title: string; summary: string | null }[];
