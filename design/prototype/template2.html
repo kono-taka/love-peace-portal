@@ -614,7 +614,7 @@ const st={cat:"",bin:"",region:"",q:"",sort:"year",page:1};
 const $=id=>document.getElementById(id);
 if(window.TRACEFIX){T.ja=TRACEFIX('ja',T.ja);T.en=TRACEFIX('en',T.en);for(const l in X)if(X[l].T)X[l].T=TRACEFIX(l,X[l].T)}
 if(window.JAFIX)['pol','defs','defLoc','defImg'].forEach(k=>{if(T.ja[k]!==undefined)T.ja[k]=JAFIX(T.ja[k]);if(P.ja[k]!==undefined)P.ja[k]=JAFIX(P.ja[k])});
-const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{},P.en,P[lang]);t.navPlace=t.hPlace;t.defs=t.defs.map((d,i)=>i===1?t.defLP:i===3?t.defLoc:d).concat(t.defImg?[t.defImg]:[]);return t};
+const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{},P.en,P[lang]);t.navPlace=t.hPlace;if(window.POL2&&POL2[lang]&&t.pol)t.pol=t.pol.map((p,i)=>POL2[lang][i]?[p[0],POL2[lang][i]]:p);t.defs=t.defs.map((d,i)=>i===1?t.defLP:i===3?t.defLoc:d).concat(t.defImg?[t.defImg]:[]);return t};
 const li=()=>lang==="ja"?0:1, isX=()=>!!X[lang];
 const regName=k=>isX()?X[lang].regs[REGK.indexOf(k)]:REG[k][li()];
 const ctryName=c=>isX()?X[lang].ctry[CTRK.indexOf(c)]:CTRY[c][li()];
@@ -844,8 +844,8 @@ function renderRegions(){return;
  $("regions").innerHTML=`<div class="label hbar-head">${L().regions}</div>${rows(rs)}<div class="label hbar-head">${L().countries}</div>${rows(cs)}`;
 }
 function renderCats(){
- const BC=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat;const cRest=BC?Math.max(0,TOTAL-CATS.reduce((s,c)=>s+(BC[c[0]]||0),0)):0;$("m-cat").textContent=L().cNote(CATS.length,cRest?n(cRest):"");$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace;
- $("cats").innerHTML=CATS.map(c=>{const k=BC?(BC[c[0]]||0):E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span>${c[3]?`<span class="scope">${L().mvp}</span>`:""}</span><span class="cc">${n(k)}</span></button>`}).join("");
+ const BC=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat;const cRest=BC?Math.max(0,TOTAL-CATS.reduce((s,c)=>s+(BC[c[0]]||0),0)):0;$("m-cat").textContent="";$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace;
+ $("cats").innerHTML=CATS.map(c=>{const k=BC?(BC[c[0]]||0):E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span></span><span class="cc">${n(k)}</span></button>`}).join("");
 }
 // explore
 const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};

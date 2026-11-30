@@ -1299,6 +1299,14 @@ fr:{chrHint2:"La bande du haut couvre toutes les époques et s'élargit vers le 
 pt:{chrHint2:"A faixa de cima abrange todas as épocas e fica mais larga perto do presente. Toque ou arraste nela para levar a cronologia de baixo a essa época. Role a cronologia para descer pelas épocas. Cada ponto é um vestígio; toque para vê-lo.",chrStep:(s,f)=>s===1?"cada ano":`a cada ${f} anos`,chrEnd:u=>`Aqui é agora. Há outros ${u} vestígios sem ano conhecido.`,chrEnd0:"Aqui é agora."},
 ar:{chrHint2:"الشريط في الأعلى يغطي كل العصور، ويتسع كلما اقترب من الحاضر. اضغط عليه أو اسحب لينتقل التسلسل الزمني أدناه إلى ذلك العصر. مرّر التسلسل الزمني لتنزل عبر العصور. كل نقطة أثر واحد؛ اضغط عليها لتراه.",chrStep:(s,f)=>s===1?"كل سنة":`كل ${f} سنة`,chrEnd:u=>`هنا الآن. وهناك ${u} أثرًا آخر بلا سنة معروفة.`,chrEnd0:"هنا الآن."}};
 Object.keys(CHR2).forEach(k=>Object.assign(P[k],CHR2[k]));
+window.POL2={ja:{0:"愛と平和を望み、考え、実践してきた人々の営みを中心に置きます。内容の是非や善し悪しは問いません。",3:"「愛と平和への関心」と言う共通項を持つ限り、論文も音楽も映画も市民活動も垣根なく扱います。"},
+en:{0:"At the centre are the ways people have wished for, thought about and practised love and peace. Whether they were right or good is not judged.",3:"As long as they share an interest in love and peace, papers, music, film and civic action are all included, with no walls between them."},
+zh:{0:"以人们渴望、思考并实践爱与和平的种种努力为中心。不问其内容的是非与好坏。",3:"只要具有“对爱与和平的关注”这一共同点，论文、音乐、电影和市民活动都不分界限地收录。"},
+ko:{0:"사랑과 평화를 바라고, 생각하고, 실천해 온 사람들의 활동을 중심에 둡니다. 내용의 옳고 그름이나 좋고 나쁨은 묻지 않습니다.",3:"‘사랑과 평화에 대한 관심’이라는 공통점을 지니는 한, 논문도 음악도 영화도 시민 활동도 경계 없이 다룹니다."},
+es:{0:"En el centro está lo que la gente ha hecho para desear, pensar y practicar el amor y la paz. No se juzga si estuvo bien o mal.",3:"Mientras compartan el interés por el amor y la paz, artículos, música, cine y acción ciudadana se tratan sin barreras entre ellos."},
+fr:{0:"Au centre, ce que les gens ont fait pour souhaiter, penser et pratiquer l’amour et la paix. On ne juge pas si c’était juste ou bon.",3:"Dès lors qu’ils partagent un intérêt pour l’amour et la paix, articles, musique, cinéma et action citoyenne sont traités sans cloisons."},
+pt:{0:"No centro está o que as pessoas fizeram para desejar, pensar e praticar o amor e a paz. Não se julga se foi certo ou bom.",3:"Desde que partilhem o interesse pelo amor e pela paz, artigos, música, cinema e ação cívica são tratados sem barreiras."},
+ar:{0:"في المركز ما فعله الناس ليتمنّوا الحب والسلام ويفكروا فيهما ويمارسوهما. لا يُحكم على صواب المضمون أو خطئه.",3:"ما دامت تشترك في «الاهتمام بالحب والسلام»، تُعامل الأبحاث والموسيقى والأفلام والعمل المدني دون حواجز بينها."}};
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1543,7 +1551,7 @@ const st={cat:"",bin:"",region:"",q:"",sort:"year",page:1};
 const $=id=>document.getElementById(id);
 if(window.TRACEFIX){T.ja=TRACEFIX('ja',T.ja);T.en=TRACEFIX('en',T.en);for(const l in X)if(X[l].T)X[l].T=TRACEFIX(l,X[l].T)}
 if(window.JAFIX)['pol','defs','defLoc','defImg'].forEach(k=>{if(T.ja[k]!==undefined)T.ja[k]=JAFIX(T.ja[k]);if(P.ja[k]!==undefined)P.ja[k]=JAFIX(P.ja[k])});
-const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{},P.en,P[lang]);t.navPlace=t.hPlace;t.defs=t.defs.map((d,i)=>i===1?t.defLP:i===3?t.defLoc:d).concat(t.defImg?[t.defImg]:[]);return t};
+const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{},P.en,P[lang]);t.navPlace=t.hPlace;if(window.POL2&&POL2[lang]&&t.pol)t.pol=t.pol.map((p,i)=>POL2[lang][i]?[p[0],POL2[lang][i]]:p);t.defs=t.defs.map((d,i)=>i===1?t.defLP:i===3?t.defLoc:d).concat(t.defImg?[t.defImg]:[]);return t};
 const li=()=>lang==="ja"?0:1, isX=()=>!!X[lang];
 const regName=k=>isX()?X[lang].regs[REGK.indexOf(k)]:REG[k][li()];
 const ctryName=c=>isX()?X[lang].ctry[CTRK.indexOf(c)]:CTRY[c][li()];
@@ -1773,8 +1781,8 @@ function renderRegions(){return;
  $("regions").innerHTML=`<div class="label hbar-head">${L().regions}</div>${rows(rs)}<div class="label hbar-head">${L().countries}</div>${rows(cs)}`;
 }
 function renderCats(){
- const BC=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat;const cRest=BC?Math.max(0,TOTAL-CATS.reduce((s,c)=>s+(BC[c[0]]||0),0)):0;$("m-cat").textContent=L().cNote(CATS.length,cRest?n(cRest):"");$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace;
- $("cats").innerHTML=CATS.map(c=>{const k=BC?(BC[c[0]]||0):E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span>${c[3]?`<span class="scope">${L().mvp}</span>`:""}</span><span class="cc">${n(k)}</span></button>`}).join("");
+ const BC=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat;const cRest=BC?Math.max(0,TOTAL-CATS.reduce((s,c)=>s+(BC[c[0]]||0),0)):0;$("m-cat").textContent="";$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace;
+ $("cats").innerHTML=CATS.map(c=>{const k=BC?(BC[c[0]]||0):E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span></span><span class="cc">${n(k)}</span></button>`}).join("");
 }
 // explore
 const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
