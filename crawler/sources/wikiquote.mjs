@@ -83,7 +83,8 @@ const unquote = (s) => {
 const INLINE = /^(.{4,}?[^\s-])\s*(?:-{2,}|—{1,2}-?|―{1,2}|\s-\s?|(?<=[。．.!！?？」』])\s*-)\s*([^-—―\s].{0,150})$/;
 const speakerOf = (line) => {
   const l = line.replace(/^[唐宋汉漢晉晋元明清南北朝春秋战国戰國]+[·・]/, "");
-  return clean(l.split(/[,，、;；(（『《〈「:：]/)[0].replace(/[.。]$/, "")) || clean(l.split(/[;；]/)[0]);
+  const first = clean(l.replace(/^[-—―\s]+/, "").split(/[,，、،;；(（『《〈「«:：]/)[0]).replace(/[.。]$/, "");
+  return first || clean(l.split(/[;；]/)[0]);
 };
 
 // One quotation per top-level bullet. The speaker and source come from a nested
@@ -97,19 +98,20 @@ function fromList(li, lang) {
   // their source_key stays the same.
   const firstUl = li.querySelector("ul");
   let key = null;
+  if (lang === "en" && !firstUl) return null; // English pages: unchanged rule, a nested bullet is the source
   if (firstUl) { firstUl.remove(); key = clean(li.text); }
   for (const l of lists) l.remove();
   let quote = clean(li.text);
   let original = null;
   const bracket = quote.match(/^(.*?[»”"」.!?。])\s*\[([^\]]{8,})\]$/);
-  if (bracket && isForeignScript(bracket[2], lang)) { quote = bracket[1]; original = clean(bracket[2]); }
+  if (bracket && guessLang(bracket[2]) !== lang) { quote = bracket[1]; original = clean(bracket[2]); }
   // Only CJK and Arabic pages: there a nested line in Latin script cannot be a
   // source line in the page's language. On Latin-script pages a nested line is the source.
   const origSub = subs.find((s) => /^(原文|原話|Original)\s*[:：]/i.test(s) || (["ja", "zh", "ko", "ar"].includes(lang) && isForeignScript(unquote(s), lang)));
   if (!original && origSub) original = unquote(origSub);
   const rest = subs.filter((s) => s !== origSub);
   let sourceLine = rest[0] ?? "";
-  if (lang !== "en") {
+  if (["ja", "zh", "ko", "ar"].includes(lang)) {
     const m = quote.match(INLINE);
     if (m) { quote = m[1]; sourceLine = clean([m[2], ...rest].join("; ")); }
   }
