@@ -87,7 +87,11 @@ export async function crawl(run) {
     const start = `${new Date(Date.parse(end) - 864e5).toISOString().slice(0, 10)}T00:00:00Z`;
     for (const w of ["peace", "love"]) {
       await tryPush("youtube:videos_title_day", w, async () => {
-        const n = (await getJSON(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&maxResults=1&q=${encodeURIComponent(`intitle:${w}`)}&publishedAfter=${start}&publishedBefore=${end}&key=${process.env.YOUTUBE_API_KEY}`)).pageInfo.totalResults;
+        const r = await getJSON(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50&q=${encodeURIComponent(`intitle:${w}`)}&publishedAfter=${start}&publishedBefore=${end}&key=${process.env.YOUTUBE_API_KEY}`);
+        const n = r.pageInfo.totalResults;
+        // How many of the first results really have the word in the title (a check on what the total counts).
+        const titles = (r.items ?? []).map((i) => i.snippet?.title ?? "");
+        console.log(`youtube ${w}: ${titles.filter((t) => new RegExp(`\\b${w}`, "i").test(t)).length} of ${titles.length} first results have "${w}" in the title`);
         if (n >= 1e6) throw new Error(`totalResults at the cap (${n})`);
         return n;
       });
