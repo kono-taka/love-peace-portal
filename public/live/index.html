@@ -372,15 +372,9 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .mass .mass-card{bottom:auto;right:auto;width:min(420px,100%);z-index:3}
 .mass-y{position:absolute;right:0;top:-1.6em;margin:0;font:700 13px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .cnt-tag{display:inline-block;font-size:11px;font-weight:700;border:var(--hairline) solid var(--ink-3);color:var(--ink-3);padding:0 5px;margin-inline-end:6px;line-height:1.6;vertical-align:1px}
-.sh+.now-list{border-top:0}
-.now-list{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule-strong)}
-.now-list li{display:grid;grid-template-columns:6.5em 3em minmax(0,1fr);gap:var(--space-1) var(--space-4);padding:var(--space-3) 0;border-bottom:var(--hairline) solid var(--rule);align-items:baseline;animation:wIn var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i)*24ms)}
-.now-list .d{font:500 12px var(--font-mono);color:var(--ink-3)}
-.now-list .l{font:700 11px var(--font-mono);letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase}
-.now-list a{font-size:15px;font-weight:700;line-height:1.5;color:var(--ink);text-decoration:none}
-.now-list a:hover{text-decoration:underline;text-underline-offset:3px}
-.now-list small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
-@media (max-width:640px){.now-list li{grid-template-columns:5.5em minmax(0,1fr)}.now-list .l{display:none}}
+.nwall{margin-top:var(--space-6)}.nwall .qw-in{text-align:start}
+.nw-box .hl{margin:0;font-size:clamp(20px,2.6vw,32px);line-height:1.45;font-weight:700;max-width:32em;text-wrap:pretty;overflow-wrap:anywhere}
+.nw-box .by .l{font:700 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
 .stance{white-space:pre-line;margin:var(--space-6) 0 0;font-size:clamp(15px,1.4vw,18px);line-height:1.8;font-weight:700;max-width:36em;text-wrap:pretty;word-break:auto-phrase}
 
 #rain-cv,#nam-cv{display:block}
@@ -403,6 +397,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .quo .by{margin:0;font-size:12px;color:var(--ink-3);font-weight:500}.quo .by a{color:inherit}
 .quo.in>*{animation:rise .6s var(--ease-out) both}.quo.in>*:nth-child(2){animation-delay:.12s}.quo.in>*:nth-child(3){animation-delay:.2s}
 .cnt-ap{display:inline-flex;align-items:flex-end;gap:.2em;flex:none}.cnt-a{font-weight:700;font-size:clamp(18px,3.2cqi,40px);line-height:1;padding-bottom:.25em;white-space:nowrap}
+/* page images: link-preview images of the traces' pages, falling in columns; the hovered column stops */
+.pgfall{position:relative;width:100vw;margin-inline:calc(50% - 50vw);height:clamp(520px,92svh,1000px);overflow:hidden}
+@media (max-width:640px){.pgfall{height:clamp(420px,72svh,640px)}}
+.pgfall canvas{display:block;width:100%;height:100%;cursor:default;will-change:transform;transform:translateZ(0)}
+.pgfall canvas.hit{cursor:pointer}
+#pg-cap small{font-family:var(--font-mono);word-break:break-all}
 </style>
 
 <div class="wrap">
@@ -440,9 +440,11 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <p class="cnt-foot" data-i="ftFoot"></p>
   </section>
 
-  <section class="sec now" id="now" aria-labelledby="now-h" hidden>
+  <section class="sec counts now" id="now" aria-labelledby="now-h" hidden>
     <div class="sh"><h2 id="now-h" data-i="nowH"></h2></div>
-    <ol class="now-list" id="now-list"></ol>
+    <div><div class="cnt" id="now-cnt"><span class="cnt-v" id="now-v"></span><span class="cnt-l"><b id="now-l"></b><small id="now-s"></small></span></div></div>
+    <div class="qwall nwall" id="nwall"><div class="qw-in" id="nw-in"></div></div>
+    <div class="quo nw-box" id="nw-box" aria-live="polite"></div>
     <p class="cnt-foot" id="now-foot"></p>
   </section>
 
@@ -479,6 +481,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div class="sh"><h2 id="h-img" data-i="hImg"></h2><span class="note" id="m-img"></span></div>
     <div class="depth" id="depth"><canvas id="depth-cv" role="img"></canvas><div class="depth-cap" id="depth-cap" hidden></div><div class="depth-card" id="depth-card" hidden></div></div>
     <p class="wall-foot" data-i="imgFoot"></p>
+  </section>
+
+  <section class="sec" id="pages" aria-labelledby="h-pg">
+    <div class="sh"><h2 id="h-pg"></h2><span class="note" id="m-pg"></span></div>
+    <div class="pgfall" id="pgfall"><canvas id="pg-cv" role="img"></canvas><div class="depth-cap" id="pg-cap" hidden></div></div>
+    <p class="wall-foot"><span id="pg-foot"></span> <a href="/removal" id="pg-rm" style="color:inherit"></a></p>
   </section>
 
   <section class="sec" id="chrono" aria-labelledby="h-chr">
@@ -1313,6 +1321,18 @@ Object.keys(PV1).forEach(k=>{if(P[k].tal)P[k].tal.pv=PV1[k];else P[k].tal={pv:PV
 const YT1={ja:"本の動画が、きのう YouTube に投稿され、タイトルに love か peace が入っていた",en:"videos posted to YouTube yesterday had love or peace in the title",zh:"个视频昨天上传到 YouTube，标题中含有 love 或 peace",ko:"개의 동영상이 어제 YouTube에 올라왔고, 제목에 love나 peace가 들어 있었다",es:"vídeos subidos ayer a YouTube llevaban love o peace en el título",fr:"vidéos publiées hier sur YouTube avaient love ou peace dans le titre",pt:"vídeos publicados ontem no YouTube tinham love ou peace no título",ar:"مقطعًا نُشر أمس على يوتيوب وفي عنوانه love أو peace"};
 Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k][1]]});
 
+// Now (2026-11-30): the day's count and every headline behind it.
+const NOW3={
+ja:{nowL:"本の記事が、この24時間に世界のニュースで平和や愛にふれた",nowS:(p,l)=>`平和 ${p}本・愛 ${l}本。`,nowFoot:d=>`${d}までの24時間に、GDELT が世界の約65言語のニュースから見つけた記事の見出しです。元の言葉のまま、見つかった順に流れています。押すと下に出ます。`,nowRead:"記事を開く"},
+en:{nowL:"news articles touched on peace or love in the last 24 hours",nowS:(p,l)=>`Peace ${p} · Love ${l}.`,nowFoot:d=>`Headlines of the articles GDELT found in world news, in about 65 languages, in the 24 hours to ${d}. They run in their original language, in the order they were found. Tap one to read it below.`,nowRead:"Open article"},
+zh:{nowL:"篇新闻报道在过去24小时提及和平或爱",nowS:(p,l)=>`和平 ${p}篇 · 爱 ${l}篇。`,nowFoot:d=>`截至${d}的24小时内，GDELT 在全球约65种语言的新闻中找到的报道标题。保留原文，按找到的顺序流动。点击一条，会在下方显示。`,nowRead:"打开报道"},
+ko:{nowL:"건의 기사가 지난 24시간 세계 뉴스에서 평화나 사랑을 다뤘다",nowS:(p,l)=>`평화 ${p}건 · 사랑 ${l}건.`,nowFoot:d=>`${d}까지 24시간 동안 GDELT가 세계 약 65개 언어의 뉴스에서 찾은 기사 제목입니다. 원어 그대로, 찾은 순서대로 흐릅니다. 누르면 아래에 나옵니다.`,nowRead:"기사 열기"},
+es:{nowL:"noticias mencionaron la paz o el amor en las últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Titulares de los artículos que GDELT encontró en las noticias del mundo, en unos 65 idiomas, en las 24 horas hasta ${d}. Pasan en su idioma original, en el orden en que se encontraron. Toque uno para leerlo abajo.`,nowRead:"Abrir el artículo"},
+fr:{nowL:"articles ont évoqué la paix ou l'amour ces dernières 24 heures",nowS:(p,l)=>`Paix ${p} · Amour ${l}.`,nowFoot:d=>`Titres des articles trouvés par GDELT dans l'actualité mondiale, en quelque 65 langues, durant les 24 heures précédant ${d}. Ils défilent dans leur langue d'origine, dans l'ordre où ils ont été trouvés. Touchez-en un pour le lire ci-dessous.`,nowRead:"Ouvrir l'article"},
+pt:{nowL:"notícias mencionaram a paz ou o amor nas últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Títulos dos artigos que o GDELT encontrou nas notícias do mundo, em cerca de 65 idiomas, nas 24 horas até ${d}. Passam no idioma original, na ordem em que foram encontrados. Toque em um para lê-lo abaixo.`,nowRead:"Abrir o artigo"},
+ar:{nowL:"مقالًا إخباريًا تناول السلام أو الحب في آخر 24 ساعة",nowS:(p,l)=>`السلام ${p} · الحب ${l}.`,nowFoot:d=>`عناوين المقالات التي وجدها GDELT في أخبار العالم بنحو 65 لغة خلال الساعات الأربع والعشرين حتى ${d}. تمر بلغتها الأصلية وبالترتيب الذي وُجدت به. اضغط على أحدها لتقرأه أدناه.`,nowRead:"فتح المقال"}};
+Object.keys(NOW3).forEach(k=>Object.assign(P[k],NOW3[k]));
+
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
 const NET={nodes:[],links:[],sim:null,ready:false};
@@ -1650,12 +1670,43 @@ function renderFeats(anim){
   once($("feats"),()=>{ftDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("f-"+FEATS[i].k),FEATS[i].v,true)},180+i*420))})}
  else{els.forEach(r=>r.classList.add("go"));FEATS.forEach(h=>setCount($("f-"+h.k),h.v))}
 }
-// Now: news headlines of the last days that carry a peace or love word, in their own language, newest first.
-function renderNow(){const box=$("now"),N=typeof NEWS!=="undefined"&&Array.isArray(NEWS)?NEWS:[];if(!box)return;if(!N.length){box.hidden=true;return}box.hidden=false;
- const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
- $("now-list").innerHTML=N.slice(0,40).map((r,i)=>{const [d,lg,h,u,pub]=r;const rtl=lg==="ar"?' dir="rtl"':' dir="ltr"';
-  return `<li style="--i:${Math.min(i,20)}"><span class="d">${esc(String(d).replace(/-/g,"."))}</span><span class="l">${esc(lg||"")}</span><span><a href="${esc(u)}" target="_blank" rel="noopener" lang="${esc(lg||"")}"${rtl}>${esc(h)}</a><small>${esc(pub||dom(u))}</small></span></li>`}).join("");
- $("now-foot").textContent=L().nowFoot(n(Math.min(40,N.length)))}
+// Now: every news headline of the last 24 hours that touches on peace or love, in its own language,
+// drifting as one wall in the order GDELT found them. Every few seconds one in view is read below;
+// a tap reads that one instead. The wall never stops.
+const NW={d:null,loading:false,built:false,run:false,vis:true,off:0,next:0,on:null,rolled:false};
+const nwDom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
+async function renderNow(){const sec=$("now");if(!sec)return;
+ if(!NW.d&&!NW.loading){NW.loading=true;const j=await API("/api/portal/headlines");NW.loading=false;
+  if(j&&Array.isArray(j.items)&&j.items.length)NW.d=j;
+  else{const N=typeof NEWS!=="undefined"&&Array.isArray(NEWS)?NEWS:[];if(N.length)NW.d={at:null,counts:null,items:N.map(r=>[r[2],r[1],r[3],0])}}}
+ if(!NW.d){sec.hidden=true;return}sec.hidden=false;
+ const t=L(),c=NW.d.counts||{},gp=metVal("gdelt:news_articles_24h/peace"),gl=metVal("gdelt:news_articles_24h/love");
+ const p=c.peace!=null?c.peace:gp,l=c.love!=null?c.love:gl,ge=metVal("gdelt:news_articles_24h/either"),all=c.all!=null?c.all:ge!=null?ge:NW.d.items.length;
+ const v=$("now-v");v.style.setProperty("--len",n(all).length);
+ if(!NW.rolled&&!RM){NW.rolled=true;setCount(v,0);requestAnimationFrame(()=>setCount(v,all,true))}else setCount(v,all);
+ $("now-l").textContent=t.nowL;
+ $("now-s").innerHTML=(p!=null&&l!=null?esc(t.nowS(n(p),n(l)))+" ":"")+`<a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT</a>`;
+ const at=NW.d.at?new Date(NW.d.at):null;
+ $("now-foot").textContent=at&&!isNaN(at)?t.nowFoot(at.toLocaleString(isX()?X[lang].locale:lang,{dateStyle:"long",timeStyle:"short"})):"";
+ if(!NW.built)nwBuild();else if(NW.on)nwShow(+NW.on.dataset.k)}
+const nwRtl=l=>/^(ar|he|fa|ur|ps)/.test(l||"")?' dir="rtl"':' dir="ltr"';
+function nwBuild(){const xs=NW.d.items,inn=$("nw-in");NW.built=true;
+ inn.innerHTML=xs.map((r,k)=>`<span data-k="${k}" lang="${esc(r[1]||"")}"${nwRtl(r[1])}>${esc(r[0])}</span>`).join("<i>/</i>");
+ NW.spans=[...inn.children].filter(e=>e.tagName==="SPAN");NW.off=0;NW.on=null;NW.next=0;
+ if(NW.run)return;NW.run=true;const wall=$("nwall");
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!NW.vis){NW.vis=true;NW.last=performance.now();requestAnimationFrame(nwTick)}else NW.vis=v}).observe(wall);
+ inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){nwMark(sp);NW.next=performance.now()+20000}});
+ const box=$("nw-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")NW.hold=true});box.addEventListener("pointerleave",()=>{NW.hold=false;NW.next=Math.max(NW.next,performance.now()+3000)});
+ NW.last=performance.now();requestAnimationFrame(nwTick)}
+function nwTick(now){if(!NW.vis)return;const dt=Math.min(.05,(now-NW.last)/1000);NW.last=now;const wall=$("nwall"),inn=$("nw-in");
+ if(!RM){NW.off+=dt*16;const max=inn.offsetHeight-wall.clientHeight;if(NW.off>max)NW.off=0;inn.style.transform=`translate3d(0,${-NW.off}px,0)`}
+ if(now>NW.next&&!NW.hold){NW.next=now+6000;const H=wall.clientHeight,top=NW.off+H*.3,bot=NW.off+H*.7;const vis=NW.spans.filter(s=>{const y=s.offsetTop;return y>top&&y<bot});if(vis.length)nwMark(vis[(Math.random()*vis.length)|0])}
+ requestAnimationFrame(nwTick)}
+function nwMark(sp){if(NW.on)NW.on.classList.remove("on");NW.on=sp;sp.classList.add("on");nwShow(+sp.dataset.k)}
+function nwShow(k){const r=NW.d&&NW.d.items[k];if(!r)return;const t=L(),box=$("nw-box");
+ box.classList.remove("in");void box.offsetWidth;
+ box.innerHTML=`<p class="hl" lang="${esc(r[1]||"")}"${nwRtl(r[1])}>${esc(r[0])}</p><p class="by"><span class="l">${esc(r[1]||"")}</span> · ${esc(nwDom(r[2]))}${r[2]?` · <a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(t.nowRead)} ↗</a>`:""}</p>`;
+ box.classList.add("in")}
 let talDone=false;
 function renderTally(anim){
  const t=L(),rows=$("tal-rows");if(!rows)return;
@@ -1910,7 +1961,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);renderTotals(first);renderFeats(first);renderNow();renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"method");renderRegions();renderCats();renderExplore();renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);lazy("pages",renderPages);renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"method");renderRegions();renderCats();renderExplore();renderWander();lazy("chrono",()=>renderChrono(first))}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
@@ -2146,4 +2197,63 @@ lazy("net",()=>{initNet();renderWander()});MASS.drive=!!$("mass-cv")&&!RM;lazy("
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
+// ---- Page images: og:image of the pages around each trace, listed daily in Storage by the og-refs crawl.
+// Shown straight from each site (never copied), each opening its own page. Columns fall; the hovered column stops.
+const PGT={ja:{h:"ページの画像",m:"痕跡の出典や公式サイトのページが、共有されるときに見せる画像 {n}枚。押すと元のページが開きます。",f:"画像はそれぞれのページから直接表示しています。",r:"削除のご依頼"},
+ en:{h:"Images from the pages",m:"{n} images that the pages of the artifacts’ sources and official sites show when shared. Click one to open its page.",f:"Each image is shown directly from its own page.",r:"Request removal"},
+ zh:{h:"网页的图像",m:"痕迹的出处和官方网站的网页在分享时显示的图像，共 {n} 张。点击即可打开原网页。",f:"图像直接从各自的网页显示。",r:"申请删除"},
+ ko:{h:"페이지의 이미지",m:"흔적의 출처와 공식 사이트 페이지가 공유될 때 보여 주는 이미지 {n}장. 누르면 원래 페이지가 열립니다.",f:"이미지는 각 페이지에서 직접 표시합니다.",r:"삭제 요청"},
+ es:{h:"Imágenes de las páginas",m:"{n} imágenes que muestran, al compartirse, las páginas de las fuentes y sitios oficiales de los rastros. Haz clic en una para abrir su página.",f:"Cada imagen se muestra directamente desde su propia página.",r:"Solicitar la retirada"},
+ fr:{h:"Images des pages",m:"{n} images qu’affichent, une fois partagées, les pages des sources et sites officiels des traces. Cliquez pour ouvrir la page.",f:"Chaque image est affichée directement depuis sa propre page.",r:"Demander le retrait"},
+ pt:{h:"Imagens das páginas",m:"{n} imagens que as páginas das fontes e sites oficiais dos vestígios mostram ao serem partilhadas. Clique para abrir a página.",f:"Cada imagem é mostrada diretamente a partir da sua página.",r:"Pedir remoção"},
+ ar:{h:"صور الصفحات",m:"{n} صورة تعرضها صفحات مصادر الآثار ومواقعها الرسمية عند مشاركتها. انقر لفتح الصفحة.",f:"تُعرض كل صورة مباشرة من صفحتها.",r:"طلب الإزالة"}};
+const PG={items:[],total:0,started:false,cols:[],on:false,boost:0,hover:null};
+function pgText(){const t=PGT[lang]||PGT.en;$("h-pg").textContent=t.h;$("m-pg").textContent=PG.total?t.m.replace("{n}",n(PG.total)):"";$("pg-foot").textContent=t.f;$("pg-rm").textContent=t.r;$("pg-cv").setAttribute("aria-label",t.h)}
+async function renderPages(){pgText();if(PG.started)return;PG.started=true;
+ const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";
+ try{const ix=await (await fetch(SB+"index.json")).json();PG.total=ix.total;
+  const pick=[...Array(ix.shards).keys()].sort(()=>Math.random()-.5).slice(0,3);
+  for(const s of await Promise.all(pick.map(k=>fetch(SB+"s/"+String(k).padStart(3,"0")+".json").then(r=>r.json()))))for(const [img,page,site,,title] of s)PG.items.push([img,site,page,title]);
+ }catch(_){}
+ if(!PG.items.length){$("pages").hidden=true;return}
+ const it=PG.items;for(let i=it.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[it[i],it[j]]=[it[j],it[i]]}
+ pgText();pgStart()}
+function pgStart(){
+ const cv=$("pg-cv"),cap=$("pg-cap"),it=PG.items,BW=320,BH=168,IM=new Map(),bad=new Set(),q=[],RATIO=.525,GAP=8;let active=0,cursor=0,last=0;
+ const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return""}};
+ // at most 10 images loading at once, straight from their sites; keep only small copies in memory
+ function want(i){if(IM.has(i)||bad.has(i))return;IM.set(i,{ok:false,t:0});q.push(i);pump()}
+ function pump(){while(active<10&&q.length){const i=q.shift(),e=IM.get(i);if(!e)continue;active++;const im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";
+  im.onload=async()=>{if(im.naturalWidth<40){active--;bad.add(i);IM.delete(i);pump();return}
+   try{const W=im.naturalWidth,H=im.naturalHeight,r=Math.max(BW/W,BH/H),sw=BW/r,sh=BH/r;
+    e.img=await createImageBitmap(im,(W-sw)/2,(H-sh)/2,sw,sh,{resizeWidth:BW,resizeHeight:BH,resizeQuality:"medium"});
+    e.mini=await createImageBitmap(e.img,{resizeWidth:BW/4,resizeHeight:BH/4,resizeQuality:"medium"})}catch(_){e.img=im;e.mini=im}
+   if(e.img!==im)im.src="";active--;e.ok=true;e.t=performance.now();pump()};
+  im.onerror=()=>{active--;bad.add(i);IM.delete(i);pump()};im.src=it[i][0]}}
+ function next(){for(let k=0;k<it.length;k++){const i=cursor++%it.length;if(!bad.has(i))return i}return 0}
+ function layout(){const r=cv.getBoundingClientRect(),dpr=Math.min(innerWidth<640?1.5:2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;PG.ctx=cv.getContext("2d");PG.ctx.setTransform(dpr,0,0,dpr,0,0);PG.W=r.width;PG.H=r.height;
+  const tw=PG.W<640?120:170,c=Math.max(3,Math.round(PG.W/tw));PG.cw=(PG.W-GAP*(c+1))/c;PG.ch=PG.cw*RATIO;PG.step=PG.ch+22;
+  PG.cols=Array.from({length:c},(_,k)=>{const cards=[];for(let y=-PG.step+Math.random()*PG.step;y<PG.H+PG.step;y+=PG.step){const i=next();want(i);cards.push({i,y})}return{v:50+Math.random()*110,s:1,cards,x:GAP+k*(PG.cw+GAP)}})}
+ function hitAt(x,y){for(const c of PG.cols)if(x>=c.x&&x<=c.x+PG.cw)for(const k of c.cards)if(y>=k.y&&y<=k.y+PG.ch)return k;return null}
+ function frame(now){if(!PG.on)return;const dt=Math.min(.1,(now-(last||now))/1000);last=now;PG.boost*=Math.pow(.05,dt);
+  const ctx=PG.ctx,h=PG.hover;ctx.clearRect(0,0,PG.W,PG.H);ctx.font="500 10px 'IBM Plex Mono',monospace";ctx.textBaseline="alphabetic";
+  const hc=h?PG.cols.find(c=>h.x>=c.x-GAP/2&&h.x<=c.x+PG.cw+GAP/2):null;
+  for(const c of PG.cols){c.s+=((c===hc?0:1)-c.s)*Math.min(1,dt*8);const dy=RM?0:c.v*(1+PG.boost)*c.s*dt;for(const k of c.cards)k.y+=dy;
+   while(c.cards.length&&c.cards[c.cards.length-1].y>PG.H)c.cards.pop();
+   if(!c.cards.length)c.cards.push({i:next(),y:PG.H});while(c.cards[0].y>-PG.ch){const i=next();want(i);c.cards.unshift({i,y:c.cards[0].y-PG.step})}
+   for(const k of c.cards){let e=IM.get(k.i);if(!e&&bad.has(k.i)){k.i=next();want(k.i);e=null}
+    ctx.fillStyle="#f2f2f2";ctx.fillRect(c.x,k.y,PG.cw,PG.ch);
+    if(e&&e.ok){ctx.globalAlpha=Math.min(1,(now-e.t)/400);ctx.drawImage(PG.cw<110?e.mini:e.img,c.x,k.y,PG.cw,PG.ch);ctx.globalAlpha=1}
+    ctx.fillStyle="#6e6e6e";ctx.fillText(it[k.i][1],c.x,k.y+PG.ch+12,PG.cw)}}
+  if(h){h.hit=hitAt(h.x,h.y);cv.classList.toggle("hit",!!h.hit);if(h.hit){const c=PG.cols.find(c=>h.x>=c.x&&h.x<=c.x+PG.cw);ctx.strokeStyle="#111";ctx.lineWidth=2;ctx.strokeRect(c.x+1,h.hit.y+1,PG.cw-2,PG.ch-2)}}
+  if(!RM)requestAnimationFrame(frame)}
+ cv.addEventListener("pointermove",ev=>{if(ev.pointerType==="touch")return;const r=cv.getBoundingClientRect();PG.hover={x:ev.clientX-r.left,y:ev.clientY-r.top};const k=hitAt(PG.hover.x,PG.hover.y);
+  if(k){const t=it[k.i];cap.hidden=false;cap.innerHTML="";const b=document.createElement("b");b.textContent=t[3]||t[1];const s=document.createElement("small");s.textContent=dom(t[2]);cap.append(b,s);cap.style.left=Math.min(PG.hover.x+14,r.width-260)+"px";cap.style.top=(PG.hover.y+14)+"px"}else cap.hidden=true;
+  if(RM)requestAnimationFrame(frame)});
+ cv.addEventListener("pointerleave",()=>{PG.hover=null;cap.hidden=true;cv.classList.remove("hit")});
+ cv.addEventListener("click",ev=>{const r=cv.getBoundingClientRect(),k=hitAt(ev.clientX-r.left,ev.clientY-r.top);if(k)window.open(it[k.i][2],"_blank","noopener")});
+ addEventListener("wheel",()=>{if(PG.on)PG.boost=Math.min(4,PG.boost+.6)},{passive:true});
+ layout();
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!PG.on){PG.on=true;last=0;requestAnimationFrame(frame)}else PG.on=v}).observe($("pgfall"));else{PG.on=true;requestAnimationFrame(frame)}
+ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(layout,200)})}
 </script>
