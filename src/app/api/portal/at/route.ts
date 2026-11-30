@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     .select("id, category, media, year_start, approx, lat, lon, first_seen_at, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)");
   q = y === "?" ? q.is("year_start", null) : q.eq("year_start", Number(y));
   const { data, error } = await q.order("id").range(k, k);
-  if (error) return Response.json({ error: "database" }, { status: 502 });
+  if (error) return Response.json({ error: "database", code: error.code, message: error.message }, { status: 502 });
   const r = data?.[0];
   if (!r) return Response.json({ row: null, img: null }, { status: 404, headers: { "cache-control": "public, s-maxage=600" } });
   const texts = r.entry_texts as { lang: string; title: string; summary: string | null }[];

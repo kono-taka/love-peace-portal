@@ -25,7 +25,7 @@ for (const q of ["", `?t=${Date.now()}`]) {
 for (const [y, k] of [["1971", 0], ["1971", 5], ["?", 0], ["-479", 0]]) {
   const r = await fetch(`${base}/api/portal/at?y=${encodeURIComponent(y)}&k=${k}`);
   const j = await r.json().catch(() => null);
-  console.log(`at y=${y} k=${k} → ${r.status} year=${j?.row?.[1]} title=${(j?.row?.[9] ?? "").slice(0, 50)} img=${j?.img ? "yes" : "no"}`);
+  console.log(`at y=${y} k=${k} → ${r.status} ${j?.error ? JSON.stringify(j) : ""} year=${j?.row?.[1]} title=${(j?.row?.[9] ?? "").slice(0, 50)} img=${j?.img ? "yes" : "no"}`);
 }
 for (const p of ["/", "/live", "/ja"]) {
   const res = await fetch(base + p, { redirect: "manual" });
