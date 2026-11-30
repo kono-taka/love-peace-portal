@@ -204,6 +204,7 @@ a{color:var(--ink)}
 .cnt-v .dg>span>i{font-style:normal;height:1em;line-height:1em;display:block}
 .cnt-v .sp{display:inline-block;line-height:1em;height:1em}
 .cnt-l{display:grid;justify-items:end;text-align:end;gap:var(--space-1);padding-bottom:.4em;min-width:0}
+.cnt-l b{word-break:auto-phrase;text-wrap:balance}
 .cnt-l b{font-size:clamp(15px,1.8vw,22px);font-weight:700;line-height:1.3}
 .cnt-l small a{color:inherit}
 .cnt-foot{font-size:12px;color:var(--ink-3);border-top:var(--hairline) solid var(--rule-strong);padding-top:var(--space-3);margin:0}
@@ -480,11 +481,6 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <p class="wall-foot" data-i="imgFoot"></p>
   </section>
 
-  <section class="sec" id="names" aria-labelledby="h-nam" hidden>
-    <div class="sh"><h2 id="h-nam" data-i="namH"></h2><span class="note" id="nam-note"></span></div>
-    <canvas id="nam-cv" class="nam" role="img" aria-hidden="true"></canvas>
-  </section>
-
   <section class="sec" id="chrono" aria-labelledby="h-chr">
     <div class="sh"><h2 id="h-chr" data-i="hChr"></h2><span class="note" id="m-chr"></span></div>
     <div class="chr" id="chr"><canvas id="chr-cv" role="img"></canvas><div class="net-tip" id="chr-tip" hidden></div></div>
@@ -530,6 +526,11 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
   <section class="sec" id="method" aria-labelledby="h-def">
     <div class="sh"><h2 id="h-def" data-i="hDef"></h2></div>
     <div class="defs" id="defs"></div>
+  </section>
+
+  <section class="sec" id="names" aria-labelledby="h-nam" hidden>
+    <div class="sh"><h2 id="h-nam" data-i="namH"></h2><span class="note" id="nam-note"></span></div>
+    <canvas id="nam-cv" class="nam" role="img" aria-hidden="true"></canvas>
   </section>
 
   <footer data-i="foot"></footer>
@@ -1408,6 +1409,18 @@ fr:{chrHint2:"La bande du haut couvre toutes les époques et s'élargit vers le 
 pt:{chrHint2:"A faixa de cima abrange todas as épocas e fica mais larga perto do presente. Toque ou arraste nela para levar a cronologia de baixo a essa época. Role a cronologia para descer pelas épocas. Cada ponto é um vestígio; toque para vê-lo.",chrStep:(s,f)=>s===1?"cada ano":`a cada ${f} anos`,chrEnd:u=>`Aqui é agora. Há outros ${u} vestígios sem ano conhecido.`,chrEnd0:"Aqui é agora."},
 ar:{chrHint2:"الشريط في الأعلى يغطي كل العصور، ويتسع كلما اقترب من الحاضر. اضغط عليه أو اسحب لينتقل التسلسل الزمني أدناه إلى ذلك العصر. مرّر التسلسل الزمني لتنزل عبر العصور. كل نقطة أثر واحد؛ اضغط عليها لتراه.",chrStep:(s,f)=>s===1?"كل سنة":`كل ${f} سنة`,chrEnd:u=>`هنا الآن. وهناك ${u} أثرًا آخر بلا سنة معروفة.`,chrEnd0:"هنا الآن."}};
 Object.keys(CHR2).forEach(k=>Object.assign(P[k],CHR2[k]));
+window.POL2={ja:{0:"愛と平和を望み、考え、実践してきた人々の営みを中心に置きます。内容の是非や善し悪しは問いません。",3:"「愛と平和への関心」と言う共通項を持つ限り、論文も音楽も映画も市民活動も垣根なく扱います。"},
+en:{0:"At the centre are the ways people have wished for, thought about and practised love and peace. Whether they were right or good is not judged.",3:"As long as they share an interest in love and peace, papers, music, film and civic action are all included, with no walls between them."},
+zh:{0:"以人们渴望、思考并实践爱与和平的种种努力为中心。不问其内容的是非与好坏。",3:"只要具有“对爱与和平的关注”这一共同点，论文、音乐、电影和市民活动都不分界限地收录。"},
+ko:{0:"사랑과 평화를 바라고, 생각하고, 실천해 온 사람들의 활동을 중심에 둡니다. 내용의 옳고 그름이나 좋고 나쁨은 묻지 않습니다.",3:"‘사랑과 평화에 대한 관심’이라는 공통점을 지니는 한, 논문도 음악도 영화도 시민 활동도 경계 없이 다룹니다."},
+es:{0:"En el centro está lo que la gente ha hecho para desear, pensar y practicar el amor y la paz. No se juzga si estuvo bien o mal.",3:"Mientras compartan el interés por el amor y la paz, artículos, música, cine y acción ciudadana se tratan sin barreras entre ellos."},
+fr:{0:"Au centre, ce que les gens ont fait pour souhaiter, penser et pratiquer l’amour et la paix. On ne juge pas si c’était juste ou bon.",3:"Dès lors qu’ils partagent un intérêt pour l’amour et la paix, articles, musique, cinéma et action citoyenne sont traités sans cloisons."},
+pt:{0:"No centro está o que as pessoas fizeram para desejar, pensar e praticar o amor e a paz. Não se julga se foi certo ou bom.",3:"Desde que partilhem o interesse pelo amor e pela paz, artigos, música, cinema e ação cívica são tratados sem barreiras."},
+ar:{0:"في المركز ما فعله الناس ليتمنّوا الحب والسلام ويفكروا فيهما ويمارسوهما. لا يُحكم على صواب المضمون أو خطئه.",3:"ما دامت تشترك في «الاهتمام بالحب والسلام»، تُعامل الأبحاث والموسيقى والأفلام والعمل المدني دون حواجز بينها."}};
+const PV1={ja:["回、「愛」と「平和」の Wikipedia 記事が前日に読まれた","全言語版の合計。人による閲覧だけ。"],en:["reads of the Wikipedia articles on love and peace yesterday","All language editions combined. Human readers only."],zh:["次，“爱”与“和平”的维基百科条目在前一天被阅读","所有语言版本合计，仅限人工阅读。"],ko:["회, '사랑'과 '평화' 위키백과 문서가 전날 읽혔다","모든 언어판 합계. 사람의 열람만."],es:["lecturas ayer de los artículos de Wikipedia sobre el amor y la paz","Todas las ediciones. Solo lectores humanos."],fr:["lectures hier des articles Wikipédia sur l'amour et la paix","Toutes éditions confondues. Lecteurs humains seulement."],pt:["leituras ontem dos artigos da Wikipédia sobre o amor e a paz","Todas as edições. Apenas leitores humanos."],ar:["قراءة أمس لمقالات ويكيبيديا عن الحب والسلام","مجموع كل الطبعات. القراء البشر فقط."]};
+Object.keys(PV1).forEach(k=>{if(P[k].tal)P[k].tal.pv=PV1[k];else P[k].tal={pv:PV1[k]}});
+const YT1={ja:"本の動画が、きのう YouTube に投稿され、タイトルに love か peace が入っていた",en:"videos posted to YouTube yesterday had love or peace in the title",zh:"个视频昨天上传到 YouTube，标题中含有 love 或 peace",ko:"개의 동영상이 어제 YouTube에 올라왔고, 제목에 love나 peace가 들어 있었다",es:"vídeos subidos ayer a YouTube llevaban love o peace en el título",fr:"vidéos publiées hier sur YouTube avaient love ou peace dans le titre",pt:"vídeos publicados ontem no YouTube tinham love ou peace no título",ar:"مقطعًا نُشر أمس على يوتيوب وفي عنوانه love أو peace"};
+Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k][1]]});
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1655,7 +1668,7 @@ const st={cat:"",bin:"",region:"",q:"",sort:"year",page:1};
 const $=id=>document.getElementById(id);
 if(window.TRACEFIX){T.ja=TRACEFIX('ja',T.ja);T.en=TRACEFIX('en',T.en);for(const l in X)if(X[l].T)X[l].T=TRACEFIX(l,X[l].T)}
 if(window.JAFIX)['pol','defs','defLoc','defImg'].forEach(k=>{if(T.ja[k]!==undefined)T.ja[k]=JAFIX(T.ja[k]);if(P.ja[k]!==undefined)P.ja[k]=JAFIX(P.ja[k])});
-const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{},P.en,P[lang]);t.navPlace=t.hPlace;t.defs=t.defs.map((d,i)=>i===1?t.defLP:i===3?t.defLoc:d).concat(t.defImg?[t.defImg]:[]);return t};
+const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{},P.en,P[lang]);t.navPlace=t.hPlace;if(window.POL2&&POL2[lang]&&t.pol)t.pol=t.pol.map((p,i)=>POL2[lang][i]?[p[0],POL2[lang][i]]:p);t.defs=t.defs.map((d,i)=>i===1?t.defLP:i===3?t.defLoc:d).concat(t.defImg?[t.defImg]:[]);return t};
 const li=()=>lang==="ja"?0:1, isX=()=>!!X[lang];
 const regName=k=>isX()?X[lang].regs[REGK.indexOf(k)]:REG[k][li()];
 const ctryName=c=>isX()?X[lang].ctry[CTRK.indexOf(c)]:CTRY[c][li()];
@@ -1719,20 +1732,18 @@ const TALLY=[
  {k:"wdp",m:"wikidata:subject/peace",v:235,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
  {k:"wel",m:"wikipedia:language_editions/love",v:191,src:"https://www.wikidata.org/wiki/Q316",by:"Wikidata"},
  {k:"wep",m:"wikipedia:language_editions/peace",v:166,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
- {k:"pvl",m:"wikipedia:pageviews_all_languages/love",v:4604,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
- {k:"pvp",m:"wikipedia:pageviews_all_languages/peace",v:601,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
- {k:"gdl",m:"gdelt:news_articles_24h/love",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
- {k:"gdp",m:"gdelt:news_articles_24h/peace",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
- {k:"ytl",approx:1,m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"},
- {k:"ytp",approx:1,m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
+ {k:"pv",m:["wikipedia:pageviews_all_languages/love","wikipedia:pageviews_all_languages/peace"],v:5205,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"}, // love + peace in one figure (たか 2026-11-30)
+ {k:"yt",approx:1,m:"youtube:videos_title_day",v:null,src:"https://www.youtube.com/",by:"YouTube"}, // love OR peace, one search (たか 2026-11-30)
+ {k:"ytl",approx:1,ifNo:"yt",m:"youtube:videos_title_day/love",v:null,src:"https://www.youtube.com/",by:"YouTube"}, // shown only until the combined figure exists
+ {k:"ytp",approx:1,ifNo:"yt",m:"youtube:videos_title_day/peace",v:null,src:"https://www.youtube.com/",by:"YouTube"},
 ];
 const TALLY_ASOF="2026-11-30";
 const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
 // METRICS={day,v:{metric:{subject:value}}}; "*" = no subject. "a:b/x" also tries metric "a:b_x"/"*".
 const metVal=k=>{if(!MET)return;const[m,sub]=k.split("/"),o=MET.v[m];let v=o&&o[sub||"*"];
  if(typeof v!=="number"&&sub&&MET.v[m+"_"+sub])v=MET.v[m+"_"+sub]["*"];return typeof v==="number"?v:undefined};
-TALLY.forEach(t=>{const v=metVal(t.m);if(v!==undefined)t.v=v});
-for(let i=TALLY.length-1;i>=0;i--)if(TALLY[i].v==null)TALLY.splice(i,1); // rows with no figure yet are left out
+TALLY.forEach(t=>{let v;if(Array.isArray(t.m)){const a=t.m.map(metVal);if(a.every(x=>x!==undefined))v=a.reduce((s,x)=>s+x,0)}else v=metVal(t.m);if(v!==undefined)t.v=v});
+for(let i=TALLY.length-1;i>=0;i--)if(TALLY[i].v==null||(TALLY[i].ifNo&&TALLY.some(x=>x.k===TALLY[i].ifNo&&x.v!=null)))TALLY.splice(i,1); // rows with no figure yet are left out
 // What one person did, in numbers. Same rules as the efforts above: a source and its date for every figure;
 // figures that come from legend or estimate carry that word in front.
 const FEATS=[ // ordered by the year the person began
@@ -1885,8 +1896,8 @@ function renderRegions(){return;
  $("regions").innerHTML=`<div class="label hbar-head">${L().regions}</div>${rows(rs)}<div class="label hbar-head">${L().countries}</div>${rows(cs)}`;
 }
 function renderCats(){
- const BC=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat;const cRest=BC?Math.max(0,TOTAL-CATS.reduce((s,c)=>s+(BC[c[0]]||0),0)):0;$("m-cat").textContent=L().cNote(CATS.length,cRest?n(cRest):"");$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace;
- $("cats").innerHTML=CATS.map(c=>{const k=BC?(BC[c[0]]||0):E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span>${c[3]?`<span class="scope">${L().mvp}</span>`:""}</span><span class="cc">${n(k)}</span></button>`}).join("");
+ const BC=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat;const cRest=BC?Math.max(0,TOTAL-CATS.reduce((s,c)=>s+(BC[c[0]]||0),0)):0;$("m-cat").textContent="";$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace;
+ $("cats").innerHTML=CATS.map(c=>{const k=BC?(BC[c[0]]||0):E.filter(e=>e.cat===c[0]).length;return `<button type="button" class="cat${k?"":" empty"}" style="--i:${CATS.indexOf(c)}" data-cat="${c[0]}"><span><span class="cn">${esc(catName(c[0]))}</span></span><span class="cc">${n(k)}</span></button>`}).join("");
 }
 // explore
 const matchQ=e=>{const q=st.q.trim().toLowerCase();return !q||[e.name.ja,e.name.en,e.sum.ja,e.sum.en].filter(Boolean).join(" ").toLowerCase().includes(q)};
@@ -2011,7 +2022,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);renderTotals(first);renderFeats(first);renderNow();renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"images");renderRegions();renderCats();renderExplore();renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);renderTotals(first);renderFeats(first);renderNow();renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"method");renderRegions();renderCats();renderExplore();renderWander();lazy("chrono",()=>renderChrono(first))}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
@@ -2194,14 +2205,19 @@ function quBuild(){const xs=QU.list,inn=$("qw-in");QU.built=true;
  QU.spans=[...inn.children].filter(e=>e.tagName==="SPAN");QU.off=0;QU.on=null;QU.next=0;
  if(!QU.run){QU.run=true;const wall=$("qwall");
   if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!QU.vis){QU.vis=true;QU.last=performance.now();requestAnimationFrame(quTick)}else QU.vis=v}).observe(wall);
-  inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){quMark(sp);QU.next=performance.now()+12000}});
+  inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){const d=quMark(sp);QU.next=performance.now()+Math.max(20000,d*2)}});
+  const box=$("quo-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")QU.hold=true});box.addEventListener("pointerleave",()=>{QU.hold=false;QU.next=Math.max(QU.next,performance.now()+3000)});
   QU.last=performance.now();requestAnimationFrame(quTick)}}
 function quTick(now){if(!QU.vis)return;const dt=Math.min(.05,(now-QU.last)/1000);QU.last=now;const wall=$("qwall"),inn=$("qw-in");
  if(!RM){QU.off+=dt*14;const max=inn.offsetHeight-wall.clientHeight;if(QU.off>max)QU.off=0;inn.style.transform=`translate3d(0,${-QU.off}px,0)`}
- if(now>QU.next){QU.next=now+7000;quPick()}
+ if(now>QU.next&&!QU.hold){QU.next=now+7000;quPick()}
  requestAnimationFrame(quTick)}
 function quPick(){const H=$("qwall").clientHeight,top=QU.off+H*.3,bot=QU.off+H*.7;const vis=QU.spans.filter(s=>{const y=s.offsetTop;return y>top&&y<bot});if(vis.length)quMark(vis[(Math.random()*vis.length)|0])}
-function quMark(sp){if(QU.on)QU.on.classList.remove("on");QU.on=sp;sp.classList.add("on");quShow(+sp.dataset.k)}
+// Reading time grows with what is shown below (original + translation): at least 7 s, about 70 ms a character, at most 45 s.
+// The text below waits while the mouse is over it; the wall itself never stops.
+function quMark(sp){if(QU.on)QU.on.classList.remove("on");QU.on=sp;sp.classList.add("on");const k=+sp.dataset.k;quShow(k);
+ const q=QU.list[k],same=q.olang&&q.olang.split("-")[0]===lang,c=[...String(q.text)].length+(same||!q.tr?0:[...String(q.tr)].length);
+ const d=Math.min(45000,Math.max(7000,3000+c*70));QU.next=performance.now()+d;return d}
 function quShow(k){const q=QU.list&&QU.list[k];if(!q)return;const t=L(),box=$("quo-box");
  const same=q.olang&&q.olang.split("-")[0]===lang;const tr=same?null:q.tr;const rtl=quRtl;
  box.classList.remove("in");void box.offsetWidth;
