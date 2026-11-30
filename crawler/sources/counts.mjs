@@ -78,14 +78,19 @@ export async function crawl(run) {
     await new Promise((r) => setTimeout(r, 6000)); // GDELT asks for one request every 5 seconds
   }
 
-  // YouTube: videos with the word in the title, as YouTube's own approximate total
+  // YouTube: videos uploaded on the previous UTC day with the word in the title
   // (search.list pageInfo.totalResults; 100 quota units per call, 10,000 free per day).
-  // Needs YOUTUBE_API_KEY; skipped without it. totalResults is an estimate and is known
-  // to saturate at round numbers (e.g. 1,000,000) — shown as YouTube's figure, not ours.
+  // The all-time total saturates at 1,000,000, so only one day is counted.
+  // Needs YOUTUBE_API_KEY; skipped without it. A value at the cap is not stored.
   if (process.env.YOUTUBE_API_KEY) {
+    const end = `${TODAY}T00:00:00Z`;
+    const start = `${new Date(Date.parse(end) - 864e5).toISOString().slice(0, 10)}T00:00:00Z`;
     for (const w of ["peace", "love"]) {
-      await tryPush("youtube:videos_title", w, async () =>
-        (await getJSON(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&maxResults=1&q=${encodeURIComponent(`intitle:${w}`)}&key=${process.env.YOUTUBE_API_KEY}`)).pageInfo.totalResults);
+      await tryPush("youtube:videos_title_day", w, async () => {
+        const n = (await getJSON(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&maxResults=1&q=${encodeURIComponent(`intitle:${w}`)}&publishedAfter=${start}&publishedBefore=${end}&key=${process.env.YOUTUBE_API_KEY}`)).pageInfo.totalResults;
+        if (n >= 1e6) throw new Error(`totalResults at the cap (${n})`);
+        return n;
+      });
     }
   } else console.warn("skip youtube: YOUTUBE_API_KEY not set");
 
