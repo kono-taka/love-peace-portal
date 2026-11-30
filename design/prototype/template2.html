@@ -226,7 +226,8 @@ a{color:var(--ink)}
 /* 図は画面いっぱい（左右に余白だけ残す）。文章は .wrap の幅のまま */
 :root{--bleed-g:max(var(--space-8),env(safe-area-inset-left,0px))}
 @media (max-width:640px){:root{--bleed-g:max(var(--space-4),env(safe-area-inset-left,0px))}}
-.mass,.net,.chr,.chr-ov,#map,#rain-cv,#nam-cv{width:calc(100vw - 2*var(--bleed-g));max-width:none;margin-left:calc(50% - 50vw + var(--bleed-g));margin-right:calc(50% - 50vw + var(--bleed-g))}
+:root{--bleed-w:min(calc(100vw - 2*var(--bleed-g)),1600px)}
+.mass,.net,.chr,.chr-ov,#map,#rain-cv,#nam-cv{width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2)}
 
 @media (max-width:640px){.depth{height:clamp(420px,68svh,620px)}}
 .depth canvas{display:block;width:100%;height:100%;cursor:default}
