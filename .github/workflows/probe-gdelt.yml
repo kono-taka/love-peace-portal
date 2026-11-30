@@ -13,7 +13,14 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: node -e 'import("./crawler/sources/news-gdelt.mjs").then(async m=>{const d=await m.collect();require("fs").writeFileSync("gdelt.json",JSON.stringify(d))})'
+      - run: curl -sO http://data.gdeltproject.org/gdeltv2/20261130160000.gkg.csv.zip && curl -sO http://data.gdeltproject.org/gdeltv2/20261130160000.translation.gkg.csv.zip && ls -la *.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gkg
+          path: '*.zip'
+      - env:
+          GKG_DEBUG: '1'
+        run: node -e 'import("./crawler/sources/news-gdelt.mjs").then(async m=>{const d=await m.collect();require("fs").writeFileSync("gdelt.json",JSON.stringify(d))})'
       - uses: actions/upload-artifact@v4
         with:
           name: gdelt

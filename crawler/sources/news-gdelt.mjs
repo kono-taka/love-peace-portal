@@ -145,6 +145,7 @@ export async function collect(run = { fetched: 0 }) {
       const csv = await readGkg(`${BASE}/${stamp(t)}.${stream}gkg.csv.zip`, tmp);
       if (csv == null) { missing++; continue; }
       files++;
+      if (process.env.GKG_DEBUG) console.log(`gkg ${stamp(t)} ${stream || "eng."} ${csv.length >> 20} MB, kept ${byUrl.size}, heap ${process.memoryUsage().heapUsed >> 20} MB`);
       for (const line of csv.split("\n")) {
         if (!line) continue;
         const c = line.split("\t");
