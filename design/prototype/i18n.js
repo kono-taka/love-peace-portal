@@ -496,3 +496,22 @@ fr:{poster:["enfants et plus dessinent chaque année une affiche pour la paix","
 pt:{poster:["crianças e mais desenham todo ano um cartaz pela paz","Concurso Internacional de Cartazes pela Paz dos Lions, desde 1988, 11–13 anos."],youth:["obras enviadas à “Mensagem da juventude” da cidade de Hiroshima","De crianças a estudantes do ensino médio, sobre a paz. Ano fiscal 2025, 26ª edição."]},
 ar:{poster:["طفل وأكثر يرسمون كل عام ملصقًا للسلام","مسابقة ملصقات السلام الدولية لنوادي الليونز منذ 1988، للأعمار 11–13."],youth:["عملًا أُرسلت إلى «رسالة من الشباب» في مدينة هيروشيما","من الأطفال حتى طلاب الثانوية عن السلام. السنة المالية 2025، الدورة 26."]}};
 Object.keys(HUM3).forEach(k=>{if(P[k].hum)Object.assign(P[k].hum,HUM3[k])});
+const NOWT={
+ja:{nowH:"いま",nowFoot:n=>`見出しに平和や愛の語を含むニュースの最新${n}件。毎日集めて、新しい順に並べる。見出しは原語のまま。選んだり評価したりはしていない。`},
+en:{nowH:"Now",nowFoot:n=>`The latest ${n} news items with a peace or love word in the headline, gathered daily, newest first. Headlines are in their original language. Nothing is chosen or ranked.`},
+zh:{nowH:"此刻",nowFoot:n=>`标题含有和平或爱等词语的最新${n}条新闻，每日收集，按时间倒序排列。标题保留原文，不作挑选或评价。`},
+ko:{nowH:"지금",nowFoot:n=>`제목에 평화나 사랑의 낱말이 든 최신 뉴스 ${n}건. 매일 모아 최신순으로 놓는다. 제목은 원어 그대로이며, 고르거나 평가하지 않았다.`},
+es:{nowH:"Ahora",nowFoot:n=>`Las ${n} noticias más recientes con una palabra de paz o amor en el titular, recogidas a diario, de la más nueva a la más antigua. Titulares en su idioma original. Nada se elige ni se clasifica.`},
+fr:{nowH:"Maintenant",nowFoot:n=>`Les ${n} dernières informations dont le titre contient un mot de paix ou d'amour, recueillies chaque jour, des plus récentes aux plus anciennes. Titres dans leur langue d'origine. Rien n'est choisi ni classé.`},
+pt:{nowH:"Agora",nowFoot:n=>`As ${n} notícias mais recentes com uma palavra de paz ou amor no título, reunidas diariamente, da mais nova à mais antiga. Títulos no idioma original. Nada é escolhido ou classificado.`},
+ar:{nowH:"الآن",nowFoot:n=>`أحدث ${n} خبرًا في عنوانها كلمة سلام أو حب، تُجمع يوميًا من الأحدث إلى الأقدم. العناوين بلغتها الأصلية. لا انتقاء ولا ترتيب.`}};
+Object.keys(NOWT).forEach(k=>Object.assign(P[k],NOWT[k]));
+const GDT={ja:{gdl:["本の記事が、この24時間に世界のニュースで愛に触れた","GDELT が集める世界のニュースのうち、love などの語を含む記事。"],gdp:["本の記事が、この24時間に世界のニュースで平和に触れた","GDELT が集める世界のニュースのうち、peace などの語を含む記事。"]},
+en:{gdl:["news articles touched on love in the last 24 hours","Articles with love and related words among world news collected by GDELT."],gdp:["news articles touched on peace in the last 24 hours","Articles with peace and related words among world news collected by GDELT."]},
+zh:{gdl:["篇新闻报道在过去24小时提及爱","GDELT 收集的全球新闻中含 love 等词的报道。"],gdp:["篇新闻报道在过去24小时提及和平","GDELT 收集的全球新闻中含 peace 等词的报道。"]},
+ko:{gdl:["건의 기사가 지난 24시간 세계 뉴스에서 사랑을 다뤘다","GDELT가 모으는 세계 뉴스 중 love 등의 낱말이 든 기사."],gdp:["건의 기사가 지난 24시간 세계 뉴스에서 평화를 다뤘다","GDELT가 모으는 세계 뉴스 중 peace 등의 낱말이 든 기사."]},
+es:{gdl:["noticias mencionaron el amor en las últimas 24 horas","Artículos con love y palabras afines en las noticias mundiales que reúne GDELT."],gdp:["noticias mencionaron la paz en las últimas 24 horas","Artículos con peace y palabras afines en las noticias mundiales que reúne GDELT."]},
+fr:{gdl:["articles ont évoqué l'amour ces dernières 24 heures","Articles contenant love et mots voisins dans l'actualité mondiale recueillie par GDELT."],gdp:["articles ont évoqué la paix ces dernières 24 heures","Articles contenant peace et mots voisins dans l'actualité mondiale recueillie par GDELT."]},
+pt:{gdl:["notícias mencionaram o amor nas últimas 24 horas","Artigos com love e palavras afins nas notícias mundiais reunidas pelo GDELT."],gdp:["notícias mencionaram a paz nas últimas 24 horas","Artigos com peace e palavras afins nas notícias mundiais reunidas pelo GDELT."]},
+ar:{gdl:["مقالًا إخباريًا تناول الحب في آخر 24 ساعة","مقالات فيها love وكلمات قريبة ضمن الأخبار العالمية التي يجمعها GDELT."],gdp:["مقالًا إخباريًا تناول السلام في آخر 24 ساعة","مقالات فيها peace وكلمات قريبة ضمن الأخبار العالمية التي يجمعها GDELT."]}};
+Object.keys(GDT).forEach(k=>{if(P[k].tal)Object.assign(P[k].tal,GDT[k])});

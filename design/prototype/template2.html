@@ -329,6 +329,15 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .mass canvas{display:block;width:100%}
 .mass-y{position:absolute;right:0;top:-1.6em;margin:0;font:700 13px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .cnt-tag{display:inline-block;font-size:10px;font-weight:700;border:var(--hairline) solid var(--ink-3);color:var(--ink-3);padding:0 5px;margin-inline-end:6px;line-height:1.6;vertical-align:1px}
+.now{margin-block:var(--space-16)}
+.now-list{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule-strong)}
+.now-list li{display:grid;grid-template-columns:6.5em 3em minmax(0,1fr);gap:var(--space-1) var(--space-4);padding:var(--space-3) 0;border-bottom:var(--hairline) solid var(--rule);align-items:baseline;animation:wIn var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i)*24ms)}
+.now-list .d{font:500 12px var(--font-mono);color:var(--ink-3)}
+.now-list .l{font:700 10px var(--font-mono);color:var(--ink-3);text-transform:uppercase}
+.now-list a{font-size:15px;font-weight:700;line-height:1.5;color:var(--ink);text-decoration:none}
+.now-list a:hover{text-decoration:underline;text-underline-offset:3px}
+.now-list small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
+@media (max-width:640px){.now-list li{grid-template-columns:5.5em minmax(0,1fr)}.now-list .l{display:none}}
 </style>
 
 <div class="wrap">
@@ -363,6 +372,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <h2 class="label" id="ft-h" data-i="ftH"></h2>
     <div id="ft-rows"></div>
     <p class="cnt-foot" data-i="ftFoot"></p>
+  </section>
+
+  <section class="now" id="now" aria-labelledby="now-h" hidden>
+    <h2 class="label" id="now-h" data-i="nowH"></h2>
+    <ol class="now-list" id="now-list"></ol>
+    <p class="cnt-foot" id="now-foot"></p>
   </section>
 
   <section class="counts" id="tally" aria-labelledby="tal-h">
@@ -579,6 +594,8 @@ const TALLY=[
  {k:"wep",m:"wikipedia:language_editions/peace",v:166,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
  {k:"pvl",m:"wikipedia:pageviews_all_languages/love",v:4604,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
  {k:"pvp",m:"wikipedia:pageviews_all_languages/peace",v:601,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
+ {k:"gdl",m:"gdelt:news_articles_24h/love",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
+ {k:"gdp",m:"gdelt:news_articles_24h/peace",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
 ];
 const TALLY_ASOF="2026-11-30";
 const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
@@ -586,6 +603,7 @@ const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
 const metVal=k=>{if(!MET)return;const[m,sub]=k.split("/"),o=MET.v[m];let v=o&&o[sub||"*"];
  if(typeof v!=="number"&&sub&&MET.v[m+"_"+sub])v=MET.v[m+"_"+sub]["*"];return typeof v==="number"?v:undefined};
 TALLY.forEach(t=>{const v=metVal(t.m);if(v!==undefined)t.v=v});
+for(let i=TALLY.length-1;i>=0;i--)if(TALLY[i].v==null)TALLY.splice(i,1); // rows with no figure yet are left out
 // What one person did, in numbers. Same rules as the efforts above: a source and its date for every figure;
 // figures that come from legend or estimate carry that word in front.
 const FEATS=[ // ordered by the year the person began
@@ -604,6 +622,12 @@ function renderFeats(anim){
   once($("feats"),()=>{ftDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("f-"+FEATS[i].k),FEATS[i].v,true)},180+i*420))})}
  else{els.forEach(r=>r.classList.add("go"));FEATS.forEach(h=>setCount($("f-"+h.k),h.v))}
 }
+// Now: news headlines of the last days that carry a peace or love word, in their own language, newest first.
+function renderNow(){const box=$("now"),N=typeof NEWS!=="undefined"&&Array.isArray(NEWS)?NEWS:[];if(!box)return;if(!N.length){box.hidden=true;return}box.hidden=false;
+ const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
+ $("now-list").innerHTML=N.slice(0,40).map((r,i)=>{const [d,lg,h,u,pub]=r;const rtl=lg==="ar"?' dir="rtl"':' dir="ltr"';
+  return `<li style="--i:${Math.min(i,20)}"><span class="d">${esc(String(d).replace(/-/g,"."))}</span><span class="l">${esc(lg||"")}</span><span><a href="${esc(u)}" target="_blank" rel="noopener" lang="${esc(lg||"")}"${rtl}>${esc(h)}</a><small>${esc(pub||dom(u))}</small></span></li>`}).join("");
+ $("now-foot").textContent=L().nowFoot(n(Math.min(40,N.length)))}
 let talDone=false;
 function renderTally(anim){
  const t=L(),rows=$("tal-rows");if(!rows)return;
@@ -808,7 +832,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
   const nd=new Date(2000,+nx.md.slice(0,2)-1,+nx.md.slice(3));
   h=`<li class="empty">${esc(t.dayNone)}</li><li style="--i:1"><span class="y">${esc(t.dayNextRec)}</span><span><button type="button" class="textbtn" id="otd-jump" data-md="${nx.md}">${esc(fmt(nd))}</button></span></li>`}
  $("otd-list").innerHTML=h;$("otd-note").textContent=t.dayNote.replace("{n}",n(DATED.length))}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderFeats(first);renderTally(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderWander();renderChrono(first)}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderFeats(first);renderNow();renderTally(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderWander();renderChrono(first)}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});

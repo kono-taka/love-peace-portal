@@ -329,6 +329,15 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .mass canvas{display:block;width:100%}
 .mass-y{position:absolute;right:0;top:-1.6em;margin:0;font:700 13px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .cnt-tag{display:inline-block;font-size:10px;font-weight:700;border:var(--hairline) solid var(--ink-3);color:var(--ink-3);padding:0 5px;margin-inline-end:6px;line-height:1.6;vertical-align:1px}
+.now{margin-block:var(--space-16)}
+.now-list{list-style:none;margin:0;padding:0;border-top:var(--hairline) solid var(--rule-strong)}
+.now-list li{display:grid;grid-template-columns:6.5em 3em minmax(0,1fr);gap:var(--space-1) var(--space-4);padding:var(--space-3) 0;border-bottom:var(--hairline) solid var(--rule);align-items:baseline;animation:wIn var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i)*24ms)}
+.now-list .d{font:500 12px var(--font-mono);color:var(--ink-3)}
+.now-list .l{font:700 10px var(--font-mono);color:var(--ink-3);text-transform:uppercase}
+.now-list a{font-size:15px;font-weight:700;line-height:1.5;color:var(--ink);text-decoration:none}
+.now-list a:hover{text-decoration:underline;text-underline-offset:3px}
+.now-list small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
+@media (max-width:640px){.now-list li{grid-template-columns:5.5em minmax(0,1fr)}.now-list .l{display:none}}
 </style>
 
 <div class="wrap">
@@ -363,6 +372,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <h2 class="label" id="ft-h" data-i="ftH"></h2>
     <div id="ft-rows"></div>
     <p class="cnt-foot" data-i="ftFoot"></p>
+  </section>
+
+  <section class="now" id="now" aria-labelledby="now-h" hidden>
+    <h2 class="label" id="now-h" data-i="nowH"></h2>
+    <ol class="now-list" id="now-list"></ol>
+    <p class="cnt-foot" id="now-foot"></p>
   </section>
 
   <section class="counts" id="tally" aria-labelledby="tal-h">
@@ -1054,6 +1069,25 @@ fr:{poster:["enfants et plus dessinent chaque année une affiche pour la paix","
 pt:{poster:["crianças e mais desenham todo ano um cartaz pela paz","Concurso Internacional de Cartazes pela Paz dos Lions, desde 1988, 11–13 anos."],youth:["obras enviadas à “Mensagem da juventude” da cidade de Hiroshima","De crianças a estudantes do ensino médio, sobre a paz. Ano fiscal 2025, 26ª edição."]},
 ar:{poster:["طفل وأكثر يرسمون كل عام ملصقًا للسلام","مسابقة ملصقات السلام الدولية لنوادي الليونز منذ 1988، للأعمار 11–13."],youth:["عملًا أُرسلت إلى «رسالة من الشباب» في مدينة هيروشيما","من الأطفال حتى طلاب الثانوية عن السلام. السنة المالية 2025، الدورة 26."]}};
 Object.keys(HUM3).forEach(k=>{if(P[k].hum)Object.assign(P[k].hum,HUM3[k])});
+const NOWT={
+ja:{nowH:"いま",nowFoot:n=>`見出しに平和や愛の語を含むニュースの最新${n}件。毎日集めて、新しい順に並べる。見出しは原語のまま。選んだり評価したりはしていない。`},
+en:{nowH:"Now",nowFoot:n=>`The latest ${n} news items with a peace or love word in the headline, gathered daily, newest first. Headlines are in their original language. Nothing is chosen or ranked.`},
+zh:{nowH:"此刻",nowFoot:n=>`标题含有和平或爱等词语的最新${n}条新闻，每日收集，按时间倒序排列。标题保留原文，不作挑选或评价。`},
+ko:{nowH:"지금",nowFoot:n=>`제목에 평화나 사랑의 낱말이 든 최신 뉴스 ${n}건. 매일 모아 최신순으로 놓는다. 제목은 원어 그대로이며, 고르거나 평가하지 않았다.`},
+es:{nowH:"Ahora",nowFoot:n=>`Las ${n} noticias más recientes con una palabra de paz o amor en el titular, recogidas a diario, de la más nueva a la más antigua. Titulares en su idioma original. Nada se elige ni se clasifica.`},
+fr:{nowH:"Maintenant",nowFoot:n=>`Les ${n} dernières informations dont le titre contient un mot de paix ou d'amour, recueillies chaque jour, des plus récentes aux plus anciennes. Titres dans leur langue d'origine. Rien n'est choisi ni classé.`},
+pt:{nowH:"Agora",nowFoot:n=>`As ${n} notícias mais recentes com uma palavra de paz ou amor no título, reunidas diariamente, da mais nova à mais antiga. Títulos no idioma original. Nada é escolhido ou classificado.`},
+ar:{nowH:"الآن",nowFoot:n=>`أحدث ${n} خبرًا في عنوانها كلمة سلام أو حب، تُجمع يوميًا من الأحدث إلى الأقدم. العناوين بلغتها الأصلية. لا انتقاء ولا ترتيب.`}};
+Object.keys(NOWT).forEach(k=>Object.assign(P[k],NOWT[k]));
+const GDT={ja:{gdl:["本の記事が、この24時間に世界のニュースで愛に触れた","GDELT が集める世界のニュースのうち、love などの語を含む記事。"],gdp:["本の記事が、この24時間に世界のニュースで平和に触れた","GDELT が集める世界のニュースのうち、peace などの語を含む記事。"]},
+en:{gdl:["news articles touched on love in the last 24 hours","Articles with love and related words among world news collected by GDELT."],gdp:["news articles touched on peace in the last 24 hours","Articles with peace and related words among world news collected by GDELT."]},
+zh:{gdl:["篇新闻报道在过去24小时提及爱","GDELT 收集的全球新闻中含 love 等词的报道。"],gdp:["篇新闻报道在过去24小时提及和平","GDELT 收集的全球新闻中含 peace 等词的报道。"]},
+ko:{gdl:["건의 기사가 지난 24시간 세계 뉴스에서 사랑을 다뤘다","GDELT가 모으는 세계 뉴스 중 love 등의 낱말이 든 기사."],gdp:["건의 기사가 지난 24시간 세계 뉴스에서 평화를 다뤘다","GDELT가 모으는 세계 뉴스 중 peace 등의 낱말이 든 기사."]},
+es:{gdl:["noticias mencionaron el amor en las últimas 24 horas","Artículos con love y palabras afines en las noticias mundiales que reúne GDELT."],gdp:["noticias mencionaron la paz en las últimas 24 horas","Artículos con peace y palabras afines en las noticias mundiales que reúne GDELT."]},
+fr:{gdl:["articles ont évoqué l'amour ces dernières 24 heures","Articles contenant love et mots voisins dans l'actualité mondiale recueillie par GDELT."],gdp:["articles ont évoqué la paix ces dernières 24 heures","Articles contenant peace et mots voisins dans l'actualité mondiale recueillie par GDELT."]},
+pt:{gdl:["notícias mencionaram o amor nas últimas 24 horas","Artigos com love e palavras afins nas notícias mundiais reunidas pelo GDELT."],gdp:["notícias mencionaram a paz nas últimas 24 horas","Artigos com peace e palavras afins nas notícias mundiais reunidas pelo GDELT."]},
+ar:{gdl:["مقالًا إخباريًا تناول الحب في آخر 24 ساعة","مقالات فيها love وكلمات قريبة ضمن الأخبار العالمية التي يجمعها GDELT."],gdp:["مقالًا إخباريًا تناول السلام في آخر 24 ساعة","مقالات فيها peace وكلمات قريبة ضمن الأخبار العالمية التي يجمعها GDELT."]}};
+Object.keys(GDT).forEach(k=>{if(P[k].tal)Object.assign(P[k].tal,GDT[k])});
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1359,6 +1393,8 @@ const TALLY=[
  {k:"wep",m:"wikipedia:language_editions/peace",v:166,src:"https://www.wikidata.org/wiki/Q454",by:"Wikidata"},
  {k:"pvl",m:"wikipedia:pageviews_all_languages/love",v:4604,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
  {k:"pvp",m:"wikipedia:pageviews_all_languages/peace",v:601,src:"https://wikimedia.org/api/rest_v1/",by:"Wikimedia Pageviews"},
+ {k:"gdl",m:"gdelt:news_articles_24h/love",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
+ {k:"gdp",m:"gdelt:news_articles_24h/peace",v:null,src:"https://www.gdeltproject.org/",by:"GDELT"},
 ];
 const TALLY_ASOF="2026-11-30";
 const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
@@ -1366,6 +1402,7 @@ const MET=(typeof METRICS!=="undefined"&&METRICS&&METRICS.v)?METRICS:null;
 const metVal=k=>{if(!MET)return;const[m,sub]=k.split("/"),o=MET.v[m];let v=o&&o[sub||"*"];
  if(typeof v!=="number"&&sub&&MET.v[m+"_"+sub])v=MET.v[m+"_"+sub]["*"];return typeof v==="number"?v:undefined};
 TALLY.forEach(t=>{const v=metVal(t.m);if(v!==undefined)t.v=v});
+for(let i=TALLY.length-1;i>=0;i--)if(TALLY[i].v==null)TALLY.splice(i,1); // rows with no figure yet are left out
 // What one person did, in numbers. Same rules as the efforts above: a source and its date for every figure;
 // figures that come from legend or estimate carry that word in front.
 const FEATS=[ // ordered by the year the person began
@@ -1384,6 +1421,12 @@ function renderFeats(anim){
   once($("feats"),()=>{ftDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("f-"+FEATS[i].k),FEATS[i].v,true)},180+i*420))})}
  else{els.forEach(r=>r.classList.add("go"));FEATS.forEach(h=>setCount($("f-"+h.k),h.v))}
 }
+// Now: news headlines of the last days that carry a peace or love word, in their own language, newest first.
+function renderNow(){const box=$("now"),N=typeof NEWS!=="undefined"&&Array.isArray(NEWS)?NEWS:[];if(!box)return;if(!N.length){box.hidden=true;return}box.hidden=false;
+ const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
+ $("now-list").innerHTML=N.slice(0,40).map((r,i)=>{const [d,lg,h,u,pub]=r;const rtl=lg==="ar"?' dir="rtl"':' dir="ltr"';
+  return `<li style="--i:${Math.min(i,20)}"><span class="d">${esc(String(d).replace(/-/g,"."))}</span><span class="l">${esc(lg||"")}</span><span><a href="${esc(u)}" target="_blank" rel="noopener" lang="${esc(lg||"")}"${rtl}>${esc(h)}</a><small>${esc(pub||dom(u))}</small></span></li>`}).join("");
+ $("now-foot").textContent=L().nowFoot(n(Math.min(40,N.length)))}
 let talDone=false;
 function renderTally(anim){
  const t=L(),rows=$("tal-rows");if(!rows)return;
@@ -1588,7 +1631,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
   const nd=new Date(2000,+nx.md.slice(0,2)-1,+nx.md.slice(3));
   h=`<li class="empty">${esc(t.dayNone)}</li><li style="--i:1"><span class="y">${esc(t.dayNextRec)}</span><span><button type="button" class="textbtn" id="otd-jump" data-md="${nx.md}">${esc(fmt(nd))}</button></span></li>`}
  $("otd-list").innerHTML=h;$("otd-note").textContent=t.dayNote.replace("{n}",n(DATED.length))}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderFeats(first);renderTally(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderWander();renderChrono(first)}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();renderDepth();renderTotals(first);renderFeats(first);renderNow();renderTally(first);renderTimeline();renderMap();renderRegions();renderCats();renderExplore();renderWander();renderChrono(first)}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
