@@ -12,6 +12,7 @@ import * as pageimages from "./sources/pageimages.mjs";
 import * as ogimage from "./sources/ogimage.mjs";
 import * as relations from "./sources/relations.mjs";
 import * as news from "./sources/news.mjs";
+import * as dates from "./sources/dates.mjs";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), [])
@@ -27,6 +28,7 @@ const SOURCES = [
   { key: "news:headlines", description: "News whose headline names peace or love (UN News, ReliefWeb): headline, date and link only", run: news.crawl },
   // Off by default until the database plan is decided (hundreds of thousands of rows).
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
+  { key: "maintenance:dates", description: "Clear impossible years; read dates again for undated Wikidata entries", run: dates.crawl },
   { key: "wikipedia:page-images", description: "Free lead image of the Wikipedia article, for items with no Wikidata image", run: pageimages.crawl },
   { key: "commons:image-rights", description: "Licence and credit for images named on Wikidata items", run: commons.crawl },
   // After the Commons check: only entries that still have no image at all.

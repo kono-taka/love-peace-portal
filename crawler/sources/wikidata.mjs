@@ -79,19 +79,25 @@ async function* searchIds(query) {
   }
 }
 
-const KIND = { P585: "point_in_time", P580: "start", P571: "founded", P569: "born", P577: "published" };
+const KIND = {
+  P585: "point_in_time", P580: "start", P571: "founded", P569: "born", P577: "published",
+  P1191: "first_performed", P1619: "opened", P2754: "produced", P575: "discovered_or_invented",
+  P6949: "announced", P1319: "earliest_date",
+};
+// Years outside these bounds are data errors (typos such as 22023) or geological /
+// astronomical dates; the item is kept and its date left empty.
+export const YEAR_MIN = -50000;
+export const YEAR_MAX = () => new Date().getUTCFullYear() + 10;
 const claim = (ent, p) => ent.claims?.[p]?.[0]?.mainsnak?.datavalue?.value;
-function when(ent) {
-  for (const p of ["P585", "P580", "P571", "P569", "P577"]) {
+export function when(ent) {
+  for (const p of Object.keys(KIND)) {
     const v = claim(ent, p);
     if (v?.time) {
       const m = v.time.match(/^([+-]\d+)-(\d\d)-(\d\d)/);
       // Wikidata BCE has no year 0 ("-0480" = 480 BCE) → astronomical numbering (-479).
       let y = parseInt(m[1], 10);
       if (y < 0) y += 1;
-      // Geological/astronomical dates (billions of years) are outside human history and
-      // outside the integer column; keep the item, leave its date empty.
-      if (Math.abs(y) > 1e6) return { year: null, iso: null, approx: false, kind: null };
+      if (y < YEAR_MIN || y > YEAR_MAX()) return { year: null, iso: null, approx: false, kind: null };
       const iso = v.precision >= 11 ? `${y}-${m[2]}-${m[3]}` : v.precision === 10 ? `${y}-${m[2]}` : v.precision === 9 ? `${y}` : null;
       return { year: y, iso, approx: v.precision < 9, kind: KIND[p] };
     }
