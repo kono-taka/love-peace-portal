@@ -444,3 +444,45 @@ const CHNS={ja:k=>`名前は、表示用に選んだ${k}件だけ。`,en:k=>`Nam
 Object.keys(CHNS).forEach(k=>P[k].chrNamesSample=CHNS[k]);
 const CHLS={ja:k=>`点は全件。名前と一覧は、表示用に選んだ${k}件から出す。`,en:k=>`The dots are every record; names and the list come from the ${k} sampled records.`,zh:k=>`点为全部记录；名称和列表来自抽取的${k}条。`,ko:k=>`점은 전체 기록. 이름과 목록은 표시용으로 고른 ${k}건에서 나온다.`,es:k=>`Los puntos son todos los registros; los nombres y la lista salen de los ${k} de la muestra.`,fr:k=>`Les points sont toutes les fiches ; noms et liste viennent des ${k} fiches de l'échantillon.`,pt:k=>`Os pontos são todos os registros; nomes e lista vêm dos ${k} da amostra.`,ar:k=>`النقاط هي كل السجلات؛ الأسماء والقائمة من ${k} سجلًا في العينة.`};
 Object.keys(CHLS).forEach(k=>P[k].chrListSample=CHLS[k]);
+const FEATT={
+ja:{ftH:"ひとりの人が重ねた数",ftFoot:"どれも外部の資料の数字で、その人が始めた年の順に並べている。伝承や推定による数字には、そのことを数字の前に書く。",ftTag:{legend:"伝承",estimate:"推定"},ft:{
+ kukai:["か所余りに、空海（弘法大師）が湧かせたと伝わる水がある","弘法水。日本全国で確かめられた数。河野忠『弘法水の事典』（2021年）による。"],
+ salt:["kmを、ガンディーは塩の行進で歩いた","1930年3月12日から4月6日までの24日間。この運動で6万人以上が投獄された。"],
+ teresa:["の家を、マザー・テレサが始めた神の愛の宣教者会が営む","2023年時点、139か国。1950年にコルカタで創立。"],
+ pilgrim:["km以上を、ピース・ピルグリムは平和のために歩いた","1964年に数えるのをやめた時点で2万5千マイル以上。1953年から28年間、歩き続けた。"]}},
+en:{ftH:"What one person added up",ftFoot:"All figures come from outside sources, listed by the year each person began. Figures that rest on legend or estimate say so in front.",ftTag:{legend:"Legend",estimate:"Estimate"},ft:{
+ kukai:["springs in Japan are said to have been brought forth by Kūkai","Kōbō-sui sites confirmed across Japan, per Kōno Tadashi's Kōbō-sui dictionary (2021)."],
+ salt:["km walked by Gandhi on the Salt March","24 days, 12 March to 6 April 1930. Over 60,000 people were jailed in the campaign."],
+ teresa:["homes run by the Missionaries of Charity, founded by Mother Teresa","As of 2023, in 139 countries. Founded in Kolkata in 1950."],
+ pilgrim:["km and more walked for peace by Peace Pilgrim","Over 25,000 miles when she stopped counting in 1964. She walked for 28 years from 1953."]}},
+zh:{ftH:"一个人累积的数字",ftFoot:"均为外部资料中的数字，按此人开始的年份排列。来自传说或估计的数字，在数字前注明。",ftTag:{legend:"传说",estimate:"估计"},ft:{
+ kukai:["多处泉水相传为空海（弘法大师）所引出","日本全国确认的弘法水地点，据河野忠《弘法水事典》（2021年）。"],
+ salt:["公里，甘地在食盐进军中步行的距离","1930年3月12日至4月6日，共24天。运动中有6万多人入狱。"],
+ teresa:["处会所，由特蕾莎修女创立的仁爱传教修女会运营","截至2023年，分布于139个国家。1950年创立于加尔各答。"],
+ pilgrim:["公里，“和平朝圣者”为和平步行的距离","自1953年起。1964年停止计数时已超过2.5万英里，前后共走了28年。"]}},
+ko:{ftH:"한 사람이 쌓은 숫자",ftFoot:"모두 외부 자료의 숫자이며, 그 사람이 시작한 해의 순으로 놓았다. 전승이나 추정에 의한 숫자는 숫자 앞에 그렇게 적는다.",ftTag:{legend:"전승",estimate:"추정"},ft:{
+ kukai:["곳 남짓에 구카이(고보 대사)가 솟게 했다고 전하는 물이 있다","일본 전국에서 확인된 고보스이. 고노 다다시 『고보스이 사전』(2021) 기준."],
+ salt:["km를 간디가 소금 행진에서 걸었다","1930년 3월 12일부터 4월 6일까지 24일. 이 운동으로 6만 명 이상이 투옥되었다."],
+ teresa:["곳의 집을 마더 테레사가 세운 사랑의 선교회가 운영한다","2023년 기준 139개국. 1950년 콜카타에서 창립."],
+ pilgrim:["km를 피스 필그림이 평화를 위해 걸었다","1953년부터. 1964년 세기를 멈췄을 때 2만 5천 마일 이상. 모두 28년을 걸었다."]}},
+es:{ftH:"Lo que sumó una sola persona",ftFoot:"Todas las cifras vienen de fuentes externas, por el año en que cada persona empezó. Las que se basan en la tradición o en estimaciones lo indican delante.",ftTag:{legend:"Tradición",estimate:"Estimación"},ft:{
+ kukai:["manantiales de Japón que, según la tradición, hizo brotar Kūkai","Lugares de Kōbō-sui confirmados en todo Japón, según el diccionario de Kōno Tadashi (2021)."],
+ salt:["km caminó Gandhi en la Marcha de la Sal","24 días, del 12 de marzo al 6 de abril de 1930. Más de 60.000 personas fueron encarceladas."],
+ teresa:["casas de las Misioneras de la Caridad, fundadas por la Madre Teresa","En 2023, en 139 países. Fundadas en Calcuta en 1950."],
+ pilgrim:["km caminó Peace Pilgrim por la paz","Desde 1953. Más de 25.000 millas cuando dejó de contar en 1964; caminó 28 años en total."]}},
+fr:{ftH:"Ce qu'une seule personne a cumulé",ftFoot:"Chiffres tirés de sources extérieures, dans l'ordre de l'année où chaque personne a commencé. Ceux qui reposent sur une tradition ou une estimation l'indiquent devant.",ftTag:{legend:"Tradition",estimate:"Estimation"},ft:{
+ kukai:["sources du Japon que Kūkai aurait fait jaillir, selon la tradition","Sites de Kōbō-sui recensés dans tout le Japon, d'après le dictionnaire de Kōno Tadashi (2021)."],
+ salt:["km parcourus par Gandhi lors de la marche du sel","24 jours, du 12 mars au 6 avril 1930. Plus de 60 000 personnes ont été emprisonnées."],
+ teresa:["maisons tenues par les Missionnaires de la Charité, fondées par Mère Teresa","En 2023, dans 139 pays. Fondées à Calcutta en 1950."],
+ pilgrim:["km parcourus pour la paix par Peace Pilgrim","Depuis 1953. Plus de 25 000 milles quand elle a cessé de compter en 1964 ; 28 ans de marche en tout."]}},
+pt:{ftH:"O que uma só pessoa somou",ftFoot:"Todos os números vêm de fontes externas, pelo ano em que cada pessoa começou. Os que se baseiam em tradição ou estimativa dizem isso antes.",ftTag:{legend:"Tradição",estimate:"Estimativa"},ft:{
+ kukai:["nascentes no Japão que, segundo a tradição, Kūkai fez brotar","Locais de Kōbō-sui confirmados em todo o Japão, segundo o dicionário de Kōno Tadashi (2021)."],
+ salt:["km caminhados por Gandhi na Marcha do Sal","24 dias, de 12 de março a 6 de abril de 1930. Mais de 60 mil pessoas foram presas."],
+ teresa:["casas das Missionárias da Caridade, fundadas por Madre Teresa","Em 2023, em 139 países. Fundadas em Calcutá em 1950."],
+ pilgrim:["km caminhados pela paz por Peace Pilgrim","Desde 1953. Mais de 25 mil milhas quando parou de contar em 1964; caminhou 28 anos ao todo."]}},
+ar:{ftH:"ما جمعه شخص واحد",ftFoot:"كل الأرقام من مصادر خارجية، مرتبة بالسنة التي بدأ فيها كل شخص. ما يقوم على رواية متوارثة أو تقدير يُذكر ذلك قبله.",ftTag:{legend:"رواية",estimate:"تقدير"},ft:{
+ kukai:["ينبوعًا في اليابان يُروى أن كوكاي أخرجها","مواقع كوبو-سوي المؤكدة في أنحاء اليابان، بحسب معجم كونو تاداشي (2021)."],
+ salt:["كم مشاها غاندي في مسيرة الملح","24 يومًا من 12 مارس إلى 6 أبريل 1930. سُجن أكثر من 60 ألف شخص في الحملة."],
+ teresa:["بيتًا تديرها مرسلات المحبة التي أسستها الأم تيريزا","حتى 2023، في 139 بلدًا. تأسست في كلكتا عام 1950."],
+ pilgrim:["كم مشتها «حاجّة السلام» من أجل السلام","منذ 1953. أكثر من 25 ألف ميل حين توقفت عن العدّ في 1964؛ ومشت 28 عامًا إجمالًا."]}}};
+Object.keys(FEATT).forEach(k=>Object.assign(P[k],FEATT[k]));
