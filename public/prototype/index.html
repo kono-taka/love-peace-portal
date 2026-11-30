@@ -373,6 +373,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .qw-in span.on{color:var(--ink);font-weight:700}
 .qw-in i{font-style:normal;color:var(--rule);padding:0 .4em}
 .quo{min-height:12em;display:grid;align-content:start;gap:var(--space-3);margin-top:var(--space-6)}
+.quo blockquote.long{font-size:clamp(17px,1.9vw,24px);line-height:1.6}
 .quo blockquote{margin:0;font-size:clamp(22px,3vw,38px);line-height:1.45;font-weight:700;max-width:30em;text-wrap:pretty;overflow-wrap:anywhere}
 .quo .tr{margin:0;font-size:clamp(15px,1.5vw,19px);line-height:1.7;font-weight:500;max-width:40em}.quo .tr.none{font-size:12px;color:var(--ink-3)}
 .quo .by{margin:0;font-size:12px;color:var(--ink-3);font-weight:500}.quo .by a{color:inherit}
@@ -2173,7 +2174,7 @@ function quMark(sp){if(QU.on)QU.on.classList.remove("on");QU.on=sp;sp.classList.
 function quShow(k){const q=QU.list&&QU.list[k];if(!q)return;const t=L(),box=$("quo-box");
  const same=q.olang&&q.olang.split("-")[0]===lang;const tr=same?null:q.tr;const rtl=quRtl;
  box.classList.remove("in");void box.offsetWidth;
- box.innerHTML=`<blockquote lang="${esc(q.olang||"")}"${rtl(q.olang)}>${esc(q.text)}</blockquote>${tr?`<p class="tr"${rtl(lang)}>${esc(tr)}${q.tr_src==="machine"?` <span class="cnt-tag">${esc(t.quoMT)}</span>`:""}</p>`:same?"":`<p class="tr none">${esc(t.quoOrig)}</p>`}<p class="by">${esc(q.by||"")}${q.year!=null?` · ${esc(fmtYear({year:q.year}))}`:""}${q.src?` · <a href="${esc(q.src)}" target="_blank" rel="noopener">${esc(t.source)} ↗</a>`:""}</p>`;
+ box.innerHTML=`<blockquote${[...String(q.text)].length>180?' class="long"':""} lang="${esc(q.olang||"")}"${rtl(q.olang)}>${esc(q.text)}</blockquote>${tr?`<p class="tr"${rtl(lang)}>${esc(tr)}${q.tr_src==="machine"?` <span class="cnt-tag">${esc(t.quoMT)}</span>`:""}</p>`:same?"":`<p class="tr none">${esc(t.quoOrig)}</p>`}<p class="by">${esc(q.by||"")}${q.year!=null?` · ${esc(fmtYear({year:q.year}))}`:""}${q.src?` · <a href="${esc(q.src)}" target="_blank" rel="noopener">${esc(t.source)} ↗</a>`:""}</p>`;
  box.classList.add("in")}
 // Credits roll: every name, drifting upward in columns, without end
 const NM={list:null,off:0,run:false,hold:false};
