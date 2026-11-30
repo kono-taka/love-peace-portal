@@ -6,10 +6,25 @@ for (const run of [1, 2]) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const client = await page.context().newCDPSession(page);
   await client.send("Performance.enable");
+  await client.send("Profiler.enable");
+  await client.send("Profiler.setSamplingInterval", { interval: 1000 });
+  await client.send("Profiler.start");
   const t0 = Date.now();
   await page.goto(base + "/", { waitUntil: "load", timeout: 120000 });
   const load = Date.now() - t0;
-  await page.waitForTimeout(8000);
+  await page.waitForTimeout(3000);
+  const { profile } = await client.send("Profiler.stop");
+  const self = new Map();
+  const dt = profile.timeDeltas ?? [];
+  const byId = new Map(profile.nodes.map((n) => [n.id, n]));
+  (profile.samples ?? []).forEach((id, i) => {
+    const n = byId.get(id); const f = n.callFrame;
+    const k = `${f.functionName || "(anon)"} ${f.url.split("/").pop().slice(0, 30)}:${f.lineNumber}`;
+    self.set(k, (self.get(k) ?? 0) + (dt[i] ?? 0) / 1000);
+  });
+  const top = [...self].filter(([k]) => !/^\((idle|program|garbage collector)\)/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  console.log("    profile top (self ms): " + top.map(([k, v]) => `${k}=${Math.round(v)}`).join(" | "));
+  await page.waitForTimeout(5000);
   const res = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => [r.name.replace(location.origin, "").slice(0, 70), Math.round(r.transferSize / 1024), Math.round(r.encodedBodySize / 1024), Math.round(r.decodedBodySize / 1024), Math.round(r.duration)]));
   const nav = await page.evaluate(() => { const n = performance.getEntriesByType("navigation")[0]; return { ttfb: Math.round(n.responseStart), html_kb: Math.round(n.decodedBodySize / 1024), dcl: Math.round(n.domContentLoadedEventEnd) }; });
   const m = Object.fromEntries((await client.send("Performance.getMetrics")).metrics.map((x) => [x.name, x.value]));
