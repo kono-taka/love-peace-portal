@@ -759,6 +759,7 @@ function initMass(){
  cv.addEventListener("pointerleave",()=>{hov.hidden=true});
  card.addEventListener("click",ev=>{const b=ev.target.closest("[data-mc]");if(!b)return;if(b.dataset.mc==="x")close();if(b.dataset.mc==="w"&&cur){const e=cur;close();wGo(e);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})}});
  addEventListener("keydown",ev=>{if(ev.key==="Escape"&&sel>=0)close()});
+ document.addEventListener("pointerdown",ev=>{if(sel>=0&&!card.contains(ev.target)&&ev.target!==cv)close()}); // any tap outside the card closes it
  if(RM){draw(N);massDone=true;return}
  draw(0);MASS.drive=true;const tot=$("c-total");cntHold(tot,TOTAL);setCount(tot,0);let fr=0;
  const DUR=Math.min(9000,Math.max(3200,N*.16));
@@ -965,6 +966,7 @@ $("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump
  cv.addEventListener("click",ev=>{const b=cv.getBoundingClientRect(),c=dfHit(ev.clientX-b.left,ev.clientY-b.top);if(!c||c===DF.caught){dfRelease();return}DF.caught=c;DF.hover=c;show(null);dfCard(c)});
  $("depth-card").addEventListener("click",ev=>{const x=ev.target.closest("[data-dc]");if(!x)return;if(x.dataset.dc==="x")dfRelease();if(x.dataset.dc==="w"){const e=DF.caught.e;dfRelease();wGo(e);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})}});
  addEventListener("keydown",ev=>{if(ev.key==="Escape"&&DF.caught)dfRelease()});
+ document.addEventListener("pointerdown",ev=>{if(DF.caught&&!$("depth-card").contains(ev.target)&&ev.target!==cv)dfRelease()});
  
  addEventListener("resize",()=>dfSize());
  if("IntersectionObserver" in window)new IntersectionObserver(es=>{DF.vis=es[0].isIntersecting;if(DF.vis&&DF.wake){const w=DF.wake;DF.wake=null;w()}}).observe(cv);
