@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>削除のご依頼 — LOVE &amp; PEACE PORTAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500;700&family=IBM+Plex+Sans+KR:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@500;700&family=Noto+Sans+SC:wght@500;700&display=swap">
+<style>
+:root{--paper:#fff;--ink:#111;--ink-2:#4d4d4d;--ink-3:#6e6e6e;--rule:#e6e6e6;--control:#8a8a8a;--on-ink:#fff;
+ --font-sans:"IBM Plex Sans JP","IBM Plex Sans KR","IBM Plex Sans Arabic","Noto Sans SC","Hiragino Sans","Yu Gothic",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);font-size:15px;font-weight:500;line-height:1.9;-webkit-font-smoothing:antialiased}
+main{max-width:40em;margin:0 auto;padding-block:48px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:24px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline}
+.brand{font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--ink);text-decoration:none}
+.langs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700}
+.langs button{background:none;border:0;padding:2px 0;font:inherit;color:var(--ink-3);cursor:pointer}
+.langs button:hover,.langs button[aria-current=true]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+h1{margin:0;font-size:28px;line-height:1.4;font-weight:700}
+p{margin:0}.lead{color:var(--ink-2)}
+form{display:grid;gap:20px}
+label{display:grid;gap:6px;font-weight:700;font-size:13px}
+label small{font-weight:500;color:var(--ink-3)}
+input,select,textarea{font:500 15px/1.6 var(--font-sans);color:var(--ink);background:var(--paper);border:1px solid var(--control);border-radius:2px;padding:10px 12px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+textarea{min-height:8em;resize:vertical}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.send{justify-self:start;font:700 15px/1 var(--font-sans);padding:14px 22px;background:var(--ink);color:var(--on-ink);border:1px solid var(--ink);border-radius:9999px;cursor:pointer}
+.send:hover{background:#333}.send:disabled{opacity:.5;cursor:default}
+.msg{font-weight:700}.msg.err{color:var(--ink)}
+.done{border-top:1px solid var(--ink);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="/">LOVE &amp; PEACE PORTAL</a><nav class="langs" id="langs" aria-label="Language"></nav></div>
+  <h1 data-t="h"></h1>
+  <p class="lead" data-t="lead"></p>
+  <form id="f" novalidate>
+    <label><span data-t="url"></span><small data-t="url_h"></small><input id="page_url" name="page_url" type="url" required inputmode="url" autocomplete="off"></label>
+    <label><span data-t="role"></span><select id="role" name="role"><option value="owner" data-t="r_owner"></option><option value="rights_holder" data-t="r_rights"></option><option value="depicted" data-t="r_dep"></option><option value="other" data-t="r_other"></option></select></label>
+    <label><span data-t="name"></span><small data-t="opt"></small><input id="name" name="name" autocomplete="name"></label>
+    <label><span data-t="email"></span><small data-t="email_h"></small><input id="email" name="email" type="email" required autocomplete="email"></label>
+    <label><span data-t="msg"></span><small data-t="opt"></small><textarea id="message" name="message"></textarea></label>
+    <label class="hp" aria-hidden="true">website<input id="website" name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="send" id="send" type="submit" data-t="send"></button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </form>
+  <div class="done" id="done" hidden><p class="msg" data-t="ok"></p></div>
+</main>
+<script>
+const T={
+ja:{n:"日本語",h:"削除のご依頼",lead:"このサイトに表示されている画像や内容について、削除をご希望の場合はお知らせください。確認のうえ、表示を取りやめます。",url:"対象のページまたは画像のURL",url_h:"このサイトのページ、元のページ、画像のアドレスのどれでもかまいません",role:"あなたとの関係",r_owner:"ページ・サイトの運営者",r_rights:"画像の権利者",r_dep:"写っている本人",r_other:"その他",name:"お名前",opt:"任意",email:"メールアドレス",email_h:"確認のご連絡にだけ使います",msg:"内容",send:"送信する",ok:"受け付けました。確認のうえ、表示を取りやめます。",e_url:"URLを入れてください（https:// から）",e_email:"メールアドレスを確かめてください",e_net:"送信できませんでした。時間をおいてもう一度お試しください"},
+en:{n:"English",h:"Request removal",lead:"If you would like an image or other content shown on this site removed, please let us know. We will check and stop showing it.",url:"URL of the page or image",url_h:"A page on this site, the original page, or the image address",role:"Your relation to it",r_owner:"I run the page or site",r_rights:"I hold rights to the image",r_dep:"I appear in it",r_other:"Other",name:"Name",opt:"Optional",email:"Email",email_h:"Used only to reply about this request",msg:"Details",send:"Send",ok:"Received. We will check and stop showing it.",e_url:"Please enter a URL starting with https://",e_email:"Please check the email address",e_net:"Could not send. Please try again later"},
+zh:{n:"中文",h:"申请删除",lead:"如希望删除本站显示的图片或内容，请告知我们。确认后将停止显示。",url:"相关页面或图片的网址",url_h:"本站页面、原始页面或图片地址均可",role:"您与其关系",r_owner:"页面或网站的运营者",r_rights:"图片的权利人",r_dep:"图片中的本人",r_other:"其他",name:"姓名",opt:"选填",email:"电子邮箱",email_h:"仅用于回复此申请",msg:"说明",send:"发送",ok:"已收到。确认后将停止显示。",e_url:"请输入以 https:// 开头的网址",e_email:"请检查电子邮箱",e_net:"发送失败，请稍后再试"},
+ko:{n:"한국어",h:"삭제 요청",lead:"이 사이트에 표시된 이미지나 내용의 삭제를 원하시면 알려 주세요. 확인 후 표시를 중단합니다.",url:"해당 페이지 또는 이미지의 URL",url_h:"이 사이트의 페이지, 원래 페이지, 이미지 주소 중 무엇이든 괜찮습니다",role:"관계",r_owner:"페이지·사이트 운영자",r_rights:"이미지 권리자",r_dep:"사진 속 본인",r_other:"기타",name:"이름",opt:"선택",email:"이메일",email_h:"이 요청에 대한 회신에만 사용합니다",msg:"내용",send:"보내기",ok:"접수되었습니다. 확인 후 표시를 중단합니다.",e_url:"https:// 로 시작하는 URL을 입력해 주세요",e_email:"이메일 주소를 확인해 주세요",e_net:"보내지 못했습니다. 잠시 후 다시 시도해 주세요"},
+es:{n:"Español",h:"Solicitar retirada",lead:"Si desea que retiremos una imagen u otro contenido de este sitio, avísenos. Lo revisaremos y dejaremos de mostrarlo.",url:"URL de la página o imagen",url_h:"Una página de este sitio, la página original o la dirección de la imagen",role:"Su relación",r_owner:"Gestiono la página o el sitio",r_rights:"Tengo derechos sobre la imagen",r_dep:"Aparezco en ella",r_other:"Otra",name:"Nombre",opt:"Opcional",email:"Correo electrónico",email_h:"Solo para responder a esta solicitud",msg:"Detalles",send:"Enviar",ok:"Recibido. Lo revisaremos y dejaremos de mostrarlo.",e_url:"Introduzca una URL que empiece por https://",e_email:"Revise el correo electrónico",e_net:"No se pudo enviar. Inténtelo más tarde"},
+fr:{n:"Français",h:"Demande de retrait",lead:"Si vous souhaitez le retrait d’une image ou d’un contenu affiché sur ce site, faites-le-nous savoir. Nous vérifierons et cesserons de l’afficher.",url:"URL de la page ou de l’image",url_h:"Une page de ce site, la page d’origine ou l’adresse de l’image",role:"Votre lien",r_owner:"J’administre la page ou le site",r_rights:"Je détiens des droits sur l’image",r_dep:"J’y apparais",r_other:"Autre",name:"Nom",opt:"Facultatif",email:"E-mail",email_h:"Utilisé uniquement pour répondre à cette demande",msg:"Précisions",send:"Envoyer",ok:"Reçu. Nous vérifierons et cesserons de l’afficher.",e_url:"Saisissez une URL commençant par https://",e_email:"Vérifiez l’adresse e-mail",e_net:"Envoi impossible. Réessayez plus tard"},
+pt:{n:"Português",h:"Pedir remoção",lead:"Se quiser que uma imagem ou outro conteúdo deste site seja removido, avise-nos. Vamos verificar e deixar de mostrá-lo.",url:"URL da página ou imagem",url_h:"Uma página deste site, a página original ou o endereço da imagem",role:"Sua relação",r_owner:"Administro a página ou o site",r_rights:"Tenho direitos sobre a imagem",r_dep:"Apareço nela",r_other:"Outra",name:"Nome",opt:"Opcional",email:"E-mail",email_h:"Usado apenas para responder a este pedido",msg:"Detalhes",send:"Enviar",ok:"Recebido. Vamos verificar e deixar de mostrá-lo.",e_url:"Digite uma URL que comece com https://",e_email:"Verifique o e-mail",e_net:"Não foi possível enviar. Tente mais tarde"},
+ar:{n:"العربية",h:"طلب إزالة",lead:"إذا كنت ترغب في إزالة صورة أو محتوى معروض على هذا الموقع، فأخبرنا. سنتحقق ونتوقف عن عرضه.",url:"رابط الصفحة أو الصورة",url_h:"صفحة من هذا الموقع أو الصفحة الأصلية أو عنوان الصورة",role:"صلتك بها",r_owner:"أدير الصفحة أو الموقع",r_rights:"أملك حقوق الصورة",r_dep:"أظهر فيها",r_other:"أخرى",name:"الاسم",opt:"اختياري",email:"البريد الإلكتروني",email_h:"يُستخدم فقط للرد على هذا الطلب",msg:"التفاصيل",send:"إرسال",ok:"تم الاستلام. سنتحقق ونتوقف عن عرضه.",e_url:"أدخل رابطًا يبدأ بـ https://",e_email:"تحقق من البريد الإلكتروني",e_net:"تعذّر الإرسال. حاول لاحقًا"}};
+const $=id=>document.getElementById(id);let lang="ja";
+function setLang(l){lang=T[l]?l:"en";const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=t.h+" — LOVE & PEACE PORTAL";
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+ document.querySelectorAll("#langs button").forEach(b=>b.setAttribute("aria-current",b.dataset.l===lang));try{localStorage.setItem("lp-lang",lang)}catch(_){}}
+for(const [k,v] of Object.entries(T)){const b=document.createElement("button");b.type="button";b.dataset.l=k;b.lang=k;b.textContent=v.n;b.onclick=()=>setLang(k);$("langs").append(b)}
+const qs=new URLSearchParams(location.search);let saved=null;try{saved=localStorage.getItem("lp-lang")}catch(_){}
+setLang(qs.get("lang")||saved||(navigator.language||"en").slice(0,2));
+if(qs.get("u"))$("page_url").value=qs.get("u");
+$("f").addEventListener("submit",async ev=>{ev.preventDefault();const t=T[lang],m=$("msg");m.textContent="";
+ const d={page_url:$("page_url").value.trim(),role:$("role").value,name:$("name").value,email:$("email").value.trim(),message:$("message").value,website:$("website").value,lang};
+ if(!/^https?:\/\/\S+$/.test(d.page_url)){m.textContent=t.e_url;$("page_url").focus();return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){m.textContent=t.e_email;$("email").focus();return}
+ $("send").disabled=true;
+ try{const r=await fetch("/api/removal",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok){$("f").hidden=true;$("done").hidden=false}else{m.textContent=j.error==="url"?t.e_url:j.error==="email"?t.e_email:t.e_net;$("send").disabled=false}}
+ catch(_){m.textContent=t.e_net;$("send").disabled=false}});
+</script>
+</body>
+</html>
