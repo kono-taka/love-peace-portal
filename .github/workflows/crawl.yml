@@ -6,6 +6,11 @@ on:
     - cron: "0 18 * * *"   # 03:00 JST
   workflow_dispatch:
     inputs:
+      task:
+        description: "crawl = collect from sources, seed = load the prototype rows"
+        type: choice
+        options: [crawl, seed]
+        default: crawl
       mode:
         description: "full = re-crawl everything, incremental = daily"
         type: choice
@@ -30,7 +35,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Seed prototype rows
+        if: inputs.task == 'seed'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/seed-prototype.mjs
       - name: Crawl
+        if: inputs.task != 'seed'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
