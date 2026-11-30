@@ -22,10 +22,10 @@ GitHub Actions（毎日 03:00 JST）── 収集 ──▶ Supabase ◀── �
 
 ## 3. GitHub Actions（定期収集）
 リポジトリ → Settings → Secrets and variables → Actions → New repository secret：
-- `SUPABASE_URL` = Project URL
-- `SUPABASE_SERVICE_ROLE_KEY` = service_role key
-- `SITE_URL` = `https://lovepeace.hinoharahiro.com`（ドメイン設定前は Vercel の URL）
+- `SUPABASE_SERVICE_ROLE_KEY` = Supabase の Secret key（`sb_secret_…`）
 - `REVALIDATE_SECRET` = Vercel に入れたものと同じ値
+
+（Supabase の URL とサイトの URL は秘密ではないので `.github/workflows/crawl.yml` に直接書いてあります。）
 
 初回の網羅収集：Actions → crawl → Run workflow → mode = `full`。以後は毎日自動で走ります。
 試作版の92件を入れる場合は、ローカルで `.env` に上の値を入れて `npm run seed`（またはお願いしてください）。

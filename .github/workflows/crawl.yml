@@ -38,20 +38,20 @@ jobs:
       - name: Seed prototype rows
         if: inputs.task == 'seed'
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_URL: https://jkdcaykjyxnstvkcqukb.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/seed-prototype.mjs
       - name: Crawl
         if: inputs.task != 'seed'
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_URL: https://jkdcaykjyxnstvkcqukb.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           node crawler/run.mjs --mode "${{ inputs.mode || 'incremental' }}" ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
       - name: Update the site
         if: always()
         env:
-          SITE_URL: ${{ secrets.SITE_URL }}
+          SITE_URL: https://love-peace-portal.vercel.app
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
           if [ -n "$SITE_URL" ]; then
