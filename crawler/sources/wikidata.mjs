@@ -84,10 +84,11 @@ const KIND = {
   P1191: "first_performed", P1619: "opened", P2754: "produced", P575: "discovered_or_invented",
   P6949: "announced", P1319: "earliest_date",
 };
-// Years outside these bounds are data errors (typos such as 22023) or geological /
-// astronomical dates; the item is kept and its date left empty.
+// Years outside these bounds are data errors (typos such as 22023), geological /
+// astronomical dates, or plans that have not happened yet (a trace cannot be in the
+// future); the item is kept and its date left empty until the date has come.
 export const YEAR_MIN = -50000;
-export const YEAR_MAX = () => new Date().getUTCFullYear() + 10;
+export const YEAR_MAX = () => new Date().getUTCFullYear();
 const claim = (ent, p) => ent.claims?.[p]?.[0]?.mainsnak?.datavalue?.value;
 export function when(ent) {
   for (const p of Object.keys(KIND)) {

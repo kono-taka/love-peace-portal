@@ -1,5 +1,5 @@
 // Date upkeep.
-// 1. Any entry whose year is outside YEAR_MIN..YEAR_MAX (typos, geological dates) has
+// 1. Any entry whose year is outside YEAR_MIN..YEAR_MAX (typos, geological dates, future) has
 //    its date cleared; the entry stays.
 // 2. Wikidata entries with no date are read again with the full list of date
 //    properties in wikidata.mjs (first performance, opening, production …).
