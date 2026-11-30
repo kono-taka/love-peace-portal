@@ -4,7 +4,8 @@ import { publicClient } from "@/lib/supabase";
 // Feeds the design prototype (template2.html) with live rows, in the prototype's own
 // data format, so design and data can move independently.
 //
-// RAW row: [cat, year, approx, lat, lon, country, media, tags, nameJa, nameEn, sumJa, sumEn, src]
+// RAW row: [cat, year, approx, lat, lon, country, media, tags, nameJa, nameEn, sumJa, sumEn, src, firstSeen(YYYY-MM-DD)]
+// RELS: [[rowIndexA, rowIndexB, kind]] — relations stated on Wikidata between rows of the sample
 //   country and tags are always null: the portal does not group by country, and has no peace/love tags.
 // IMGS row: [key, src, licence, author, page, ratio(height/width)]
 //   key is what the template derives from the row's source URL (the part after /wiki/).
@@ -14,9 +15,10 @@ import { publicClient } from "@/lib/supabase";
 // DATES: { rowIndex: "YYYY-MM-DD" }
 // METRICS: { day, v: { metric: { subject: value } } } — latest daily counts (see crawler/sources/counts.mjs)
 //
-// The browser cannot hold hundreds of thousands of rows, so the client gets a uniform
-// random sample (entries are keyed by random UUIDs, so the first N by id are a random
-// sample — nothing is chosen by value). Totals are counted over the whole database.
+// The browser cannot hold hundreds of thousands of rows, so the client gets a random
+// sample (entries are keyed by random UUIDs, so the first N by id are random — nothing
+// is chosen by value). Entries that have a relation come first, then the rest; both
+// parts are random within themselves. Totals are counted over the whole database.
 export const SAMPLE = 3000;
 
 // Same key as the template's wpKey().
@@ -34,6 +36,7 @@ type Row = {
   lon: number | null;
   date_iso: string | null;
   month_day: string | null;
+  first_seen_at: string;
   entry_texts: { lang: string; title: string; summary: string | null }[];
   sources: { url: string }[];
   assets: { file_url: string | null; original_url: string; license: string; author: string | null; width: number | null; height: number | null }[];
@@ -44,21 +47,50 @@ export async function getPortalData() {
   cacheLife("hours");
   cacheTag("entries");
   const db = publicClient();
-  if (!db) return { raw: [], imgs: [], dates: {}, metrics: { day: null, v: {} }, stats: { total: 0, plottable: 0, byCat: {}, sample: 0, asof: null } };
+  if (!db) return { raw: [], imgs: [], dates: {}, rels: [], metrics: { day: null, v: {} }, stats: { total: 0, plottable: 0, linked: 0, byCat: {}, sample: 0, asof: null } };
 
-  const rows: Row[] = [];
-  for (let from = 0; rows.length < SAMPLE; from += 1000) {
-    const { data, error } = await db
-      .from("entries")
-      .select("id, category, media, year_start, approx, lat, lon, date_iso, month_day, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)")
-      .not("year_start", "is", null)
-      .not("category", "is", null)
-      .order("id")
-      .range(from, Math.min(from + 999, SAMPLE - 1));
+  // Paged read of a whole table/filter, 1000 rows at a time, keyed on a unique column.
+  async function pageAll<T extends Record<string, unknown>>(build: (after: string) => PromiseLike<{ data: T[] | null; error: unknown }>, key: keyof T) {
+    const out: T[] = [];
+    let after = "";
+    for (;;) {
+      const { data, error } = await build(after);
+      if (error) throw error;
+      out.push(...(data ?? []));
+      if (!data || data.length < 1000) return out;
+      after = String(data[data.length - 1][key]);
+    }
+  }
+  // Relations stated on Wikidata (crawler/sources/relations.mjs).
+  const rels: { from_id: string; to_id: string; kind: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from("relations").select("from_id, to_id, kind")
+      .order("from_id").order("to_id").order("kind").range(from, from + 999);
     if (error) throw error;
-    rows.push(...(data as Row[]));
+    rels.push(...data);
     if (data.length < 1000) break;
   }
+  const linked = new Set<string>();
+  for (const r of rels) { linked.add(r.from_id); linked.add(r.to_id); }
+  // Sample: entries with a year and a category, in random-UUID order. Entries that have
+  // at least one relation come first, so the network shows real links; the rest fill up.
+  const ids = (await pageAll<{ id: string }>(
+    (after) => db.from("entries").select("id").not("year_start", "is", null).not("category", "is", null)
+      .gt("id", after || "00000000-0000-0000-0000-000000000000").order("id").limit(1000),
+    "id",
+  )).map((r) => r.id);
+  const linkedIds = ids.filter((id) => linked.has(id));
+  const chosen = [...linkedIds.slice(0, SAMPLE), ...ids.filter((id) => !linked.has(id))].slice(0, SAMPLE);
+  const byId = new Map<string, Row>();
+  for (let i = 0; i < chosen.length; i += 100) {
+    const { data, error } = await db
+      .from("entries")
+      .select("id, category, media, year_start, approx, lat, lon, date_iso, month_day, first_seen_at, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)")
+      .in("id", chosen.slice(i, i + 100));
+    if (error) throw error;
+    for (const r of data as Row[]) byId.set(r.id, r);
+  }
+  const rows = chosen.map((id) => byId.get(id)).filter((r): r is Row => !!r);
   const { count } = await db.from("entries").select("id", { count: "exact", head: true });
   // Whole-database counts, so the page can state what the sample is drawn from.
   // byCat: entries per category (any year); plottable: entries with both a year and a category.
@@ -74,6 +106,7 @@ export async function getPortalData() {
   const srcCount = new Map<string, number>();
   for (const r of rows) { const u = r.sources[0]?.url ?? ""; srcCount.set(u, (srcCount.get(u) ?? 0) + 1); }
   const raw: unknown[] = [];
+  const index = new Map<string, number>();
   const imgs: unknown[] = [];
   const dates: Record<number, string> = {};
   for (const r of rows) {
@@ -82,7 +115,8 @@ export async function getPortalData() {
     const en = t("en") ?? r.entry_texts.find((x) => x.lang !== "ja") ?? ja;
     if (!en) continue;
     const i = raw.length;
-    raw.push([r.category, r.year_start, r.approx ? 1 : 0, r.lat, r.lon, null, r.media, null, ja?.title ?? null, en.title, ja?.summary ?? null, en.summary ?? "", r.sources[0]?.url ?? null]);
+    index.set(r.id, raw.length);
+    raw.push([r.category, r.year_start, r.approx ? 1 : 0, r.lat, r.lon, null, r.media, null, ja?.title ?? null, en.title, ja?.summary ?? null, en.summary ?? "", r.sources[0]?.url ?? null, r.first_seen_at.slice(0, 10)]);
     if (r.month_day && r.date_iso) dates[i] = r.date_iso;
     const a = r.assets[0];
     const src = r.sources[0]?.url ?? "";
@@ -90,6 +124,12 @@ export async function getPortalData() {
     // og:image link previews often state no size; 1200×630 is the format's usual shape.
     const ratio = a?.width && a?.height ? +(a.height / a.width).toFixed(3) : a?.license === "og:image" ? 0.525 : null;
     if (a?.file_url && ratio && key && srcCount.get(src) === 1) imgs.push([key, a.file_url, a.license, a.author ?? "", a.original_url, ratio]);
+  }
+  // RELS: [rowIndexA, rowIndexB, kind] for relations whose both ends are in the sample.
+  const relsOut: [number, number, string][] = [];
+  for (const r of rels) {
+    const a = index.get(r.from_id), b = index.get(r.to_id);
+    if (a !== undefined && b !== undefined) relsOut.push([a, b, r.kind]);
   }
   // Latest daily counts: METRICS.v[metric][subject] = value, all taken on METRICS.day.
   const metrics: { day: string | null; v: Record<string, Record<string, number>> } = { day: null, v: {} };
@@ -102,5 +142,5 @@ export async function getPortalData() {
       (metrics.v[m.metric] ??= {})[m.subject] = Number(m.value);
     }
   }
-  return { raw, imgs, dates, metrics, stats: { total: count ?? 0, plottable: plottable ?? 0, byCat, sample: raw.length, asof: new Date().toISOString() } };
+  return { raw, imgs, dates, rels: relsOut, metrics, stats: { total: count ?? 0, plottable: plottable ?? 0, linked: linkedIds.length, byCat, sample: raw.length, asof: new Date().toISOString() } };
 }

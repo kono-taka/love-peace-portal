@@ -8,6 +8,7 @@ export async function GET() {
     `const RAW=${JSON.stringify(d.raw)};\n` +
     `const IMGS=${JSON.stringify(d.imgs)};\n` +
     `const DATES=${JSON.stringify(d.dates)};\n` +
+    `const RELS=${JSON.stringify(d.rels)};\n` +
     `const METRICS=${JSON.stringify(d.metrics)};\n` +
     `const DBSTATS=${JSON.stringify(d.stats)};\n`;
   return new Response(body, {
