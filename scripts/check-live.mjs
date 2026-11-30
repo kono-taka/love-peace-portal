@@ -3,7 +3,7 @@ const base = process.env.SITE_URL ?? "https://lovepeace.hinoharahiro.com";
 for (const q of ["", `?t=${Date.now()}`]) {
   const res = await fetch(`${base}/api/portal/data.js${q}`);
   const js = await res.text();
-  const d = new Function(`${js};return {RAW,IMGS,DATES,RELS:typeof RELS!=="undefined"?RELS:null,NEWS:typeof NEWS!=="undefined"?NEWS:null,DBSTATS}`)();
+  const d = new Function(`${js};return {RAW,IMGS,DATES,RELS:typeof RELS!=="undefined"?RELS:null,METRICS:typeof METRICS!=="undefined"?METRICS:null,NEWS:typeof NEWS!=="undefined"?NEWS:null,DBSTATS}`)();
   const bySrc = new Map();
   for (const r of d.IMGS) bySrc.set(r[1], (bySrc.get(r[1]) ?? 0) + 1);
   const top = [...bySrc].sort((a, b) => b[1] - a[1]).slice(0, 3);
@@ -18,6 +18,7 @@ for (const q of ["", `?t=${Date.now()}`]) {
   const catSum = Object.values(d.DBSTATS.byCat ?? {}).reduce((a, b) => a + b, 0);
   const noCat = Object.values(d.DBSTATS.byYearCat?._ ?? {}).reduce((a, b) => a + b, 0);
   console.log(`  byCatSum=${catSum} noCategory=${noCat} sum=${catSum + noCat} total=${d.DBSTATS.total}`);
+  console.log(`  METRICS.day=${d.METRICS?.day} pageviews=${JSON.stringify(d.METRICS?.v?.["wikipedia:pageviews_all_languages"])} editions=${JSON.stringify(d.METRICS?.v?.["wikipedia:language_editions"])}`);
   console.log(`  futureYears=${JSON.stringify(future)}`);
   console.log(`  rels=${d.RELS ? d.RELS.length : "none"} stats=${JSON.stringify({ ...d.DBSTATS, byCat: undefined, byYearCat: undefined })}`);
   console.log(`  licences=${JSON.stringify(Object.fromEntries([...new Set(d.IMGS.map((r) => r[2]))].map((l) => [l, d.IMGS.filter((r) => r[2] === l).length]).slice(0, 8)))}`);
