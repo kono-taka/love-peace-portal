@@ -22,7 +22,8 @@ const BASE = "http://data.gdeltproject.org/gdeltv2";
 // Word lists per GDELT language code: [peace, love]. A word ending in * also matches longer
 // forms (inflections); others match the whole word only. Scripts without spaces use plain
 // substrings. Ambiguous words are left out or narrowed (Russian мир also means "world",
-// Polish pokój also "room", Swedish/Danish fred- also "Friday", Japanese 愛知/愛媛 are places),
+// Polish pokój also "room", Swedish/Danish fred- also "Friday", Spanish Pacífico the ocean,
+// Turkish aşkın also "exceeding", Japanese 愛知/愛媛 are places),
 // so some articles are missed rather than wrongly counted.
 const L = "\\p{L}\\p{M}";
 const words = (list) => new RegExp(list.split("|").map((w) => (w.endsWith("*") ? `(?<![${L}])${w.slice(0, -1)}[${L}]*` : `(?<![${L}])${w}(?![${L}])`)).join("|"), "iu");
@@ -31,8 +32,8 @@ export const TERMS = {
   eng: [words("peace|peaceful*|peacekeep*|peacemak*|peacebuild*|ceasefire*|cease-fire*|truce*"), words("love|loves|loved|lover|lovers|loving")],
   deu: [words("frieden*|friedlich*|waffenruhe|waffenstillstand*"), words("liebe|lieben|liebt|liebes*|verliebt*")],
   fra: [words("paix|pacifique*|cessez-le-feu|trêve*"), words("amour*|amoureu*")],
-  spa: [words("paz|pacífic*|alto el fuego|tregua*"), words("amor|amores|amoros*|enamorad*")],
-  por: [words("paz|pacífic*|cessar-fogo|trégua*"), words("amor|amores|amoros*|apaixonad*")],
+  spa: [words("paz|alto el fuego|tregua*"), words("amor|amores|enamorad*")],
+  por: [words("paz|cessar-fogo|trégua*"), words("amor|amores|apaixonad*")],
   glg: [words("paz|tregua*"), words("amor|amores")],
   cat: [words("pau|treva*"), words("amor|amors|enamorat*")],
   ita: [words("pace|pacifico|pacifica|tregua|cessate il fuoco"), words("amore|amori|amoros*|innamorat*")],
@@ -59,7 +60,7 @@ export const TERMS = {
   ukr: [words("мир|миру|миром|мирн*|перемир*|миротвор*"), words("любов*|кохан*|закохан*")],
   bel: [words("мір|міру|мірн*|перамір*"), words("каханн*|любоў*")],
   ell: [words("ειρήνη*|ειρήνης|ειρηνευτ*|ειρηνικ*|εκεχειρία*"), words("αγάπη*|αγάπης|έρωτα*|έρωτας")],
-  tur: [words("barış|barışı|barışa|barışın|barışçıl*|ateşkes*"), words("aşk|aşkı|aşka|aşkın|sevgi*")],
+  tur: [words("barış|barışı|barışa|barışın|barışçıl*|ateşkes*"), words("aşk|aşkı|aşka|aşkım|sevgi*")],
   aze: [words("sülh*|atəşkəs*"), words("sevgi*|məhəbbət*|eşq*")],
   axe: [words("sülh*|atəşkəs*"), words("sevgi*|məhəbbət*|eşq*")],
   sqi: [words("paqe*|paqja|armëpushim*"), words("dashuri*")],
@@ -67,8 +68,8 @@ export const TERMS = {
   kat: [raw("მშვიდობ|ზავ"), raw("სიყვარულ")],
   heb: [words("שלום|השלום|הפסקת אש|הפסקת האש"), words("אהבה|האהבה|אהבת")],
   ara: [raw("(^|[\\s«\"(،:])(و?ال|و|ب|ل)?(سلام|مصالحة)(?=$|[\\s»\")،.:])|وقف إطلاق النار|هدنة"), raw("(^|[\\s«\"(،:])(و?ال|و|ب|ل)?حب(?=$|[\\s»\")،.:])")],
-  fas: [raw("صلح|آتش‌بس|آتش بس"), raw("عشق|محبت")],
-  urd: [raw("امن(?!یت)|صلح|جنگ بندی"), raw("محبت|پیار|عشق")],
+  fas: [words("صلح|آتش‌بس|آتش بس"), words("عشق|محبت")],
+  urd: [words("امن|صلح|جنگ بندی"), words("محبت|پیار|عشق")],
   pus: [raw("سوله|اوربند"), raw("مینه")],
   hin: [raw("शांति|शान्ति|युद्धविराम|संघर्ष विराम"), raw("प्रेम|प्यार|मोहब्बत")],
   mar: [raw("शांतता|शांती|युद्धविराम"), raw("प्रेम")],
@@ -88,7 +89,7 @@ export const TERMS = {
   tgl: [words("kapayapaan|tigil-putukan"), words("pag-ibig|pagmamahal")],
   swa: [words("amani|usitishaji"), words("upendo|mapenzi")],
   zho: [raw("和平|和解|停火|停戰|停战|休戰|休战"), raw("愛情|爱情|愛心|爱心|博愛|博爱|仁愛|仁爱|戀愛|恋爱")],
-  jpn: [raw("平和|和平|停戦|和解"), raw("愛(?![知媛])|恋")],
+  jpn: [raw("平和|和平|停戦|和解"), raw("愛(?![知媛菜子美理奈])|恋")],
   kor: [raw("평화|휴전|화해"), raw("사랑")],
   hun: [words("béke*|fegyverszünet*"), words("szerelem*|szerelm*|szeretet*")],
   mon: [words("энх|энх тайван*|эвлэр*"), words("хайр*")],
@@ -145,7 +146,6 @@ export async function collect(run = { fetched: 0 }) {
       const csv = await readGkg(`${BASE}/${stamp(t)}.${stream}gkg.csv.zip`, tmp);
       if (csv == null) { missing++; continue; }
       files++;
-      if (process.env.GKG_DEBUG) console.log(`gkg ${stamp(t)} ${stream || "eng."} ${csv.length >> 20} MB, kept ${byUrl.size}, heap ${process.memoryUsage().heapUsed >> 20} MB`);
       for (const line of csv.split("\n")) {
         if (!line) continue;
         const c = line.split("\t");
