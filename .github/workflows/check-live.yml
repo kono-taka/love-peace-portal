@@ -18,6 +18,7 @@ jobs:
       - if: inputs.removal_test
         run: node scripts/check-removal.mjs
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps webkit firefox
       - run: node scripts/diag-pc.mjs
         timeout-minutes: 5
       - run: node scripts/render-live.mjs
