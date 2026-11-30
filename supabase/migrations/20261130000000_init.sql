@@ -243,3 +243,13 @@ returns setof entries language sql stable security invoker as $$
   order by e.year_start nulls last, e.id
   limit lim offset off;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Explicit API grants (the project does not grant new tables automatically).
+-- The site (anon) may only read; crawlers use service_role.
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+grant select on all tables in schema public to anon, authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on function search_entries(text, int, int) to anon, authenticated, service_role;
