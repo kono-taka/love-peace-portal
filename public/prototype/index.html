@@ -172,6 +172,22 @@ a{color:var(--ink)}
 .cover .masthead{margin-top:var(--space-4)}
 .cover{min-height:min(100svh,980px)}
 @media (max-width:760px){.cover-mid{grid-template-columns:1fr}.cover-side{justify-items:start}.cover-side .lp-nav,.cover-side .langbar{justify-content:flex-start}.strip{height:clamp(220px,40svh,360px)}}
+/* counts: the totals hit one after another, digits rolling into place like counters */
+.counts{padding-top:var(--space-16)}
+.counts>.label{display:block;margin:0 0 var(--space-3)}
+.cnt{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--space-6);border-top:var(--hairline) solid var(--rule-strong);padding:var(--space-2) 0 var(--space-3);min-width:0}
+.cnt-v{font-weight:700;font-size:min(19vw,232px);line-height:.84;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;overflow:hidden;padding-block:.04em;direction:ltr}
+.cnt-v .dg{display:inline-block;height:1em;overflow:hidden;position:relative}
+.cnt-v .dg>span{display:flex;flex-direction:column;transform:translateY(calc(var(--to)*-1em))}
+.cnt-v .dg>span>i{font-style:normal;height:1em;line-height:1em;display:block}
+.cnt-v .sp{display:inline-block;line-height:1em;height:1em}
+.cnt-l{display:grid;justify-items:end;text-align:end;gap:var(--space-1);padding-bottom:.4em;min-width:0}
+.cnt-l b{font-size:clamp(15px,1.8vw,22px);font-weight:700;line-height:1.3}
+.cnt-l small{font-size:12px;font-weight:500;color:var(--ink-3);line-height:1.6}
+.cnt.pre{opacity:0;transform:translateY(32px)}
+.cnt.go{opacity:1;transform:none;transition:opacity 500ms var(--ease-out),transform 700ms var(--ease-out)}
+.cnt.go .dg>span{transition:transform var(--roll,1400ms) cubic-bezier(.12,1,.3,1)}
+@media (max-width:640px){.cnt{flex-direction:column;align-items:flex-start}.cnt-l{justify-items:start;text-align:start;padding-bottom:0}.cnt-v{font-size:min(24vw,140px)}}
 /* chronology: one time axis, zoom to drill down */
 .chr-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4)}
 .chr-z{display:inline-flex;gap:var(--space-2)}.chr-z .chip{width:32px;justify-content:center;padding:0;font-size:16px;font-weight:700}
@@ -287,6 +303,14 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <h1 class="masthead" dir="ltr"><a href="#top" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
   </div>
 
+  <section class="counts" id="counts" aria-labelledby="cnt-h">
+    <h2 class="label" id="cnt-h" data-i="cntH"></h2>
+    <div class="cnt" style="--i:0"><span class="cnt-v" id="c-rec"></span><span class="cnt-l"><b data-i="cntRec"></b><small id="asof"></small></span></div>
+    <div class="cnt" style="--i:1"><span class="cnt-v" id="c-yrs"></span><span class="cnt-l"><b data-i="cntYrs"></b><small id="c-yrs-n"></small></span></div>
+    <div class="cnt" style="--i:2"><span class="cnt-v" id="c-img"></span><span class="cnt-l"><b data-i="cntImg"></b><small data-i="cntImgN"></small></span></div>
+    <div class="cnt" style="--i:3"><span class="cnt-v" id="c-lnk"></span><span class="cnt-l"><b data-i="cntLnk"></b><small data-i="cntLnkN"></small></span></div>
+  </section>
+
   <section class="hero" id="top">
     <aside class="otd" id="otd" aria-labelledby="otd-h">
       <div class="otd-head"><span class="label" id="otd-h" data-i="hDay"></span><button type="button" class="otd-nav" id="otd-prev">←</button><time class="otd-date" id="otd-date"></time><button type="button" class="otd-nav" id="otd-next">→</button><button type="button" class="textbtn otd-today" id="otd-today" data-i="dayToday" hidden></button></div>
@@ -295,12 +319,6 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     </aside>
     <div class="net" id="net"><canvas role="img" aria-label="network"></canvas><div class="net-tip" id="net-tip" hidden></div></div>
     <p class="net-cap" id="net-cap"></p>
-    <div class="figs">
-      <div class="fig xl"><span class="label" data-i="kTotal"></span><span class="v"><span id="k-total"></span><span class="u" data-i="uItems"></span></span><span class="note" id="asof"></span></div>
-      <div class="fig" style="--i:1"><span class="label" data-i="kSpan"></span><span class="v"><span id="k-span"></span><span class="u" data-i="uYears"></span></span></div>
-      <div class="fig yr" style="--i:2"><span class="label" data-i="kOldest"></span><span class="v" id="k-oldest"></span><span class="note" id="k-oldest-n"></span></div>
-      <div class="fig yr" style="--i:3"><span class="label" data-i="kNewest"></span><span class="v" id="k-newest"></span><span class="note" id="k-newest-n"></span></div>
-    </div>
     <p class="status-line" data-i="note"></p>
   </section>
 
@@ -668,6 +686,18 @@ pt:{navChr:"Cronologia",hChr:"Cronologia",mChr:n=>`Todos os ${n} registros, por 
 ar:{navChr:"التسلسل الزمني",hChr:"التسلسل الزمني",mChr:n=>`السجلات كلها (${n}) مرتبة حسب السنة.`,chrAll:"كل الفترات",chrIn:"تكبير",chrOut:"تصغير",chrHint:"اسحب للتنقل. قرّب بإصبعين أو Ctrl مع التمرير أو النقر المزدوج للتكبير. تظهر الأسماء حين يتسع لها المكان. يعرض الشريط السفلي كل السجلات والفترة المعروضة.",chrRange:(a,b,c)=>`${a} – ${b}  ${c} سجلًا`,chrN:c=>`${c} سجلًا`,chrMany:(c,m)=>`في هذه الفترة ${c} سجلًا. ضيّقها إلى ${m} أو أقل لتظهر القائمة.`},
 };
 Object.keys(CHR).forEach(k=>Object.assign(P[k],CHR[k]));
+// counts band
+const CNT={
+ja:{cntH:"いま集まっているもの",cntRec:"件の記録",cntYrs:"年にわたる",cntImg:"枚の画像",cntImgN:"自由に使えるライセンスのものだけ",cntLnk:"本のつながり",cntLnkN:"同じ場所・同じ出典・ノーベル平和賞・影響関係"},
+en:{cntH:"Collected so far",cntRec:"records",cntYrs:"years spanned",cntImg:"images",cntImgN:"Openly licensed only",cntLnk:"connections",cntLnkN:"Same place, same source, Nobel Peace Prize, stated influence"},
+zh:{cntH:"目前收集到的",cntRec:"条记录",cntYrs:"年的跨度",cntImg:"张图像",cntImgN:"仅限可自由使用的许可",cntLnk:"条连接",cntLnkN:"相同地点、相同出处、诺贝尔和平奖、影响关系"},
+ko:{cntH:"지금까지 모인 것",cntRec:"건의 기록",cntYrs:"년에 걸쳐",cntImg:"장의 이미지",cntImgN:"자유 이용 라이선스만",cntLnk:"개의 연결",cntLnkN:"같은 장소·같은 출처·노벨 평화상·영향 관계"},
+es:{cntH:"Reunido hasta ahora",cntRec:"registros",cntYrs:"años de recorrido",cntImg:"imágenes",cntImgN:"Solo con licencia libre",cntLnk:"conexiones",cntLnkN:"Mismo lugar, misma fuente, Premio Nobel de la Paz, influencia documentada"},
+fr:{cntH:"Rassemblé à ce jour",cntRec:"entrées",cntYrs:"ans couverts",cntImg:"images",cntImgN:"Sous licence libre uniquement",cntLnk:"liens",cntLnkN:"Même lieu, même source, prix Nobel de la paix, influence attestée"},
+pt:{cntH:"Reunido até agora",cntRec:"registros",cntYrs:"anos abrangidos",cntImg:"imagens",cntImgN:"Somente com licença livre",cntLnk:"conexões",cntLnkN:"Mesmo lugar, mesma fonte, Prêmio Nobel da Paz, influência registrada"},
+ar:{cntH:"ما جُمع حتى الآن",cntRec:"سجلًا",cntYrs:"سنة ممتدة",cntImg:"صورة",cntImgN:"بتراخيص حرة فقط",cntLnk:"صلة",cntLnkN:"المكان نفسه، المصدر نفسه، جائزة نوبل للسلام، علاقة تأثير"},
+};
+Object.keys(CNT).forEach(k=>Object.assign(P[k],CNT[k]));
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -910,11 +940,19 @@ function renderStatic(){
  $("defs").innerHTML=L().defs.map(d=>`<div><b>${esc(d[0])}</b>${esc(d[1])}</div>`).join("");
  document.title=L().brand;
 }
+// counter: each digit is a reel 0–9 repeated; it rolls to its digit, the lower places spinning more turns
+function setCount(el,v,roll){const t=n(v);if(el.dataset.v===t&&!roll)return;el.dataset.v=t;el.setAttribute("aria-label",t);const ds=[...t];let k=0;
+ el.innerHTML=ds.map((c,i)=>{if(!/[0-9]/.test(c))return `<span class="sp" aria-hidden="true">${esc(c)}</span>`;const place=ds.slice(0,i).filter(x=>/[0-9]/.test(x)).length,turns=roll?Math.min(4,place+1):0,to=+c+turns*10,reel=Array.from({length:to+1},(_,j)=>`<i>${j%10}</i>`).join("");
+  return `<span class="dg" aria-hidden="true"><span style="--to:${roll?0:to};--roll:${1100+place*180}ms" data-to="${to}">${reel}</span></span>`}).join("");
+ if(roll)requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".dg>span").forEach(s=>s.style.setProperty("--to",s.dataset.to))))}
 function renderTotals(anim){
  const ys=E.map(e=>e.year),old=E.find(e=>e.year===Math.min(...ys)),nw=[...E].reverse().find(e=>e.year===Math.max(...ys));
- const v={"k-total":E.length,"k-span":Math.max(...ys)-Math.min(...ys)};
- $("k-oldest").textContent=fmtYear(old);$("k-oldest-n").textContent=nameOf(old);$("k-newest").textContent=fmtYear(nw);$("k-newest-n").textContent=nameOf(nw);
- for(const k in v){if(anim)countUp($(k),v[k]);else $(k).textContent=n(v[k])}
+ const vals={"c-rec":E.length,"c-yrs":Math.max(...ys)-Math.min(...ys),"c-img":E.filter(e=>e.img).length,"c-lnk":NET.xl?NET.xl.length:0};
+ $("c-yrs-n").textContent=`${fmtYear(old)} ${nameOf(old)} — ${fmtYear(nw)} ${nameOf(nw)}`;
+ const rows=[...document.querySelectorAll(".cnt")];
+ if(anim&&!RM){rows.forEach(r=>r.classList.add("pre"));for(const k in vals)setCount($(k),0);
+  once($("counts"),()=>rows.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");const el=r.querySelector(".cnt-v");setCount(el,vals[el.id],true)},180+i*420)))}
+ else for(const k in vals){if(!$(k).querySelector(".dg")||$(k).dataset.v!==n(vals[k])){$(k).closest(".cnt").classList.add("go");setCount($(k),vals[k])}}
 }
 function renderTimeline(){
  const W=1040,H=240,pl=32,pt=20,pb=36,nb=BINS.length,bw=(W-pl)/nb;
@@ -1186,8 +1224,8 @@ function renderChrono(first){
 }
 
 tlInit();
-renderAll(true);
 initNet();
+renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
 </script>
