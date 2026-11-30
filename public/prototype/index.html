@@ -173,21 +173,23 @@ a{color:var(--ink)}
 .cover{min-height:min(100svh,980px)}
 @media (max-width:760px){.cover-mid{grid-template-columns:1fr}.cover-side{justify-items:start}.cover-side .lp-nav,.cover-side .langbar{justify-content:flex-start}.strip{height:clamp(220px,40svh,360px)}}
 /* counts: the totals hit one after another, digits rolling into place like counters */
-.counts{padding-top:var(--space-16)}
+.counts{padding-top:var(--space-16);container-type:inline-size}
 .counts>.label{display:block;margin:0 0 var(--space-3)}
 .cnt{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--space-6);border-top:var(--hairline) solid var(--rule-strong);padding:var(--space-2) 0 var(--space-3);min-width:0}
-.cnt-v{font-weight:700;font-size:min(19vw,232px);line-height:.84;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;overflow:hidden;padding-block:.04em;direction:ltr}
+.cnt-v{font-weight:700;font-size:min(232px,19cqi,calc(68cqi / (var(--len,3) * .6)));line-height:.84;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;overflow:hidden;padding-block:.04em;direction:ltr}
 .cnt-v .dg{display:inline-block;height:1em;overflow:hidden;position:relative}
 .cnt-v .dg>span{display:flex;flex-direction:column;transform:translateY(calc(var(--to)*-1em))}
 .cnt-v .dg>span>i{font-style:normal;height:1em;line-height:1em;display:block}
 .cnt-v .sp{display:inline-block;line-height:1em;height:1em}
 .cnt-l{display:grid;justify-items:end;text-align:end;gap:var(--space-1);padding-bottom:.4em;min-width:0}
 .cnt-l b{font-size:clamp(15px,1.8vw,22px);font-weight:700;line-height:1.3}
+.cnt-l small a{color:inherit}
+.cnt-foot{font-size:12px;color:var(--ink-3);border-top:var(--hairline) solid var(--rule-strong);padding-top:var(--space-3);margin:0}
 .cnt-l small{font-size:12px;font-weight:500;color:var(--ink-3);line-height:1.6}
 .cnt.pre{opacity:0;transform:translateY(32px)}
 .cnt.go{opacity:1;transform:none;transition:opacity 500ms var(--ease-out),transform 700ms var(--ease-out)}
 .cnt.go .dg>span{transition:transform var(--roll,1400ms) cubic-bezier(.12,1,.3,1)}
-@media (max-width:640px){.cnt{flex-direction:column;align-items:flex-start}.cnt-l{justify-items:start;text-align:start;padding-bottom:0}.cnt-v{font-size:min(24vw,140px)}}
+@media (max-width:640px){.cnt{flex-direction:column;align-items:flex-start}.cnt-l{justify-items:start;text-align:start;padding-bottom:0}.cnt-v{font-size:min(140px,24cqi,calc(96cqi / (var(--len,3) * .6)))}}
 /* chronology: one time axis, zoom to drill down */
 .chr-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4)}
 .chr-z{display:inline-flex;gap:var(--space-2)}.chr-z .chip{width:32px;justify-content:center;padding:0;font-size:16px;font-weight:700}
@@ -305,10 +307,8 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
   <section class="counts" id="counts" aria-labelledby="cnt-h">
     <h2 class="label" id="cnt-h" data-i="cntH"></h2>
-    <div class="cnt" style="--i:0"><span class="cnt-v" id="c-rec"></span><span class="cnt-l"><b data-i="cntRec"></b><small id="asof"></small></span></div>
-    <div class="cnt" style="--i:1"><span class="cnt-v" id="c-yrs"></span><span class="cnt-l"><b data-i="cntYrs"></b><small id="c-yrs-n"></small></span></div>
-    <div class="cnt" style="--i:2"><span class="cnt-v" id="c-img"></span><span class="cnt-l"><b data-i="cntImg"></b><small data-i="cntImgN"></small></span></div>
-    <div class="cnt" style="--i:3"><span class="cnt-v" id="c-lnk"></span><span class="cnt-l"><b data-i="cntLnk"></b><small data-i="cntLnkN"></small></span></div>
+    <div id="cnt-rows"></div>
+    <p class="cnt-foot" data-i="cntFoot"></p>
   </section>
 
   <section class="hero" id="top">
@@ -698,6 +698,66 @@ pt:{cntH:"Reunido até agora",cntRec:"registros",cntYrs:"anos abrangidos",cntImg
 ar:{cntH:"ما جُمع حتى الآن",cntRec:"سجلًا",cntYrs:"سنة ممتدة",cntImg:"صورة",cntImgN:"بتراخيص حرة فقط",cntLnk:"صلة",cntLnkN:"المكان نفسه، المصدر نفسه، جائزة نوبل للسلام، علاقة تأثير"},
 };
 Object.keys(CNT).forEach(k=>Object.assign(P[k],CNT[k]));
+// humanity's numbers (labels, notes). Figures and sources live in the page (HUM).
+const HUMT={
+ja:{cntH:"人類の取り組みを数える",cntFoot:"どれも外部の公開資料の数字で、このサイトの収録件数ではない。数字は各出典に書かれた時点のもの。",hum:{
+ pax:["件の和平合意","1990年〜2025年12月に結ばれたもの。"],
+ pko:["人以上が国連の平和維持活動に参加","1948年以降、71のミッションで。"],
+ nobel:["の個人と団体がノーベル平和賞を受賞","個人113、団体28（2025年まで）。"],
+ mfp:["の都市が平和首長会議に加盟","2023年4月1日時点。"],
+ crane:["羽の折り鶴が毎年、原爆の子の像に届く","年間約1千万羽、約10トン（2025年2月更新）。"],
+ museum:["人が広島平和記念資料館を訪れた","1955年の開館から2026年2月6日まで（速報値）。"]}},
+en:{cntH:"Counting humanity's efforts",cntFoot:"All figures come from outside public sources, not from this site's records. Each is as of the date its source gives.",hum:{
+ pax:["peace agreements","Signed from 1990 to December 2025."],
+ pko:["people and more have served in UN peacekeeping","Since 1948, in 71 missions."],
+ nobel:["people and organisations awarded the Nobel Peace Prize","113 individuals, 28 organisations (to 2025)."],
+ mfp:["cities in Mayors for Peace","As of 1 April 2023."],
+ crane:["paper cranes reach the Children's Peace Monument each year","About ten million, about 10 tonnes a year (updated Feb 2025)."],
+ museum:["visits to the Hiroshima Peace Memorial Museum","From its opening in 1955 to 6 February 2026 (provisional)."]}},
+zh:{cntH:"数一数人类的努力",cntFoot:"均为外部公开资料中的数字，并非本站的收录数。数字以各出处所载时间为准。",hum:{
+ pax:["份和平协议","1990年至2025年12月签订。"],
+ pko:["余人参加过联合国维和行动","1948年以来，共71项任务。"],
+ nobel:["位个人和团体获得诺贝尔和平奖","个人113、团体28（截至2025年）。"],
+ mfp:["座城市加入平和首长会议","截至2023年4月1日。"],
+ crane:["只纸鹤每年送到原爆之子像","每年约一千万只，约10吨（2025年2月更新）。"],
+ museum:["人次参观广岛和平纪念资料馆","自1955年开馆至2026年2月6日（速报值）。"]}},
+ko:{cntH:"인류의 노력을 세다",cntFoot:"모두 외부 공개 자료의 숫자이며 이 사이트의 수록 건수가 아니다. 각 출처에 적힌 시점 기준.",hum:{
+ pax:["건의 평화협정","1990년~2025년 12월에 체결된 것."],
+ pko:["명 이상이 유엔 평화유지활동에 참여","1948년 이후 71개 임무에서."],
+ nobel:["명·단체가 노벨 평화상을 받았다","개인 113, 단체 28 (2025년까지)."],
+ mfp:["개 도시가 평화시장회의에 가맹","2023년 4월 1일 기준."],
+ crane:["마리의 종이학이 해마다 원폭 어린이상에 닿는다","연간 약 1천만 마리, 약 10톤 (2025년 2월 갱신)."],
+ museum:["명이 히로시마 평화기념자료관을 찾았다","1955년 개관부터 2026년 2월 6일까지 (잠정치)."]}},
+es:{cntH:"Contar los esfuerzos de la humanidad",cntFoot:"Todas las cifras proceden de fuentes públicas externas, no de los registros de este sitio. Cada una corresponde a la fecha que indica su fuente.",hum:{
+ pax:["acuerdos de paz","Firmados de 1990 a diciembre de 2025."],
+ pko:["personas o más han servido en misiones de paz de la ONU","Desde 1948, en 71 misiones."],
+ nobel:["personas y organizaciones con el Premio Nobel de la Paz","113 personas, 28 organizaciones (hasta 2025)."],
+ mfp:["ciudades en Alcaldes por la Paz","A 1 de abril de 2023."],
+ crane:["grullas de papel llegan cada año al Monumento a la Paz de los Niños","Unos diez millones, unas 10 toneladas al año (actualizado feb. 2025)."],
+ museum:["visitas al Museo Conmemorativo de la Paz de Hiroshima","Desde su apertura en 1955 hasta el 6 de febrero de 2026 (provisional)."]}},
+fr:{cntH:"Compter les efforts de l'humanité",cntFoot:"Toutes les données viennent de sources publiques extérieures, pas des entrées de ce site. Chacune vaut à la date indiquée par sa source.",hum:{
+ pax:["accords de paix","Signés de 1990 à décembre 2025."],
+ pko:["personnes et plus ont servi dans le maintien de la paix de l'ONU","Depuis 1948, dans 71 missions."],
+ nobel:["personnes et organisations lauréates du prix Nobel de la paix","113 personnes, 28 organisations (jusqu'en 2025)."],
+ mfp:["villes membres de Maires pour la paix","Au 1er avril 2023."],
+ crane:["grues en papier arrivent chaque année au Monument de la paix des enfants","Environ dix millions, environ 10 tonnes par an (mis à jour en février 2025)."],
+ museum:["visites au Musée du mémorial de la paix d'Hiroshima","De son ouverture en 1955 au 6 février 2026 (provisoire)."]}},
+pt:{cntH:"Contar os esforços da humanidade",cntFoot:"Todos os números vêm de fontes públicas externas, não dos registros deste site. Cada um vale para a data indicada pela fonte.",hum:{
+ pax:["acordos de paz","Assinados de 1990 a dezembro de 2025."],
+ pko:["pessoas ou mais serviram em missões de paz da ONU","Desde 1948, em 71 missões."],
+ nobel:["pessoas e organizações receberam o Prêmio Nobel da Paz","113 pessoas, 28 organizações (até 2025)."],
+ mfp:["cidades no Prefeitos pela Paz","Em 1º de abril de 2023."],
+ crane:["tsurus de papel chegam todo ano ao Monumento da Paz das Crianças","Cerca de dez milhões, cerca de 10 toneladas por ano (atualizado em fev. 2025)."],
+ museum:["visitas ao Museu Memorial da Paz de Hiroshima","Da abertura em 1955 até 6 de fevereiro de 2026 (provisório)."]}},
+ar:{cntH:"عدّ جهود البشرية",cntFoot:"كل الأرقام من مصادر عامة خارجية، وليست عدد سجلات هذا الموقع. كل رقم بتاريخ مصدره.",hum:{
+ pax:["اتفاق سلام","وُقّعت بين 1990 وديسمبر 2025."],
+ pko:["شخص وأكثر خدموا في عمليات حفظ السلام الأممية","منذ 1948 في 71 بعثة."],
+ nobel:["من الأفراد والمنظمات نالوا جائزة نوبل للسلام","113 فردًا و28 منظمة (حتى 2025)."],
+ mfp:["مدينة في منظمة رؤساء البلديات من أجل السلام","حتى 1 أبريل 2023."],
+ crane:["طائر ورقي يصل كل عام إلى نصب سلام الأطفال","نحو عشرة ملايين، نحو 10 أطنان سنويًا (حُدّث فبراير 2025)."],
+ museum:["زيارة لمتحف هيروشيما التذكاري للسلام","من افتتاحه عام 1955 حتى 6 فبراير 2026 (أولي)."]}},
+};
+Object.keys(HUMT).forEach(k=>Object.assign(P[k],HUMT[k]));
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -933,7 +993,7 @@ function renderStatic(){
  if(NET.caption)$("net-cap").textContent=NET.caption();
  document.querySelectorAll("[data-i]").forEach(el=>{const v=L()[el.dataset.i];if(typeof v==="string")el.textContent=v});
  
- $("asof").textContent=L().asof(ASOF);
+ if($("asof"))$("asof").textContent=L().asof(ASOF);
  $("f-q").placeholder=L().searchPh;
  $("f-sort").innerHTML=Object.entries(L().sorts).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");$("f-sort").value=st.sort;
  $("policy-list").innerHTML=L().pol.map((p,i)=>`<li style="--i:${i}"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join("");
@@ -945,14 +1005,23 @@ function setCount(el,v,roll){const t=n(v);if(el.dataset.v===t&&!roll)return;el.d
  el.innerHTML=ds.map((c,i)=>{if(!/[0-9]/.test(c))return `<span class="sp" aria-hidden="true">${esc(c)}</span>`;const place=ds.slice(0,i).filter(x=>/[0-9]/.test(x)).length,turns=roll?Math.min(4,place+1):0,to=+c+turns*10,reel=Array.from({length:to+1},(_,j)=>`<i>${j%10}</i>`).join("");
   return `<span class="dg" aria-hidden="true"><span style="--to:${roll?0:to};--roll:${1100+place*180}ms" data-to="${to}">${reel}</span></span>`}).join("");
  if(roll)requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".dg>span").forEach(s=>s.style.setProperty("--to",s.dataset.to))))}
+// Humanity's own numbers, each from a public source with its date. Not counts of this site's records.
+const HUM=[
+ {k:"pax",v:2257,src:"https://www.peaceagreements.org/about",by:"PA-X Peace Agreement Database"},
+ {k:"pko",v:2000000,src:"https://peacekeeping.un.org/",by:"United Nations Peacekeeping"},
+ {k:"nobel",v:141,src:"https://en.wikipedia.org/wiki/List_of_Nobel_Peace_Prize_laureates",by:"Wikipedia"},
+ {k:"mfp",v:8247,src:"https://www.city.hiroshima.lg.jp/site/english/331066.html",by:"City of Hiroshima"},
+ {k:"crane",v:10000000,src:"https://www.city.hiroshima.lg.jp/site/faq/9428.html",by:"広島市"},
+ {k:"museum",v:82408566,src:"https://www.pcf.city.hiroshima.jp/hpcf/oshirase/PressReleases/2026/080207_unei.pdf",by:"広島平和文化センター"},
+];
+let cntDone=false;
 function renderTotals(anim){
- const ys=E.map(e=>e.year),old=E.find(e=>e.year===Math.min(...ys)),nw=[...E].reverse().find(e=>e.year===Math.max(...ys));
- const vals={"c-rec":E.length,"c-yrs":Math.max(...ys)-Math.min(...ys),"c-img":E.filter(e=>e.img).length,"c-lnk":NET.xl?NET.xl.length:0};
- $("c-yrs-n").textContent=`${fmtYear(old)} ${nameOf(old)} — ${fmtYear(nw)} ${nameOf(nw)}`;
- const rows=[...document.querySelectorAll(".cnt")];
- if(anim&&!RM){rows.forEach(r=>r.classList.add("pre"));for(const k in vals)setCount($(k),0);
-  once($("counts"),()=>rows.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");const el=r.querySelector(".cnt-v");setCount(el,vals[el.id],true)},180+i*420)))}
- else for(const k in vals){if(!$(k).querySelector(".dg")||$(k).dataset.v!==n(vals[k])){$(k).closest(".cnt").classList.add("go");setCount($(k),vals[k])}}
+ const t=L(),rows=$("cnt-rows");
+ rows.innerHTML=HUM.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="c-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><b>${esc(t.hum[h.k][0])}</b><small>${esc(t.hum[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
+ const els=[...rows.querySelectorAll(".cnt")];
+ if(anim&&!RM&&!cntDone){els.forEach(r=>r.classList.add("pre"));HUM.forEach(h=>setCount($("c-"+h.k),0));
+  once($("counts"),()=>{cntDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("c-"+HUM[i].k),HUM[i].v,true)},180+i*420))})}
+ else{els.forEach(r=>r.classList.add("go"));HUM.forEach(h=>setCount($("c-"+h.k),h.v))}
 }
 function renderTimeline(){
  const W=1040,H=240,pl=32,pt=20,pb=36,nb=BINS.length,bw=(W-pl)/nb;

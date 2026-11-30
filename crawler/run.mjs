@@ -5,6 +5,7 @@ import { startRun, finishRun } from "./lib.mjs";
 import * as wikidata from "./sources/wikidata.mjs";
 import * as wikiquote from "./sources/wikiquote.mjs";
 import * as mottos from "./sources/mottos.mjs";
+import * as counts from "./sources/counts.mjs";
 import * as openalex from "./sources/openalex.mjs";
 import * as commons from "./sources/commons.mjs";
 
@@ -15,6 +16,7 @@ const mode = args.mode === "full" ? "full" : "incremental";
 const limit = args.limit ? Number(args.limit) : undefined;
 
 const SOURCES = [
+  { key: "counts:daily", description: "Outside counts (OpenAlex peace papers by year, Wikidata totals) for the numbers band", run: counts.crawl },
   ...Object.entries(wikidata.SPARQL_SOURCES).map(([key, q]) => ({ key, description: q.description, run: wikidata.crawlSparql })),
   ...Object.entries(wikidata.SEARCH_SOURCES).map(([key, q]) => ({ key, description: q.description, run: wikidata.crawlSearch })),
   { key: "wikiquote:themes", description: "Quotations on Wikiquote theme pages (peace, love, nonviolence …) with speaker and source", run: wikiquote.crawl },
