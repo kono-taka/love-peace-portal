@@ -522,7 +522,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <p class="wall-foot" data-i="imgFoot"></p>
   </section>
 
-  <section class="sec" id="pages" aria-labelledby="h-pg" hidden>
+  <section class="sec" id="pages" aria-labelledby="h-pg">
     <div class="sh"><h2 id="h-pg"></h2><span class="note" id="m-pg"></span></div>
     <div class="pgfall" id="pgfall"><canvas id="pg-cv" role="img"></canvas><div class="depth-cap" id="pg-cap" hidden></div></div>
     <p class="wall-foot"><span id="pg-foot"></span> <a href="/removal" id="pg-rm" style="color:inherit"></a></p>
@@ -1495,7 +1495,7 @@ function initNet(){
    ctx.fillStyle=MUTE;ctx.font=`500 ${fs-1}px ${MONO}`;ctx.fillText(c,bx+tw,y);ctx.font=`700 ${fs}px ${FONT}`}
   ctx.globalAlpha=1}
  let skp=false;
- function draw(now){if(innerWidth<640&&!RM2&&(skp=!skp)){if(NV.v)requestAnimationFrame(draw);else NV.wake=()=>requestAnimationFrame(draw);return} // phones: 30 fps
+ function draw(now){if(!RM2&&(skp=!skp)){if(NV.v)requestAnimationFrame(draw);else NV.wake=()=>requestAnimationFrame(draw);return} // phones: 30 fps
   let el=now-t0;
   if(RM2){order.forEach(d=>{if(!d.alive){d.alive=true;place(d)}});if(!NET.settled){for(let i=0;i<260;i++)tick(.6);NET.settled=true}phase="hold";el=GROW}
   else if(phase==="grow"){const k=Math.min(order.length-1,Math.floor(el/BIRTH));for(let i=lastBorn+1;i<=k;i++){const d=order[i];if(!d)continue;d.alive=true;d.born=now;place(d)}lastBorn=k;if(el>GROW+400){phase="hold";t0=now}}
@@ -1513,18 +1513,25 @@ function initNet(){
   // lines: grow from the older record to the newer one at birth, then carry grains in that direction
   const hl=hover?new Set(adj.get(hover)):null;
   ctx.lineWidth=1;
+  // Without a hover every grown line (and every grain) shares one alpha, so they go out as one path each.
+  const LA=.22*LDENSE+.04,GA=.35+.4*LDENSE,gr=small?1:1.3;let bl=null,bg=null;if(!hl){bl=new Path2D();bg=new Path2D()}
   for(const l of xl){if(!l.a.alive||!l.b.alive)continue;const age=now-l.b.born,g=RM2?1:Math.min(1,age/700);
    const mx=(l.a.x+l.b.x)/2,my=(l.a.y+l.b.y)/2,bx=CX+(mx-CX)*.86,by=CY+(my-CY)*.86;
-   ctx.globalAlpha=(hl?(hl.has(l)?.9:.04*LDENSE):.22*LDENSE+.04)*fade;ctx.strokeStyle=INK;ctx.beginPath();ctx.moveTo(l.a.x,l.a.y);
+   if(bl&&g>=1){bl.moveTo(l.a.x,l.a.y);bl.quadraticCurveTo(bx,by,l.b.x,l.b.y)}
+   else{ctx.globalAlpha=(hl?(hl.has(l)?.9:.04*LDENSE):LA)*fade;ctx.strokeStyle=INK;ctx.beginPath();ctx.moveTo(l.a.x,l.a.y);
    if(g<1){const steps=16;for(let s=1;s<=steps*g;s++){const t=s/steps,u=1-t;ctx.lineTo(u*u*l.a.x+2*u*t*bx+t*t*l.b.x,u*u*l.a.y+2*u*t*by+t*t*l.b.y)}}
-   else ctx.quadraticCurveTo(bx,by,l.b.x,l.b.y);ctx.stroke();
-   if(!RM2&&g>=1){const len=Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)+1,sp=40/len;const t=((now/1000)*sp+hash(l.source+l.target))%1,u=1-t;
-    ctx.globalAlpha=(hl?(hl.has(l)?1:.08):.35+.4*LDENSE)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(u*u*l.a.x+2*u*t*bx+t*t*l.b.x,u*u*l.a.y+2*u*t*by+t*t*l.b.y,small?1:1.3,0,Math.PI*2);ctx.fill()}}
+   else ctx.quadraticCurveTo(bx,by,l.b.x,l.b.y);ctx.stroke()}
+   if(!RM2&&g>=1){const len=Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)+1,sp=40/len;const t=((now/1000)*sp+hash(l.source+l.target))%1,u=1-t,gx=u*u*l.a.x+2*u*t*bx+t*t*l.b.x,gy=u*u*l.a.y+2*u*t*by+t*t*l.b.y;
+    if(bg){bg.moveTo(gx+gr,gy);bg.arc(gx,gy,gr,0,Math.PI*2)}
+    else{ctx.globalAlpha=(hl.has(l)?1:.08)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(gx,gy,gr,0,Math.PI*2);ctx.fill()}}}
+  if(bl){ctx.globalAlpha=LA*fade;ctx.strokeStyle=INK;ctx.stroke(bl);ctx.globalAlpha=GA*fade;ctx.fillStyle=INK;ctx.fill(bg)}
   // records
+  const bd=hover?null:new Path2D(),r0=(small?1.1:1.3)+(small?.5:.8)*DENSE;
   for(const d of order){if(!d.alive)continue;const age=now-d.born,pulse=RM2?0:Math.max(0,1-age/900);
-   const on=hover===d||(hl&&adj.get(d).some(l=>hl.has(l)));ctx.globalAlpha=(hover&&!on?.25:1)*fade;ctx.fillStyle=INK;
-   const rr=(small?1.1:1.3)+(small?.5:.8)*DENSE+(on?1.4:0);ctx.beginPath();ctx.arc(d.x,d.y,rr,0,Math.PI*2);ctx.fill();
+   const on=hover===d||(hl&&adj.get(d).some(l=>hl.has(l)));const rr=r0+(on?1.4:0);
+   if(bd){bd.moveTo(d.x+rr,d.y);bd.arc(d.x,d.y,rr,0,Math.PI*2)}else{ctx.globalAlpha=(hover&&!on?.25:1)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(d.x,d.y,rr,0,Math.PI*2);ctx.fill()}
    if(pulse>0){ctx.globalAlpha=pulse*.6*DENSE*fade;ctx.strokeStyle=INK;ctx.beginPath();ctx.arc(d.x,d.y,rr+10*(1-pulse),0,Math.PI*2);ctx.stroke()}}
+  if(bd){ctx.globalAlpha=fade;ctx.fillStyle=INK;ctx.fill(bd)}
   ctx.globalAlpha=fade;labels();
   // current year at the centre while growing
   if(phase==="grow"&&!RM2&&lastBorn>=0){const y=order[lastBorn].year;ctx.globalAlpha=1;ctx.fillStyle=INK;ctx.font=`700 ${small?11:13}px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(y<0?`${-y} BCE`:String(y),CX,CY)}
@@ -1904,7 +1911,7 @@ function tfAdj(){if(TF.adj)return TF.adj;const A=new Map();const add=(a,b,k)=>{i
  else if(typeof NET!=="undefined"&&NET&&NET.xl)NET.xl.forEach(l=>{if(l.a&&l.b){add(l.a.e,l.b.e,l.type);add(l.b.e,l.a.e,l.type)}});
  return TF.adj=A}
 const tfLinks=e=>(tfAdj().get(e)||[]);
-function tfSlots(){
+async function tfSlots(){
  const by=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat;const groups=[];
  if(by)Object.entries(by).forEach(([c,v])=>Object.entries(v).forEach(([y,k])=>groups.push({c,y:y==="?"?null:+y,k})));
  else{const m={};E.forEach(e=>{const key=e.cat+"|"+e.year;m[key]=(m[key]||0)+1});Object.entries(m).forEach(([key,k])=>{const [c,y]=key.split("|");groups.push({c,y:y==="null"?null:+y,k})})}
@@ -1912,16 +1919,17 @@ function tfSlots(){
  const named={};E.forEach(e=>{const key=e.cat+"|"+e.year;(named[key]=named[key]||[]).push(e)});
  Object.values(named).forEach(a=>a.sort((p,q)=>p.id-q.id));
  const yTot={};groups.forEach(g=>{if(g.y!=null)yTot[g.y]=(yTot[g.y]||0)+g.k});const yS={};let acc=0;Object.keys(yTot).map(Number).sort((a,b)=>a-b).forEach(y=>{yS[y]=acc;acc+=yTot[y]});
- const S=[];
- // within one year every field is spread over the year's whole width
- groups.forEach(g=>{const nm=named[g.c+"|"+g.y]||[];for(let j=0;j<g.k;j++){S.push({c:g.c,y:g.y,j,e:nm[j]||null,r:g.y==null?-1:yS[g.y]+(j+.5)*yTot[g.y]/g.k,o:order(g.c)})}});
- S.sort((a,b)=>(a.y==null)-(b.y==null)||a.r-b.r||a.o-b.o);
+ const S=[],byY=new Map();
+ // within one year every field is spread over the year's whole width (sorted per year, not all at once)
+ groups.forEach(g=>{const nm=named[g.c+"|"+g.y]||[],a=byY.get(g.y)||[];byY.set(g.y,a);for(let j=0;j<g.k;j++)a.push({c:g.c,y:g.y,j,e:nm[j]||null,r:g.y==null?-1:yS[g.y]+(j+.5)*yTot[g.y]/g.k,o:order(g.c)})});
+ let since=0;for(const y of [...byY.keys()].sort((a,b)=>(a==null)-(b==null)||a-b)){const a=byY.get(y);if(y!=null)a.sort((p,q)=>p.r-q.r||p.o-q.o);else a.sort((p,q)=>p.o-q.o);for(const x of a)S.push(x);since+=a.length;if(since>6000){since=0;await tfIdle()}}
  S.forEach((s,i)=>{if(s.e)s.e.tfSlot=i});
  TF.slots=S;TF.Nd=acc;TF.Nu=S.length-acc;TF.adj=null;
  TF.catTot={};TF.byCat={};S.forEach(s=>{TF.catTot[s.c]=(TF.catTot[s.c]||0)+1;(TF.byCat[s.c]=TF.byCat[s.c]||[]).push(s)});
 }
-function tfLayout(){
- const box=$("tf-field");if(!box||!TF.slots.length)return;const W=box.clientWidth;if(!W)return;
+const tfIdle=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:120}):setTimeout(r,0));
+async function tfLayout(){
+ const box=$("tf-field");if(!box||!TF.slots.length)return false;const W=box.clientWidth;if(!W)return false;const tok=TF.tok=(TF.tok||0)+1;
  const S=TF.slots,bands=tfBands(),U={},Nc={};S.forEach(s=>{if(s.y==null)U[s.c]=(U[s.c]||0)+1;else Nc[s.c]=(Nc[s.c]||0)+1});
  const target=Math.min(980,Math.max(420,W*.68));let lay=null;
  for(const s of [4,3,2]){
@@ -1931,9 +1939,10 @@ function tfLayout(){
   // Each field fills its band column by column in time order: a record never sits left of its time;
   // when a moment holds more records than the band is tall, they spill to the right.
   for(const c of bands){const mine=(TF.byCat[c]||[]).filter(x=>x.y!=null);let R=Math.max(1,Math.ceil((Nc[c]||0)/Cd),Math.ceil((U[c]||0)/Cu)),pos;
-   for(;;){pos=[];let col=-1,h=R;for(const x of mine){const t=colOf(x.r);if(t>col){col=t;h=0}if(h>=R){col++;h=0}pos.push([x,col,h]);h++}if(col<Cd)break;R=Math.ceil(R*1.08)+1}
-   const H=Math.max(R,minRows)+1;band[c]={top,R,H,pos};top+=H}
+   for(;;){pos=[];let col=-1,h=R;for(const x of mine){const t=colOf(x.r);if(t>col){col=t;h=0}if(h>=R){col++;h=0}pos.push([x,col,h]);h++}if(col<Cd)break;R=Math.ceil(R*1.12)+1;await tfIdle();if(tok!==TF.tok)return false}
+   const H=Math.max(R,minRows)+1;band[c]={top,R,H,pos};top+=H;await tfIdle();if(tok!==TF.tok)return false}
   lay={s,C,gap,Cd,Cu,band,rows:top,colOf,W};if(top*s<=target)break}
+ await tfIdle();if(tok!==TF.tok)return false;
  TF.lay=lay;const {s,band,Cd,gap}=lay;lay.H=Math.ceil(lay.rows*s);
  lay.grid=new Int32Array(lay.C*lay.rows).fill(-1);const idx=new Map(S.map((x,i)=>[x,i]));
  const put=(x,col,row)=>{x.col=col;x.row=row;x.px=col*s+s/2;x.py=row*s+s/2;if(col<lay.C&&row>=0)lay.grid[row*lay.C+col]=idx.get(x)};
@@ -1941,13 +1950,13 @@ function tfLayout(){
  const dpr=Math.min(2,devicePixelRatio||1);
  for(const id of ["tf-cv0","tf-cv1"]){const c=$(id);c.width=Math.round(W*dpr);c.height=Math.round(lay.H*dpr);c.style.height=lay.H+"px";c.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}
  box.style.height=lay.H+"px";
- tfLabels();
+ tfLabels();await tfIdle();
  // time axis: marks at years the field actually reaches; width in proportion to records
  const xOf=y=>{let lo=TF.Nd-1;for(const x of S){if(x.y!=null&&x.y>=y){lo=x.r;break}}return lay.colOf(lo)*s};
  const fy=y=>isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}`:`${y}`):(y<0?`${-y} BCE`:`${y}`);
  let last=-99,html="";[-1000,1000,1500,1800,1900,1950,1980,2000,2010,2020].forEach(y=>{const x=xOf(y);if(x-last<(last<28?64:48)||x>Cd*s-30)return;last=x;html+=`<span${x<28?' class="l"':""} style="left:${x}px">${esc(fy(y))}</span>`});
  if(TF.Nu)html+=`<span class="l" style="left:${(Cd+gap)*s}px">${esc(L().tfUnknown)} ${n(TF.Nu)}</span>`;
- $("tf-axis").innerHTML=html;
+ $("tf-axis").innerHTML=html;return true;
 }
 function tfLabels(){const lay=TF.lay;if(!lay)return;
  $("tf-bl").innerHTML=tfBands().map(c=>{const b=lay.band[c],t=TF.catTot[c]||0;return `<button type="button" class="tf-b${t?"":" zero"}" data-c="${c}" aria-pressed="${TF.cat===c}" style="top:${b.top*lay.s}px"><span class="n">${esc(tfCatName(c))}</span><span class="c">${n(t)}</span></button>`}).join("");
@@ -2053,7 +2062,7 @@ async function tfList(){
  $("tf-list").innerHTML=rows.length?`<ol class="entries">${rows.map((e,i)=>entryRow(e,i).replace('<li class="entry','<li data-k="'+i+'" class="tf-row entry')).join("")}</ol>${pg()}`:`<p class="empty-state">${esc(t.none)}</p>`}
 function tfSel(){[...document.querySelectorAll(".tf-b")].forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===TF.cat));tfDraw();tfOver();tfChips();tfList()}
 function renderCats(){if($("m-place"))$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace}
-function renderExplore(){if(!TF.slots.length){tfSlots();[...wTrail,wCur].forEach(e=>e&&tfBind(e))}tfLayout();tfDraw();tfOver();tfChips();tfList();tfWebDraw()}
+async function renderExplore(){tfChips();tfWebDraw();if(!TF.slots.length){TF.building=TF.building||(async()=>{await tfIdle();await tfSlots();[...wTrail,wCur].forEach(e=>e&&tfBind(e));await tfIdle()})();await TF.building;tfChips()}tfList();await tfIdle();if(await tfLayout()){tfDraw();tfOver()}}
 (function(){const f=$("tf-field");if(!f)return;const tip=$("tf-tip");
  const hide=()=>{tip.hidden=true;f.style.cursor=""};
  f.addEventListener("pointermove",ev=>{if(ev.target.closest(".tf-b")){hide();if(TF.hover>=0){TF.hover=-1;tfOver()}return}const r=f.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,i=tfPick(x,y);
@@ -2065,7 +2074,7 @@ function renderExplore(){if(!TF.slots.length){tfSlots();[...wTrail,wCur].forEach
  $("tf-chips").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b||b.disabled)return;TF.bin=TF.bin===b.dataset.bin?null:b.dataset.bin;TF.page=1;tfDraw();tfOver();tfChips();tfList()});
  $("tf-list").addEventListener("click",ev=>{const p=ev.target.closest("[data-page]");if(p){if(p.disabled)return;TF.page=+p.dataset.page;tfList();$("tf-lh").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});return}
   if(ev.target.closest("a"))return;const li=ev.target.closest(".tf-row");if(!li)return;const e=TF.rows[+li.dataset.k];if(!e)return;const inS=E.find(q=>q.src&&q.src===e.src);wGo(inS||e);$("wander").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})});
- let rw=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w&&w!==rw){const first=!rw;rw=w;if(!first&&TF.slots.length){tfLayout();tfDraw();tfOver()}}}).observe(f);
+ let rw=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w&&w!==rw){const first=!rw;rw=w;if(!first&&TF.slots.length&&TF.lay){tfLayout().then(ok=>{if(ok){tfDraw();tfOver()}})}}}).observe(f);
 })();
 // Strip: images hang from the top edge at uneven heights and drift right to left. Order is shuffled once per visit.
 const SP={off:0,v:0,drag:null,moved:0,hover:false,boost:0,last:0,run:false,w:0,order:null};
@@ -2133,7 +2142,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!$("pages").hidden)lazy("pages",renderPages);renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"method");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);lazy("pages",renderPages);renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"method");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
@@ -2285,7 +2294,9 @@ const INK=()=>getComputedStyle(document.documentElement).getPropertyValue("--ink
 // Phones fire resize whenever the address bar shows or hides; canvases only need a new size when the width changes.
 function onWidth(fn){let w=innerWidth,rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth!==w){w=innerWidth;fn()}},150)})}
 // Canvas widths are read from a ResizeObserver when it has reported, so sizing a canvas does not force a layout of the whole page.
-const CVW="ResizeObserver" in window?new ResizeObserver(es=>es.forEach(e=>{e.target._w=e.contentRect.width})):null;
+const CVW="ResizeObserver" in window?new ResizeObserver(es=>es.forEach(e=>{const c=e.target;c._w=e.contentRect.width;if(c._w&&c._on){const f=c._on;c._on=null;f()}})):null;
+// Runs fn once the canvas has a measured width (right away if it already has one).
+function cvReady(cv,fn){if(cv._w||!CVW){fn();return}cv._on=fn;CVW.observe(cv)}
 ["rain-cv","nam-cv"].forEach(id=>{const c=document.getElementById(id);if(c&&CVW)CVW.observe(c)});
 function cvFit(cv,h){const dpr=Math.min(innerWidth<640?1.5:2,devicePixelRatio||1),w=cv._w||cv.clientWidth;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return [c,w,h]}
 // Rain: one drop per 1,000 reads (or 10,000 when there would be too many), falling on a loop
@@ -2293,10 +2304,10 @@ const RAIN={run:false};
 function renderRain(){const sec=$("rain");if(!sec)return;const a=metVal("wikipedia:pageviews_all_languages/love"),b=metVal("wikipedia:pageviews_all_languages/peace");
  if(a==null&&b==null){sec.hidden=true;return}sec.hidden=false;const v=(a||0)+(b||0);let unit=1;while(v/unit>8000)unit*=10;const D=Math.max(1,Math.round(v/unit));
  $("rain-note").textContent=L().rainNote(n(v),n(unit),n(a||0),n(b||0));if(RAIN.run)return;RAIN.run=true;
- const cv=$("rain-cv");let ctx,W,H;const fit=()=>{[ctx,W,H]=cvFit(cv,innerWidth<640?220:280)};fit();onWidth(fit);
+ const cv=$("rain-cv");let ctx,W,H;const fit=()=>{[ctx,W,H]=cvFit(cv,innerWidth<640?220:280)};cvReady(cv,()=>{fit();onWidth(fit)});
  const drops=Array.from({length:D},()=>({x:Math.random(),p:Math.random(),s:.8+Math.random()*.4}));const T=14;let vis=true;
  let wake=null;if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&wake){const w=wake;wake=null;w()}}).observe(cv);
- let sk=false;(function f(now){if(innerWidth<640&&(sk=!sk)){if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f);return}if(vis){const t=now/1000;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const L0=10;
+ let sk=false;(function f(now){if(innerWidth<640&&(sk=!sk)){if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f);return}if(vis&&ctx){const t=now/1000;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const L0=10;
   for(const d of drops){const y=((t/T*d.s+d.p)%1)*(H+L0)-L0;ctx.fillRect(Math.round(d.x*W),y,1.2,L0)}}if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f)})(performance.now())}
 // Quotes: every quotation as one wall of original text, drifting without stop. Every few seconds one
 // in view turns black and is read below in full: the original, and the translation in the reader's
@@ -2339,11 +2350,11 @@ async function renderNames(){const sec=$("names");if(!sec)return;
   for(let i=NM.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[NM.list[i],NM.list[k]]=[NM.list[k],NM.list[i]]}}
   else{NM.list=E.filter(e=>e.cat==="person").map(nameOf);NM.total=NM.list.length}}
  if(!NM.list.length){sec.hidden=true;return}sec.hidden=false;$("nam-note").textContent=L().namNote(n(NM.total));if(NM.run)return;NM.run=true;
- const cv=$("nam-cv");let ctx,W,H,cols,cw;const LH=28;const fit=()=>{[ctx,W,H]=cvFit(cv,Math.round(Math.min(innerHeight*.75,720)));cols=Math.max(2,Math.floor(W/230));cw=W/cols};fit();onWidth(fit);
+ const cv=$("nam-cv");let ctx,W,H,cols,cw;const LH=28;const fit=()=>{[ctx,W,H]=cvFit(cv,Math.round(Math.min(innerHeight*.75,720)));cols=Math.max(2,Math.floor(W/230));cw=W/cols};cvReady(cv,()=>{fit();onWidth(fit)});
  let vis=true,last=0,wake=null;const fitC=new Map();if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&wake){const w=wake;wake=null;last=0;w()}}).observe(cv);
  
  const N=NM.list.length;
- let sk=false;(function f(now){if(innerWidth<640&&(sk=!sk)){if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f);return}const dt=Math.min(.1,(now-(last||now))/1000);last=now;if(vis){if(!NM.hold&&!RM)NM.off+=dt*34;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();ctx.textAlign="center";ctx.textBaseline="middle";
+ let sk=false;(function f(now){if(innerWidth<640&&(sk=!sk)){if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f);return}const dt=Math.min(.1,(now-(last||now))/1000);last=now;if(vis&&ctx){if(!NM.hold&&!RM)NM.off+=dt*34;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.font=`700 ${W<640?13:15}px ${getComputedStyle(document.body).fontFamily}`;const rows=Math.ceil(N/cols),r0=Math.floor(NM.off/LH);
   for(let r=r0;r<r0+Math.ceil(H/LH)+1;r++){const y=r*LH-NM.off+LH/2;for(let c=0;c<cols;c++){const k=(((r%rows)+rows)%rows*cols+c)%N;const s=NM.list[k];if(!s)continue;
    const sh=(c%2?LH*.5:0);let txt=fitC.get(s);if(txt===undefined||fitC.w!==cw){if(fitC.w!==cw){fitC.clear();fitC.w=cw}txt=s;if(ctx.measureText(txt).width>cw-16){while(txt.length>2&&ctx.measureText(txt+"…").width>cw-16)txt=txt.slice(0,-1);txt+="…"}fitC.set(s,txt)}ctx.fillText(txt,c*cw+cw/2,y+sh)}}}
@@ -2354,13 +2365,13 @@ async function renderGeo(){if(GEO.done)return GEO.pts&&GEO.pts.length>E.length;G
  GEO.pts=Array.isArray(j)?j:(j&&j.points)||null;if(!GEO.pts||GEO.pts.length<=E.length)return false;
  const pts=GEO.pts.filter(p=>p[0]!=null&&p[1]!=null).sort((a,b)=>(a[2]==null?1e9:a[2])-(b[2]==null?1e9:b[2]));GEO.pts=pts;
  const box=$("map");box.innerHTML=`<canvas id="geo-cv" role="img" style="display:block;width:100%"></canvas><p class="mass-y" id="geo-y" aria-hidden="true" style="top:auto;bottom:0"></p>`;box.style.position="relative";box.style.height="auto";
- const cv=$("geo-cv");let ctx,W,H;const fit=()=>{const w=cv.clientWidth;[ctx,W,H]=cvFit(cv,Math.round(w*.5))};fit();
+ const cv=$("geo-cv");let ctx,W,H;const fit=()=>{const w=cv._w||cv.clientWidth;[ctx,W,H]=cvFit(cv,Math.round(w*.5))};
  const N=pts.length,PX=lo=>(lo+180)/360*W,PY=la=>(90-la)/180*H,fy=y=>y==null?"":isX()?X_(y):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
  function X_(y){return X[lang].year(y,false)}
  function draw(k){ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const r=Math.max(.8,W/900);for(let i=0;i<k;i++){const p=pts[i];ctx.globalAlpha=i>k-60?1:.55;ctx.fillRect(PX(p[1])-r,PY(p[0])-r,r*2,r*2)}ctx.globalAlpha=1;$("geo-y").textContent=k<N&&k>0?fy(pts[k-1][2]):""}
  $("m-place").textContent=L().geoNote(n(N));
- onWidth(()=>{fit();draw(N)});
- if(RM){draw(N);return true}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)});return true}
+ cvReady(cv,()=>{fit();onWidth(()=>{fit();draw(N)});
+ if(RM){draw(N);return}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)})});return true}
 
 tlInit();
 lazy("net",()=>{initNet();renderWander()});MASS.drive=!!$("mass-cv")&&!RM;lazy("mass",initMass,"c-total"); // the dot field alone drives the total, so it never counts twice
@@ -2402,13 +2413,13 @@ function pgStart(){
    try{b=await createImageBitmap(im,(W-sw)/2,(H-sh)/2,sw,sh,{resizeWidth:BW,resizeHeight:BH,resizeQuality:"low"})}catch(_){}
    if(b)READY.push({i,b,t:0});done();wake()};
   im.onerror=()=>{clearTimeout(to);done()};im.src=it[i][0]}}
- function layout(){const r=box.getBoundingClientRect();if(!r.width)return;W0=r.width;const dpr=Math.min(PHONE?1.5:2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+ function layout(){const r=box.getBoundingClientRect();if(!r.width)return;W0=r.width;const dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
   PG.ctx=cv.getContext("2d");PG.ctx.setTransform(dpr,0,0,dpr,0,0);PG.W=r.width;PG.H=r.height;
-  const tw=PG.W<640?120:170,c=Math.max(3,Math.round(PG.W/tw));PG.cw=(PG.W-GAP*(c+1))/c;PG.ch=PG.cw*RATIO;PG.step=PG.ch+22;
+  const tw=PG.W<640?96:170,c=Math.max(3,Math.round(PG.W/tw));PG.cw=(PG.W-GAP*(c+1))/c;PG.ch=PG.cw*RATIO;PG.step=PG.ch+22;
   for(const col of PG.cols||[])for(const k of col.cards)free(k.b);
   PG.cols=Array.from({length:c},(_,k)=>({v:40+Math.random()*90,s:1,cards:[],x:GAP+k*(PG.cw+GAP),off:Math.random()*PG.step}))}
  function hitAt(x,y){for(const c of PG.cols)if(x>=c.x&&x<=c.x+PG.cw)for(const k of c.cards)if(y>=k.y&&y<=k.y+PG.ch)return k;return null}
- const FMIN=PHONE?1000/31:0;let lastDraw=0;
+ const FMIN=PHONE?1000/31:0;let lastDraw=0; // phones: about 30 frames a second
  function wake(){if(PG.on&&!raf)raf=requestAnimationFrame(frame)}
  function frame(now){raf=0;if(!PG.on)return;if(now-lastDraw<FMIN){raf=requestAnimationFrame(frame);return}lastDraw=now;
   const dt=Math.min(.1,(now-(last||now))/1000);last=now;PG.boost*=Math.pow(.05,dt);

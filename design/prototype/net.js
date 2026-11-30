@@ -107,7 +107,7 @@ function initNet(){
    ctx.fillStyle=MUTE;ctx.font=`500 ${fs-1}px ${MONO}`;ctx.fillText(c,bx+tw,y);ctx.font=`700 ${fs}px ${FONT}`}
   ctx.globalAlpha=1}
  let skp=false;
- function draw(now){if(innerWidth<640&&!RM2&&(skp=!skp)){if(NV.v)requestAnimationFrame(draw);else NV.wake=()=>requestAnimationFrame(draw);return} // phones: 30 fps
+ function draw(now){if(!RM2&&(skp=!skp)){if(NV.v)requestAnimationFrame(draw);else NV.wake=()=>requestAnimationFrame(draw);return} // phones: 30 fps
   let el=now-t0;
   if(RM2){order.forEach(d=>{if(!d.alive){d.alive=true;place(d)}});if(!NET.settled){for(let i=0;i<260;i++)tick(.6);NET.settled=true}phase="hold";el=GROW}
   else if(phase==="grow"){const k=Math.min(order.length-1,Math.floor(el/BIRTH));for(let i=lastBorn+1;i<=k;i++){const d=order[i];if(!d)continue;d.alive=true;d.born=now;place(d)}lastBorn=k;if(el>GROW+400){phase="hold";t0=now}}
@@ -125,18 +125,25 @@ function initNet(){
   // lines: grow from the older record to the newer one at birth, then carry grains in that direction
   const hl=hover?new Set(adj.get(hover)):null;
   ctx.lineWidth=1;
+  // Without a hover every grown line (and every grain) shares one alpha, so they go out as one path each.
+  const LA=.22*LDENSE+.04,GA=.35+.4*LDENSE,gr=small?1:1.3;let bl=null,bg=null;if(!hl){bl=new Path2D();bg=new Path2D()}
   for(const l of xl){if(!l.a.alive||!l.b.alive)continue;const age=now-l.b.born,g=RM2?1:Math.min(1,age/700);
    const mx=(l.a.x+l.b.x)/2,my=(l.a.y+l.b.y)/2,bx=CX+(mx-CX)*.86,by=CY+(my-CY)*.86;
-   ctx.globalAlpha=(hl?(hl.has(l)?.9:.04*LDENSE):.22*LDENSE+.04)*fade;ctx.strokeStyle=INK;ctx.beginPath();ctx.moveTo(l.a.x,l.a.y);
+   if(bl&&g>=1){bl.moveTo(l.a.x,l.a.y);bl.quadraticCurveTo(bx,by,l.b.x,l.b.y)}
+   else{ctx.globalAlpha=(hl?(hl.has(l)?.9:.04*LDENSE):LA)*fade;ctx.strokeStyle=INK;ctx.beginPath();ctx.moveTo(l.a.x,l.a.y);
    if(g<1){const steps=16;for(let s=1;s<=steps*g;s++){const t=s/steps,u=1-t;ctx.lineTo(u*u*l.a.x+2*u*t*bx+t*t*l.b.x,u*u*l.a.y+2*u*t*by+t*t*l.b.y)}}
-   else ctx.quadraticCurveTo(bx,by,l.b.x,l.b.y);ctx.stroke();
-   if(!RM2&&g>=1){const len=Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)+1,sp=40/len;const t=((now/1000)*sp+hash(l.source+l.target))%1,u=1-t;
-    ctx.globalAlpha=(hl?(hl.has(l)?1:.08):.35+.4*LDENSE)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(u*u*l.a.x+2*u*t*bx+t*t*l.b.x,u*u*l.a.y+2*u*t*by+t*t*l.b.y,small?1:1.3,0,Math.PI*2);ctx.fill()}}
+   else ctx.quadraticCurveTo(bx,by,l.b.x,l.b.y);ctx.stroke()}
+   if(!RM2&&g>=1){const len=Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)+1,sp=40/len;const t=((now/1000)*sp+hash(l.source+l.target))%1,u=1-t,gx=u*u*l.a.x+2*u*t*bx+t*t*l.b.x,gy=u*u*l.a.y+2*u*t*by+t*t*l.b.y;
+    if(bg){bg.moveTo(gx+gr,gy);bg.arc(gx,gy,gr,0,Math.PI*2)}
+    else{ctx.globalAlpha=(hl.has(l)?1:.08)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(gx,gy,gr,0,Math.PI*2);ctx.fill()}}}
+  if(bl){ctx.globalAlpha=LA*fade;ctx.strokeStyle=INK;ctx.stroke(bl);ctx.globalAlpha=GA*fade;ctx.fillStyle=INK;ctx.fill(bg)}
   // records
+  const bd=hover?null:new Path2D(),r0=(small?1.1:1.3)+(small?.5:.8)*DENSE;
   for(const d of order){if(!d.alive)continue;const age=now-d.born,pulse=RM2?0:Math.max(0,1-age/900);
-   const on=hover===d||(hl&&adj.get(d).some(l=>hl.has(l)));ctx.globalAlpha=(hover&&!on?.25:1)*fade;ctx.fillStyle=INK;
-   const rr=(small?1.1:1.3)+(small?.5:.8)*DENSE+(on?1.4:0);ctx.beginPath();ctx.arc(d.x,d.y,rr,0,Math.PI*2);ctx.fill();
+   const on=hover===d||(hl&&adj.get(d).some(l=>hl.has(l)));const rr=r0+(on?1.4:0);
+   if(bd){bd.moveTo(d.x+rr,d.y);bd.arc(d.x,d.y,rr,0,Math.PI*2)}else{ctx.globalAlpha=(hover&&!on?.25:1)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(d.x,d.y,rr,0,Math.PI*2);ctx.fill()}
    if(pulse>0){ctx.globalAlpha=pulse*.6*DENSE*fade;ctx.strokeStyle=INK;ctx.beginPath();ctx.arc(d.x,d.y,rr+10*(1-pulse),0,Math.PI*2);ctx.stroke()}}
+  if(bd){ctx.globalAlpha=fade;ctx.fillStyle=INK;ctx.fill(bd)}
   ctx.globalAlpha=fade;labels();
   // current year at the centre while growing
   if(phase==="grow"&&!RM2&&lastBorn>=0){const y=order[lastBorn].year;ctx.globalAlpha=1;ctx.fillStyle=INK;ctx.font=`700 ${small?11:13}px ${MONO}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(y<0?`${-y} BCE`:String(y),CX,CY)}
