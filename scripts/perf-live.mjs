@@ -19,6 +19,8 @@ for (const run of [1, 2]) {
   console.log(`--- run ${run}: load=${load}ms ttfb=${nav.ttfb} dcl=${nav.dcl} html=${nav.html_kb}KB scriptMs=${Math.round(m.ScriptDuration * 1000)} layoutMs=${Math.round(m.LayoutDuration * 1000)} heapMB=${Math.round(m.JSHeapUsedSize / 1e6)} nodes=${m.Nodes}`);
   console.log(`    idle 5s: ${JSON.stringify(busy)} fps=${frames}`);
   for (const r of res.sort((a, b) => b[3] - a[3]).slice(0, 12)) console.log(`    ${r[0]} transfer=${r[1]}KB body=${r[2]}KB decoded=${r[3]}KB ${r[4]}ms`);
+  const failed = await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => /wikimedia/.test(r.name) && r.responseStatus >= 400).length);
+  console.log(`    wikimediaErrors=${failed}`);
   console.log(`    resources=${res.length} totalTransferKB=${res.reduce((n, r) => n + r[1], 0)}`);
   await page.close();
 }
