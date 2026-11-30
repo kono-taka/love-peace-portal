@@ -120,6 +120,10 @@ export async function getPortalData() {
 
   const srcCount = new Map<string, number>();
   for (const r of rows) { const u = r.sources[0]?.url ?? ""; srcCount.set(u, (srcCount.get(u) ?? 0) + 1); }
+  // An image file shown for more than one row is not specific to any of them (a site's
+  // shared link-preview picture, for instance), so it is not sent for any.
+  const fileCount = new Map<string, number>();
+  for (const r of rows) { const f = r.assets[0]?.file_url; if (f) fileCount.set(f, (fileCount.get(f) ?? 0) + 1); }
   const raw: unknown[] = [];
   const index = new Map<string, number>();
   const imgs: unknown[] = [];
@@ -138,7 +142,7 @@ export async function getPortalData() {
     const key = wpKey(src);
     // og:image link previews often state no size; 1200×630 is the format's usual shape.
     const ratio = a?.width && a?.height ? +(a.height / a.width).toFixed(3) : a?.license === "og:image" ? 0.525 : null;
-    if (a?.file_url && ratio && key && srcCount.get(src) === 1) imgs.push([key, a.file_url, a.license, a.author ?? "", a.original_url, ratio]);
+    if (a?.file_url && ratio && key && srcCount.get(src) === 1 && fileCount.get(a.file_url) === 1) imgs.push([key, a.file_url, a.license, a.author ?? "", a.original_url, ratio]);
   }
   // RELS: [rowIndexA, rowIndexB, kind] for relations whose both ends are in the sample.
   const relsOut: [number, number, string][] = [];

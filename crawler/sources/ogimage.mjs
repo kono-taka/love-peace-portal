@@ -63,6 +63,9 @@ export function readOg(html, base) {
   let url;
   try { url = new URL(img, base).href; } catch { return null; }
   if (!/^https:/.test(url)) return null; // the site is https; mixed content would not load
+  // Site logos, icons and stock placeholders are not images of the entry (and logos are
+  // excluded everywhere on the portal).
+  if (/logo|icon|favicon|sprite|placeholder|default[-_.]|no[-_]?image|blank\./i.test(url)) return null;
   return { url, site: meta("og:site_name"), w: Number(meta("og:image:width")) || null, h: Number(meta("og:image:height")) || null };
 }
 
@@ -82,6 +85,13 @@ async function todo(mode) {
 }
 
 export async function crawl(run, _key, { mode, limit } = {}) {
+  // Withdraw link previews collected before the logo/icon rule existed.
+  const { data: withdrawn, error: we } = await db.from("assets").update({ rights_status: "rejected" })
+    .eq("license", "og:image").eq("rights_status", "ok")
+    .or("file_url.ilike.*logo*,file_url.ilike.*icon*,file_url.ilike.*placeholder*,file_url.ilike.*noimage*,file_url.ilike.*no_image*,file_url.ilike.*no-image*")
+    .select("id");
+  if (we) throw we;
+  if (withdrawn.length) console.log(`og-image: withdrew ${withdrawn.length} logo/icon previews`);
   let list = await todo(mode);
   if (limit) list = list.slice(0, limit);
   const today = new Date().toISOString().slice(0, 10);
