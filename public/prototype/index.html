@@ -213,13 +213,32 @@ a{color:var(--ink)}
 .cnt.go .dg>span{transition:transform var(--roll,1400ms) cubic-bezier(.12,1,.3,1)}
 @media (max-width:640px){.cnt{flex-direction:column;align-items:flex-start}.cnt-l{justify-items:start;text-align:start;padding-bottom:0}.cnt-v{font-size:min(140px,24cqi,calc(96cqi / (var(--len,3) * .6)))}}
 /* chronology: one time axis, zoom to drill down */
-.chr-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4)}
-.chr-z{display:inline-flex;gap:var(--space-2)}.chr-z .chip{width:32px;justify-content:center;padding:0;font-size:16px;font-weight:700}
-@media (max-width:640px){#chr-periods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;width:calc(100% + 32px)}#chr-periods .chip{flex:none}}
-.chr-range{font-size:13px;font-weight:700;margin:0 0 var(--space-2)}
-.chr{position:relative;width:100%}.chr canvas{display:block;width:100%;touch-action:pan-y;cursor:grab;user-select:none}
-.chr-ov{margin-top:var(--space-2)}.chr-ov canvas{display:block;width:100%;cursor:pointer;touch-action:none}
-.chr-hint{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 var(--space-8)}
+.chr{position:relative;width:100%}.chr canvas{display:block;width:100%;touch-action:pan-y;user-select:none}
+.chr-hint{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 var(--space-4)}
+.chr-rw{position:relative}
+.chr-river{height:min(76vh,720px);overflow-y:auto;overscroll-behavior:contain;border-top:var(--hairline) solid var(--ink);border-bottom:var(--hairline) solid var(--ink);scrollbar-width:thin}
+.chr-gh{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-4);padding:10px 0 6px;border-bottom:var(--hairline) solid var(--rule)}
+.chr-gh b{font-size:17px;font-family:var(--font-mono);font-variant-numeric:tabular-nums;unicode-bidi:plaintext}
+.chr-gh span{font-size:11px;color:var(--ink-3);letter-spacing:.06em;font-weight:700}
+.chr-row{display:grid;grid-template-columns:132px minmax(0,1fr) 64px;gap:var(--space-3);align-items:start;padding:3px 0;transition:background var(--dur-fast) var(--ease-out)}
+.chr-row:hover{background:var(--paper-hover)}
+.chr-row.hit{animation:chrHit 1200ms var(--ease-out)}
+@keyframes chrHit{from{background:var(--rule)}to{background:transparent}}
+.chr-row .rl{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12px;line-height:14px;font-weight:700;padding-left:4px;unicode-bidi:plaintext}
+.chr-row .rc{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12px;line-height:14px;text-align:end;padding-inline-end:6px;color:var(--ink-3)}
+.chr-row:hover .rc{color:var(--ink)}
+.chr-row.zero .rl{color:var(--ink-3);font-weight:500}
+.chr-row canvas{display:block;width:100%;margin-top:3px}
+.chr-rec{grid-column:2 / 4;position:relative;display:grid;gap:4px;padding:8px 32px 12px 0;border-top:var(--hairline) solid var(--rule);margin-top:6px;animation:ncIn 160ms var(--ease-out) both}
+.chr-rec .m{margin:0;font-size:11px;color:var(--ink-3)}
+.chr-rec h3{margin:0;font-size:15px;font-weight:700;line-height:1.5}
+.chr-rec .s{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2);max-width:var(--measure)}
+.chr-rec .acts{display:flex;flex-wrap:wrap;gap:var(--space-4);font-size:12px}
+.chr-rec .x{all:unset;position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;text-align:center;line-height:24px;font-size:18px;cursor:pointer;color:var(--ink-3)}
+.chr-rec .x:hover{color:var(--ink)}
+.chr-end{font-size:13px;color:var(--ink-3);padding:var(--space-6) 0 var(--space-8);margin:0}
+.chr-dtip{position:absolute;z-index:4;background:var(--ink);color:var(--on-ink);font:700 12px/1.4 var(--font-mono);padding:4px 8px;pointer-events:none;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.chr-row{grid-template-columns:92px minmax(0,1fr) 44px;gap:var(--space-2)}.chr-row .rl,.chr-row .rc{font-size:11px}}
 .entry.sel{background:var(--paper-hover);box-shadow:-12px 0 0 var(--paper-hover),12px 0 0 var(--paper-hover)}
 /* images section: white ground like the rest of the page (black band tried and dropped) */
 #images{margin-top:var(--space-24)}
@@ -230,7 +249,7 @@ a{color:var(--ink)}
 :root{--bleed-g:max(var(--space-8),env(safe-area-inset-left,0px))}
 @media (max-width:640px){:root{--bleed-g:max(var(--space-4),env(safe-area-inset-left,0px))}}
 :root{--bleed-w:min(calc(100vw - 2*var(--bleed-g)),1600px)}
-.mass,.net,.chr,.chr-ov,#map,#rain-cv,#nam-cv{width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2)}
+.mass,.net,.chr,.chr-rw,#map,#rain-cv,#nam-cv{width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2)}
 
 @media (max-width:640px){.depth{height:clamp(420px,68svh,620px)}}
 .depth canvas{display:block;width:100%;height:100%;cursor:default}
@@ -468,12 +487,9 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
   <section class="sec" id="chrono" aria-labelledby="h-chr">
     <div class="sh"><h2 id="h-chr" data-i="hChr"></h2><span class="note" id="m-chr"></span></div>
-    <div class="chr-bar"><div class="chips" id="chr-periods"></div><span class="chr-z"><button type="button" class="chip" id="chr-out">−</button><button type="button" class="chip" id="chr-in">+</button></span></div>
-    <p class="chr-range mono" id="chr-range" aria-live="polite"></p>
     <div class="chr" id="chr"><canvas id="chr-cv" role="img"></canvas><div class="net-tip" id="chr-tip" hidden></div></div>
-    <div class="chr-ov"><canvas id="chr-ovc" aria-hidden="true"></canvas></div>
-    <p class="chr-hint" data-i="chrHint"></p>
-    <div class="chr-list" id="chr-list"></div>
+    <p class="chr-hint" id="chr-hint"></p>
+    <div class="chr-rw" id="chr-rw"><div class="chr-river" id="chr-river" tabindex="0"></div><div class="chr-dtip" id="chr-dtip" hidden></div></div>
   </section>
 
   <section class="sec" id="time" aria-labelledby="h-time">
@@ -1381,6 +1397,17 @@ const YTA={ja:["約","YouTube の検索が示す推定値で、取るたびに�
 Object.keys(YTA).forEach(k=>{P[k].approx=YTA[k][0];if(P[k].tal)for(const x of ["ytl","ytp"])if(P[k].tal[x])P[k].tal[x]=[P[k].tal[x][0],YTA[k][1]]});
 const SBR={ja:"比べない。",en:"does not compare them.",zh:"也不加以比较。",ko:"비교하지 않는다.",es:"ni los compara.",fr:"ne les compare pas.",pt:"nem os compara.",ar:"ولا تقارن بينها."};
 Object.keys(SBR).forEach(k=>{const s=P[k].stance,m=SBR[k],i=s?s.indexOf(m):-1;if(i>=0)P[k].stance=s.slice(0,i+m.length)+"\n"+s.slice(i+m.length).trim()});
+// Chronology v2 (overview band + walk down the ages)
+const CHR2={
+ja:{chrHint2:"上の帯は全期間で、今に近い年ほど幅が広い。押すか、なぞると、下の年表がその時代へ動く。下の年表はスクロールで時代を下る。点はひとつずつ痕跡で、押すとその痕跡が出る。",chrStep:(s,f)=>`${f}年ごと`,chrEnd:u=>`ここが今。年がわからない痕跡が、ほかに${u}件ある。`,chrEnd0:"ここが今。"},
+en:{chrHint2:"The band above covers every era and widens toward the present. Press or drag on it to move the chronology below to that era. Scroll the chronology to walk down the ages. Each dot is one artifact; press it to see it.",chrStep:(s,f)=>s===1?"every year":`every ${f} years`,chrEnd:u=>`This is now. Another ${u} artifacts have no known year.`,chrEnd0:"This is now."},
+zh:{chrHint2:"上方条带涵盖全部时期，越接近现在越宽。点按或拖动，下方年表会移到那个时代。滚动下方年表，便沿着时代而下。每个点是一条痕迹，点按即可看到。",chrStep:(s,f)=>`每${f}年`,chrEnd:u=>`这里是现在。另有${u}条痕迹年份不明。`,chrEnd0:"这里是现在。"},
+ko:{chrHint2:"위의 띠는 전체 기간이며, 현재에 가까울수록 넓습니다. 누르거나 끌면 아래 연표가 그 시대로 움직입니다. 아래 연표를 스크롤하면 시대를 따라 내려갑니다. 점 하나가 흔적 하나이며, 누르면 그 흔적이 나옵니다.",chrStep:(s,f)=>`${f}년 단위`,chrEnd:u=>`여기가 지금. 연도를 모르는 흔적이 ${u}건 더 있습니다.`,chrEnd0:"여기가 지금."},
+es:{chrHint2:"La franja de arriba abarca todas las épocas y se ensancha hacia el presente. Púlsala o arrastra sobre ella para llevar la cronología de abajo a esa época. Desplaza la cronología para bajar por las épocas. Cada punto es un rastro; púlsalo para verlo.",chrStep:(s,f)=>s===1?"cada año":`cada ${f} años`,chrEnd:u=>`Aquí es ahora. Hay otros ${u} rastros sin año conocido.`,chrEnd0:"Aquí es ahora."},
+fr:{chrHint2:"La bande du haut couvre toutes les époques et s'élargit vers le présent. Touchez-la ou faites-y glisser le doigt pour amener la chronologie du dessous à cette époque. Faites défiler la chronologie pour descendre les époques. Chaque point est une trace ; touchez-le pour la voir.",chrStep:(s,f)=>s===1?"chaque année":`tous les ${f} ans`,chrEnd:u=>`Ici, c'est maintenant. ${u} autres traces n'ont pas d'année connue.`,chrEnd0:"Ici, c'est maintenant."},
+pt:{chrHint2:"A faixa de cima abrange todas as épocas e fica mais larga perto do presente. Toque ou arraste nela para levar a cronologia de baixo a essa época. Role a cronologia para descer pelas épocas. Cada ponto é um vestígio; toque para vê-lo.",chrStep:(s,f)=>s===1?"cada ano":`a cada ${f} anos`,chrEnd:u=>`Aqui é agora. Há outros ${u} vestígios sem ano conhecido.`,chrEnd0:"Aqui é agora."},
+ar:{chrHint2:"الشريط في الأعلى يغطي كل العصور، ويتسع كلما اقترب من الحاضر. اضغط عليه أو اسحب لينتقل التسلسل الزمني أدناه إلى ذلك العصر. مرّر التسلسل الزمني لتنزل عبر العصور. كل نقطة أثر واحد؛ اضغط عليها لتراه.",chrStep:(s,f)=>s===1?"كل سنة":`كل ${f} سنة`,chrEnd:u=>`هنا الآن. وهناك ${u} أثرًا آخر بلا سنة معروفة.`,chrEnd0:"هنا الآن."}};
+Object.keys(CHR2).forEach(k=>Object.assign(P[k],CHR2[k]));
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -2025,120 +2052,115 @@ function fitMast(){const h=$("masthead").parentElement,a=$("masthead");h.style.f
 fitMast();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitMast);
 let mastW=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==mastW){mastW=w;fitMast()}}).observe(document.querySelector(".wrap"));
 document.documentElement.classList.add("hero-in");
-// Chronology: every record on one time axis. Zooming is the drill-down: far out, records stack as dots per column;
-// once names fit without overlapping, they appear. A list appears only when the visible span holds few enough records.
-const TL={a:0,b:0,ta:0,tb:0,min:0,max:0,S:[],page:1,sel:null,raf:0,last:0,W:0,H:0,mode:"",ma:1,hits:[],ptr:new Map(),pinch:null,drag:null,lt:0};
-const LISTMAX=200,LABELMAX=300;
-function tlYearFmt(y){return fmtYear({year:Math.round(y),approx:false})}
+// Chronology: one dot per record, all the way through.
+// Top: an overview band on a time axis that widens toward the present (x ~ log of years before now), so the crowded
+// modern decades open up and the whole span fits one screen without zooming. Pressing or dragging on it moves the column below.
+// Below: a column that walks down the ages by scrolling. One row per step; the step shrinks as records thicken
+// (1000 → 100 → 50 → 10 → 1 years) and rows with many records wrap into thicker blocks. Pressing a dot shows that record.
+// Production: counts come from DBSTATS.byYearCat and a pressed dot is fetched from /api/portal/at?y=<year>&k=<k-th of that year, by id>.
+// Prototype: the dots are the records themselves.
+const TL={W:0,H:0,L:null,t:0,hov:null,win:null,rows:[],groups:[],cnt:new Map(),recs:null,unk:0,lo:0,hi:0,seen:new Set(),sel:null,req:0,raf:0,drag:false};
+const TL_OFF=5,TL_TICKS=[-5000,-3000,-1000,1,500,1000,1500,1800,1900,1945,1970,1990,2000,2010,2020];
+function tlYC(y){if(y>=0)return String(y);if(lang==="ja")return `前${-y}`;if(isX())return X[lang].year(y,false).replace(/[年년]$/,"");return `${-y} BCE`}
+function tlSpan(a,b){return a===b?tlYC(a):`${tlYC(a)}–${tlYC(b)}`}
+function tlData(){
+ const cnt=new Map(),bc=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat;let unk=0,recs=null;
+ if(bc){for(const c in bc)for(const y in bc[c]){const k=bc[c][y]|0;if(y==="?"){unk+=k;continue}cnt.set(+y,(cnt.get(+y)||0)+k)}}
+ else{recs=new Map();[...E].sort((p,q)=>p.id-q.id).forEach(e=>{if(e.year==null){unk++;return}if(!recs.has(e.year))recs.set(e.year,[]);recs.get(e.year).push(e);cnt.set(e.year,(cnt.get(e.year)||0)+1)})}
+ TL.cnt=cnt;TL.recs=recs;TL.unk=unk;
+ const ys=[...cnt.keys()];TL.hi=Math.max(new Date().getFullYear(),...ys);TL.lo=Math.min(-5000,Math.floor(Math.min(...ys,0)/1000)*1000);
+ // rows: the step shrinks as the record density grows
+ const G=[[TL.lo,-1,1000],[1,999,100],[1000,1799,50],[1800,1944,10],[1945,TL.hi,1]];TL.groups=[];TL.rows=[];
+ if(cnt.has(0))G[0][1]=0; // a year 0 (1 BCE in astronomical numbering) joins the last BCE row
+ G.forEach(([a,b,s])=>{const g={a,b,s,rows:[],n:0};for(let x=Math.floor(a/s)*s;x<=b;x+=s){const r0=Math.max(a,x),r1=Math.min(b,x+s-1===-1&&b===0?0:x+s-1),r={a:r0,b:r1,g:TL.groups.length,i:TL.rows.length,ys:[],pre:[0]};
+   for(let y=r0;y<=r1;y++){const c=cnt.get(y);if(c){r.ys.push(y);r.pre.push(r.pre[r.pre.length-1]+c)}}r.n=r.pre[r.pre.length-1];g.n+=r.n;g.rows.push(r);TL.rows.push(r)}
+  TL.groups.push(g)})}
 function tlInit(){
- TL.S=[...E].sort((p,q)=>p.year-q.year||p.id-q.id);
- // all records, as counts per year, when production sends DBSTATS.byYearCat; the dots and the overview then show every record
- const bc=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat;TL.ALL=null;
- if(bc){const m=new Map();for(const k in bc)for(const y in bc[k]){if(y==="?")continue;m.set(+y,(m.get(+y)||0)+(bc[k][y]|0))}
-  const ys=[...m.keys()].sort((p,q)=>p-q);if(ys.length){TL.ALL={ys,cs:ys.map(y=>m.get(y)),pre:[0]};ys.forEach((y,i)=>TL.ALL.pre.push(TL.ALL.pre[i]+TL.ALL.cs[i]))}}
- const lo=TL.ALL?Math.min(TL.ALL.ys[0],TL.S[0].year):TL.S[0].year,hi=TL.ALL?Math.max(TL.ALL.ys[TL.ALL.ys.length-1],TL.S[TL.S.length-1].year):TL.S[TL.S.length-1].year,pad=Math.max(5,(hi-lo)*.02);
- TL.lo=lo;TL.hi=hi;TL.min=lo-pad;TL.max=hi+pad;TL.a=TL.ta=TL.min;TL.b=TL.tb=TL.max;
- const cv=$("chr-cv"),ov=$("chr-ovc");
- const X=(ev,el)=>ev.clientX-el.getBoundingClientRect().left;
- cv.addEventListener("pointerdown",ev=>{if(ev.button)return;cv.setPointerCapture(ev.pointerId);TL.ptr.set(ev.pointerId,X(ev,cv));
-  if(TL.ptr.size===2){const [p,q]=[...TL.ptr.values()];TL.pinch={d:Math.abs(p-q)||1,a:TL.a,b:TL.b,c:(p+q)/2};TL.drag=null}else TL.drag={x:X(ev,cv),a:TL.a,b:TL.b,moved:0}});
- cv.addEventListener("pointermove",ev=>{const x=X(ev,cv);if(TL.ptr.has(ev.pointerId))TL.ptr.set(ev.pointerId,x);
-  if(TL.pinch&&TL.ptr.size===2){const [p,q]=[...TL.ptr.values()],k=TL.pinch.d/(Math.abs(p-q)||1),pa=TL.pinch,yc=pa.a+(pa.b-pa.a)*pa.c/TL.W;tlSet(yc-(yc-pa.a)*k,yc+(pa.b-yc)*k,true);return}
-  if(TL.drag){const dx=x-TL.drag.x;TL.drag.moved=Math.max(TL.drag.moved,Math.abs(dx));if(TL.drag.moved>3){const dy=-dx*(TL.drag.b-TL.drag.a)/TL.W;tlSet(TL.drag.a+dy,TL.drag.b+dy,true);cv.style.cursor="grabbing";$("chr-tip").hidden=true;return}}
-  tlHover(ev)});
- const up=ev=>{TL.ptr.delete(ev.pointerId);if(TL.ptr.size<2)TL.pinch=null;const d=TL.drag;TL.drag=null;cv.style.cursor="";if(d&&d.moved<=3&&ev.type==="pointerup")tlClick(ev)};
- cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
- cv.addEventListener("pointerleave",()=>{$("chr-tip").hidden=true;TL.hov=null;tlKick()});
- // plain vertical scrolling keeps scrolling the page; pinch (ctrl+wheel) zooms, sideways scrolling pans
- cv.addEventListener("wheel",ev=>{const x=X(ev,cv),s=TL.tb-TL.ta;
-  if(ev.ctrlKey||ev.metaKey){ev.preventDefault();const k=Math.exp(ev.deltaY*.01),yc=TL.ta+s*x/TL.W;tlSet(yc-(yc-TL.ta)*k,yc+(TL.tb-yc)*k)}
-  else if(Math.abs(ev.deltaX)>Math.abs(ev.deltaY)){ev.preventDefault();const d=ev.deltaX*s/TL.W;tlSet(TL.ta+d,TL.tb+d,true)}},{passive:false});
- cv.addEventListener("dblclick",ev=>tlZoomAt(X(ev,cv)/TL.W,.5));
- $("chr-in").addEventListener("click",()=>tlZoomAt(.5,.5));$("chr-out").addEventListener("click",()=>tlZoomAt(.5,2));
- $("chr-periods").addEventListener("click",ev=>{const b=ev.target.closest("[data-p]");if(!b)return;if(b.dataset.p==="all")return tlSet(TL.min,TL.max);const p=BINS.find(x=>x[0]===b.dataset.p);const a=Math.max(TL.min,p[1]),z=Math.min(TL.max,p[2]+1),pad=(z-a)*.02;tlSet(a-pad,z+pad)});
- // overview: drag the window or press anywhere to move there
- ov.addEventListener("pointerdown",ev=>{ov.setPointerCapture(ev.pointerId);const x=X(ev,ov),fy=y=>(y-TL.min)/(TL.max-TL.min)*TL.W,wa=fy(TL.ta),wb=fy(TL.tb),s=TL.tb-TL.ta;
-  if(x<wa||x>wb){const yc=TL.min+(TL.max-TL.min)*x/TL.W;tlSet(yc-s/2,yc+s/2)}TL.ovd={x,a:TL.ta,b:TL.tb}});
- ov.addEventListener("pointermove",ev=>{if(!TL.ovd)return;const dy=(X(ev,ov)-TL.ovd.x)*(TL.max-TL.min)/TL.W;tlSet(TL.ovd.a+dy,TL.ovd.b+dy,true)});
- ov.addEventListener("pointerup",()=>TL.ovd=null);ov.addEventListener("pointercancel",()=>TL.ovd=null);
- $("chr-list").addEventListener("click",ev=>{const b=ev.target.closest("[data-tp]");if(!b||b.disabled)return;TL.page=+b.dataset.tp;TL.sel=null;tlList(true)});
- new ResizeObserver(()=>{tlSize();tlKick()}).observe($("chr"));
- tlSize();
+ tlData();
+ const cv=$("chr-cv"),rv=$("chr-river");
+ const bx=ev=>ev.clientX-cv.getBoundingClientRect().left;
+ const bAt=x=>TL.L&&TL.L.bk.find(b=>x>=b.x0&&x<b.x1);
+ cv.addEventListener("pointerdown",ev=>{if(ev.button)return;TL.drag=true;cv.setPointerCapture(ev.pointerId);const b=bAt(bx(ev));if(b)tlGo(b.a,!RM)});
+ cv.addEventListener("pointermove",ev=>{const x=bx(ev),b=bAt(x);TL.hov=b||null;cv.style.cursor=b?"pointer":"default";
+  if(TL.drag&&b){tlGo(b.a,false);$("chr-tip").hidden=true}else tlTip(b,x,ev.clientY-cv.getBoundingClientRect().top);tlDrawBand()});
+ const up=()=>{TL.drag=false};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+ cv.addEventListener("pointerleave",()=>{TL.hov=null;$("chr-tip").hidden=true;tlDrawBand()});
+ rv.addEventListener("scroll",()=>{if(!TL.raf)TL.raf=requestAnimationFrame(()=>{TL.raf=0;tlWin();tlDrawBand()})},{passive:true});
+ rv.addEventListener("pointermove",ev=>{const c=ev.target.closest&&ev.target.closest(".chr-row canvas");const tip=$("chr-dtip");if(!c||ev.pointerType!=="mouse"){tip.hidden=true;return}
+  const h=tlHit(c,ev);c.style.cursor=h?"pointer":"default";if(!h){tip.hidden=true;return}
+  const pr=$("chr-rw").getBoundingClientRect(),cr=c.getBoundingClientRect(),e=TL.recs?(TL.recs.get(h.y)||[])[h.k]:null;
+  tip.textContent=`${tlYearFmt(h.y)}${e?"  "+nameOf(e):"  "+L().massNth(n(h.k+1),n(TL.cnt.get(h.y)))}`;tip.hidden=false;
+  tip.style.left=Math.max(0,Math.min(cr.left-pr.left+h.x+12,pr.width-tip.offsetWidth))+"px";tip.style.top=(cr.top-pr.top+h.yy+14)+"px"});
+ rv.addEventListener("pointerleave",()=>{$("chr-dtip").hidden=true});
+ rv.addEventListener("click",ev=>{const x=ev.target.closest("[data-x]");if(x){tlClose();return}const w=ev.target.closest("[data-w]");if(w&&TL.selE){const e=TL.selE;tlClose();wGo(e);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"});return}
+  const c=ev.target.closest(".chr-row canvas");if(!c)return;const h=tlHit(c,ev);if(h)tlOpen(+c.closest(".chr-row").dataset.r,h)});
+ addEventListener("keydown",ev=>{if(ev.key==="Escape"&&TL.sel)tlClose()});
+ new ResizeObserver(()=>{const w=$("chr").clientWidth;if(w===TL.W)return;tlLayout();tlWin();tlDrawBand();TL.rows.forEach(r=>{if(TL.seen.has(r.i))tlDrawRow(r,1)})}).observe($("chr"));
 }
-function tlSize(){const cv=$("chr-cv"),ov=$("chr-ovc"),dpr=Math.min(innerWidth<640?1.5:2,devicePixelRatio||1);TL.W=$("chr").clientWidth;TL.H=Math.round(Math.max(260,Math.min(400,TL.W*.32)));
- cv.width=TL.W*dpr;cv.height=TL.H*dpr;cv.style.height=TL.H+"px";cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
- ov.width=TL.W*dpr;ov.height=44*dpr;ov.style.height="44px";ov.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}
-function tlSet(a,b,now){let s=Math.max(3,Math.min(TL.max-TL.min,b-a));if(a<TL.min){a=TL.min}if(a+s>TL.max){a=TL.max-s}b=a+s;TL.ta=a;TL.tb=b;if(now||RM){TL.a=a;TL.b=b}tlKick()}
-function tlZoomAt(f,k){const s=TL.tb-TL.ta,yc=TL.ta+s*f;tlSet(yc-(yc-TL.ta)*k,yc+(TL.tb-yc)*k)}
-function tlKick(){if(!TL.raf)TL.raf=requestAnimationFrame(tlFrame)}
-function tlFrame(now){TL.raf=0;const dt=Math.min(.05,(now-(TL.last||now))/1000)||.016;TL.last=now;
- const k=1-Math.exp(-dt*9);TL.a+=(TL.ta-TL.a)*k;TL.b+=(TL.tb-TL.b)*k;const moving=Math.abs(TL.ta-TL.a)+Math.abs(TL.tb-TL.b)>(TL.b-TL.a)*1e-4;if(!moving){TL.a=TL.ta;TL.b=TL.tb}
- if(TL.ma<1)TL.ma=Math.min(1,TL.ma+dt*4);
- tlDraw();tlDrawOv();
- if(!moving)tlList(false);
- if(moving||TL.ma<1||TL.intro<1)TL.raf=requestAnimationFrame(tlFrame);else TL.last=0}
-function tlVis(a,b){const S=TL.S;let lo=0,hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(S[m].year<a)lo=m+1;else hi=m}let i=lo;lo=i;hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(S[m].year<=b)lo=m+1;else hi=m}return [i,lo]}
-function tlAllIdx(a,b){const ys=TL.ALL.ys;let lo=0,hi=ys.length;while(lo<hi){const m=(lo+hi)>>1;if(ys[m]<a)lo=m+1;else hi=m}let i=lo;lo=i;hi=ys.length;while(lo<hi){const m=(lo+hi)>>1;if(ys[m]<=b)lo=m+1;else hi=m}return [i,lo]}
-function tlAllCount(a,b){if(!TL.ALL)return null;const [i,j]=tlAllIdx(a,b);return TL.ALL.pre[j]-TL.ALL.pre[i]}
-function tlStep(span,px){const want=span/Math.max(1,px/96);for(const s of [1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000])if(s>=want)return s;return 10000}
-function tlDraw(){
- // Density first: time runs along a baseline at the bottom and records pile up from it, so crowded eras read as mass.
- const cv=$("chr-cv"),ctx=cv.getContext("2d"),W=TL.W,H=TL.H,a=TL.a,b=TL.b,sx=y=>(y+.5-a)/(b-a)*W;
- const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();const INK=css("--ink"),MUTE=css("--ink-3"),RULE=css("--rule"),FONT=css("--font-sans"),MONO=css("--font-mono"),PAPER=css("--paper");
- ctx.clearRect(0,0,W,H);const AX=H-24,TOP=6;
- const step=tlStep(b-a,W);ctx.font=`500 11px ${MONO}`;ctx.textBaseline="alphabetic";ctx.textAlign="center";
- for(let y=Math.ceil(a/step)*step;y<=b;y+=step){const x=sx(y)-.5*W/(b-a);if(x<0||x>W)continue;ctx.fillStyle=RULE;ctx.fillRect(Math.round(x),TOP,1,AX-TOP);ctx.fillStyle=MUTE;const t=tlYearFmt(y),tw=ctx.measureText(t).width;ctx.fillText(t,Math.max(tw/2,Math.min(W-tw/2,x)),H-6)}
- ctx.fillStyle=INK;ctx.fillRect(0,AX,W,1);
- const [i0,i1]=tlVis(Math.floor(a),Math.ceil(b)),vis=TL.S.slice(i0,i1);TL.hits=[];TL.per=1;
- // names appear only when every visible record gets its own lane
- let lanes=null;const laneH=17,nl=Math.floor((AX-TOP-4)/laneH),FS=11;
- const allVis=tlAllCount(Math.floor(a),Math.ceil(b));if(vis.length&&vis.length<=LABELMAX&&(allVis==null||allVis<=LABELMAX)){ctx.font=`700 ${FS}px ${FONT}`;const ends=new Array(nl).fill(-1e9),pos=[];lanes=[];
-  for(const e of vis){const x=sx(e.year),nm=nameOf(e),w=Math.min(200,ctx.measureText(nm).width)+14;let li=ends.findIndex(v=>v<x);if(li<0){lanes=null;break}ends[li]=x+w;pos.push([e,x,li,nm,w])}if(lanes)lanes=pos}
- const mode=lanes?"label":"dot";if(mode!==TL.mode){if(TL.mode)TL.ma=0;TL.mode=mode}
- ctx.globalAlpha=TL.ma*Math.min(1,TL.intro);
- if(lanes){ctx.textBaseline="middle";const ly=li=>AX-8-li*laneH;
-  for(const [e,x,li] of lanes){const on=TL.hov===e||TL.sel===e.id;ctx.fillStyle=on?INK:RULE;ctx.fillRect(Math.round(x),ly(li),1,AX-ly(li))}
-  for(const [e,x,li,nm,w] of lanes){const y=ly(li),on=TL.hov===e||TL.sel===e.id;
-   ctx.fillStyle=PAPER;ctx.fillRect(x-4,y-7,w-2,14);ctx.fillStyle=INK;ctx.beginPath();ctx.arc(x,y,on?3.5:2.5,0,7);ctx.fill();
-   ctx.save();ctx.beginPath();ctx.rect(x+6,y-8,w-10,16);ctx.clip();ctx.font=`700 ${FS}px ${FONT}`;ctx.textAlign="left";ctx.fillText(nm,x+6,y+.5);ctx.restore();
-   if(on)ctx.fillRect(x+6,y+7,w-14,1);TL.hits.push({e,x0:x-5,x1:x+w-6,y0:y-laneH/2,y1:y+laneH/2})}}
- else{const cw=W<640?4:5,cap=Math.max(2,Math.floor((AX-TOP-2)/cw)),cols=new Map();
-  if(TL.ALL){const [j0,j1]=tlAllIdx(Math.floor(a),Math.ceil(b));for(let j=j0;j<j1;j++){const y=TL.ALL.ys[j],k=Math.floor(sx(y)/cw);let o=cols.get(k);if(!o){o={n:0,y0:y,y1:y,es:[]};cols.set(k,o)}o.n+=TL.ALL.cs[j];o.y1=y}
-   for(const e of vis){const o=cols.get(Math.floor(sx(e.year)/cw));if(o)o.es.push(e)}}
-  else for(const e of vis){const k=Math.floor(sx(e.year)/cw);let o=cols.get(k);if(!o){o={n:0,y0:e.year,y1:e.year,es:[]};cols.set(k,o)}o.n++;o.y1=e.year;o.es.push(e)}
-  let mx=0;cols.forEach(o=>mx=Math.max(mx,o.n));const per=Math.max(1,Math.ceil(mx/cap));TL.per=per; // one dot = per records when a column would overflow
-  ctx.fillStyle=INK;
-  cols.forEach((o,c)=>{const x=c*cw+cw/2,nd=Math.ceil(o.n/per),on=TL.hov&&TL.hov.col===c;ctx.globalAlpha=TL.ma*Math.min(1,TL.intro)*(TL.hov&&!on?.35:1);
-   for(let k=0;k<nd;k++){ctx.beginPath();ctx.arc(x,AX-3-k*cw,cw*.36,0,7);ctx.fill()}
-   TL.hits.push({col:c,o,x0:c*cw,x1:(c+1)*cw,y0:TOP,y1:AX+4})})}
- ctx.globalAlpha=1;
- const allN=tlAllCount(Math.floor(a),Math.ceil(b));$("chr-range").textContent=L().chrRange(tlYearFmt(Math.max(a,TL.lo)),tlYearFmt(Math.min(b,TL.hi)),n(allN==null?vis.length:allN))+(allN!=null&&mode==="label"?"　"+L().chrNamesSample(n(vis.length)):"")+(TL.per>1?"　"+L().chrPer(n(TL.per)):"");
-}
-function tlDrawOv(){const ov=$("chr-ovc"),ctx=ov.getContext("2d"),W=TL.W,H=44,css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
- ctx.clearRect(0,0,W,H);const bw=2,nb=Math.ceil(W/bw),cnt=new Array(nb).fill(0),f=y=>(y+.5-TL.min)/(TL.max-TL.min)*W;
- if(TL.ALL)TL.ALL.ys.forEach((y,i)=>{const k=Math.floor(f(y)/bw);if(k>=0&&k<nb)cnt[k]+=TL.ALL.cs[i]});else TL.S.forEach(e=>{cnt[Math.min(nb-1,Math.floor(f(e.year)/bw))]++});const mx=Math.max(...cnt);ctx.fillStyle=css("--ink-3");
- cnt.forEach((c,i)=>{if(!c)return;const h=Math.max(2,Math.sqrt(c/mx)*(H-8));ctx.fillRect(i*bw,H-h,bw-.5,h)});
- const wa=f(TL.a-.5),wb=f(TL.b-.5);ctx.fillStyle="rgba(17,17,17,.06)";ctx.fillRect(wa,0,wb-wa,H);ctx.strokeStyle=css("--ink");ctx.lineWidth=1;ctx.strokeRect(Math.round(wa)+.5,.5,Math.max(2,Math.round(wb-wa)-1),H-1);
- ctx.fillStyle=css("--rule");ctx.fillRect(0,H-1,W,1)}
-function tlHover(ev){const r=$("chr-cv").getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,h=TL.hits.find(h=>x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1),tip=$("chr-tip");
- TL.hov=h?(h.e||{col:h.col}):null;$("chr-cv").style.cursor=h?"pointer":"grab";
- if(h){tip.hidden=false;tip.textContent=h.e?`${fmtYear(h.e)}  ${nameOf(h.e)}`:(h.o.y0===h.o.y1?tlYearFmt(h.o.y0):`${tlYearFmt(h.o.y0)}–${tlYearFmt(h.o.y1)}`)+` · ${L().chrN(n(h.o.n))}`;tip.style.left=Math.max(4,Math.min(x+12,TL.W-tip.offsetWidth-4))+"px";tip.style.top=(y+14)+"px"}else tip.hidden=true;tlKick()}
-function tlClick(ev){const r=$("chr-cv").getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,h=TL.hits.find(h=>x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1);if(!h)return;
- if(h.e){TL.sel=h.e.id;tlList(true,true);return}
- const a=h.o.y0,b=h.o.y1,s=Math.max(6,(b-a)*3,(TL.tb-TL.ta)/5),c=(a+b)/2;tlSet(c-s/2,c+s/2)}
-function tlList(force,scroll){const [i0,i1]=tlVis(Math.floor(TL.ta),Math.ceil(TL.tb)),cnt=i1-i0,key=i0+":"+i1+":"+lang;
- if(!force&&key===TL.key)return;if(key!==TL.key&&!force)TL.page=1;TL.key=key;const box=$("chr-list");
- if(cnt>LISTMAX){box.innerHTML=`<p class="empty-state">${esc(L().chrMany(n(cnt),n(LISTMAX)))}</p>`;return}
- const list=TL.S.slice(i0,i1),pages=Math.max(1,Math.ceil(list.length/PAGE));if(TL.sel!=null){const k=list.findIndex(e=>e.id===TL.sel);if(k>=0)TL.page=Math.floor(k/PAGE)+1}TL.page=Math.min(TL.page,pages);
- const a=(TL.page-1)*PAGE,slice=list.slice(a,a+PAGE);let pb=`<button type="button" data-tp="${TL.page-1}" ${TL.page>1?"":"disabled"} aria-label="prev">←</button>`;for(let i=1;i<=pages;i++)pb+=`<button type="button" data-tp="${i}" ${i===TL.page?'aria-current="page"':""}>${i}</button>`;pb+=`<button type="button" data-tp="${TL.page+1}" ${TL.page<pages?"":"disabled"} aria-label="next">→</button>`;
- box.innerHTML=`<ol class="entries">${slice.map((e,i)=>entryRow(e,i,TL.sel===e.id)).join("")}</ol><nav class="pager"><span class="range">${L().range(a+1,a+slice.length,n(list.length))}</span><span class="pages">${pb}</span></nav>`;
- if(scroll){const el=box.querySelector(".entry.sel");if(el)el.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"})}}
+function tlYearFmt(y){return fmtYear({year:y,approx:false})}
+function tlTip(b,x,y){const tip=$("chr-tip");if(!b){tip.hidden=true;return}
+ tip.textContent=`${b.a===b.b?tlYearFmt(b.a):tlYearFmt(b.a)+" – "+tlYearFmt(b.b)} · ${L().chrN(n(b.n))}`;tip.hidden=false;
+ tip.style.left=Math.max(4,Math.min(x+12,TL.W-tip.offsetWidth-4))+"px";tip.style.top=Math.min(y+14,TL.L.AX-24)+"px"}
+// ---- band ----
+function tlLayout(){const cv=$("chr-cv"),W=$("chr").clientWidth,H=W<640?150:210,AX=H-26,top=8,p=W<640?2.4:3,F=y=>Math.log(TL.hi+TL_OFF-y),F0=F(TL.lo),F1=F(TL.hi+1),sx=y=>(F0-F(y))/(F0-F1)*W;
+ const dpr=Math.min(innerWidth<640?1.5:2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+ const bk=[];let cur=null;for(let y=TL.lo;y<=TL.hi;y++){if(!cur)cur={a:y,b:y,x0:sx(y),x1:0,n:0};cur.b=y;cur.x1=sx(y+1);cur.n+=TL.cnt.get(y)||0;if(cur.x1-cur.x0>=p*1.2){bk.push(cur);cur=null}}if(cur)bk.push(cur);
+ let k=1;bk.forEach(b=>{const per=Math.max(1,Math.floor((b.x1-b.x0-.6)/p)),cap=per*Math.max(1,Math.floor((AX-top)/p));k=Math.max(k,Math.ceil(b.n/cap))});
+ TL.W=W;TL.H=H;TL.L={AX,top,p,sx,bk,k,r:p*.36}}
+function tlDrawBand(){if(!TL.L)return;const cv=$("chr-cv"),ctx=cv.getContext("2d"),L0=TL.L,W=TL.W,H=TL.H,css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+ const INK=css("--ink"),MUTE=css("--ink-3"),RULE=css("--rule"),DIM=css("--data-2")||MUTE,MONO=css("--font-mono");ctx.clearRect(0,0,W,H);
+ ctx.font=`500 11px ${MONO}`;ctx.textBaseline="alphabetic";ctx.textAlign="center";let last=-1e9;
+ TL_TICKS.forEach(y=>{if(y<TL.lo||y>TL.hi)return;const x=L0.sx(y);ctx.fillStyle=RULE;ctx.fillRect(Math.round(x),L0.top,1,L0.AX-L0.top);const t=tlYC(y),tw=ctx.measureText(t).width,cx=Math.max(tw/2,Math.min(W-tw/2,x));if(cx-tw/2>last+8){ctx.fillStyle=MUTE;ctx.fillText(t,cx,H-8);last=cx+tw/2}});
+ // the span the column below is showing
+ if(TL.win){const a=L0.sx(TL.win[0]),b=Math.max(a+2,L0.sx(TL.win[1]+1));ctx.fillStyle="rgba(17,17,17,.06)";ctx.fillRect(a,0,b-a,L0.AX);ctx.fillStyle=INK;ctx.fillRect(a,0,b-a,2)}
+ const lim=W*TL.t,hb=TL.hov,base=[],hl=[];
+ L0.bk.forEach(b=>{if(b.x0>lim||!b.n)return;const per=Math.max(1,Math.floor((b.x1-b.x0-.6)/L0.p)),nd=Math.ceil(b.n/L0.k),on=hb===b;for(let i=0;i<nd;i++)(on?hl:base).push([b.x0+.3+(i%per)*L0.p+L0.p/2,L0.AX-Math.floor(i/per)*L0.p-L0.p/2])});
+ const dots=(pts,r)=>{ctx.beginPath();for(const [x,y] of pts){ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.2832)}ctx.fill()};
+ ctx.fillStyle=hb?DIM:INK;dots(base,L0.r);ctx.fillStyle=INK;dots(hl,L0.r*1.15);ctx.fillRect(0,L0.AX,W,1);
+ if(hb){const x=(hb.x0+hb.x1)/2;ctx.fillRect(Math.round(x),L0.top,1,L0.AX-L0.top)}
+ if(L0.k>1){ctx.font=`500 11px ${MONO}`;ctx.fillStyle=MUTE;ctx.textAlign="left";ctx.fillText(L().chrPer(n(L0.k)),0,L0.top+10)}}
+// ---- column ----
+function tlRowFor(y){return TL.rows.find(r=>y<=r.b)||TL.rows[TL.rows.length-1]}
+function tlGo(y,smooth){const r=tlRowFor(y),rv=$("chr-river"),el=rv.querySelector(`[data-r="${r.i}"]`);if(!el)return;const hd=rv.querySelectorAll(".chr-gh")[r.g],off=hd?hd.offsetHeight:0;
+ rv.scrollTo({top:el.offsetTop-off-4,behavior:smooth?"smooth":"auto"});el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit")}
+function tlWin(){const rv=$("chr-river"),t=rv.scrollTop,b=t+rv.clientHeight;let a=null,z=null;for(const r of TL.rows){const el=r.el;if(!el)continue;const y0=el.offsetTop,y1=y0+el.offsetHeight;if(y1>t+30&&y0<b){if(a==null)a=r.a;z=r.b}}TL.win=a==null?null:[a,z]}
+function tlPitch(w){return w<400?3:4}
+function tlDrawRow(r,t){const cv=r.cv;if(!cv)return;const W=cv.clientWidth;if(!W)return;const p=tlPitch(W),per=Math.max(1,Math.floor(W/p)),lines=Math.max(1,Math.ceil(r.n/per)),H=lines*p,dpr=Math.min(2,devicePixelRatio||1);
+ if(cv.height!==Math.round(H*dpr)||cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+"px"}
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+ if(!r.n){ctx.fillStyle=css("--rule");ctx.fillRect(0,Math.floor(p/2),W,1);return}
+ const show=Math.floor(r.n*t),rad=p*.36;ctx.fillStyle=css("--ink");ctx.beginPath();for(let i=0;i<show;i++){const x=(i%per)*p+p/2,y=Math.floor(i/per)*p+p/2;ctx.moveTo(x+rad,y);ctx.arc(x,y,rad,0,6.2832)}ctx.fill();
+ if(TL.sel&&TL.sel.r===r.i){const i=TL.sel.i,x=(i%per)*p+p/2,y=Math.floor(i/per)*p+p/2;ctx.strokeStyle=css("--ink");ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,p*1.3,0,6.2832);ctx.stroke()}}
+function tlHit(cv,ev){const r=TL.rows[+cv.closest(".chr-row").dataset.r],b=cv.getBoundingClientRect(),x=ev.clientX-b.left,yy=ev.clientY-b.top,p=tlPitch(b.width),per=Math.max(1,Math.floor(b.width/p)),c=Math.floor(x/p),row=Math.floor(yy/p);
+ if(c<0||c>=per||row<0)return null;const i=row*per+c;if(i>=r.n)return null;let j=0;while(r.pre[j+1]<=i)j++;return {i,y:r.ys[j],k:i-r.pre[j],x,yy}}
+async function tlOpen(ri,h){const r=TL.rows[ri],prev=TL.sel;TL.sel={r:ri,i:h.i};TL.selE=null;if(prev&&prev.r!==ri)tlClosePanel(prev.r);tlDrawRow(r,1);
+ const el=r.el,box=el.querySelector(".chr-rec")||el.appendChild(Object.assign(document.createElement("div"),{className:"chr-rec"})),my=++TL.req,c=TL.cnt.get(h.y);
+ const head=`<button type="button" class="x" data-x aria-label="${esc(L().catchClose||"Close")}">×</button><p class="m">${esc(tlYearFmt(h.y))} · ${esc(L().massNth(n(h.k+1),n(c)))}</p>`;
+ box.innerHTML=head+`<p class="s">…</p>`;tlReveal(box);let e=null;
+ if(TL.recs)e=(TL.recs.get(h.y)||[])[h.k]||null;
+ else{try{const res=await fetch(`/api/portal/at?y=${h.y}&k=${h.k}`);if(res.ok){const j=await res.json();if(j&&j.row){e=rowToE(j.row,-1);const inS=E.find(x=>x.src&&x.src===e.src&&x.year===e.year);if(inS)e=inS}}}catch(_){}}
+ if(my!==TL.req)return;TL.selE=e;const fb=e&&isFallback(e)?' dir="ltr" lang="en"':"",dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
+ box.innerHTML=e?head.replace(`</p>`,`${e.cat?" · "+esc(catName(e.cat)):""}</p>`)+`<h3${fb}>${esc(nameOf(e))}</h3>${sumOf(e)?`<p class="s"${fb}>${esc(sumOf(e))}</p>`:""}<div class="acts">${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:""}${E.includes(e)?`<button type="button" class="textbtn" data-w>${esc(L().wFrom)}</button>`:""}</div>`
+  :head+`<p class="s">${esc(L().massFail)}</p>`;tlReveal(box)}
+function tlReveal(box){const rv=$("chr-river"),bb=box.getBoundingClientRect(),rb=rv.getBoundingClientRect();if(bb.bottom>rb.bottom)rv.scrollBy({top:Math.min(bb.bottom-rb.bottom+8,bb.top-rb.top-60),behavior:RM?"auto":"smooth"})}
+function tlClosePanel(ri){const r=TL.rows[ri];if(!r||!r.el)return;const b=r.el.querySelector(".chr-rec");if(b)b.remove();tlDrawRow(r,TL.seen.has(ri)?1:0)}
+function tlClose(){const s=TL.sel;TL.sel=null;TL.selE=null;TL.req++;if(s)tlClosePanel(s.r)}
+function tlBuild(){const rv=$("chr-river"),keep=rv.scrollTop;let h="";
+ TL.groups.forEach((g,gi)=>{h+=`<div class="chr-gh"><b>${esc(tlSpan(g.a,g.b))}</b><span>${esc(L().chrStep(g.s,n(g.s)))}　${esc(L().chrN(n(g.n)))}</span></div>`;
+  g.rows.forEach(r=>{h+=`<div class="chr-row${r.n?"":" zero"}" data-r="${r.i}"><span class="rl">${esc(tlSpan(r.a,r.b))}</span><canvas aria-hidden="true"></canvas><span class="rc">${n(r.n)}</span></div>`})});
+ h+=`<p class="chr-end">${esc(TL.unk?L().chrEnd(n(TL.unk)):L().chrEnd0)}</p>`;rv.innerHTML=h;rv.scrollTop=keep;TL.sel=null;TL.selE=null;
+ rv.querySelectorAll(".chr-row").forEach(el=>{const r=TL.rows[+el.dataset.r];r.el=el;r.cv=el.querySelector("canvas");if(TL.seen.has(r.i))tlDrawRow(r,1);else tlDrawRow(r,0)});
+ if(TL.io)TL.io.disconnect();
+ if(RM||!("IntersectionObserver" in window)){TL.rows.forEach(r=>{TL.seen.add(r.i);tlDrawRow(r,1)});return}
+ TL.io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;TL.io.unobserve(en.target);const r=TL.rows[+en.target.dataset.r];if(TL.seen.has(r.i))return;TL.seen.add(r.i);
+  const d=420+Math.min(900,r.n/2),t0=performance.now();(function f(now){const t=Math.min(1,(now-t0)/d);tlDrawRow(r,1-Math.pow(1-t,3));if(t<1)requestAnimationFrame(f)})(t0)}),{root:rv});
+ rv.querySelectorAll(".chr-row").forEach(el=>{if(!TL.seen.has(+el.dataset.r))TL.io.observe(el)})}
 function renderChrono(first){
- $("m-chr").textContent=TL.ALL?L().mChr(n(TL.ALL.pre[TL.ALL.pre.length-1]))+" "+L().chrListSample(n(E.length)):SAMPLED?sampleNote():L().mChr(n(E.length));
- $("chr-periods").innerHTML=`<button type="button" class="chip" data-p="all">${esc(L().chrAll)}</button>`+BINS.map(b=>`<button type="button" class="chip" data-p="${b[0]}">${esc(binName(b[0]))}</button>`).join("");
- $("chr-in").setAttribute("aria-label",L().chrIn);$("chr-out").setAttribute("aria-label",L().chrOut);
- if(first){TL.intro=RM?1:0;once($("chr"),()=>{const t0=performance.now();(function f(now){TL.intro=Math.min(1,(now-t0)/700);tlKick();if(TL.intro<1)requestAnimationFrame(f)})(t0)})}
- TL.key=null;tlKick();tlList(true);
+ const total=[...TL.cnt.values()].reduce((a,b)=>a+b,0)+TL.unk;
+ $("m-chr").textContent=L().mChr(n(total));$("chr-hint").textContent=L().chrHint2;
+ tlBuild();if(!TL.L)tlLayout();
+ if(first&&!RM){TL.t=0;once($("chr"),()=>{const t0=performance.now();(function f(now){TL.t=Math.min(1,(now-t0)/1200);TL.t=1-Math.pow(1-TL.t,3);tlDrawBand();if(now-t0<1200)requestAnimationFrame(f);else{TL.t=1;tlDrawBand()}})(t0)})}else TL.t=1;
+ tlWin();tlDrawBand();
 }
 
 // ---- More views (v59): rain of yesterday's reads, quotes one after another, credits roll of names, lit map of all places.
