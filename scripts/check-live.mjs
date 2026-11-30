@@ -3,6 +3,7 @@ const base = process.env.SITE_URL ?? "https://lovepeace.hinoharahiro.com";
 for (const q of ["", `?t=${Date.now()}`]) {
   const res = await fetch(`${base}/api/portal/data.js${q}`);
   const js = await res.text();
+  if (!/RAW\s*=/.test(js)) { console.log(`data.js${q}: status=${res.status} len=${js.length} head=${JSON.stringify(js.slice(0, 300))}`); continue; }
   const d = new Function(`${js};return {RAW,IMGS,DATES,RELS:typeof RELS!=="undefined"?RELS:null,METRICS:typeof METRICS!=="undefined"?METRICS:null,NEWS:typeof NEWS!=="undefined"?NEWS:null,DBSTATS}`)();
   const bySrc = new Map();
   for (const r of d.IMGS) bySrc.set(r[1], (bySrc.get(r[1]) ?? 0) + 1);
