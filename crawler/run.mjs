@@ -1,6 +1,6 @@
 // Entry point: node crawler/run.mjs [--mode full|incremental] [--only key|prefix] [--limit n]
 // Runs every enabled source in order, logging each run to crawl_runs.
-// --only matches a key exactly or as a prefix (e.g. --only wikidata:label).
+// --only matches keys exactly or as prefixes, comma-separated (e.g. --only wikidata:label,counts).
 import { startRun, finishRun } from "./lib.mjs";
 import * as wikidata from "./sources/wikidata.mjs";
 import * as wikiquote from "./sources/wikiquote.mjs";
@@ -28,7 +28,8 @@ const SOURCES = [
 
 let failed = 0;
 for (const s of SOURCES) {
-  if (args.only ? !(s.key === args.only || s.key.startsWith(args.only)) : s.enabled === false) continue;
+  const only = args.only ? args.only.split(",").map((x) => x.trim()).filter(Boolean) : null;
+  if (only ? !only.some((o) => s.key === o || s.key.startsWith(o)) : s.enabled === false) continue;
   const run = await startRun(s.key, mode, s.description);
   try {
     const cursor = await s.run(run, s.key, { limit, mode });

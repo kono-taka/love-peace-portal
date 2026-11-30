@@ -42,6 +42,62 @@ export async function crawl(run) {
   rows.push({ metric: "wikidata:nobel_peace_laureates", subject: "*", day: TODAY, value: await sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P166 wd:Q35637 }") });
   rows.push({ metric: "wikidata:subject_peace", subject: "*", day: TODAY, value: await sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P921 wd:Q454 }") });
   rows.push({ metric: "wikidata:subject_love", subject: "*", day: TODAY, value: await sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P921 wd:Q316 }") });
+  const tryPush = async (metric, subject, fn) => {
+    try {
+      rows.push({ metric, subject, day: TODAY, value: await fn() });
+    } catch (e) {
+      console.warn(`skip ${metric}/${subject}: ${e.message}`);
+    }
+  };
+
+  // Crossref: scholarly records with peace terms in the title (a second, independent count).
+  await tryPush("crossref:peace_title_works", "*", async () =>
+    (await getJSON(`https://api.crossref.org/works?query.title=peace&rows=0`)).message["total-results"]);
+
+  // MusicBrainz: works (songs, compositions) whose title contains the word.
+  for (const w of ["peace", "love"]) {
+    await tryPush("musicbrainz:works_title", w, async () => (await getJSON(`https://musicbrainz.org/ws/2/work?query=work:${w}&fmt=json&limit=1`)).count);
+    await new Promise((r) => setTimeout(r, 1100)); // MusicBrainz asks for ≤1 request/second
+  }
+
+  // Wikipedia: how many language editions have an article on peace / love, and how many
+  // times those articles were read yesterday across all languages (interest over time).
+  const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+  for (const [name, qid] of [["peace", "Q454"], ["love", "Q316"]]) {
+    try {
+      const ent = (await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&ids=${qid}`)).entities[qid];
+      const wikis = Object.values(ent.sitelinks ?? {}).filter((l) => /^[a-z_]+wiki$/.test(l.site) && !["commonswiki", "specieswiki", "metawiki", "wikidatawiki"].includes(l.site));
+      rows.push({ metric: "wikipedia:language_editions", subject: name, day: TODAY, value: wikis.length });
+      let views = 0;
+      for (const l of wikis) {
+        const project = `${l.site.replace(/wiki$/, "").replace(/_/g, "-")}.wikipedia.org`;
+        const title = encodeURIComponent(l.title.replace(/ /g, "_"));
+        try {
+          const r = await getJSON(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/${project}/all-access/user/${title}/daily/${yesterday}/${yesterday}`);
+          views += r.items?.[0]?.views ?? 0;
+        } catch { /* article without data that day */ }
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      rows.push({ metric: "wikipedia:pageviews_all_languages", subject: name, day: TODAY, value: views });
+    } catch (e) {
+      console.warn(`skip wikipedia ${name}: ${e.message}`);
+    }
+  }
+
+  // This site's own collection, by category (all languages, hidden rows excluded).
+  await tryPush("site:entries", "*", async () => {
+    const { count, error } = await db.from("entries").select("id", { count: "exact", head: true }).neq("status", "hidden");
+    if (error) throw error;
+    return count;
+  });
+  for (const cat of ["research", "history", "thought", "person", "music", "art", "place", "org", "treaty", "day", "words", "symbol", "edu", "sport", "law", "everyday", "survey", "observe"]) {
+    await tryPush("site:entries_by_category", cat, async () => {
+      const { count, error } = await db.from("entries").select("id", { count: "exact", head: true }).eq("category", cat).neq("status", "hidden");
+      if (error) throw error;
+      return count;
+    });
+  }
+
   for (const f of PAGE_FIGURES) {
     try {
       rows.push({ metric: f.metric, subject: "*", day: TODAY, value: await pageFigure(f) });
