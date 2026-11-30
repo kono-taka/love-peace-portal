@@ -12,6 +12,10 @@ for (const q of ["", `?t=${Date.now()}`]) {
   const ys = Object.values(d.DBSTATS.byYearCat ?? {}).flatMap((c) => Object.keys(c)).filter((y) => y !== "?").map(Number);
   const unknown = Object.values(d.DBSTATS.byYearCat ?? {}).reduce((n, c) => n + (c["?"] ?? 0), 0);
   console.log(`  years ${Math.min(...ys)}..${Math.max(...ys)} unknownYear=${unknown} news=${d.NEWS ? d.NEWS.length : "none"}`);
+  const now = new Date().getUTCFullYear();
+  const future = {};
+  for (const [c, ys] of Object.entries(d.DBSTATS.byYearCat ?? {})) for (const [y, n] of Object.entries(ys)) if (y !== "?" && +y > now) future[`${c}:${y}`] = n;
+  console.log(`  futureYears=${JSON.stringify(future)}`);
   console.log(`  rels=${d.RELS ? d.RELS.length : "none"} stats=${JSON.stringify({ ...d.DBSTATS, byCat: undefined, byYearCat: undefined })}`);
   console.log(`  licences=${JSON.stringify(Object.fromEntries([...new Set(d.IMGS.map((r) => r[2]))].map((l) => [l, d.IMGS.filter((r) => r[2] === l).length]).slice(0, 8)))}`);
 }
