@@ -38,4 +38,21 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   await p.screenshot({ path: `shots/place-${vp.width}.png` });
   await p.close();
 }
+// /places: the names of places listed under the map (by longitude), in Japanese and English.
+for (const loc of ["ja-JP", "en-US"]) {
+  const p = await b.newPage({ locale: loc, viewport: { width: 1440, height: 900 } });
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(e.message));
+  try {
+    await p.goto(`${base}/places`, { waitUntil: "load", timeout: 90000 });
+    for (let i = 0; i < 40; i++) { await p.mouse.wheel(0, 600); await p.waitForTimeout(150); }
+    await p.waitForTimeout(10000);
+    const st = await p.evaluate(() => { const e = document.getElementById("geo-names"); const a = e ? [...e.querySelectorAll("a")] : []; return { lang: document.documentElement.lang, n: a.length, first: a.slice(0, 5).map((x) => x.textContent), last: a.slice(-3).map((x) => x.textContent) }; });
+    console.log(`/places ${loc}: ${JSON.stringify(st)} errors=${errs.length ? [...new Set(errs)].join(" | ").slice(0, 200) : "none"}`);
+    await p.evaluate(() => document.getElementById("geo-names")?.scrollIntoView());
+    await p.waitForTimeout(800);
+    await p.screenshot({ path: `shots/places-names-${loc}.png` });
+  } catch (e) { console.log(`/places ${loc}: FAIL ${e.message.split("\n")[0]}`); }
+  await p.close();
+}
 await b.close();

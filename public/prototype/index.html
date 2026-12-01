@@ -1,6 +1,21 @@
 <title>LOVE &amp; PEACE PORTAL</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>
+// Reload (pull-to-refresh too) opens at the top, not where the page was left: sections grow after the data
+// arrives, so a restored position lands somewhere arbitrary. A #link still opens at its section.
+(function(){
+ try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}
+ if(location.hash)return;
+ var moved=0,stop=function(){moved=1};
+ ["touchstart","wheel","keydown","mousedown"].forEach(function(t){addEventListener(t,stop,{passive:true,capture:true})});
+ var top=function(){if(!moved&&(window.scrollY||window.pageYOffset))window.scrollTo(0,0)};
+ top();
+ addEventListener("DOMContentLoaded",top);
+ addEventListener("load",function(){top();setTimeout(top,0);setTimeout(top,400)});
+ addEventListener("pageshow",function(e){if(!e.persisted)top()});
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500;700&family=IBM+Plex+Sans+KR:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@500;700&family=Noto+Sans+SC:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
 <style>
@@ -264,6 +279,7 @@ body.geo-hit .jvm-tooltip{display:none!important}
 .col-u{font-size:clamp(20px,3vw,40px);font-weight:700;padding-bottom:.35em}
 .col-note{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 0}
 .col-parts{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-6);font-size:13px;color:var(--ink-2);margin:var(--space-3) 0 0}
+.mass~.col-parts{margin-top:var(--space-6)}
 .col-parts a,.col-flow a{color:var(--ink-3);font-size:12px}
 .col-parts b,.col-flow b{color:var(--ink);font-weight:700}
 .col-flow{margin:var(--space-6) 0 0;padding:var(--space-3) 0 0;border-top:var(--hairline) solid var(--rule)}
@@ -411,7 +427,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .go .sh::after{animation:growX var(--dur-slow) var(--ease-out) both}
 .go .sh h2,.go .sh .note{animation:rise var(--dur-base) var(--ease-out) both}
 .go .sh .note{animation-delay:120ms}
-/* SHDOTS (たか 2026-12-02, option C): each section heading's text and line are drawn by dots gathering from the screen edge, then the real ones take over.
+/* SHDOTS (たか 2026-12-02, option B): each section heading's text is drawn by dots; the line just stands, with no animation (たか 12/02). Was: text and line are drawn by dots gathering from the screen edge, then the real ones take over.
    While a heading is under SHDOTS its own grow/rise animation is off; sd-t / sd-l hide the text / line while the dots fly. */
 .sh.sd-on h2,.sh.sd-on::after{animation:none}
 .sh.sd-t h2{opacity:0}.sh.sd-l::after{opacity:0}
@@ -733,11 +749,12 @@ html[data-pg="images"] #imgall>.pa-cnt{bottom:16px}
     <h2 class="col-h" id="col-h" data-i="colH"></h2>
     <p class="col-n"><span class="cnt-v" id="c-total"></span><span class="col-u" data-i="colU"></span></p>
     <p class="col-note" id="col-note"></p>
+    <!-- たか 2026-12-02: the dot field comes right under the total; the breakdown and the daily numbers follow it. -->
+    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p></div>
+    <p class="col-note" id="mass-note"></p>
     <p class="col-parts" id="col-parts"></p>
     <p class="col-note" data-i="colUnit"></p>
     <div class="col-flow" id="col-flow" hidden><p class="col-flow-l" id="col-flow-l"></p><p class="col-flow-v" id="col-flow-v"></p></div>
-    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p></div>
-    <p class="col-note" id="mass-note"></p>
   </section>
 <!-- LOADING:BOOT (page first paint, before the data arrives) -->
 <style>
@@ -2137,7 +2154,7 @@ const GATHER=(()=>{const MAX=600,PITCH=5,DOT=2,WAIT=180,on=new Map(),RMg=matchMe
  // mark an element busy for as long as a promise runs: GATHER.wait(el, rowsComing, promise)
  return {wait(el,n,p){if(!el)return p;el.dataset.n=n||"";el.setAttribute("aria-busy","true");const end=()=>el.removeAttribute("aria-busy");return Promise.resolve(p).then(v=>{end();return v},e=>{end();throw e})}}})();
 // /LOADING:GATHER
-// SHDOTS — section headings: text and line drawn by dots that gather from all around the screen edge (たか 2026-12-02, option C).
+// SHDOTS — section headings: the text is drawn by dots that gather from all around the screen edge; the line has no animation (たか 2026-12-02, option B).
 // Prototype: /mnt/project-files/heading-dots/demo.html. One shared canvas fixed on <body>, made when a heading starts and removed when none is flying
 // (WebKit: never put a canvas inside the container-type boxes). Reduced motion or no IntersectionObserver: the headings simply stay as they are.
 const SHDOTS=(()=>{
@@ -2156,13 +2173,13 @@ const SHDOTS=(()=>{
   for(let y=0;y<h;y+=PITCH)for(let x=0;x<w;x+=PITCH)if(d[((y*S)*w*S+x*S)*4+3]>110)out.push(x,y,0)}
  function clear(sh){sh.classList.remove("sd-t","sd-l")}
  function start(sh){if(runs.has(sh))return;const R=sh.getBoundingClientRect();if(!R.width||!R.height){clear(sh);return}
-  const pts=[];try{textPts(sh,R,pts)}catch(e){}for(let x=0;x<R.width;x+=PITCH)pts.push(x,R.height-1,1);
-  const n=pts.length/3,P=new Float32Array(n*6),wid=Math.max(1,R.width),iw=innerWidth,ih=innerHeight,per=2*(iw+ih);
+  const pts=[];try{textPts(sh,R,pts)}catch(e){}
+  const n=pts.length/3;if(!n){clear(sh);return}const P=new Float32Array(n*6),wid=Math.max(1,R.width),iw=innerWidth,ih=innerHeight,per=2*(iw+ih);
   for(let i=0;i<n;i++){const tx=pts[i*3],ty=pts[i*3+1],u=Math.random()*per;let sx,sy;
    // start just outside the screen, anywhere around its edge
    if(u<iw){sx=u;sy=-12}else if(u<iw+ih){sx=iw+12;sy=u-iw}else if(u<2*iw+ih){sx=u-iw-ih;sy=ih+12}else{sx=-12;sy=u-2*iw-ih}
    P.set([tx,ty,sx,sy,tx/wid*SPREAD+Math.random()*JIT,pts[i*3+2]],i*6)}
-  sh.classList.remove("sd-in");sh.classList.add("sd-t","sd-l");runs.set(sh,{P,t0:performance.now(),done:false});canvas();if(!raf)raf=requestAnimationFrame(frame)}
+  sh.classList.remove("sd-in");sh.classList.add("sd-t");runs.set(sh,{P,t0:performance.now(),done:false});canvas();if(!raf)raf=requestAnimationFrame(frame)}
  function frame(now){raf=0;if(!cv)return;cx.clearRect(0,0,W,H);cx.fillStyle="#111";
   for(const [sh,s] of runs){const R=sh.getBoundingClientRect(),P=s.P,t=now-s.t0,end=SPREAD+JIT+FLY*0.55;
    // with the ease-out every dot is within a few px of its place by ~55% of its flight: the real text/line takes over from there
@@ -2176,7 +2193,7 @@ const SHDOTS=(()=>{
   if(runs.size)raf=requestAnimationFrame(frame);else{removeEventListener("resize",size);cv.remove();cv=cx=null}}
  // hide a heading shortly before it comes on screen; start once it is well inside
  function watch(sh){if(!OK||sh.dataset.sd)return;sh.dataset.sd="1";sh.classList.add("sd-on");
-  const pre=new IntersectionObserver(es=>{if(es[0].isIntersecting){pre.disconnect();if(sh.dataset.sd==="1")sh.classList.add("sd-t","sd-l")}},{rootMargin:"0px 0px 240px 0px"});
+  const pre=new IntersectionObserver(es=>{if(es[0].isIntersecting){pre.disconnect();if(sh.dataset.sd==="1")sh.classList.add("sd-t")}},{rootMargin:"0px 0px 240px 0px"});
   const go=new IntersectionObserver(es=>{if(es[0].isIntersecting){go.disconnect();pre.disconnect();sh.dataset.sd="2";start(sh)}},{rootMargin:"0px 0px -18% 0px"});
   pre.observe(sh);go.observe(sh)}
  return {watch};
@@ -2431,7 +2448,7 @@ function initMass(){
  const cs=getComputedStyle(document.documentElement),hex=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c.trim());return m?parseInt(m[1],16):0x111111};
  const INK=hex(cs.getPropertyValue("--ink")),MUTE=cs.getPropertyValue("--ink-3").trim();
  const fy=y=>y==null?"?":isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
- let dpr=1,Wd=0,Hd=0,cellD=1,rows=1,cols=1,dotD=1,AX=26,split=false,rowsK=0,gapR=0,yA=0,img=null,buf=null,tx=null,ty=null,marks=[],rel=null,ox=0,ready=false;
+ let dpr=1,Wd=0,Hd=0,cellD=1,rows=1,cols=1,dotD=1,AX=26,split=false,rowsK=0,gapR=0,yA=0,gmap=null,img=null,buf=null,tx=null,ty=null,marks=[],rel=null,ox=0,ready=false;
  function layout(){dpr=Math.min(2,window.devicePixelRatio||1);const W=box.clientWidth;if(!W)return false;const mob=W<640;
   // たか 2026-12-01: each dot must read as a dot. A fixed cell of whole device pixels (no moiré):
   // about 2.5 px on a computer, 2 px on a phone, with a gap. The field grows as tall as the
@@ -2439,26 +2456,30 @@ function initMass(){
   const Wp=Math.round(W*dpr);cellD=Math.max(2,Math.round((mob?2:2.5)*dpr));
   cols=Math.floor(Wp/cellD);rows=Math.ceil(N/cols);
   // たか 2026-12-01: on a phone the pale dots (no known year) stood out as a band down the right
-  // edge. There they go below the year marks instead, filling row by row under the dated field.
+  // edge. There they follow the dated field with no gap: first the empty cells left at its end,
+  // then row by row below it. たか 12/2: no year marks on a phone (little meaning there).
   const K=ys.length;split=mob&&unk>0&&K>0;
-  if(split){rowsK=Math.ceil(K/cols);gapR=Math.ceil((AX+8)*dpr/cellD);rows=rowsK+gapR+Math.ceil(unk/cols)}
+  if(split){rowsK=Math.ceil(K/cols);gapR=0;const left=cols*rowsK-K;rows=rowsK+Math.ceil(Math.max(0,unk-left)/cols)}
   // column-major filling needs rows×cols ≥ N with time running left to right
   else{cols=Math.ceil(N/rows);rowsK=rows;gapR=0}
   dotD=cellD-Math.max(1,Math.round(cellD/3));Wd=Math.round(W*dpr);Hd=rows*cellD;yA=split?rowsK*cellD:Hd;
   const AXd=split?0:Math.round(AX*dpr);cv.width=Wd;cv.height=Hd+AXd;cv.style.height=((Hd+AXd)/dpr)+"px";img=ctx.createImageData(Wd,Hd);buf=new Uint32Array(img.data.buffer);
   tx=new Uint16Array(N);ty=new Uint16Array(N);ox=Math.floor((Wd-cols*cellD)/2);
-  for(let i=0;i<N;i++){if(split&&i>=K){const j=i-K;tx[i]=ox+(j%cols)*cellD;ty[i]=(rowsK+gapR+Math.floor(j/cols))*cellD}else{tx[i]=ox+Math.floor(i/rowsK)*cellD;ty[i]=(i%rowsK)*cellD}}
+  if(split){gmap=new Int32Array(cols*rows).fill(-1);let i=0;
+   for(;i<K;i++){const c=Math.floor(i/rowsK),r=i%rowsK;tx[i]=ox+c*cellD;ty[i]=r*cellD;gmap[r*cols+c]=i}
+   for(let c=0;c<cols&&i<N;c++)for(let r=0;r<rowsK&&i<N;r++){if(gmap[r*cols+c]>=0)continue;tx[i]=ox+c*cellD;ty[i]=r*cellD;gmap[r*cols+c]=i++}
+   for(let r=rowsK;r<rows&&i<N;r++)for(let c=0;c<cols&&i<N;c++){tx[i]=ox+c*cellD;ty[i]=r*cellD;gmap[r*cols+c]=i++}}
+  else{gmap=null;for(let i=0;i<N;i++){tx[i]=ox+Math.floor(i/rowsK)*cellD;ty[i]=(i%rowsK)*cellD}}
   if(!rel){rel=new Float32Array(N);for(let i=0;i<N;i++)rel[i]=Math.random()}
   // year marks along the bottom: first dot of the first year at or after each mark, never crowding
-  marks=[];let lastX=-1e9;const gap=(mob?56:72)*dpr;MARKS.forEach(m=>{const i=ys.findIndex(y=>y>=m);if(i<0)return;const x=tx[i];if(x-lastX<gap)return;marks.push([x,fy(ys[i])]);lastX=x});
+  marks=[];let lastX=-1e9;const gap=(mob?56:72)*dpr;if(!split)MARKS.forEach(m=>{const i=ys.findIndex(y=>y>=m);if(i<0)return;const x=tx[i];if(x-lastX<gap)return;marks.push([x,fy(ys[i])]);lastX=x});
   if(unk&&!split){const x=tx[ys.length];if(x-lastX>=gap*.6)marks.push([x,"?"])}
   return true}
  // the record at grid column c, row r (or -1)
- function cellIdx(c,r){if(c<0||c>=cols||r<0||r>=rows)return -1;const K=ys.length;
-  if(r<rowsK){const i=c*rowsK+r;return i<(split?K:N)?i:-1}
-  const j=(r-rowsK-gapR)*cols+c;return j>=0&&j<unk?K+j:-1}
+ function cellIdx(c,r){if(c<0||c>=cols||r<0||r>=rows)return -1;if(gmap)return gmap[r*cols+c];
+  const i=c*rows+r;return i<N?i:-1}
  const cU=0xff000000|((INK&0xff)<<16)|(INK&0xff00)|((INK>>16)&0xff),PALE=0xff000000|0xd8d8d8;
- function axis(){ctx.clearRect(0,yA,Wd,split?gapR*cellD:cv.height-Hd);ctx.fillStyle=MUTE;ctx.font=`700 ${Math.round(11*dpr)}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="top";
+ function axis(){if(split)return;ctx.clearRect(0,yA,Wd,cv.height-Hd);ctx.fillStyle=MUTE;ctx.font=`700 ${Math.round(11*dpr)}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="top";
   marks.forEach(([x,t],k)=>{ctx.textAlign=k===0?"left":"center";ctx.fillRect(x,yA,Math.max(1,dpr),Math.round(4*dpr));ctx.fillText(t,x,yA+Math.round(8*dpr))})}
  // draws every dot at progress el (seconds); returns how many have landed
  const LAUNCH=2.6,DUR1=2.4;
@@ -2494,7 +2515,7 @@ function initMass(){
    const gx=fx+tx[i]/dpr,gy=fy0+ty[i]/dpr,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,dx=gx-sx,dy=gy-sy,w=Math.sin(Math.PI*e)*(h2-.5)*.5;
    const x=Math.round(sx+dx*e-dy*w),y=Math.round(sy+dy*e+dx*w);if(x<0||y<0||x>Vw-od||y>Vh-od)continue;
    put(obuf,Vw,x,y,od,col(i))}
-  if(x1>=0){ctx.putImageData(img,0,0,x0,0,x1-x0+dotD,Hd);if(split)axis()}if(fly)octx.putImageData(oimg,0,0);return nLand}
+  if(x1>=0)ctx.putImageData(img,0,0,x0,0,x1-x0+dotD,Hd);if(fly)octx.putImageData(oimg,0,0);return nLand}
 
  // たか 2026-12-01: with a mouse, a fisheye lens follows the cursor and swells the dots under it,
  // so each trace shows itself as one round dot. たか: about one size bigger than the cursor, no rim,
