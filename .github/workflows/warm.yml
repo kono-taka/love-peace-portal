@@ -2,10 +2,10 @@ name: warm
 # After each successful production deploy, fetch the data once so the first visitor
 # does not wait for the whole-database read (about 5 s when the CDN cache is empty).
 on:
-  deployment_status:
+  status:
 jobs:
   warm:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    if: github.event.state == 'success' && github.event.context == 'Vercel' && contains(github.event.branches.*.name, 'main')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
