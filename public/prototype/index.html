@@ -545,11 +545,11 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 html{scroll-padding-top:calc(var(--gn-h) + 8px)}
 .gn{position:sticky;top:0;z-index:60;background:var(--paper);border-bottom:var(--hairline) solid transparent;transition:border-color var(--dur-fast) var(--ease-out)}
 .gn.stuck{border-bottom-color:var(--rule)}
-.gn-in{max-width:var(--content-width);margin:0 auto;height:var(--gn-h);display:flex;align-items:center;gap:var(--space-6);padding-left:max(var(--space-8),env(safe-area-inset-left,0px));padding-right:max(var(--space-8),env(safe-area-inset-right,0px))}
+.gn-in{max-width:1600px;margin:0 auto;height:var(--gn-h);display:flex;align-items:center;gap:var(--space-6);padding-left:max(var(--space-8),env(safe-area-inset-left,0px));padding-right:max(var(--space-8),env(safe-area-inset-right,0px))}
 @media (max-width:640px){.gn-in{padding-left:max(var(--space-4),env(safe-area-inset-left,0px));padding-right:max(var(--space-4),env(safe-area-inset-right,0px))}}
 .gn-brand{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;letter-spacing:-.01em;white-space:nowrap;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)}
 .gn.past .gn-brand{opacity:1;transform:none;pointer-events:auto}
-.gn-links{flex:1 1 auto;min-width:0;display:flex;justify-content:flex-end;gap:var(--space-1) 20px;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:500}
+.gn-links{flex:1 1 auto;min-width:0;display:flex;justify-content:flex-end;gap:var(--space-1) 16px;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:500}
 .gn-links a{flex:none;color:var(--ink-2);text-decoration:none;padding:4px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
 .gn-links a:hover{color:var(--ink);background-size:100% 1px}
 .gn-links a[aria-current="true"]{color:var(--ink);font-weight:700;background-size:100% 1px}
@@ -1745,6 +1745,9 @@ ar:{db:"أثرًا محفوظًا في هذا الموقع",songs:"أغنية ف
 // global nav labels
 const GNL={"ja": {"gnNum": "数字", "gnNow": "いま", "gnQuo": "名言", "gnImg": "画像", "gnChr": "年表", "gnTime": "時代", "gnPlace": "場所", "gnExp": "たどる", "gnNam": "名前", "gnPol": "編集方針", "gnMet": "数え方", "gnWhy": "なぜ作ったか", "gnMenu": "メニュー", "gnClose": "閉じる", "gnLang": "言語"}, "en": {"gnNum": "Numbers", "gnNow": "Now", "gnQuo": "Words", "gnImg": "Images", "gnChr": "Chronology", "gnTime": "Eras", "gnPlace": "Places", "gnExp": "Wander", "gnNam": "Names", "gnPol": "Policy", "gnMet": "Method", "gnWhy": "Why", "gnMenu": "Menu", "gnClose": "Close", "gnLang": "Language"}, "zh": {"gnNum": "数字", "gnNow": "此刻", "gnQuo": "名言", "gnImg": "图像", "gnChr": "年表", "gnTime": "时代", "gnPlace": "地方", "gnExp": "漫游", "gnNam": "名字", "gnPol": "编辑方针", "gnMet": "计数方法", "gnWhy": "为何制作", "gnMenu": "菜单", "gnClose": "关闭", "gnLang": "语言"}, "ko": {"gnNum": "숫자", "gnNow": "지금", "gnQuo": "명언", "gnImg": "이미지", "gnChr": "연표", "gnTime": "시대", "gnPlace": "장소", "gnExp": "둘러보기", "gnNam": "이름", "gnPol": "편집 방침", "gnMet": "집계 방법", "gnWhy": "만든 이유", "gnMenu": "메뉴", "gnClose": "닫기", "gnLang": "언어"}, "es": {"gnNum": "Cifras", "gnNow": "Ahora", "gnQuo": "Palabras", "gnImg": "Imágenes", "gnChr": "Cronología", "gnTime": "Épocas", "gnPlace": "Lugares", "gnExp": "Recorrer", "gnNam": "Nombres", "gnPol": "Política", "gnMet": "Método", "gnWhy": "Por qué", "gnMenu": "Menú", "gnClose": "Cerrar", "gnLang": "Idioma"}, "fr": {"gnNum": "Chiffres", "gnNow": "Maintenant", "gnQuo": "Paroles", "gnImg": "Images", "gnChr": "Chronologie", "gnTime": "Époques", "gnPlace": "Lieux", "gnExp": "Parcourir", "gnNam": "Noms", "gnPol": "Ligne éditoriale", "gnMet": "Méthode", "gnWhy": "Pourquoi", "gnMenu": "Menu", "gnClose": "Fermer", "gnLang": "Langue"}, "pt": {"gnNum": "Números", "gnNow": "Agora", "gnQuo": "Palavras", "gnImg": "Imagens", "gnChr": "Cronologia", "gnTime": "Épocas", "gnPlace": "Lugares", "gnExp": "Percorrer", "gnNam": "Nomes", "gnPol": "Política", "gnMet": "Método", "gnWhy": "Porquê", "gnMenu": "Menu", "gnClose": "Fechar", "gnLang": "Idioma"}, "ar": {"gnNum": "الأرقام", "gnNow": "الآن", "gnQuo": "أقوال", "gnImg": "صور", "gnChr": "التسلسل الزمني", "gnTime": "العصور", "gnPlace": "الأماكن", "gnExp": "تجوّل", "gnNam": "الأسماء", "gnPol": "السياسة التحريرية", "gnMet": "طريقة العدّ", "gnWhy": "لماذا", "gnMenu": "القائمة", "gnClose": "إغلاق", "gnLang": "اللغة"}};
 Object.keys(GNL).forEach(k=>{if(P[k])Object.assign(P[k],GNL[k])});
+// global nav labels, matched to the current section headings
+const GNL2={"ja": {"gnNum": "集めた痕跡", "gnNow": "ニュース", "gnWiki": "Wikipedia", "gnQuo": "名言", "gnImg": "画像", "gnPg": "Webページ", "gnChr": "年表", "gnSong": "歌", "gnTr": "条約", "gnDay": "日", "gnTime": "時代", "gnPlace": "場所", "gnExp": "一覧"}, "en": {"gnNum": "Collected", "gnNow": "News", "gnWiki": "Wikipedia", "gnQuo": "Words", "gnImg": "Images", "gnPg": "Web pages", "gnChr": "Chronology", "gnSong": "Songs", "gnTr": "Treaties", "gnDay": "Days", "gnTime": "Eras", "gnPlace": "Places", "gnExp": "All"}, "zh": {"gnNum": "收集的痕迹", "gnNow": "新闻", "gnWiki": "Wikipedia", "gnQuo": "名言", "gnImg": "图像", "gnPg": "网页", "gnChr": "年表", "gnSong": "歌曲", "gnTr": "条约", "gnDay": "日子", "gnTime": "时代", "gnPlace": "地方", "gnExp": "一览"}, "ko": {"gnNum": "모은 흔적", "gnNow": "뉴스", "gnWiki": "Wikipedia", "gnQuo": "명언", "gnImg": "이미지", "gnPg": "웹페이지", "gnChr": "연표", "gnSong": "노래", "gnTr": "조약", "gnDay": "날", "gnTime": "시대", "gnPlace": "장소", "gnExp": "목록"}, "es": {"gnNum": "Recogidos", "gnNow": "Noticias", "gnWiki": "Wikipedia", "gnQuo": "Palabras", "gnImg": "Imágenes", "gnPg": "Páginas web", "gnChr": "Cronología", "gnSong": "Canciones", "gnTr": "Tratados", "gnDay": "Días", "gnTime": "Épocas", "gnPlace": "Lugares", "gnExp": "Todo"}, "fr": {"gnNum": "Collectés", "gnNow": "Actualités", "gnWiki": "Wikipédia", "gnQuo": "Paroles", "gnImg": "Images", "gnPg": "Pages web", "gnChr": "Chronologie", "gnSong": "Chansons", "gnTr": "Traités", "gnDay": "Jours", "gnTime": "Époques", "gnPlace": "Lieux", "gnExp": "Tout"}, "pt": {"gnNum": "Recolhidos", "gnNow": "Notícias", "gnWiki": "Wikipédia", "gnQuo": "Palavras", "gnImg": "Imagens", "gnPg": "Páginas web", "gnChr": "Cronologia", "gnSong": "Canções", "gnTr": "Tratados", "gnDay": "Dias", "gnTime": "Épocas", "gnPlace": "Lugares", "gnExp": "Tudo"}, "ar": {"gnNum": "الآثار المجموعة", "gnNow": "الأخبار", "gnWiki": "ويكيبيديا", "gnQuo": "أقوال", "gnImg": "صور", "gnPg": "صفحات الويب", "gnChr": "التسلسل الزمني", "gnSong": "أغانٍ", "gnTr": "معاهدات", "gnDay": "أيام", "gnTime": "العصور", "gnPlace": "الأماكن", "gnExp": "الكل"}};
+Object.keys(GNL2).forEach(k=>{if(P[k])Object.assign(P[k],GNL2[k])});
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -2197,36 +2200,43 @@ function initMass(){
  // たか 2026-12-01: the dots gather from the corners of the screen itself, as if they came from
  // outside the phone. While they fly they are drawn on a clear layer over the whole screen; each
  // one drops into the field when it lands.
- let ov=null,octx=null,oimg=null,obuf=null,Vw=0,Vh=0;
- function overlay(){const w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);if(ov&&w===Vw&&h===Vh)return;
+ // Light enough for a slow phone: the flying layer is drawn in CSS pixels, a dot is painted into
+ // the field only once (when it lands) and only the strip that changed is sent to the canvas, and
+ // on a small screen only a share of the flying dots is drawn (the screen is full of them anyway).
+ let ov=null,octx=null,oimg=null,obuf=null,Vw=0,Vh=0,od=1,kS=1,done=null,lo=0,nLand=0;
+ function overlay(){const w=innerWidth,h=innerHeight;if(ov&&w===Vw&&h===Vh)return;
   if(!ov){ov=document.createElement("canvas");ov.setAttribute("aria-hidden","true");ov.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60";document.body.appendChild(ov);octx=ov.getContext("2d")}
-  Vw=w;Vh=h;ov.width=w;ov.height=h;oimg=octx.createImageData(w,h);obuf=new Uint32Array(oimg.data.buffer)}
- function frame(el){buf.fill(0);let landed=0;const cd=cellD<=1?0xff000000|0x6a6a6a:cU,fly=ov&&!RM;
-  let fx=0,fy0=0,pad=0;if(fly){obuf.fill(0);const r=cv.getBoundingClientRect();fx=Math.round(r.left*dpr);fy0=Math.round(r.top*dpr);pad=Math.round(24*dpr)}
-  for(let i=0;i<N;i++){const X=tx[i],Y=ty[i];
+  Vw=w;Vh=h;ov.width=w;ov.height=h;oimg=octx.createImageData(w,h);obuf=new Uint32Array(oimg.data.buffer);
+  od=Math.max(1,Math.round(dotD/dpr));kS=Math.max(1,Math.round(N/(w*h/(od*od*3))))}
+ function put(B,W,x,y,d,c){for(let a=0;a<d;a++){const o=(y+a)*W+x;for(let b=0;b<d;b++)B[o+b]=c}}
+ const col=i=>i<ys.length?(cellD<=1?0xff000000|0x6a6a6a:cU):PALE;
+ function reset(){done=new Uint8Array(N);lo=0;nLand=0;buf.fill(0);ctx.putImageData(img,0,0)}
+ function settle(){buf.fill(0);for(let i=0;i<N;i++)put(buf,Wd,tx[i],ty[i],dotD,col(i));done=new Uint8Array(N).fill(1);lo=nLand=N;ctx.putImageData(img,0,0)}
+ function frame(el){const fly=!!ov;let x0=1e9,x1=-1,fx=0,fy0=0,pad=0;
+  if(fly){obuf.fill(0);const r=cv.getBoundingClientRect();fx=r.left;fy0=r.top;pad=24}
+  while(lo<N&&done[lo])lo++;const hi=Math.min(N,Math.ceil(el/LAUNCH*N)+1);
+  for(let i=lo;i<hi;i++){if(done[i])continue;
    // release follows the year order with a little jitter, so the field fills left to right
-   const r=rel[i],q=(r*4)|0,t0=(i/N)*LAUNCH+(r*4-q)*.5,p=RM?1:(el-t0)/DUR1;if(p<=0)continue;
-   const c=i<ys.length?cd:PALE;
-   if(p>=1){landed++;for(let a=0;a<dotD;a++){const o=(Y+a)*Wd+X;for(let b=0;b<dotD;b++)buf[o+b]=c}continue}
-   if(!fly)continue;
+   const r=rel[i],q=(r*4)|0,p=(el-(i/N)*LAUNCH-(r*4-q)*.5)/DUR1;if(p<=0)continue;
+   if(p>=1){done[i]=1;nLand++;const X=tx[i];put(buf,Wd,X,ty[i],dotD,col(i));if(X<x0)x0=X;if(X>x1)x1=X;continue}
+   if(!fly||i%kS)continue;
    // from just outside a corner of the screen to the dot's place in the field, wherever it is now
-   const sx=q&1?Vw+pad:-pad-dotD,sy=q&2?Vh+pad:-pad-dotD,gx=fx+X,gy=fy0+Y;
-   const e=1-Math.pow(1-p,3),bend=Math.sin(Math.PI*p)*(q&1?-1:1)*Vh*.14;
-   const x=Math.round(sx+(gx-sx)*e+bend*.5),y=Math.round(sy+(gy-sy)*e+bend);if(x<0||y<0||x>Vw-dotD||y>Vh-dotD)continue;
-   for(let a=0;a<dotD;a++){const o=(y+a)*Vw+x;for(let b=0;b<dotD;b++)obuf[o+b]=c}}
-  ctx.putImageData(img,0,0);if(fly)octx.putImageData(oimg,0,0);return landed}
+   const sx=q&1?Vw+pad:-pad-od,sy=q&2?Vh+pad:-pad-od,gx=fx+tx[i]/dpr,gy=fy0+ty[i]/dpr,u=1-p,e=1-u*u*u,bend=Math.sin(Math.PI*p)*(q&1?-1:1)*Vh*.14;
+   const x=Math.round(sx+(gx-sx)*e+bend*.5),y=Math.round(sy+(gy-sy)*e+bend);if(x<0||y<0||x>Vw-od||y>Vh-od)continue;
+   put(obuf,Vw,x,y,od,col(i))}
+  if(x1>=0)ctx.putImageData(img,0,0,x0,0,x1-x0+dotD,Hd);if(fly)octx.putImageData(oimg,0,0);return nLand}
  if(!layout())return;
  MASS.note();
- const show=()=>{frame(1e9);axis()};
+ const show=()=>{settle();axis()};
  if(RM){show();massDone=true;return}
- frame(-1);axis();
+ reset();axis();
  const go=()=>{if(massDone)return;massDone=true;overlay();const start=performance.now();
   (function step(now){overlay();const el=(now-start)/1000,k=frame(el);if(k>=N){$("mass-y").textContent="";if(ov){ov.remove();ov=null}return}
    const j=Math.min(ys.length-1,Math.floor(Math.min(1,el/LAUNCH)*N));$("mass-y").textContent=j>=0&&el<LAUNCH?fy(ys[j]):"";requestAnimationFrame(step)})(start)};
  // たか 2026-12-01: on a short screen the field sits below the first view, so it starts only once
  // the field itself comes into view; the total counts up on its own when it is seen.
  if(!("IntersectionObserver" in window)){go()}else{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"0px 0px -12% 0px"});io.observe(box)}
- onWidth(()=>{if(layout()){if(massDone)show();else{frame(-1);axis()}}})}
+ onWidth(()=>{if(layout()){if(massDone&&!ov)show();else{reset();axis()}}})}
 function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(ALL).length);
  {const t=L();$("col-parts").innerHTML=PARTS.map(p=>`<span><b class="mono">${n(p.v)}</b> ${esc(t.colPart[p.k])}${p.by?` <a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.by)}</a>`:""}</span>`).join("");
   const yt=MV("youtube:videos_title_day"),nl=MV("gdelt:news_articles_24h","love"),np=MV("gdelt:news_articles_24h","peace"),rows=[];
@@ -2556,7 +2566,7 @@ function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),fir
 
 // global nav
 const GN=(()=>{
- const LINKS=[["collected","gnNum"],["now","gnNow"],["quotes","gnQuo"],["images","gnImg"],["chrono","gnChr"],["time","gnTime"],["place","gnPlace"],["explore","gnExp"],["names","gnNam"],["policy","gnPol",1],["method","gnMet",1],["statement","gnWhy",1]];
+ const LINKS=[["collected","gnNum"],["now","gnNow"],["rain","gnWiki"],["quotes","gnQuo"],["images","gnImg"],["pages","gnPg"],["chrono","gnChr"],["songs","gnSong"],["treaties","gnTr"],["days","gnDay"],["time","gnTime"],["place","gnPlace"],["explore","gnExp"],["names","gnNam"],["policy","gnPol",1],["method","gnMet",1],["statement","gnWhy",1]];
  const gn=$("gn"),links=$("gn-links"),pl=$("gn-pl"),panel=$("gn-panel"),mb=$("gn-mb"),lb=$("gn-lb"),pop=$("gn-pop");
  let cur="";
  const lab=k=>L()[k]||k;
@@ -2879,9 +2889,16 @@ function renderSongs(){const sec=$("songs");if(!sec)return;srLoad().then(D=>{if(
   Y.forEach((y,i)=>{const x0=i*cw+cw/2,hl=Lv[i]/(sc*cw),hp=Pv[i]/(sc*cw);for(let k=0;k<Lv[i];k++)SR.dots.push([x0+g(),SR.MID-rnd()*hl,i,rnd()]);for(let k=0;k<Pv[i];k++)SR.dots.push([x0+g(),SR.MID+rnd()*hp,i,rnd()])})};
  // Works travel from 1900 (left) to their year, at the same speed per pixel, so later
  // years fill later; settled, a slow wave runs downstream through the dots.
- const draw=t=>{if(SR.t0===null)SR.t0=t;const el=(t-SR.t0)/1000,{W,H,MID,cw,sc,dpr}=SR;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink")||"#111";
-  const sp=W/3.2,r=Math.max(.6,Math.min(1.4,Math.sqrt(1/sc)*.55));
-  for(const d of SR.dots){const p=RM?1:Math.min(1,Math.max(0,(el-d[3]*.9)/(d[0]/sp)));if(p<=0)continue;const e=1-Math.pow(1-p,3),live=p===1&&!RM,sw=live?Math.sin(el*1.6-d[0]*.035+d[3]*1.2)*cw*.6:0,yy=MID+(d[1]-MID)*e+(live?Math.sin(el*.9+d[3]*30)*.7:0);ctx.globalAlpha=SR.hover<0||d[2]===SR.hover?.85:.4;ctx.fillRect(d[0]*e+sw,yy,r,r)}
+ // Drawn as pixels into one image (80,000 separate rectangles per frame were too slow on phones).
+ const draw=t=>{if(SR.t0===null)SR.t0=t;const el=(t-SR.t0)/1000,{W,H,MID,cw,sc,dpr}=SR;
+  const Wd=cv.width,Hd=cv.height;if(!SR.img||SR.img.width!==Wd||SR.img.height!==Hd){SR.img=ctx.createImageData(Wd,Hd);SR.b32=new Uint32Array(SR.img.data.buffer);SR.a8=SR.img.data;
+   const m=/^#?([0-9a-f]{6})$/i.exec((getComputedStyle(document.documentElement).getPropertyValue("--ink")||"").trim()),c=m?parseInt(m[1],16):0x111111;SR.inkC=((c&0xff)<<16)|(c&0xff00)|((c>>16)&0xff)}
+  const A=SR.a8;SR.b32.fill(SR.inkC);
+  const sp=W/3.2,r=Math.max(.6,Math.min(1.4,Math.sqrt(1/sc)*.55)),rd=Math.max(1,Math.round(r*dpr)),xm=Wd-rd,ym=Hd-rd,hv=SR.hover;
+  for(const d of SR.dots){const p=RM?1:Math.min(1,Math.max(0,(el-d[3]*.9)/(d[0]/sp)));if(p<=0)continue;const u=1-p,e=1-u*u*u,live=p===1&&!RM,sw=live?Math.sin(el*1.6-d[0]*.035+d[3]*1.2)*cw*.6:0,yy=MID+(d[1]-MID)*e+(live?Math.sin(el*.9+d[3]*30)*.7:0);
+   const x=((d[0]*e+sw)*dpr)|0,y=(yy*dpr)|0;if(x<0||y<0||x>xm||y>ym)continue;const al=hv<0||d[2]===hv?235:115;
+   for(let a=0;a<rd;a++){let o=((y+a)*Wd+x)*4+3;for(let k=0;k<rd;k++,o+=4){const v=A[o];A[o]=v+(((255-v)*al)>>8)}}}
+  ctx.setTransform(1,0,0,1,0,0);ctx.putImageData(SR.img,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink")||"#111";
   ctx.globalAlpha=1;if(SR.hover>=0)ctx.fillRect(SR.hover*cw+cw/2-.5,0,1,H);if(SR.vis&&!RM)requestAnimationFrame(draw);else SR.run=false};
  const go=()=>{if(!SR.run){SR.run=true;requestAnimationFrame(draw)}};
  show(SR.hover>=0?SR.hover:peak);
@@ -2936,10 +2953,25 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
   const ax=$("tr-ax");ax.innerHTML="";for(const y of W<640?[-1000,0,1000,1500,1800]:[-1200,-800,-400,0,500,1000,1200,1400,1500,1600,1700,1800,1900,2000]){const s=document.createElement("span");s.textContent=y<0?trYear(y).replace(/年$|년$/,""):y;s.style.left=(tx(y)*W)+"px";ax.appendChild(s)}
   if(undated.length){const s=document.createElement("span");s.textContent=t[3];s.style.left=(ux0/2)+"px";ax.appendChild(s)}};
  // Names arrive oldest first, sweeping left to right, then drift a little in place.
- const draw=now=>{if(TR.t0===null)TR.t0=now;const el=(now-TR.t0)/1000,{W,H,dpr}=TR,ink=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111",pap=getComputedStyle(document.documentElement).getPropertyValue("--paper").trim()||"#fff";
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.font=F;ctx.fillStyle=ink;
-  for(const w of TR.words){if(w===TR.hot)continue;const p=RM?1:Math.min(1,Math.max(0,(el-(w.u?w.s*.5:(w.x/W)*2.4+w.s*.5))/.9));if(p<=0)continue;const e=1-Math.pow(1-p,3);
-   ctx.globalAlpha=e*(TR.hot?.28:w.u?.5:.62);ctx.fillText(w.r[1],w.x+(RM?0:Math.sin(el*.5+w.s*40)*3-(1-e)*24),w.y+(RM?0:Math.sin(el*.7+w.s*25)*1.5))}
+ const ink=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111",pap=getComputedStyle(document.documentElement).getPropertyValue("--paper").trim()||"#fff";
+ // Each name is drawn once into its own small bitmap; frames only copy bitmaps (fillText of
+ // 857 names per frame was too slow on phones).
+ const sprite=w=>{const d=TR.dpr,c=document.createElement("canvas");c.width=Math.ceil((w.w+4)*d);c.height=Math.ceil(18*d);const g=c.getContext("2d");g.scale(d,d);g.font=F;g.fillStyle=ink;g.fillText(w.r[1],1,13);return c};
+ // Once every name has arrived, the names are baked into a few full-size layers (by a
+ // fixed random split) and each layer drifts as one; a frame is redrawn only when a layer
+ // has moved by a whole device pixel or the pointed name changed.
+ const LAYERS=4,bake=()=>{const{W,H,dpr}=TR;TR.layers=[];for(let k=0;k<LAYERS;k++){const c=document.createElement("canvas");c.width=Math.ceil(W*dpr);c.height=Math.ceil(H*dpr);const g=c.getContext("2d");g.scale(dpr,dpr);g.font=F;g.fillStyle=ink;TR.layers.push({c,g,s:k/LAYERS})}
+  for(const w of TR.words){const L=TR.layers[Math.floor(w.s*LAYERS)%LAYERS];L.g.globalAlpha=w.u?.5/.62:1;L.g.fillText(w.r[1],w.x,w.y)}TR.bakedW=W;TR.key=null};
+ const draw=now=>{if(TR.t0===null)TR.t0=now;const el=(now-TR.t0)/1000,{W,H,dpr}=TR;
+  if(RM||el>4.2){if(!TR.layers||TR.bakedW!==W)bake();
+   const off=TR.layers.map(L=>[Math.round((RM?0:Math.sin(el*.5+L.s*40)*3)*dpr),Math.round((RM?0:Math.sin(el*.7+L.s*25)*1.5)*dpr)]),key=off.join()+"|"+(TR.hot?TR.hot.x+","+TR.hot.y:"");
+   if(key===TR.key){if(TR.vis&&!RM)requestAnimationFrame(draw);else TR.run=false;return}TR.key=key;
+   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W*dpr,H*dpr);
+   TR.layers.forEach((L,k)=>{ctx.globalAlpha=TR.hot?.28:.62;ctx.drawImage(L.c,off[k][0],off[k][1])})}
+  else{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W*dpr,H*dpr);
+   for(const w of TR.words){if(w===TR.hot)continue;const p=Math.min(1,Math.max(0,(el-(w.u?w.s*.5:(w.x/W)*2.4+w.s*.5))/.9));if(p<=0)continue;const e=1-Math.pow(1-p,3);
+    if(!w.img)w.img=sprite(w);ctx.globalAlpha=e*(TR.hot?.28:w.u?.5:.62);ctx.drawImage(w.img,Math.round((w.x-1+Math.sin(el*.5+w.s*40)*3-(1-e)*24)*dpr),Math.round((w.y-13+Math.sin(el*.7+w.s*25)*1.5)*dpr))}}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   const h=TR.hot;if(h){ctx.globalAlpha=1;ctx.font=FB;const tw=ctx.measureText(h.r[1]).width;ctx.fillStyle=pap;ctx.fillRect(h.x-4,h.y-14,tw+8,19);ctx.fillStyle=ink;ctx.fillText(h.r[1],h.x,h.y)}
   ctx.globalAlpha=1;if(TR.vis&&!RM)requestAnimationFrame(draw);else TR.run=false};
  const go=()=>{if(!TR.run){TR.run=true;requestAnimationFrame(draw)}};
