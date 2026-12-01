@@ -4,7 +4,7 @@ import { commonsThumb } from "@/lib/portal-data";
 import { getListIndex, binOf, type IndexRow } from "@/lib/list-index";
 
 // The "List by field and period" list over the whole database (the page only holds a sample).
-//   ?cat=<category>&bin=<b0..b8>&q=<words>&sort=year|yearDesc|name&lang=<site lang>&page=<1..>
+//   ?cat=<category, or _ for records with no category>&bin=<b0..b8>&q=<words>&sort=year|yearDesc|name&lang=<site lang>&page=<1..>
 // Response:
 //   total  — records matching cat, bin and q
 //   byCat  — records matching q, per category (only when q is given; otherwise the page
@@ -30,7 +30,9 @@ export async function GET(req: NextRequest) {
   if (!db) return Response.json({ total: 0, rows: [] }, { status: 503 });
 
   // Records with no category are not in any field, and not in "All" on the page either.
-  let idx: IndexRow[] = (await getListIndex()).filter((r) => r[1] !== null);
+  // cat=_ lists exactly those records (the page shows them as their own band, "No field").
+  const none = cat === "_";
+  let idx: IndexRow[] = (await getListIndex()).filter((r) => (none ? r[1] === null : r[1] !== null));
   let byCat: Record<string, number> | undefined, byBin: Record<string, number> | undefined;
   if (q) {
     // Words in names and summaries (Japanese and English texts, as on the page).
@@ -48,7 +50,7 @@ export async function GET(req: NextRequest) {
     byCat = {};
     for (const r of idx) if (r[1]) byCat[r[1]] = (byCat[r[1]] ?? 0) + 1;
   }
-  if (cat) idx = idx.filter((r) => r[1] === cat);
+  if (cat && !none) idx = idx.filter((r) => r[1] === cat);
   if (q) {
     byBin = {};
     for (const r of idx) { const b = binOf(r[2]); if (b) byBin[b] = (byBin[b] ?? 0) + 1; }
