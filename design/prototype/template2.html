@@ -427,7 +427,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .go .sh::after{animation:growX var(--dur-slow) var(--ease-out) both}
 .go .sh h2,.go .sh .note{animation:rise var(--dur-base) var(--ease-out) both}
 .go .sh .note{animation-delay:120ms}
-/* SHDOTS (たか 2026-12-02, option C): each section heading's text and line are drawn by dots gathering from the screen edge, then the real ones take over.
+/* SHDOTS (たか 2026-12-02, option B): each section heading's text is drawn by dots; the line just stands, with no animation (たか 12/02). Was: text and line are drawn by dots gathering from the screen edge, then the real ones take over.
    While a heading is under SHDOTS its own grow/rise animation is off; sd-t / sd-l hide the text / line while the dots fly. */
 .sh.sd-on h2,.sh.sd-on::after{animation:none}
 .sh.sd-t h2{opacity:0}.sh.sd-l::after{opacity:0}
@@ -990,7 +990,7 @@ const GATHER=(()=>{const MAX=600,PITCH=5,DOT=2,WAIT=180,on=new Map(),RMg=matchMe
  // mark an element busy for as long as a promise runs: GATHER.wait(el, rowsComing, promise)
  return {wait(el,n,p){if(!el)return p;el.dataset.n=n||"";el.setAttribute("aria-busy","true");const end=()=>el.removeAttribute("aria-busy");return Promise.resolve(p).then(v=>{end();return v},e=>{end();throw e})}}})();
 // /LOADING:GATHER
-// SHDOTS — section headings: text and line drawn by dots that gather from all around the screen edge (たか 2026-12-02, option C).
+// SHDOTS — section headings: the text is drawn by dots that gather from all around the screen edge; the line has no animation (たか 2026-12-02, option B).
 // Prototype: /mnt/project-files/heading-dots/demo.html. One shared canvas fixed on <body>, made when a heading starts and removed when none is flying
 // (WebKit: never put a canvas inside the container-type boxes). Reduced motion or no IntersectionObserver: the headings simply stay as they are.
 const SHDOTS=(()=>{
@@ -1009,13 +1009,13 @@ const SHDOTS=(()=>{
   for(let y=0;y<h;y+=PITCH)for(let x=0;x<w;x+=PITCH)if(d[((y*S)*w*S+x*S)*4+3]>110)out.push(x,y,0)}
  function clear(sh){sh.classList.remove("sd-t","sd-l")}
  function start(sh){if(runs.has(sh))return;const R=sh.getBoundingClientRect();if(!R.width||!R.height){clear(sh);return}
-  const pts=[];try{textPts(sh,R,pts)}catch(e){}for(let x=0;x<R.width;x+=PITCH)pts.push(x,R.height-1,1);
-  const n=pts.length/3,P=new Float32Array(n*6),wid=Math.max(1,R.width),iw=innerWidth,ih=innerHeight,per=2*(iw+ih);
+  const pts=[];try{textPts(sh,R,pts)}catch(e){}
+  const n=pts.length/3;if(!n){clear(sh);return}const P=new Float32Array(n*6),wid=Math.max(1,R.width),iw=innerWidth,ih=innerHeight,per=2*(iw+ih);
   for(let i=0;i<n;i++){const tx=pts[i*3],ty=pts[i*3+1],u=Math.random()*per;let sx,sy;
    // start just outside the screen, anywhere around its edge
    if(u<iw){sx=u;sy=-12}else if(u<iw+ih){sx=iw+12;sy=u-iw}else if(u<2*iw+ih){sx=u-iw-ih;sy=ih+12}else{sx=-12;sy=u-2*iw-ih}
    P.set([tx,ty,sx,sy,tx/wid*SPREAD+Math.random()*JIT,pts[i*3+2]],i*6)}
-  sh.classList.remove("sd-in");sh.classList.add("sd-t","sd-l");runs.set(sh,{P,t0:performance.now(),done:false});canvas();if(!raf)raf=requestAnimationFrame(frame)}
+  sh.classList.remove("sd-in");sh.classList.add("sd-t");runs.set(sh,{P,t0:performance.now(),done:false});canvas();if(!raf)raf=requestAnimationFrame(frame)}
  function frame(now){raf=0;if(!cv)return;cx.clearRect(0,0,W,H);cx.fillStyle="#111";
   for(const [sh,s] of runs){const R=sh.getBoundingClientRect(),P=s.P,t=now-s.t0,end=SPREAD+JIT+FLY*0.55;
    // with the ease-out every dot is within a few px of its place by ~55% of its flight: the real text/line takes over from there
@@ -1029,7 +1029,7 @@ const SHDOTS=(()=>{
   if(runs.size)raf=requestAnimationFrame(frame);else{removeEventListener("resize",size);cv.remove();cv=cx=null}}
  // hide a heading shortly before it comes on screen; start once it is well inside
  function watch(sh){if(!OK||sh.dataset.sd)return;sh.dataset.sd="1";sh.classList.add("sd-on");
-  const pre=new IntersectionObserver(es=>{if(es[0].isIntersecting){pre.disconnect();if(sh.dataset.sd==="1")sh.classList.add("sd-t","sd-l")}},{rootMargin:"0px 0px 240px 0px"});
+  const pre=new IntersectionObserver(es=>{if(es[0].isIntersecting){pre.disconnect();if(sh.dataset.sd==="1")sh.classList.add("sd-t")}},{rootMargin:"0px 0px 240px 0px"});
   const go=new IntersectionObserver(es=>{if(es[0].isIntersecting){go.disconnect();pre.disconnect();sh.dataset.sd="2";start(sh)}},{rootMargin:"0px 0px -18% 0px"});
   pre.observe(sh);go.observe(sh)}
  return {watch};
