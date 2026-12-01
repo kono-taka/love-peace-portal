@@ -40,10 +40,13 @@ for (const y of Object.keys(out.years).sort().reverse()) {
   if (!n) { v.titles = []; v.sampled = true; continue; }
   const slices = Math.ceil(Math.min(n, PER_YEAR) / SLICE);
   const sP = nP ? Math.max(1, Math.round((slices * nP) / n)) : 0, sL = slices - sP;
-  const got = new Map();
+  // A year whose slices did not all arrive keeps what it has and is topped up on the next run
+  // (v.partial marks titles that already come from random positions).
+  const got = new Map((v.partial ? v.titles ?? [] : []).map((t) => [t.join("\u0001"), t]));
   let ok = true;
   for (const [terms, count, k] of [[out.terms.love, nL, sL], [out.terms.peace, nP, sP]]) {
     for (let s = 0; s < k; s++) {
+      if (got.size >= 50) break;
       const off = Math.floor(Math.random() * Math.max(1, count - SLICE + 1));
       const r = await search(`${titleQ(terms)} AND firstreleasedate:[${y}-01-01 TO ${y}-12-31]`, SLICE, off);
       if (!r) { ok = false; continue; }
@@ -52,7 +55,8 @@ for (const y of Object.keys(out.years).sort().reverse()) {
   }
   if (!ok && !got.size) { console.log(y, "skip"); continue; }
   v.titles = [...got.values()];
-  v.sampled = ok;
+  v.sampled = ok || got.size >= 45;
+  if (v.sampled) delete v.partial; else v.partial = true;
   delete v.loveTitles; delete v.peaceTitles;
   console.log(y, nL, nP, v.titles.length);
   save();
