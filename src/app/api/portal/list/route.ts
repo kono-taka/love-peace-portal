@@ -17,6 +17,7 @@ import { headings, headOf, headRank, type Script } from "@/lib/initials";
 //            over the whole sorted list (before head is applied), so the page can show every heading
 export const maxDuration = 60;
 const PAGE = 50;
+const SORTED = new Map<string, { at: number; n: number; sorted: IndexRow[]; hd: Map<IndexRow, [Script, string]>; heads: [Script, string, number, number][] }>();
 
 export async function GET(req: NextRequest) {
   await connection();
@@ -40,9 +41,8 @@ export async function GET(req: NextRequest) {
   // One field without words (the field pages) reads only that field's rows: one page from the
   // database instead of ~70, so a cold start does not run into the time limit.
   const one = !!cat && !none && !q;
-  let idx: IndexRow[] = one
-    ? await getCategoryIndex(cat)
-    : (await getListIndex()).filter((r) => (none ? r[1] === null : r[1] !== null));
+  const base = one ? await getCategoryIndex(cat) : await getListIndex();
+  let idx: IndexRow[] = one ? base : base.filter((r) => (none ? r[1] === null : r[1] !== null));
   let byCat: Record<string, number> | undefined, byBin: Record<string, number> | undefined;
   if (q) {
     // Words in names and summaries (Japanese and English texts, as on the page).
@@ -69,18 +69,30 @@ export async function GET(req: NextRequest) {
 
   // Same order as the page: records with no year go last; ties by id (random).
   const name = (r: IndexRow) => (lang === "ja" ? r[3] || r[4] : r[4] || r[3]) || "";
-  const coll = new Intl.Collator(lang);
-  // Name order is a dictionary's: by writing system (the visitor's own first), then heading, then the collator.
-  const rankOf = headRank(lang);
-  const hd = new Map<IndexRow, [Script, string]>(), rank = new Map<IndexRow, number>();
-  if (sort === "name") for (const r of idx) { const h = headOf(name(r)); hd.set(r, h); rank.set(r, rankOf(h)); }
-  const yr = (r: IndexRow, d: 1 | -1) => (r[2] === null ? Infinity : d * r[2]);
-  const by = sort === "name"
-    ? (a: IndexRow, b: IndexRow) => rank.get(a)! - rank.get(b)! || coll.compare(name(a), name(b))
-    : (a: IndexRow, b: IndexRow) => yr(a, sort === "year" ? 1 : -1) - yr(b, sort === "year" ? 1 : -1);
-  const sorted = [...idx].sort((a, b) => by(a, b) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-  const heads = sort === "name" ? headings(sorted.map((r) => hd.get(r)!)) : undefined;
-  const list = sort === "name" && head ? sorted.filter((r) => hd.get(r)![1] === head) : sorted;
+  let sorted: IndexRow[], hd: Map<IndexRow, [Script, string]> | undefined, heads: [Script, string, number, number][] | undefined;
+  if (sort === "name") {
+    // Sorting ~50,000 names by collator takes seconds, so the sorted list is kept per index,
+    // selection and language for 10 minutes while this instance lives.
+    const key = `${one ? cat : none ? "_" : ""}|${bin}|${lang}`;
+    const c = q ? undefined : SORTED.get(key);
+    if (c && c.n === base.length && Date.now() - c.at < 600_000) ({ sorted, hd, heads } = c);
+    else {
+      const coll = new Intl.Collator(lang);
+      // Name order is a dictionary's: by writing system (the visitor's own first), then heading, then the collator.
+      const rankOf = headRank(lang);
+      const m = new Map<IndexRow, [Script, string]>(), rank = new Map<IndexRow, number>(), key2 = new Map<IndexRow, string>();
+      for (const r of idx) { const h = headOf(name(r)); m.set(r, h); rank.set(r, rankOf(h)); key2.set(r, name(r)); }
+      sorted = [...idx].sort((a, b) => rank.get(a)! - rank.get(b)! || coll.compare(key2.get(a)!, key2.get(b)!) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      hd = m;
+      heads = headings(sorted.map((r) => m.get(r)!));
+      if (!q) { SORTED.set(key, { at: Date.now(), n: base.length, sorted, hd, heads }); if (SORTED.size > 60) SORTED.delete(SORTED.keys().next().value!); }
+    }
+  } else {
+    const yr = (r: IndexRow, d: 1 | -1) => (r[2] === null ? Infinity : d * r[2]);
+    const d = sort === "year" ? 1 : -1;
+    sorted = [...idx].sort((a, b) => yr(a, d) - yr(b, d) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+  const list = sort === "name" && head ? sorted.filter((r) => hd!.get(r)![1] === head) : sorted;
   const ids = list.slice((page - 1) * PAGE, page * PAGE).map((r) => r[0]);
 
   const { data, error } = ids.length
