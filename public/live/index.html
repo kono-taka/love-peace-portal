@@ -691,14 +691,10 @@ html[data-pg="images"] #imgall>.pa-cnt{bottom:16px}
 .pg-idx p{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin:0 0 var(--space-4)}
 .pg-idx a{text-decoration:none}
 .pg-idx a:hover,.pg-idx a[aria-current="page"]{text-decoration:underline}
-/* LOADING:GATHER — while a list waits for its rows, one particle per row coming flies in from around the box and settles. */
-.lp-gather{position:absolute;left:0;top:0;right:0;pointer-events:none;z-index:1}
-.lp-gather i{position:absolute;width:2px;height:2px;background:var(--ink);opacity:0;will-change:transform,opacity;
- animation:lpgIn var(--gd,1200ms) var(--ease-out) var(--gl,0ms) both,lpgWave 1800ms ease-in-out calc(var(--gl,0ms) + var(--gd,1200ms) + var(--gw,0ms)) infinite alternate}
-@keyframes lpgIn{from{transform:translate(var(--gx),var(--gy));opacity:0}30%{opacity:.5}to{transform:none;opacity:.9}}
-@keyframes lpgWave{from{opacity:.9}to{opacity:.3}}
-[aria-busy="true"]>:not(.lp-gather){opacity:.35;transition:opacity var(--dur-fast)}
-@media (prefers-reduced-motion:reduce){.lp-gather i{animation:none;opacity:.5}}
+/* LOADING:GATHER — while a list waits for its rows, one particle per trace coming flies in from around the box and settles.
+   Drawn on one shared canvas fixed on <body> (no per-dot elements or layers: 600 animated spans crashed iPhone WebKit on a slow load). */
+#lp-gather{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:4}
+[aria-busy="true"]>*{opacity:.35;transition:opacity var(--dur-fast)}
 /* /LOADING:GATHER */
 </style>
 
@@ -1991,23 +1987,34 @@ function initNet(){
 
 const ASOF=(typeof DBSTATS!=="undefined"&&DBSTATS.asof||"").slice(0,10), PAGE=50;
 // LOADING:GATHER — any element marked aria-busy="true" for more than a moment gets particles that gather into it:
-// one per trace in what is being opened (data-n: the count of the heading/field/selection), up to 600, in a block 6:1 at the left. Plain elements and CSS animation, no canvas (Safari).
-const GATHER=(()=>{const MAX=600,PITCH=5,WAIT=180,on=new Map();
+// one per trace in what is being opened (data-n: the count of the heading/field/selection), up to 600, in a block 6:1 at the left.
+// All busy elements share one canvas fixed on <body>; it follows each element's position, draws nothing off screen, and is removed when nothing is busy.
+const GATHER=(()=>{const MAX=600,PITCH=5,DOT=2,WAIT=180,on=new Map(),RMg=matchMedia("(prefers-reduced-motion: reduce)").matches;let cv=null,cx=null,raf=0,W=0,H=0,DPR=1;
+ function canvas(){if(cv)return;cv=document.createElement("canvas");cv.id="lp-gather";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);cx=cv.getContext("2d");size();addEventListener("resize",size);if(RMg)addEventListener("scroll",()=>{if(cv&&!raf)raf=requestAnimationFrame(frame)},{passive:true})}
+ function size(){if(!cv)return;DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;cx.setTransform(DPR,0,0,DPR,0,0)}
+ function frame(now){raf=0;if(!cv)return;cx.clearRect(0,0,W,H);cx.fillStyle="#111";
+  for(const [el,s] of on){if(!el.isConnected)continue;const r=el.getBoundingClientRect();if(r.bottom<-200||r.top>H+200)continue;
+   const t=now-s.t0,P=s.P;for(let i=0;i<P.length;i+=5){const tx=P[i],ty=P[i+1],k=RMg?1:Math.min(1,Math.max(0,(t-P[i+4])/1300)),e=1-Math.pow(1-k,3);
+    if(k<=0)continue;const x=r.left+tx+P[i+2]*(1-e),y=r.top+ty+P[i+3]*(1-e);
+    // landed dots: a slow wave of light and dark runs left to right through the block
+    cx.globalAlpha=k<1?0.2+0.6*e:RMg?0.5:0.6+0.3*Math.sin(tx*0.05+ty*0.02-t*0.0035);cx.fillRect(x,y,DOT,DOT)}}
+  cx.globalAlpha=1;if(on.size&&!RMg)raf=requestAnimationFrame(frame)}
  function add(el){if(on.has(el)||!el.isConnected)return;const w=el.clientWidth||el.parentNode&&el.parentNode.clientWidth||600;
   const n=Math.max(1,Math.min(MAX,+el.dataset.n||50)),cols=Math.max(1,Math.min(Math.floor(w/PITCH),Math.ceil(Math.sqrt(n*6)))),rows=Math.ceil(n/cols);
-  const g=document.createElement("div");g.className="lp-gather";g.setAttribute("aria-hidden","true");g.style.height=rows*PITCH+"px";
-  const R=Math.max(200,Math.hypot(cols*PITCH,rows*PITCH)/2+160);let h="";
-  // release over ~0.8s in column order, so the field draws itself from the left like the dot fields on the page
+  const R=Math.max(200,Math.hypot(cols*PITCH,rows*PITCH)/2+160),P=new Float32Array(n*5);
+  // released over ~0.8s in column order, so the block draws itself from the left like the dot fields on the page
   for(let i=0;i<n;i++){const c=i%cols,r=i/cols|0,a=Math.random()*Math.PI*2,d=R*(.8+Math.random()*.6),x0=c*PITCH,y0=r*PITCH+8;
-   h+=`<i style="left:${x0}px;top:${y0}px;--gx:${(Math.cos(a)*d+cols*PITCH/2-x0).toFixed(0)}px;--gy:${(Math.sin(a)*d-y0).toFixed(0)}px;--gl:${(c/Math.max(1,Math.min(cols,n)-1)*800+Math.random()*120)|0}ms;--gd:${1000+Math.random()*700|0}ms;--gw:${(c*60+r*20)%1800}ms"></i>`}
-  g.innerHTML=h;const cs=getComputedStyle(el);const prev={pos:el.style.position,mh:el.style.minHeight};
-  if(cs.position==="static")el.style.position="relative";if(el.offsetHeight<rows*PITCH+24)el.style.minHeight=rows*PITCH+24+"px";
-  el.prepend(g);on.set(el,{g,prev})}
- function drop(el){const s=on.get(el);if(!s)return;on.delete(el);s.g.remove();el.style.position=s.prev.pos;el.style.minHeight=s.prev.mh}
+   P.set([x0,y0,Math.cos(a)*d+cols*PITCH/2-x0,Math.sin(a)*d-y0,c/Math.max(1,Math.min(cols,n)-1)*800+Math.random()*300],i*5)}
+  const prev=el.style.minHeight;if(el.offsetHeight<rows*PITCH+24)el.style.minHeight=rows*PITCH+24+"px";
+  on.set(el,{P,prev,t0:performance.now()});canvas();if(!raf)raf=requestAnimationFrame(frame)}
+ function drop(el){const s=on.get(el);if(!s)return;on.delete(el);el.style.minHeight=s.prev;
+  if(!on.size&&cv){cancelAnimationFrame(raf);raf=0;removeEventListener("resize",size);cv.remove();cv=cx=null}else if(RMg&&!raf)raf=requestAnimationFrame(frame)}
  const timers=new WeakMap();
- function seen(el){if(el.getAttribute("aria-busy")==="true"){if(!timers.has(el))timers.set(el,setTimeout(()=>{timers.delete(el);if(el.getAttribute("aria-busy")==="true")add(el)},WAIT))}
+ function seen(el){if(el.getAttribute("aria-busy")==="true"){if(!timers.has(el)&&!on.has(el))timers.set(el,setTimeout(()=>{timers.delete(el);if(el.getAttribute("aria-busy")==="true")add(el)},WAIT))}
   else{clearTimeout(timers.get(el));timers.delete(el);drop(el)}}
  if("MutationObserver" in window)new MutationObserver(ms=>{for(const m of ms)if(m.type==="attributes")seen(m.target)}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["aria-busy"]});
+ // an element taken out of the page while busy stops counting
+ setInterval(()=>{for(const el of [...on.keys()])if(!el.isConnected)drop(el)},2000);
  // mark an element busy for as long as a promise runs: GATHER.wait(el, rowsComing, promise)
  return {wait(el,n,p){if(!el)return p;el.dataset.n=n||"";el.setAttribute("aria-busy","true");const end=()=>el.removeAttribute("aria-busy");return Promise.resolve(p).then(v=>{end();return v},e=>{end();throw e})}}})();
 // /LOADING:GATHER
