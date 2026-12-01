@@ -18,6 +18,7 @@ import * as namematches from "./sources/namematches.mjs";
 import * as translate from "./sources/translate.mjs";
 import * as reportPeople from "./sources/report-people.mjs";
 import * as reportOg from "./sources/report-og.mjs";
+import * as reportGenres from "./sources/report-genres.mjs";
 import * as people from "./sources/people.mjs";
 
 const args = Object.fromEntries(
@@ -45,6 +46,7 @@ const SOURCES = [
   { key: "wikidata:native-names", description: "Names of people in their own language and script (P1559)", run: nativenames.crawl },
   { key: "wikidata:people", description: "People (humans) named by records as author, composer, performer, director … (weekly)", run: people.crawl },
   { key: "report:people", description: "Read-only report of people named by records (run with --only)", run: reportPeople.crawl, enabled: false },
+  { key: "report:genres", description: "Read-only report: entries per category and the size of candidate new sources (run with --only)", run: reportGenres.crawl, enabled: false },
   { key: "report:og", description: "Read-only report of source pages and their og:image (run with --only)", run: reportOg.crawl, enabled: false },
   // Last, so the site's own totals include today's collection.
   { key: "counts:daily", description: "Daily counts: outside sources and this site's own totals", run: counts.crawl },
