@@ -131,7 +131,7 @@ if (!only.length || only.includes("api")) {
     let st = 0, size = 0, cache = "";
     for (let i = 0; i < 2; i++) {
       const s = Date.now();
-      try { const r = await fetch(base + a, { signal: AbortSignal.timeout(120000) }); st = r.status; size = (await r.arrayBuffer()).byteLength; cache = r.headers.get("x-vercel-cache") ?? ""; } catch (e) { st = e.name; }
+      try { const r = await fetch(base + a, { signal: AbortSignal.timeout(120000) }); st = r.status; const b = await r.text(); size = b.length; cache = r.headers.get("x-vercel-cache") ?? ""; if (st !== 200) cache += " " + b.slice(0, 200); } catch (e) { st = e.name; }
       t.push(Date.now() - s);
     }
     console.log(`  ${st} ${a} ${t.join("/")}ms ${Math.round(size / 1024)}KB ${cache}`);

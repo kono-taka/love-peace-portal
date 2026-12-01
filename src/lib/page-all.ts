@@ -68,3 +68,11 @@ export async function storageText(path: string, ms = 15000): Promise<string | nu
     return null;
   }
 }
+
+// A database read that still failed: 503 with the database's error code, never cached, so
+// the next request tries again and the sweep (scripts/check-site.mjs) can see why.
+export function dbFailed(e: unknown) {
+  const x = e as { code?: string; message?: string };
+  console.error("database read failed", x?.code, x?.message);
+  return Response.json({ error: "database", code: x?.code ?? null, message: String(x?.message ?? e).slice(0, 200) }, { status: 503 });
+}

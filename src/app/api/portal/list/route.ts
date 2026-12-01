@@ -1,6 +1,6 @@
 import { connection, type NextRequest } from "next/server";
 import { publicClient } from "@/lib/supabase";
-import { cached, retry } from "@/lib/page-all";
+import { cached, dbFailed, retry } from "@/lib/page-all";
 import { ENTRY_COLUMNS, entryRow, type EntryRecord } from "@/lib/entry-row";
 import { getListIndex, getCategoryIndex, binOf, type IndexRow } from "@/lib/list-index";
 import { headings, headOf, headRank, type Script } from "@/lib/initials";
@@ -41,9 +41,14 @@ export async function GET(req: NextRequest) {
   // One field without words (the field pages) reads only that field's rows: one page from the
   // database instead of ~70, so a cold start does not run into the time limit.
   const one = !!cat && !none && !q;
-  let idx: IndexRow[] = one
-    ? await getCategoryIndex(cat)
-    : (await getListIndex()).filter((r) => (none ? r[1] === null : r[1] !== null));
+  let idx: IndexRow[];
+  try {
+    idx = one
+      ? await getCategoryIndex(cat)
+      : (await getListIndex()).filter((r) => (none ? r[1] === null : r[1] !== null));
+  } catch (e) {
+    return dbFailed(e);
+  }
   let byCat: Record<string, number> | undefined, byBin: Record<string, number> | undefined;
   if (q) {
     // Words in names and summaries (Japanese and English texts, as on the page).
