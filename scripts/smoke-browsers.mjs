@@ -50,6 +50,10 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
     await p.waitForTimeout(1500);
     const cnt = await p.evaluate(() => { const e = document.querySelector(".cnt"); if (!e) return null; const s = getComputedStyle(e); return { gap: s.gap, pad: s.padding }; });
     out += ` scrolled h=${await p.evaluate(() => document.body.scrollHeight)} .cnt=${JSON.stringify(cnt)}`;
+    // Section headings drawn by dots (SHDOTS): after the dots land, the real text and line are shown and the canvas is gone.
+    await p.waitForTimeout(3000);
+    const sh = await p.evaluate(() => { const hs = [...document.querySelectorAll(".sec .sh")].filter((e) => e.offsetHeight > 0); return { n: hs.length, hidden: hs.filter((e) => /\bsd-[tl]\b/.test(e.className) || getComputedStyle(e).opacity === "0").length, canvas: !!document.getElementById("lp-shdots") }; });
+    out += ` headings=${sh.n} stillHidden=${sh.hidden} canvas=${sh.canvas}`;
   } catch (e) { out += ` FAIL ${e.message.split("\n")[0]}`; bad++; }
   if (crashed) bad++;
   console.log(`webkit-iphone ${path}: ${crashed ? "CRASH " : ""}${out}`);
