@@ -2759,7 +2759,7 @@ function pageCatTot(){const by=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.by
  if(by)Object.entries(by).forEach(([c,v])=>{t[c]=Object.values(v).reduce((a,k)=>a+k,0)});else E.forEach(e=>{t[e.cat]=(t[e.cat]||0)+1});return t}
 const pageName=s=>{if(!s)return "LOVE & PEACE PORTAL";if(PG_CAT[s])return catName(PG_CAT[s]);if(s==="dictionary")return pageS().dict;const x=PG_CROSS.find(p=>p[0]===s);return x?(L()[x[1]]||s):s};
 // header links: pages, not sections
-window.PG_NAV=()=>[["",pageS().nav,PGK?(PG_LIVE?"/#cats":pageHref("")):"#cats"]].concat(PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]));
+window.PG_NAV=()=>PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]).concat([["",pageS().nav,PGK?(PG_LIVE?"/#cats":pageHref("")):"#cats"]]);
 (function(){
  const root=document.documentElement;
  if(PGK){root.classList.add("pgm");root.dataset.pg=PGK;const br=$("gn-brand");if(br)br.href=pageHref("");
@@ -2773,7 +2773,7 @@ window.PG_NAV=()=>[["",pageS().nav,PGK?(PG_LIVE?"/#cats":pageHref("")):"#cats"]]
   const w=document.querySelector(".wrap > .cover");w.parentNode.insertBefore(h,w)}
  else{["now","explore"].forEach(id=>{const s=$(id);if(s)s.classList.add("pg-off")});
   const s=document.createElement("section");s.className="sec";s.id="cats";s.setAttribute("aria-labelledby","h-cats");
-  s.innerHTML=`<div class="sh"><h2 id="h-cats"></h2></div><div class="pg-cats" id="pg-cats"></div>`;$("top").after(s);
+  s.innerHTML=`<div class="sh"><h2 id="h-cats"></h2></div><div class="pg-cats" id="pg-cats"></div>`;($("place")||$("top")).after(s);
   const MORE={images:"images",pages:"web",chrono:"chronology",songs:"music",treaties:"treaties",days:"observances",place:"places",quotes:"words",names:"names"};
   Object.entries(MORE).forEach(([id,slug])=>{const sec=$(id);if(!sec)return;const p=document.createElement("p");p.className="pg-more";p.innerHTML=`<a href="${pageHref(slug)}" data-pg="${slug}"></a>`;sec.appendChild(p)})}
  // page index at the foot of every page
@@ -2887,7 +2887,7 @@ const GN=(()=>{
  function render(){
   if(window.PG_NAV){const P=PG_NAV();links.innerHTML=P.map(([s,l,h])=>`<a href="${h}"${s&&s===PGK?' aria-current="page"':""}>${esc(l)}</a>`).join("");
    const C=CATS.filter(c=>(pageCatTot()[c[0]]||0)>0).map(c=>[PG_SLUG[c[0]],catName(c[0]),pageHref(PG_SLUG[c[0]])]);
-   pl.innerHTML=[["",pageName(""),pageHref("")]].concat(C,P.slice(1)).map(([s,l,h],i)=>`<li${i&&i<=C.length?' class="sm"':""}><a href="${h}" data-gt="p-${s}" style="--i:${i}"${s===PGK?' aria-current="page"':""}>${esc(l)}</a></li>`).join("")}else{
+   pl.innerHTML=[["",pageName(""),pageHref("")]].concat(C,P.filter(x=>x[0])).map(([s,l,h],i)=>`<li${i&&i<=C.length?' class="sm"':""}><a href="${h}" data-gt="p-${s}" style="--i:${i}"${s===PGK?' aria-current="page"':""}>${esc(l)}</a></li>`).join("")}else{
   links.innerHTML=LINKS.map(([id,k])=>`<a href="#${id}" data-gn="${id}" data-gt="${id}">${esc(lab(k))}</a>`).join("");
   pl.innerHTML=LINKS.map(([id,k,sm],i)=>`<li data-gn="${id}"${sm?' class="sm"':''}><a href="#${id}" data-gt="${id}" style="--i:${i}">${esc(lab(k))}</a></li>`).join("");}
   $("gn-ln").textContent=(LANGS.find(l=>l[0]===lang)||[,""])[1];$("gn-ml").textContent=lab("gnMenu");
