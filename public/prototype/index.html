@@ -2326,13 +2326,13 @@ function initMass(){
  // has landed.
  {const LR=36,A=4.2,S=Math.ceil(LR*2.6),C=S/2,ld=document.createElement("canvas");ld.className="mass-lens";ld.setAttribute("aria-hidden","true");box.appendChild(ld);
   const lc=ld.getContext("2d"),inkC="#"+INK.toString(16).padStart(6,"0"),paper=cs.getPropertyValue("--paper").trim()||"#fff";
-  let lx=0,ly=0,cx=0,cy=0,on=false,s=0,raf=0,last=0,T=0,ldpr=0,yr="";
+  let lx=0,ly=0,cx=0,cy=0,vx=0,vy=0,on=false,s=0,raf=0,last=0,T=0,ldpr=0,yr="";
   // f(t)=t+A·t·(1−t)⁴: 5.2× in the middle, back to 1 at the edge, never folding over
   const F=t=>{const u=1-t;return t+A*t*u*u*u*u},dF=t=>{const u=1-t;return 1+A*u*u*u*(1-5*t)};
   function draw(){if(ldpr!==dpr){ldpr=dpr;ld.width=ld.height=Math.round(S*dpr);ld.style.width=ld.style.height=S+"px"}
    const ox0=Math.round((cx-C)*dpr)/dpr,oy0=Math.round((cy-C)*dpr)/dpr;
    lc.setTransform(dpr,0,0,dpr,0,0);lc.clearRect(0,0,S,S);ld.style.transform=`translate(${ox0}px,${oy0}px)`;if(s<.01)return;
-   const R=LR*(.35+.65*s),RM=R*1.25,Rd=RM*1.1*dpr,mx=cx*dpr,my=cy*dpr,h=dotD/2,b=dotD/2/dpr;
+   const sp=Math.hypot(vx,vy),st=Math.min(.18,sp/2400),va=Math.atan2(vy,vx),R=LR*(.35+.65*s),RM=R*1.25,Rd=RM*1.1*dpr,mx=cx*dpr,my=cy*dpr,h=dotD/2,b=dotD/2/dpr;
    const g=lc.createRadialGradient(C,C,0,C,C,R*1.2);g.addColorStop(0,paper);g.addColorStop(.55,paper);g.addColorStop(1,"rgba(255,255,255,0)");
    lc.beginPath();lc.arc(C,C,R*1.2,0,6.2832);lc.fillStyle=g;lc.fill();
    const c0=Math.max(0,Math.floor((mx-Rd-ox)/cellD)),c1=Math.min(cols-1,Math.floor((mx+Rd-ox)/cellD)),r0=Math.max(0,Math.floor((my-Rd)/cellD)),r1=Math.min(rows-1,Math.floor((my+Rd)/cellD));
@@ -2340,18 +2340,18 @@ function initMass(){
     for(let cc=c0;cc<=c1;cc++)for(let rr=r0;rr<=r1;rr++){const i=cc*rows+rr;if(i>=N)break;if((i>=ys.length)!==(pass===1))continue;
      const dx=(ox+cc*cellD+h-mx)/dpr,dy=(rr*cellD+h-my)/dpr,d=Math.hypot(dx,dy),th=Math.atan2(dy,dx);
      // the edge wobbles: a few slow waves running round it in opposite directions
-     const Rw=R*(1+.06*Math.sin(3*th+T*2.3)+.035*Math.sin(2*th-T*1.7+1.3)+.02*Math.sin(5*th+T*3.1));
+     const Rw=R*(1+st*Math.cos(2*(th-va))+.06*Math.sin(3*th+T*2.3)+.035*Math.sin(2*th-T*1.7+1.3)+.02*Math.sin(5*th+T*3.1));
      let x=dx,y=dy,m=1;if(d<Rw){const t=d/Rw,ft=F(t)*Rw,k=d?ft/d:1+A,rad=dF(t);x=dx*k;y=dy*k;m=Math.sqrt(Math.max(.05,rad*(d?ft/d:1+A)))}
      x+=cx-ox0;y+=cy-oy0; // into the lens canvas
      const r=Math.max(.3,b*m*1.12);lc.moveTo(x+r,y);lc.arc(x,y,r,0,6.2832)}
     lc.fillStyle=pass?"#d8d8d8":inkC;lc.fill()}}
   function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;s=on?Math.min(1,s+dt/.22):Math.max(0,s-dt/.18);
-   // the middle trails the cursor like something soft
-   const e=1-Math.exp(-dt*38);cx+=(lx-cx)*e;cy+=(ly-cy)*e;draw();raf=(on||s>0)?requestAnimationFrame(tick):0}
+   // たか 12/1: it chases the cursor on a spring and, catching up, overshoots a little and swings back
+   for(let n=Math.ceil(dt*240),h=dt/n;n>0;n--){vx+=(484*(lx-cx)-19*vx)*h;vy+=(484*(ly-cy)-19*vy)*h;cx+=vx*h;cy+=vy*h}draw();raf=(on||s>0)?requestAnimationFrame(tick):0}
   const kick=()=>{if(raf)return;last=performance.now();raf=requestAnimationFrame(tick)};
   let mq=0;
   box.addEventListener("pointermove",ev=>{if(ev.pointerType==="touch"||!ready)return;const r=cv.getBoundingClientRect();lx=ev.clientX-r.left;ly=ev.clientY-r.top;
-   if(!on&&s<=0){cx=lx;cy=ly}
+   if(!on&&s<=0){cx=lx;cy=ly;vx=vy=0}
    if(mq)return;mq=requestAnimationFrame(()=>{mq=0;on=ly>=0&&ly*dpr<Hd;
     const c=Math.floor((lx*dpr-ox)/cellD),w=Math.floor(ly*dpr/cellD),i=c*rows+w,t=on&&c>=0&&c<cols&&i<N?(i<ys.length?fy(ys[i]):"?"):"";if(t!==yr){yr=t;$("mass-y").textContent=t}
     kick()})});
