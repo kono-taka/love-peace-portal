@@ -150,24 +150,36 @@ export async function crawl(run) {
 
   // Wikipedia: how many language editions have an article on peace / love, and how many
   // times those articles were read yesterday across all languages (interest over time).
-  const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+  // Pageviews for a day are published some hours after it ends (UTC), so a run shortly after
+  // midnight finds nothing for "yesterday". Use the latest day that has data (up to 4 days
+  // back), probed on the English article, and never store 0 for a day that is not out yet.
+  const pvDay = (back) => new Date(Date.now() - back * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+  const pvOne = async (project, title, day) => {
+    const r = await getJSON(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/${project}/all-access/user/${title}/daily/${day}/${day}`);
+    return r.items?.[0]?.views ?? 0;
+  };
+  let yesterday = null;
+  for (let back = 1; back <= 4 && !yesterday; back++) {
+    try { await pvOne("en.wikipedia.org", "Peace", pvDay(back)); yesterday = pvDay(back); } catch { console.log(`pageviews: ${pvDay(back)} not published yet`); }
+  }
   for (const [name, qid] of [["peace", "Q454"], ["love", "Q316"]]) {
     try {
       const ent = (await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&ids=${qid}`)).entities[qid];
       const wikis = Object.values(ent.sitelinks ?? {}).filter((l) => /^[a-z_]+wiki$/.test(l.site) && !["commonswiki", "specieswiki", "metawiki", "wikidatawiki"].includes(l.site));
       rows.push({ metric: "wikipedia:language_editions", subject: name, day: TODAY, value: wikis.length });
+      if (!yesterday) throw new Error("no published pageviews day in the last 4 days");
       let views = 0, ok = 0, missing = 0;
       for (const l of wikis) {
         const project = `${l.site.replace(/wiki$/, "").replace(/_/g, "-")}.wikipedia.org`;
         const title = encodeURIComponent(l.title.replace(/ /g, "_"));
         try {
-          const r = await getJSON(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/${project}/all-access/user/${title}/daily/${yesterday}/${yesterday}`);
-          views += r.items?.[0]?.views ?? 0;
+          views += await pvOne(project, title, yesterday);
           ok++;
         } catch { missing++; /* article without data that day */ }
         await new Promise((r) => setTimeout(r, 50));
       }
       console.log(`pageviews ${name} ${yesterday}: ${views} views from ${ok} articles (${missing} without data) of ${wikis.length}`);
+      if (!ok) throw new Error(`no article had data for ${yesterday}`);
       rows.push({ metric: "wikipedia:pageviews_all_languages", subject: name, day: TODAY, value: views });
     } catch (e) {
       console.warn(`skip wikipedia ${name}: ${e.message}`);

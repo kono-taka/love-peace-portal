@@ -200,10 +200,15 @@ export async function buildPortalData() {
   const { data: last } = await lastQ;
   if (last?.[0]) {
     metrics.day = last[0].day;
-    const { data: ms } = await db.from("metrics_daily").select("metric, subject, value").eq("day", metrics.day).limit(5000);
+    // A source that failed or had nothing published yet on the latest day (e.g. Wikipedia
+    // pageviews right after midnight UTC) keeps its newest earlier value, up to a week back.
+    const since = new Date(Date.parse(metrics.day + "T00:00:00Z") - 7 * 864e5).toISOString().slice(0, 10);
+    const { data: ms } = await db.from("metrics_daily").select("metric, subject, value, day").gte("day", since).order("day", { ascending: false }).limit(20000);
     for (const m of ms ?? []) {
       if (m.metric === "mayors_for_peace:member_cities") continue; // known bad pattern on 2026-11-30
-      (metrics.v[m.metric] ??= {})[m.subject] = Number(m.value);
+      if (m.metric === "wikipedia:pageviews_all_languages" && !Number(m.value)) continue; // day not published yet when it ran
+      const byS = (metrics.v[m.metric] ??= {});
+      if (!(m.subject in byS)) byS[m.subject] = Number(m.value);
     }
   }
   return { raw, imgs, dates, rels: relsOut, news, metrics, stats: { total: count ?? 0, plottable: plottable ?? 0, linked: linkedIds.length, byCat, byYearCat, sample: raw.length, asof: new Date().toISOString() } };
