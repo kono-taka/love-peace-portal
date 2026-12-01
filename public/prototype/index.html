@@ -3252,7 +3252,8 @@ function quBuild(){const inn=$("qw-in");QU.built=true;inn.textContent="";QU.item
   let rw=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>40){rw=innerWidth;quBuild()}});
   QU.last=performance.now();requestAnimationFrame(quTick)}
  // already flowing on arrival: each lane starts part-way across
- for(const ln of QU.lanes){let x=Math.random()*QU.W*.6;while(x<QU.W){const it=quSpawn(ln,x);x+=it.w+ln.gap}}}
+ for(const ln of QU.lanes){let x=Math.random()*QU.W*.6;while(x<QU.W){const it=quSpawn(ln,x);x+=it.w+ln.gap}}
+ quPick()}
 function quLanes(){const wall=$("qwall"),fs=parseFloat(getComputedStyle($("qw-in")).fontSize)||15,lh=Math.round(fs*1.9),H=wall.clientHeight,n=Math.max(4,Math.floor(H/lh)-1);
  QU.W=wall.clientWidth;QU.lh=lh;QU.top=(H-n*lh)/2;QU.lanes=Array.from({length:n},(_,i)=>({i,last:null,gap:0}))}
 function quSpawn(ln,x){const xs=QU.list,k=QU.k++%xs.length,q=xs[k],a=[...String(q.text)],el=document.createElement("span");
@@ -3267,7 +3268,9 @@ function quTick(now){if(!QU.vis)return;const dt=Math.min(.05,(now-QU.last)/1000)
   for(const ln of QU.lanes){const p=ln.last;if(!p||!p.el.isConnected||p.x+p.w+ln.gap<QU.W)quSpawn(ln,QU.W)}}
  if(now>QU.next&&!QU.hold&&!QU.paused){QU.next=now+7000;quPick()}
  requestAnimationFrame(quTick)}
-function quPick(){const W=QU.W,c=QU.items.filter(it=>it.x>W*.1&&it.x+it.w<W*.8&&it.el!==QU.on);if(c.length)quMark(c[(Math.random()*c.length)|0].el)}
+// Prefer one that fits on screen; on a narrow screen most lines are wider than it, so then take one whose start is in view.
+function quPick(){const W=QU.W,ok=it=>it.el!==QU.on;let c=QU.items.filter(it=>ok(it)&&it.x>W*.05&&it.x+it.w<W*.95);
+ if(!c.length)c=QU.items.filter(it=>ok(it)&&it.x>W*.05&&it.x<W*.6);if(!c.length)c=QU.items.filter(it=>ok(it)&&it.x<W&&it.x+it.w>0);if(c.length)quMark(c[(Math.random()*c.length)|0].el)}
 // Reading time grows with what is shown below (original + translation): at least 7 s, about 70 ms a character, at most 45 s.
 // The text below waits while the mouse is over it; the wall itself never stops.
 function quMark(sp){if(QU.on)QU.on.classList.remove("on");QU.on=sp;sp.classList.add("on");const k=+sp.dataset.k;quShow(k);
