@@ -1,5 +1,6 @@
 import { connection, type NextRequest } from "next/server";
 import { getCategoryIndex, getListIndex } from "@/lib/list-index";
+import { cached } from "@/lib/page-all";
 
 // Every visible record of one category as [year | null, title | null], for sections that
 // show all names of a field at once (e.g. the treaties section).
@@ -24,5 +25,5 @@ export async function GET(req: NextRequest) {
       return all ? [r[2], title, r[1]] : [r[2], title];
     })
     .sort((a, b) => ((a[0] as number | null) ?? Infinity) - ((b[0] as number | null) ?? Infinity));
-  return Response.json({ total: rows.length, rows }, { headers: { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
+  return Response.json({ total: rows.length, rows }, { headers: cached });
 }

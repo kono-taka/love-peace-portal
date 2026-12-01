@@ -11,8 +11,8 @@ export async function GET(req: NextRequest) {
   const lang = (req.nextUrl.searchParams.get("lang") ?? "").slice(0, 5);
   const db = publicClient();
   if (!db) return Response.json([], { status: 503 });
-  const rows = await pageEntries<{ id: string; year_start: number | null; raw: { speaker?: string; lang?: string } | null; entry_texts: { lang: string; title: string; is_original: boolean; translated_by: string | null }[]; sources: { url: string }[] }>(
-    db, "id, year_start, raw, entry_texts(lang,title,is_original,translated_by), sources(url)", (q) => q.like("source_key", "wikiquote:%"));
+  const rows = await pageEntries<{ id: string; year_start: number | null; speaker: string | null; entry_texts: { lang: string; title: string; is_original: boolean; translated_by: string | null }[]; sources: { url: string }[] }>(
+    db, "id, year_start, speaker:raw->>speaker, entry_texts(lang,title,is_original,translated_by), sources(url)", (q) => q.like("source_key", "wikiquote:%"));
   const out = rows.flatMap((r) => {
     const o = r.entry_texts.find((t) => t.is_original) ?? r.entry_texts[0];
     if (!o) return [];
@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
     return [{
       text: o.title, olang: o.lang,
       tr: t?.title ?? null, tr_src: t ? (t.translated_by === "machine" ? "machine" : "wikiquote") : null,
-      by: r.raw?.speaker ?? null, year: r.year_start, src: r.sources[0]?.url ?? null,
+      by: r.speaker ?? null, year: r.year_start, src: r.sources[0]?.url ?? null,
     }];
   });
   return Response.json(out, { headers: cached });

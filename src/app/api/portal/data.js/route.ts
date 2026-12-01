@@ -1,7 +1,7 @@
 import { connection } from "next/server";
-import { gunzipSync } from "node:zlib";
 import { buildPortalData, getPortalData } from "@/lib/portal-data";
 import { COUNTED } from "@/lib/counted";
+import { cached, storageText } from "@/lib/page-all";
 
 // Not prerendered at build time: reading the whole database there made deployments
 // fail when it ran long.
@@ -13,7 +13,7 @@ import { COUNTED } from "@/lib/counted";
 // Without the file (or when it cannot be read) the data is built from the database as before.
 export const maxDuration = 300;
 
-const SNAPSHOT = "storage/v1/object/public/news/portal/data.js.gz";
+const SNAPSHOT = "news/portal/data.js.gz";
 
 async function fromDatabase(fresh: boolean) {
   const d = fresh ? await buildPortalData() : await getPortalData();
@@ -29,18 +29,8 @@ async function fromDatabase(fresh: boolean) {
 }
 
 async function fromSnapshot() {
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!base) return null;
-  try {
-    const res = await fetch(`${base}/${SNAPSHOT}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    // Storage may hand the file back already decompressed; gzip data starts with 1f 8b.
-    const text = buf[0] === 0x1f && buf[1] === 0x8b ? gunzipSync(buf).toString("utf8") : buf.toString("utf8");
-    return text.startsWith("const RAW=") ? text : null;
-  } catch {
-    return null;
-  }
+  const text = await storageText(SNAPSHOT, 8000);
+  return text?.startsWith("const RAW=") ? text : null;
 }
 
 // Served as a classic script so the prototype template can load it with
@@ -61,7 +51,7 @@ export async function GET(req: Request) {
   return new Response(body, {
     headers: {
       "content-type": "text/javascript; charset=utf-8",
-      "cache-control": fresh ? "no-store" : "public, s-maxage=3600, stale-while-revalidate=86400",
+      ...(fresh ? { "cache-control": "no-store" } : cached),
     },
   });
 }

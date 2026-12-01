@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { publicClient } from "@/lib/supabase";
 import { pageEntries, cached } from "@/lib/page-all";
-import { commonsThumb } from "@/lib/portal-data";
+import { commonsThumb } from "@/lib/entry-row";
 
 // Every openly licensed image in the collection, for the images page wall:
 //   {total, items: [[src, ratio(height/width), year | null, titleJa | null, titleEn | null, page, author, licence]]}
