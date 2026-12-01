@@ -1,6 +1,6 @@
 import { connection, type NextRequest } from "next/server";
 import { publicClient } from "@/lib/supabase";
-import { pageEntries, cached } from "@/lib/page-all";
+import { pageEntries, cached, titleLangs, titlePair } from "@/lib/page-all";
 
 // Every record that has coordinates: [[lat, lon, year|null]], 2 decimals (~1 km).
 //   ?names=1&lang=<site lang> — [[lat, lon, year|null, title|null]] for the places page, which
@@ -19,13 +19,13 @@ export async function GET(req: NextRequest) {
     db, names ? "id, lat, lon, year_start, entry_texts(lang,title)" : "id, lat, lon, year_start",
     (q) => {
       const r = q.not("lat", "is", null).not("lon", "is", null);
-      return names ? r.in("entry_texts.lang", ["ja", "en"]) : r;
+      return names ? titleLangs(r) : r;
     });
   const r2 = (x: number) => Math.round(x * 100) / 100;
   if (!names) return Response.json(rows.map((r) => [r2(r.lat), r2(r.lon), r.year_start]), { headers: cached });
   const title = (r: Row) => {
-    const t = (l: string) => r.entry_texts?.find((x) => x.lang === l)?.title ?? null;
-    return (lang === "ja" ? t("ja") || t("en") : t("en") || t("ja")) ?? null;
+    const [ja, en] = titlePair(r.entry_texts);
+    return (lang === "ja" ? ja || en : en || ja) ?? null;
   };
   return Response.json(rows.map((r) => [r2(r.lat), r2(r.lon), r.year_start, title(r)]), { headers: cached });
 }
