@@ -11,15 +11,30 @@ export async function getListIndex(): Promise<IndexRow[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("entries");
+  return readIndex(null);
+}
+
+// The same rows for one category only. A whole-database read is ~70 sequential pages, so a
+// section that needs one field (the treaties section: ~900 rows, one page) reads only that.
+export async function getCategoryIndex(cat: string): Promise<IndexRow[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("entries");
+  return readIndex(cat);
+}
+
+async function readIndex(cat: string | null): Promise<IndexRow[]> {
   const db = publicClient();
   if (!db) return [];
   const out: IndexRow[] = [];
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {
-    const { data, error } = await db.from("entries")
+    let q = db.from("entries")
       .select("id, category, year_start, entry_texts(lang,title)")
       .in("entry_texts.lang", ["ja", "en"])
-      .gt("id", after).order("id").limit(1000);
+      .gt("id", after);
+    if (cat !== null) q = q.eq("category", cat);
+    const { data, error } = await q.order("id").limit(1000);
     if (error) throw error;
     const rows = (data ?? []) as { id: string; category: string | null; year_start: number | null; entry_texts: { lang: string; title: string }[] }[];
     for (const r of rows) {

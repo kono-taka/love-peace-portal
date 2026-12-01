@@ -1,5 +1,5 @@
 import { connection, type NextRequest } from "next/server";
-import { getListIndex } from "@/lib/list-index";
+import { getCategoryIndex, getListIndex } from "@/lib/list-index";
 
 // Every visible record of one category as [year | null, title | null], for sections that
 // show all names of a field at once (e.g. the treaties section).
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   const dated = p.get("dated") === "1";
   if (!/^[a-z]{1,30}$/.test(cat)) return Response.json({ error: "bad request" }, { status: 400 });
   const all = cat === "all";
-  const rows = (await getListIndex())
+  const rows = (all ? await getListIndex() : await getCategoryIndex(cat))
     .filter((r) => (all || r[1] === cat) && (!dated || r[2] !== null))
     .map((r) => {
       const title = (lang === "ja" ? r[3] || r[4] : r[4] || r[3]) ?? null;
