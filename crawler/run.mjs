@@ -29,6 +29,7 @@ import * as reportDays from "./sources/report-days.mjs";
 import * as reportProbe from "./sources/report-probe.mjs";
 import * as reportCats from "./sources/report-cats.mjs";
 import * as reportGenres from "./sources/report-genres.mjs";
+import * as reportDupes from "./sources/report-dupes.mjs";
 import * as people from "./sources/people.mjs";
 
 const args = Object.fromEntries(
@@ -65,6 +66,7 @@ const SOURCES = [
   { key: "report:probe", description: "Read-only probe for new sections (run with --only)", run: reportProbe.crawl, enabled: false },
   { key: "report:cats", description: "Read-only report: per category counts, types and sample titles (run with --only)", run: reportCats.crawl, enabled: false },
   { key: "report:genres", description: "Read-only report: entries per category and the size of candidate new sources (run with --only)", run: reportGenres.crawl, enabled: false },
+  { key: "report:dupes", description: "Read-only report: entries that look like the same trace more than once (run with --only)", run: reportDupes.crawl, enabled: false },
   { key: "report:demo", description: "Read-only sample of large candidate sources (run with --only)", run: reportDemo.crawl, enabled: false },
   { key: "report:asia", description: "Read-only probe of open-licence holdings in Asian cultural portals (run with --only)", run: reportAsia.crawl, enabled: false },
   { key: "report:og", description: "Read-only report of source pages and their og:image (run with --only)", run: reportOg.crawl, enabled: false },
