@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "@/lib/supabase";
+import { pageEntries } from "@/lib/page-all";
 
 // A light index of every visible entry, for the "List by field and period" list
 // (/api/portal/list). The page itself only holds a 3,000-record sample, so the list is
@@ -11,24 +12,30 @@ export async function getListIndex(): Promise<IndexRow[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("entries");
+  return readIndex(null);
+}
+
+// The same rows for one category only. A whole-database read is ~70 pages, so a
+// section that needs one field (the treaties section: ~900 rows) reads only that.
+export async function getCategoryIndex(cat: string): Promise<IndexRow[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("entries");
+  return readIndex(cat);
+}
+
+async function readIndex(cat: string | null): Promise<IndexRow[]> {
   const db = publicClient();
   if (!db) return [];
-  const out: IndexRow[] = [];
-  let after = "00000000-0000-0000-0000-000000000000";
-  for (;;) {
-    const { data, error } = await db.from("entries")
-      .select("id, category, year_start, entry_texts(lang,title)")
-      .in("entry_texts.lang", ["ja", "en"])
-      .gt("id", after).order("id").limit(1000);
-    if (error) throw error;
-    const rows = (data ?? []) as { id: string; category: string | null; year_start: number | null; entry_texts: { lang: string; title: string }[] }[];
-    for (const r of rows) {
-      const t = (l: string) => r.entry_texts.find((x) => x.lang === l)?.title ?? null;
-      out.push([r.id, r.category, r.year_start, t("ja"), t("en")]);
-    }
-    if (rows.length < 1000) return out;
-    after = rows[rows.length - 1].id;
-  }
+  const rows = await pageEntries<{ id: string; category: string | null; year_start: number | null; entry_texts: { lang: string; title: string }[] }>(
+    db, "id, category, year_start, entry_texts(lang,title)", (q) => {
+      const r = q.in("entry_texts.lang", ["ja", "en"]);
+      return cat === null ? r : r.eq("category", cat);
+    });
+  return rows.map((r) => {
+    const t = (l: string) => r.entry_texts.find((x) => x.lang === l)?.title ?? null;
+    return [r.id, r.category, r.year_start, t("ja"), t("en")];
+  });
 }
 
 // Same periods as BINS in public/live/index.html. Years before 1 go to the first,

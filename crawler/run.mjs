@@ -17,6 +17,7 @@ import * as newsGdelt from "./sources/news-gdelt.mjs";
 import * as dates from "./sources/dates.mjs";
 import * as nativenames from "./sources/nativenames.mjs";
 import * as namematches from "./sources/namematches.mjs";
+import * as duplicates from "./sources/duplicates.mjs";
 import * as translate from "./sources/translate.mjs";
 import * as reportPeople from "./sources/report-people.mjs";
 import * as reportOg from "./sources/report-og.mjs";
@@ -29,6 +30,7 @@ import * as reportDays from "./sources/report-days.mjs";
 import * as reportProbe from "./sources/report-probe.mjs";
 import * as reportCats from "./sources/report-cats.mjs";
 import * as reportGenres from "./sources/report-genres.mjs";
+import * as reportDupes from "./sources/report-dupes.mjs";
 import * as people from "./sources/people.mjs";
 
 const args = Object.fromEntries(
@@ -47,6 +49,7 @@ const SOURCES = [
   // Off by default until the database plan is decided (hundreds of thousands of rows).
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
   { key: "maintenance:name-matches", description: "Hide people collected only because their name contains a search word", run: namematches.crawl },
+  { key: "maintenance:duplicates", description: "Hide the same trace collected twice (prototype rows matching Wikidata rows, the same quotation from several Wikiquote pages)", run: duplicates.crawl },
   { key: "maintenance:categories", description: "Give a category to entries that have none, from their Wikidata item types", run: categories.crawl },
   { key: "maintenance:dates", description: "Clear impossible years; read dates again for undated Wikidata entries", run: dates.crawl },
   { key: "images:heritage", description: "Images of freely reusable museum, library and archive objects found by peace/love (Europeana, Japan Search): a list in Storage, no rows", run: imagesHeritage.crawl },
@@ -65,6 +68,7 @@ const SOURCES = [
   { key: "report:probe", description: "Read-only probe for new sections (run with --only)", run: reportProbe.crawl, enabled: false },
   { key: "report:cats", description: "Read-only report: per category counts, types and sample titles (run with --only)", run: reportCats.crawl, enabled: false },
   { key: "report:genres", description: "Read-only report: entries per category and the size of candidate new sources (run with --only)", run: reportGenres.crawl, enabled: false },
+  { key: "report:dupes", description: "Read-only report: entries that look like the same trace more than once (run with --only)", run: reportDupes.crawl, enabled: false },
   { key: "report:demo", description: "Read-only sample of large candidate sources (run with --only)", run: reportDemo.crawl, enabled: false },
   { key: "report:asia", description: "Read-only probe of open-licence holdings in Asian cultural portals (run with --only)", run: reportAsia.crawl, enabled: false },
   { key: "report:og", description: "Read-only report of source pages and their og:image (run with --only)", run: reportOg.crawl, enabled: false },

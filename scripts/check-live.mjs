@@ -35,7 +35,7 @@ for (const [y, k] of [["1971", 0], ["1971", 5], ["?", 0], ["-479", 0]]) {
   const names = await (await fetch(`${base}/api/portal/names`)).json();
   const nl = {}; for (const [, l] of names.names) nl[l] = (nl[l] ?? 0) + 1;
   console.log(`names: total=${names.total} pages=${names.pages} langs=${JSON.stringify(nl)} sample=${JSON.stringify(names.names.slice(0, 8))}`);
-  const qs = await (await fetch(`${base}/api/portal/quotes?lang=ja`)).json();
+  const qr = await fetch(`${base}/api/portal/quotes?lang=ja`); const qt = await qr.text(); let qs = []; try { qs = JSON.parse(qt); } catch { console.log(`quotes: BAD status=${qr.status} len=${qt.length} cache=${qr.headers.get("x-vercel-cache")} head=${JSON.stringify(qt.slice(0, 200))}`); }
   const ql = {}; for (const x of qs) ql[x.olang] = (ql[x.olang] ?? 0) + 1;
   console.log(`quotes: ${qs.length} olang=${JSON.stringify(ql)} withTr=${qs.filter((x) => x.tr).length} sample=${JSON.stringify(qs.slice(0, 2))}`);
 }

@@ -645,14 +645,14 @@ const fix=a=>Array.isArray(a)?a.map(x=>Array.isArray(x)?x.map(s=>R[s]||s):(R[x]|
 window.JAFIX=fix;
 J.polNote="良い面を中心にしても、都合の悪い事実は消しません。たとえば知覧なら、戦争の悲惨さや背景を隠さず、その記憶が平和への意思としてどう受け継がれてきたかに目を向けます。";
 J.dayNone="この日の記録は、まだありません。";J.mChr=n=>`${n}件を、年の順に並べています。`;J.wNoLinks="つながりは、まだ見つかっていません。"})();
-const STANCE={ja:{stance:"このポータルでは「1」の意味や重さを語らないし、比べない。「平和や愛に関心を寄せた」という共通の痕跡として、ただ収集し数える。"},
-en:{stance:"This portal does not speak of the meaning or weight of each “1”, and does not compare them. It simply collects and counts each one as a shared trace: someone turned their attention to peace or love."},
-zh:{stance:"本门户不讲述每一个“1”的意义或分量，也不加以比较。只把它们当作“曾关心和平或爱”的共同痕迹，收集并计数。"},
-ko:{stance:"이 포털은 ‘1’의 의미나 무게를 말하지 않고, 비교하지 않는다. ‘평화나 사랑에 관심을 기울였다’는 공통의 흔적으로서, 그저 모으고 센다."},
-es:{stance:"Este portal no habla del significado ni del peso de cada «1», ni los compara. Solo los reúne y los cuenta como una huella común: alguien dirigió su atención a la paz o al amor."},
-fr:{stance:"Ce portail ne parle ni du sens ni du poids de chaque « 1 », et ne les compare pas. Il les rassemble et les compte, simplement, comme une trace commune : quelqu’un s’est tourné vers la paix ou l’amour."},
-pt:{stance:"Este portal não fala do significado nem do peso de cada «1», nem os compara. Apenas os reúne e conta como um vestígio comum: alguém voltou a atenção para a paz ou o amor."},
-ar:{stance:"لا تتحدث هذه البوابة عن معنى كل «1» ولا عن وزنه، ولا تقارن بينها. إنها تجمعها وتعدّها فحسب، بوصفها أثرًا مشتركًا: أحدٌ ما وجّه اهتمامه إلى السلام أو الحب."}};
+const STANCE={ja:{stance:"このポータルでは「1」の意味や重さを語らない、比べない。「平和や愛に関心を寄せた」という共通の痕跡とし、ただ集め数える。"},
+en:{stance:"This portal does not speak of the meaning or weight of each “1”, and does not compare them. Each is taken as a shared trace: someone turned their attention to peace or love. They are simply collected and counted."},
+zh:{stance:"本门户不讲述每一个“1”的意义或分量，不加比较。把它们当作“曾关心和平或爱”的共同痕迹，只是收集、计数。"},
+ko:{stance:"이 포털은 ‘1’의 의미나 무게를 말하지 않는다, 비교하지 않는다. ‘평화나 사랑에 관심을 기울였다’는 공통의 흔적으로 삼아, 그저 모으고 센다."},
+es:{stance:"Este portal no habla del significado ni del peso de cada «1», no los compara. Los toma como una huella común: alguien dirigió su atención a la paz o al amor. Solo los reúne y los cuenta."},
+fr:{stance:"Ce portail ne parle ni du sens ni du poids de chaque « 1 », ne les compare pas. Il les tient pour une trace commune : quelqu’un s’est tourné vers la paix ou l’amour. Il les rassemble et les compte, simplement."},
+pt:{stance:"Este portal não fala do significado nem do peso de cada «1», não os compara. Toma-os como um vestígio comum: alguém voltou a atenção para a paz ou o amor. Apenas os reúne e conta."},
+ar:{stance:"لا تتحدث هذه البوابة عن معنى كل «1» ولا عن وزنه، ولا تقارن بينها. تعدّها أثرًا مشتركًا: أحدٌ ما وجّه اهتمامه إلى السلام أو الحب. تجمعها وتعدّها فحسب."}};
 Object.keys(STANCE).forEach(k=>Object.assign(P[k],STANCE[k]));
 const CATCH={ja:{catchHint:"流れている画像をタップすると、止めて説明を読めます。",catchClose:"閉じる"},
 en:{catchHint:"Tap a drifting image to stop it and read about it.",catchClose:"Close"},
@@ -766,8 +766,10 @@ pt:{0:"No centro está o que as pessoas fizeram para desejar, pensar e praticar 
 ar:{0:"في المركز ما فعله الناس ليتمنّوا الحب والسلام ويفكروا فيهما ويمارسوهما. لا يُحكم على صواب المضمون أو خطئه.",3:"ما دامت تشترك في «الاهتمام بالحب والسلام»، تُعامل الأبحاث والموسيقى والأفلام والعمل المدني دون حواجز بينها."}};
 const PV1={ja:["回、「愛」と「平和」の Wikipedia 記事が前日に読まれた","全言語版の合計。人による閲覧だけ。"],en:["reads of the Wikipedia articles on love and peace yesterday","All language editions combined. Human readers only."],zh:["次，“爱”与“和平”的维基百科条目在前一天被阅读","所有语言版本合计，仅限人工阅读。"],ko:["회, '사랑'과 '평화' 위키백과 문서가 전날 읽혔다","모든 언어판 합계. 사람의 열람만."],es:["lecturas ayer de los artículos de Wikipedia sobre el amor y la paz","Todas las ediciones. Solo lectores humanos."],fr:["lectures hier des articles Wikipédia sur l'amour et la paix","Toutes éditions confondues. Lecteurs humains seulement."],pt:["leituras ontem dos artigos da Wikipédia sobre o amor e a paz","Todas as edições. Apenas leitores humanos."],ar:["قراءة أمس لمقالات ويكيبيديا عن الحب والسلام","مجموع كل الطبعات. القراء البشر فقط."]};
 Object.keys(PV1).forEach(k=>{if(P[k].tal)P[k].tal.pv=PV1[k];else P[k].tal={pv:PV1[k]}});
-const YT1={ja:"本の動画が、きのう YouTube に投稿され、タイトルに love か peace が入っていた",en:"videos posted to YouTube yesterday had love or peace in the title",zh:"个视频昨天上传到 YouTube，标题中含有 love 或 peace",ko:"개의 동영상이 어제 YouTube에 올라왔고, 제목에 love나 peace가 들어 있었다",es:"vídeos subidos ayer a YouTube llevaban love o peace en el título",fr:"vidéos publiées hier sur YouTube avaient love ou peace dans le titre",pt:"vídeos publicados ontem no YouTube tinham love ou peace no título",ar:"مقطعًا نُشر أمس على يوتيوب وفي عنوانه love أو peace"};
-Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k][1]]});
+// 2026-12-01 たか「意味が曖昧」: one day's uploads, with the day boundary stated in the note.
+const YT1={ja:"前日の1日に YouTube へ投稿された動画のうち、タイトルに love または peace を含むものの本数",en:"videos uploaded to YouTube in a single day (yesterday) with love or peace in the title",zh:"前一天上传到 YouTube 的视频中，标题含有 love 或 peace 的数量",ko:"전날 하루 동안 YouTube에 올라온 동영상 가운데 제목에 love 또는 peace가 들어간 수",es:"vídeos subidos a YouTube en un solo día (ayer) con love o peace en el título",fr:"vidéos mises en ligne sur YouTube en une seule journée (hier) avec love ou peace dans le titre",pt:"vídeos publicados no YouTube num só dia (ontem) com love ou peace no título",ar:"مقطعًا نُشر على يوتيوب في يوم واحد (أمس) وفي عنوانه love أو peace"};
+const YT1S={ja:"1日は世界標準時（UTC）で区切っています。",en:" The day runs midnight to midnight UTC.",zh:"一天按协调世界时（UTC）划分。",ko:" 하루는 협정 세계시(UTC) 기준입니다.",es:" El día va de medianoche a medianoche UTC.",fr:" La journée va de minuit à minuit UTC.",pt:" O dia vai da meia-noite à meia-noite UTC.",ar:" يُحسب اليوم من منتصف الليل إلى منتصف الليل بتوقيت UTC."};
+Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k][1]+(YT1S[k]||"")]});
 
 // Now (2026-11-30): the day's count and every headline behind it.
 const NOW3={
@@ -799,6 +801,18 @@ pt:{mExp:"",tfLegend:"Cada ponto é um vestígio. As faixas são campos; da esqu
 ar:{mExp:"",tfLegend:"كل نقطة أثر واحد. الأشرطة مجالات، والمحور الأفقي هو الزمن، وعرضه بحسب العدد.",tfUnknown:"سنة غير معروفة",tfNoField:"بلا مجال",tfNamed:"آثار حُمّلت أسماؤها",tfWalked:"آثار تتبّعتها",tfMet:"آثار صادفتها",tfOpen:"اضغط للفتح",tfHere:"اعرض هذا المجال وهذه الفترة",tfRand:"5 عشوائيًا",tfAll:"كل المجالات",
  tfKind:{same_creator:"المؤلف نفسه",same_award:"الجائزة نفسها",same_place:"المكان نفسه",location:"الموقع",part_of:"جزء من",same_event:"الحدث نفسه"}}};
 Object.keys(TRACE).forEach(k=>Object.assign(P[k],TRACE[k]));
+// Dictionary order of the full list: sort buttons, writing systems, pages of one heading.
+const LISTDICT={
+ ja:{tfSortYear:"年の順",tfSortName:"名前の順",tfPages:k=>`${k}ページ`,tfScr:{latin:"ラテン文字",kana:"かな",han:"漢字",hangul:"ハングル",cyrillic:"キリル文字",greek:"ギリシャ文字",arabic:"アラビア文字",hebrew:"ヘブライ文字",devanagari:"デーヴァナーガリー",thai:"タイ文字",other:"その他の文字",num:"数字・記号"}},
+ en:{tfSortYear:"By year",tfSortName:"By name",tfPages:k=>`${k} page${k==="1"?"":"s"}`,tfScr:{latin:"Latin",kana:"Kana",han:"Han (kanji)",hangul:"Hangul",cyrillic:"Cyrillic",greek:"Greek",arabic:"Arabic",hebrew:"Hebrew",devanagari:"Devanagari",thai:"Thai",other:"Other scripts",num:"Digits & symbols"}},
+ zh:{tfSortYear:"按年份",tfSortName:"按名称",tfPages:k=>`${k}页`,tfScr:{latin:"拉丁字母",kana:"假名",han:"汉字",hangul:"韩文",cyrillic:"西里尔字母",greek:"希腊字母",arabic:"阿拉伯字母",hebrew:"希伯来字母",devanagari:"天城文",thai:"泰文",other:"其他文字",num:"数字与符号"}},
+ ko:{tfSortYear:"연도순",tfSortName:"이름순",tfPages:k=>`${k}페이지`,tfScr:{latin:"라틴 문자",kana:"가나",han:"한자",hangul:"한글",cyrillic:"키릴 문자",greek:"그리스 문자",arabic:"아랍 문자",hebrew:"히브리 문자",devanagari:"데바나가리",thai:"타이 문자",other:"기타 문자",num:"숫자·기호"}},
+ es:{tfSortYear:"Por año",tfSortName:"Por nombre",tfPages:k=>`${k} página${k==="1"?"":"s"}`,tfScr:{latin:"Latino",kana:"Kana",han:"Han (kanji)",hangul:"Hangul",cyrillic:"Cirílico",greek:"Griego",arabic:"Árabe",hebrew:"Hebreo",devanagari:"Devanagari",thai:"Tailandés",other:"Otras escrituras",num:"Números y símbolos"}},
+ fr:{tfSortYear:"Par année",tfSortName:"Par nom",tfPages:k=>`${k} page${k==="1"?"":"s"}`,tfScr:{latin:"Latin",kana:"Kana",han:"Han (kanji)",hangul:"Hangeul",cyrillic:"Cyrillique",greek:"Grec",arabic:"Arabe",hebrew:"Hébreu",devanagari:"Dévanagari",thai:"Thaï",other:"Autres écritures",num:"Chiffres et symboles"}},
+ pt:{tfSortYear:"Por ano",tfSortName:"Por nome",tfPages:k=>`${k} página${k==="1"?"":"s"}`,tfScr:{latin:"Latino",kana:"Kana",han:"Han (kanji)",hangul:"Hangul",cyrillic:"Cirílico",greek:"Grego",arabic:"Árabe",hebrew:"Hebraico",devanagari:"Devanágari",thai:"Tailandês",other:"Outras escritas",num:"Números e símbolos"}},
+ ar:{tfSortYear:"حسب السنة",tfSortName:"حسب الاسم",tfPages:k=>`${k} صفحة`,tfScr:{latin:"اللاتينية",kana:"الكانا",han:"الهان (كانجي)",hangul:"الهانغول",cyrillic:"السيريلية",greek:"اليونانية",arabic:"العربية",hebrew:"العبرية",devanagari:"الديفاناغارية",thai:"التايلاندية",other:"كتابات أخرى",num:"أرقام ورموز"}}
+};
+Object.keys(LISTDICT).forEach(k=>Object.assign(P[k],LISTDICT[k]));
 // たか 2026-12-01: no text that explains how the page works, how to operate it, or how it was made. Notes are dates and counts only.
 (()=>{const E=["massNote","pNoteS","geoNote"],S=["cntFoot","ftFoot","dayNote","imgFoot","chrHint2","mPlace","tfLegend","massTap"];
  const C={ja:[d=>`${d} 時点。`,n=>`${n}件`],en:[d=>`As of ${d}.`,n=>`${n} artifacts`],zh:[d=>`截至${d}。`,n=>`${n}件`],ko:[d=>`${d} 기준.`,n=>`${n}건`],
@@ -828,14 +842,14 @@ Object.keys(QSTOP).forEach(k=>{if(P[k]){P[k].quoStop=QSTOP[k][0];P[k].quoGo=QSTO
 
 // 歌の川 (thread 「アート・カルチャーの痕跡を見せる」, たか 2026-12-01)
 (()=>{const S={
-ja:["題名に LOVE と PEACE を含む歌","1点が1作品。左から右へ、1900年から今年まで。","作品",d=>`年にカーソルを当てると、その年の数と題名が出る。出典：MusicBrainz（CC0）。${d} 時点。`],
-en:["Songs with LOVE and PEACE in the title","One dot per work, from 1900 on the left to this year on the right.","works",d=>`Point at a year to see its count and titles. Source: MusicBrainz (CC0), as of ${d}.`],
-zh:["标题含有 LOVE 与 PEACE 的歌","一点即一部作品。从左到右，自1900年至今年。","部作品",d=>`将光标移到某一年，可看到该年的数量和标题。出处：MusicBrainz（CC0），截至 ${d}。`],
-ko:["제목에 LOVE와 PEACE가 들어간 노래","점 하나가 작품 하나. 왼쪽 1900년부터 오른쪽 올해까지.","작품",d=>`연도에 커서를 두면 그해의 수와 제목이 나온다. 출처: MusicBrainz(CC0), ${d} 기준.`],
-es:["Canciones con LOVE y PEACE en el título","Un punto por obra, de 1900 a la izquierda hasta este año a la derecha.","obras",d=>`Señala un año para ver su número y sus títulos. Fuente: MusicBrainz (CC0), a ${d}.`],
-fr:["Chansons avec LOVE et PEACE dans le titre","Un point par œuvre, de 1900 à gauche jusqu’à cette année à droite.","œuvres",d=>`Pointez une année pour voir son nombre et ses titres. Source : MusicBrainz (CC0), au ${d}.`],
-pt:["Canções com LOVE e PEACE no título","Um ponto por obra, de 1900 à esquerda até este ano à direita.","obras",d=>`Aponte um ano para ver o número e os títulos. Fonte: MusicBrainz (CC0), em ${d}.`],
-ar:["أغانٍ في عناوينها LOVE و PEACE","كل نقطة عمل واحد، من 1900 يسارًا حتى هذا العام يمينًا.","عملًا",d=>`أشر إلى سنة لترى عددها وعناوينها. المصدر: MusicBrainz ‏(CC0)، حتى ${d}.`]};
+ja:["題名に LOVE と PEACE を含む歌","1点が1作品。左から右へ、1900年から今年まで。","作品",d=>`出典：MusicBrainz（CC0）。${d} 時点。`],
+en:["Songs with LOVE and PEACE in the title","One dot per work, from 1900 on the left to this year on the right.","works",d=>`Source: MusicBrainz (CC0), as of ${d}.`],
+zh:["标题含有 LOVE 与 PEACE 的歌","一点即一部作品。从左到右，自1900年至今年。","部作品",d=>`出处：MusicBrainz（CC0），截至 ${d}。`],
+ko:["제목에 LOVE와 PEACE가 들어간 노래","점 하나가 작품 하나. 왼쪽 1900년부터 오른쪽 올해까지.","작품",d=>`출처: MusicBrainz(CC0), ${d} 기준.`],
+es:["Canciones con LOVE y PEACE en el título","Un punto por obra, de 1900 a la izquierda hasta este año a la derecha.","obras",d=>`Fuente: MusicBrainz (CC0), a ${d}.`],
+fr:["Chansons avec LOVE et PEACE dans le titre","Un point par œuvre, de 1900 à gauche jusqu’à cette année à droite.","œuvres",d=>`Source : MusicBrainz (CC0), au ${d}.`],
+pt:["Canções com LOVE e PEACE no título","Um ponto por obra, de 1900 à esquerda até este ano à direita.","obras",d=>`Fonte: MusicBrainz (CC0), em ${d}.`],
+ar:["أغانٍ في عناوينها LOVE و PEACE","كل نقطة عمل واحد، من 1900 يسارًا حتى هذا العام يمينًا.","عملًا",d=>`المصدر: MusicBrainz ‏(CC0)، حتى ${d}.`]};
  Object.keys(S).forEach(k=>{if(P[k])Object.assign(P[k],{songH:S[k][0],songNote:S[k][1],songWorks:S[k][2],songSrc:S[k][3]})})})();
 
 // たか 2026-12-01: the total counts every trace, stored here or counted at its source; daily flows

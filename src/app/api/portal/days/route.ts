@@ -1,5 +1,6 @@
 import { connection, type NextRequest } from "next/server";
 import { getDayIndex } from "@/lib/day-index";
+import { cached as headers } from "@/lib/page-all";
 
 // Traces dated to the day, by calendar day (for the "days" section).
 //   no md     → { total, counts: { "MM-DD": n, … } }
@@ -14,7 +15,6 @@ export async function GET(req: NextRequest) {
   const lang = p.get("lang") ?? "en";
   if (md && !/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(md)) return Response.json({ error: "bad request" }, { status: 400 });
   const idx = await getDayIndex();
-  const headers = { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" };
   if (!md) {
     const counts: Record<string, number> = {};
     for (const r of idx) counts[r[0]] = (counts[r[0]] ?? 0) + 1;

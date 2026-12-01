@@ -1,0 +1,24 @@
+name: bisect-webkit
+on:
+  workflow_dispatch:
+    inputs:
+      shas:
+        description: "space-separated commits whose public/live/index.html to load in WebKit"
+        required: true
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps webkit
+      - env:
+          SHAS: ${{ inputs.shas }}
+        run: |
+          [[ "$SHAS" =~ ^[0-9a-z./\ -]+$ ]] || { echo "bad shas"; exit 1; }
+          node scripts/bisect-webkit.mjs $SHAS
+        timeout-minutes: 20

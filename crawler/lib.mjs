@@ -29,6 +29,18 @@ export async function getJSON(url, init = {}, tries = 4) {
   }
 }
 
+// raw JSON of the given entries, by id. Scans read only the columns they test and fetch raw
+// for the few rows they change (raw of every row was most of a daily scan's database egress).
+export async function rawOf(ids) {
+  const out = new Map();
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await db.from("entries").select("id, raw").in("id", ids.slice(i, i + 100));
+    if (error) throw error;
+    for (const r of data) out.set(r.id, r.raw);
+  }
+  return out;
+}
+
 // --- run log ---------------------------------------------------------------
 export async function startRun(sourceKey, mode, description) {
   await db.from("crawl_sources").upsert({ key: sourceKey, description }, { onConflict: "key", ignoreDuplicates: false });
@@ -95,11 +107,35 @@ export async function upsertMany(run, list) {
 async function upsertChunk(run, items) {
   if (!items.length) return;
   const keys = items.map((e) => e.source_key);
-  const { data: before, error: be } = await db.from("entries").select("source_key").in("source_key", keys);
+  // Re-collecting a record replaces its raw JSON. Keep the keys that later maintenance
+  // steps wrote into it (checked-on dates, the lead image found on Wikipedia, native name,
+  // hidden reason): without them every run re-checked ~40k records (2 hours, and most of
+  // the database egress) and found the same images again.
+  const { data: before, error: be } = await db.from("entries")
+    .select("source_key, pc:raw->>pageimage_checked, oc:raw->>ogimage_checked, nc:raw->>native_checked, img:raw->>image, iv:raw->>image_via, nat:raw->native, hr:raw->>hidden_reason")
+    .in("source_key", keys);
   if (be) throw be;
   const existed = new Set(before.map((r) => r.source_key));
+  const kept = new Map(before.map((b) => {
+    const k = {};
+    if (b.pc) k.pageimage_checked = b.pc;
+    if (b.oc) k.ogimage_checked = b.oc;
+    if (b.nc) k.native_checked = b.nc;
+    if (b.iv && b.img) { k.image = b.img; k.image_via = b.iv; }
+    if (b.nat) k.native = b.nat;
+    if (b.hr) k.hidden_reason = b.hr;
+    return [b.source_key, k];
+  }));
   const now = new Date().toISOString();
-  const rows = items.map(({ texts, sources, assets, ...row }) => ({ ...row, updated_at: now }));
+  const rows = items.map(({ texts, sources, assets, ...row }) => {
+    const k = kept.get(row.source_key);
+    if (k && row.raw && typeof row.raw === "object") {
+      const raw = { ...row.raw };
+      for (const [key, v] of Object.entries(k)) if (raw[key] == null) raw[key] = v;
+      row = { ...row, raw };
+    }
+    return { ...row, updated_at: now };
+  });
   const { data, error } = await db.from("entries").upsert(rows, { onConflict: "source_key" }).select("id, source_key");
   if (error) throw error;
   const idOf = new Map(data.map((r) => [r.source_key, r.id]));

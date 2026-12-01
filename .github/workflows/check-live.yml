@@ -6,6 +6,16 @@ on:
         description: "also send one test removal request"
         type: boolean
         default: false
+      sweep:
+        description: "only the whole-site sweep (every page, browser and API; scripts/check-site.mjs)"
+        type: boolean
+        default: false
+      sweep_only:
+        description: "sweep parts (comma-separated: chromium, webkit, iphone, langs, links, api); empty = all"
+        required: false
+      sweep_paths:
+        description: "sweep only these pages (comma-separated, e.g. /research,/research)"
+        required: false
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -14,18 +24,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/check-live.mjs
+      - if: ${{ !inputs.sweep }}
+        run: node scripts/check-live.mjs
       - if: inputs.removal_test
         run: node scripts/check-removal.mjs
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: npx playwright install --with-deps webkit firefox
-      - run: node scripts/diag-pc.mjs
+      - if: ${{ !inputs.sweep }}
+        run: node scripts/diag-pc.mjs
         timeout-minutes: 5
-      - run: node scripts/check-nav.mjs
+      - if: ${{ !inputs.sweep }}
+        run: node scripts/check-pages.mjs
+        timeout-minutes: 6
+      - if: ${{ !inputs.sweep }}
+        run: node scripts/check-place.mjs
         timeout-minutes: 4
-      - run: node scripts/render-live.mjs
-      - run: node scripts/perf-live.mjs
-      - run: node scripts/perf-phone.mjs
+      - if: ${{ !inputs.sweep }}
+        run: node scripts/check-nav.mjs
+        timeout-minutes: 4
+      - if: ${{ !inputs.sweep }}
+        run: node scripts/render-live.mjs
+      - if: ${{ !inputs.sweep }}
+        run: node scripts/perf-live.mjs
+      - if: ${{ !inputs.sweep }}
+        run: node scripts/perf-phone.mjs
+      - if: inputs.sweep
+        run: node scripts/check-site.mjs
+        timeout-minutes: 90
+        env:
+          SWEEP_ONLY: ${{ inputs.sweep_only }}
+          SWEEP_PATHS: ${{ inputs.sweep_paths }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
