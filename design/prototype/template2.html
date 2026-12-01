@@ -1526,10 +1526,12 @@ const DF={cards:[],ok:[],sm:new Map(),imgs:new Map(),pool:[],speed:0,boost:0,hov
 function renderDepth(){const xs=E.filter(e=>e.img);if(!xs.length){$("images").hidden=true;return}
  $("m-img").textContent=L().mImg.replace("{n}",n(xs.length)).replace("{t}",n(E.length))+(L().catchHint?" "+L().catchHint:"");if(DF.caught)dfCard(DF.caught);
  DF.pool=xs;
- if(!DF.run){DF.run=true;dfSize();const N=innerWidth<640?16:34;for(let k=0;k<N;k++)DF.cards.push(dfSpawn(k/N));DF.bg=[];const NB=innerWidth<640?36:150;for(let k=0;k<NB;k++)DF.bg.push(dfSpawnBg(.25+.75*k/NB));requestAnimationFrame(dfTick)}}
+ if(!DF.run){DF.run=true;dfSize();const N=innerWidth<640?44:34;for(let k=0;k<N;k++)DF.cards.push(dfSpawn(k/N));DF.bg=[];const NB=innerWidth<640?150:150;for(let k=0;k<NB;k++)DF.bg.push(dfSpawnBg(.25+.75*k/NB));requestAnimationFrame(dfTick)}}
 // Images load only when a card needs one (about 34 at first, then one per new card); the dim background reuses images already loaded.
-function dfImg(e){let im=DF.imgs.get(e.id);if(!im){im=new Image();im.decoding="async";im.referrerPolicy="no-referrer";im.onload=()=>{DF.ok.push(e);if(window.createImageBitmap)createImageBitmap(im,{resizeWidth:128,resizeQuality:"low"}).then(b=>DF.sm.set(e.id,b)).catch(()=>{}),createImageBitmap(im,{resizeWidth:Math.min(im.naturalWidth,innerWidth<640?320:480),resizeQuality:"medium"}).then(b=>(DF.md||(DF.md=new Map())).set(e.id,b)).catch(()=>{})};im.src=e.img.src;DF.imgs.set(e.id,im)}return im}
-function dfSpawn(z){const e=DF.pool[(Math.random()*DF.pool.length)|0];dfImg(e);let x,y;do{x=(Math.random()*2-1)*.72;y=(Math.random()*2-1)*.54}while(Math.abs(x)<.05&&Math.abs(y)<.05);return {e,x,y,z}}
+function dfEvict(){const CAP=innerWidth<640?160:600;if(DF.imgs.size<CAP)return;const use=new Set();for(const c of DF.cards)use.add(c.e.id);for(const c of DF.bg)use.add(c.e.id);
+ for(const [id,im] of DF.imgs){if(DF.imgs.size<CAP)break;if(use.has(id))continue;im.onload=null;im.src="";DF.imgs.delete(id);for(const m of [DF.sm,DF.md])if(m&&m.has(id)){const b=m.get(id);if(b&&b.close)b.close();m.delete(id)}const k=DF.ok.findIndex(x=>x.id===id);if(k>=0)DF.ok.splice(k,1)}}
+function dfImg(e){let im=DF.imgs.get(e.id);if(!im){dfEvict();im=new Image();im.decoding="async";im.referrerPolicy="no-referrer";im.onload=()=>{DF.ok.push(e);if(window.createImageBitmap)createImageBitmap(im,{resizeWidth:128,resizeQuality:"low"}).then(b=>DF.sm.set(e.id,b)).catch(()=>{}),createImageBitmap(im,{resizeWidth:Math.min(im.naturalWidth,innerWidth<640?320:480),resizeQuality:"medium"}).then(b=>(DF.md||(DF.md=new Map())).set(e.id,b)).catch(()=>{})};im.src=e.img.src;DF.imgs.set(e.id,im)}return im}
+function dfSpawn(z){const e=DF.pool[(Math.random()*DF.pool.length)|0];dfImg(e);let x,y;const ph=innerWidth<640;do{x=(Math.random()*2-1)*(ph?1.05:.72);y=(Math.random()*2-1)*(ph?.85:.54)}while(Math.abs(x)<.05&&Math.abs(y)<.05);return {e,x,y,z}}
 function dfSpawnBg(z){const ok=DF.ok||[],e=ok.length?ok[(Math.random()*ok.length)|0]:DF.pool[(Math.random()*DF.pool.length)|0];return {e,x:(Math.random()*2-1)*4,y:(Math.random()*2-1)*2.6,z}}
 function dfSize(){const cv=$("depth-cv"),r=cv.getBoundingClientRect(),dpr=Math.min(innerWidth<640?1.25:2,devicePixelRatio||1);DF.W=r.width;DF.H=r.height;cv.width=DF.W*dpr;cv.height=DF.H*dpr;cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0)}
 function dfProj(c){const d=.035+c.z*4.5,q=Math.pow(d,.6),base=Math.min(DF.H*(innerWidth<640?.075:.085),52),cx=DF.W/2-DF.cx*DF.W*.06/d,cy=DF.H/2-DF.cy*DF.H*.06/d;
@@ -1537,13 +1539,14 @@ function dfProj(c){const d=.035+c.z*4.5,q=Math.pow(d,.6),base=Math.min(DF.H*(inn
 function dfAlpha(c){return Math.min(1,Math.pow(Math.max(0,1-c.z)/.8,1.3),c.z/.012)} // far cards dissolve into the white like haze
 function dfTick(now){if(innerWidth<640&&(DF.sk=!DF.sk)){if(DF.vis!==false)requestAnimationFrame(dfTick);else DF.wake=()=>requestAnimationFrame(dfTick);return} // phones: 30 fps
  const dt=Math.min(.1,(now-(DF.last||now))/1000);DF.last=now;const cv=$("depth-cv"),ctx=cv.getContext("2d");
- const target=RM?0:(DF.hover?0:.022)*(1+DF.boost);DF.boost*=Math.pow(.08,dt);DF.speed=DF.hover?0:DF.speed+(target-DF.speed)*Math.min(1,dt*.8);
+ if(DF.vis!==false)DF.ramp=Math.min(1,(DF.ramp||0)+dt/3);const rp=DF.ramp||0,ease=rp*rp*(3-2*rp);
+ const target=RM?0:(DF.hover?0:innerWidth<640?.05:.022)*ease*(1+DF.boost);DF.boost*=Math.pow(.08,dt);DF.speed=DF.hover?0:DF.speed+(target-DF.speed)*Math.min(1,dt*2);
  DF.cx+=(DF.mx-DF.cx)*Math.min(1,dt*2);DF.cy+=(DF.my-DF.cy)*Math.min(1,dt*2);
  const vis=DF.vis!==false;
  if(vis){for(const c of DF.cards){c.z-=DF.speed*dt*(.25+c.z*.9);if(c.z<=0)Object.assign(c,dfSpawn(1))}
   for(const c of DF.bg){c.z-=DF.speed*dt*.5;if(c.z<=.25)Object.assign(c,dfSpawnBg(1))}
   ctx.clearRect(0,0,DF.W,DF.H);DF.cards.sort((a,b)=>b.z-a.z);DF.bg.sort((a,b)=>b.z-a.z);
-  for(const c of DF.bg){const im=DF.imgs.get(c.e.id);if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c),k=1.5,w=p.w*k,h=p.h*k;
+  for(const c of DF.bg){let im=DF.imgs.get(c.e.id);if((!im||!im.complete||!im.naturalWidth)&&DF.ok.length){c.e=DF.ok[(Math.random()*DF.ok.length)|0];im=DF.imgs.get(c.e.id)}if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c),k=1.5,w=p.w*k,h=p.h*k;
    ctx.globalAlpha=Math.min(1,(1-c.z)/.25,(c.z-.25)/.12)*(DF.hover?.2:.6);ctx.drawImage(DF.sm.get(c.e.id)||im,p.x+p.w/2-w/2,p.y+p.h/2-h/2,w,h)}
   for(const c of DF.cards){const im=DF.imgs.get(c.e.id);if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c);c.p=p;
    if(c===DF.hover)continue;let a=dfAlpha(c);if(DF.hover)a*=.35;ctx.globalAlpha=a;ctx.drawImage(p.w<110&&p.h<140&&DF.sm.get(c.e.id)||(DF.md&&DF.md.get(c.e.id))||im,p.x,p.y,p.w,p.h)}
@@ -1773,7 +1776,7 @@ $("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump
 (()=>{const cv=$("depth-cv"),cap=$("depth-cap");
  const show=(c,mx,my)=>{if(!c){cap.hidden=true;cv.classList.remove("hit");return}const e=c.e;cap.innerHTML=`<span class="y">${esc(fmtYear(e))}</span>${esc(nameOf(e))}<small>${isOg(e.img)?esc(L().ogL)+" · "+esc(e.img.by||""):esc(e.img.by||"")+" · "+esc(e.img.lic)}</small>`;cap.hidden=false;cv.classList.add("hit");
   const r=cap.getBoundingClientRect();cap.style.left=Math.min(DF.W-r.width-8,mx+14)+"px";cap.style.top=Math.min(DF.H-r.height-8,my+14)+"px"};
- cv.addEventListener("pointermove",ev=>{if(DF.caught)return;const b=cv.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;DF.mx=(mx/DF.W-.5)*2;DF.my=(my/DF.H-.5)*2;if(ev.pointerType!=="mouse")return;const c=dfHit(mx,my);DF.hover=c;show(c,mx,my)});
+ cv.addEventListener("pointermove",ev=>{if(DF.caught||ev.pointerType!=="mouse")return;const b=cv.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;DF.mx=(mx/DF.W-.5)*2;DF.my=(my/DF.H-.5)*2;if(ev.pointerType!=="mouse")return;const c=dfHit(mx,my);DF.hover=c;show(c,mx,my)});
  cv.addEventListener("pointerleave",()=>{if(DF.caught)return;DF.hover=null;DF.mx=DF.my=0;show(null)});
  cv.addEventListener("click",ev=>{const b=cv.getBoundingClientRect(),c=dfHit(ev.clientX-b.left,ev.clientY-b.top);if(!c||c===DF.caught){dfRelease();return}DF.caught=c;DF.hover=c;show(null);dfCard(c)});
  $("depth-card").addEventListener("click",ev=>{const x=ev.target.closest("[data-dc]");if(!x)return;if(x.dataset.dc==="x")dfRelease();if(x.dataset.dc==="w"){const e=DF.caught.e;dfRelease();wGo(e);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})}});
