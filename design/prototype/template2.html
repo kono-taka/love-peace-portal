@@ -264,6 +264,7 @@ body.geo-hit .jvm-tooltip{display:none!important}
 .col-u{font-size:clamp(20px,3vw,40px);font-weight:700;padding-bottom:.35em}
 .col-note{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 0}
 .col-parts{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-6);font-size:13px;color:var(--ink-2);margin:var(--space-3) 0 0}
+.mass~.col-parts{margin-top:var(--space-6)}
 .col-parts a,.col-flow a{color:var(--ink-3);font-size:12px}
 .col-parts b,.col-flow b{color:var(--ink);font-weight:700}
 .col-flow{margin:var(--space-6) 0 0;padding:var(--space-3) 0 0;border-top:var(--hairline) solid var(--rule)}
@@ -733,11 +734,12 @@ html[data-pg="images"] #imgall>.pa-cnt{bottom:16px}
     <h2 class="col-h" id="col-h" data-i="colH"></h2>
     <p class="col-n"><span class="cnt-v" id="c-total"></span><span class="col-u" data-i="colU"></span></p>
     <p class="col-note" id="col-note"></p>
+    <!-- たか 2026-12-02: the dot field comes right under the total; the breakdown and the daily numbers follow it. -->
+    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p></div>
+    <p class="col-note" id="mass-note"></p>
     <p class="col-parts" id="col-parts"></p>
     <p class="col-note" data-i="colUnit"></p>
     <div class="col-flow" id="col-flow" hidden><p class="col-flow-l" id="col-flow-l"></p><p class="col-flow-v" id="col-flow-v"></p></div>
-    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p></div>
-    <p class="col-note" id="mass-note"></p>
   </section>
 <!-- LOADING:BOOT (page first paint, before the data arrives) -->
 <style>
