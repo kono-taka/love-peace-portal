@@ -23,6 +23,9 @@ for (const sha of process.argv.slice(2)) {
       const st = await p.evaluate(() => ({ h: document.body.scrollHeight, mem: performance.memory?.usedJSHeapSize ?? null }));
       out += ` | +${(i + 1) * 2}s h=${st.h}`;
     }
+    // Move the mouse over the trace field (the fisheye lens) once every dot has landed.
+    const mb = await p.evaluate(() => { const e = document.getElementById("mass"); if (!e) return null; e.scrollIntoView(); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+    if (mb) { await p.waitForTimeout(6000); for (let k = 0; k < 30; k++) { await p.mouse.move(mb.x + mb.w * (0.2 + 0.02 * k), mb.y + Math.min(mb.h, 600) * 0.5); await p.waitForTimeout(50); } await p.waitForTimeout(1000); out += " | hovered ok"; }
     for (let y = 0; y < 20000; y += 800) { await p.mouse.wheel(0, 800); await p.waitForTimeout(100); }
     await p.waitForTimeout(2000);
     out += " | scrolled ok";
