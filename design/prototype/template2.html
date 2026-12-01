@@ -927,22 +927,22 @@ const MARKS=[-3000,-1000,1,500,1000,1500,1800,1900,1950,2000];
 function initMass(){
  // たか 2026-12-01: every trace is one dot, a picture of the volume (no tap). Time runs left to
  // right: the field is filled column by column in year order, with year marks along the bottom.
- // The dots surge in like the 歌の川: each is released in turn and flies from the left edge to
- // its place, so the mass floods in, faster where the years hold more.
+ // たか: 「集めてきた」を表すように、四隅から集まってくる。
  const box=$("mass"),cv=$("mass-cv");if(!box||!cv)return;const ctx=cv.getContext("2d");
  const {ys,unk}=massYears(),N=ys.length+unk;if(!N)return;
  const cs=getComputedStyle(document.documentElement),hex=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c.trim());return m?parseInt(m[1],16):0x111111};
  const INK=hex(cs.getPropertyValue("--ink")),MUTE=cs.getPropertyValue("--ink-3").trim();
  const fy=y=>y==null?"?":isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
  let dpr=1,Wd=0,Hd=0,cellD=1,rows=1,cols=1,dotD=1,AX=26,img=null,buf=null,tx=null,ty=null,marks=[],rel=null;
- function layout(){dpr=Math.min(2,window.devicePixelRatio||1);const W=box.clientWidth;if(!W)return false;const mob=W<640,Ht=mob?Math.min(520,Math.max(300,W*1.1)):Math.min(560,Math.max(300,W*.42));
-  // integer device pixels per cell, so the grid never beats into a moiré pattern
-  // the field spans the full width: the largest whole cell whose grid still fits the height
-  const Wp=Math.round(W*dpr),fit=c=>Math.ceil(N/Math.floor(Wp/c))*c<=Ht*dpr*1.1;cellD=Math.max(1,Math.floor(Math.sqrt(Wp*Ht*dpr/N))+1);while(cellD>1&&!fit(cellD))cellD--;
+ function layout(){dpr=Math.min(2,window.devicePixelRatio||1);const W=box.clientWidth;if(!W)return false;const mob=W<640;
+  // たか 2026-12-01: each dot must read as a dot. A fixed cell of whole device pixels (no moiré):
+  // about 2.5 px on a computer, 2 px on a phone, with a gap. The field grows as tall as the
+  // traces need, so its height is the volume itself.
+  const Wp=Math.round(W*dpr);cellD=Math.max(2,Math.round((mob?2:2.5)*dpr));
   cols=Math.floor(Wp/cellD);rows=Math.ceil(N/cols);
   // column-major filling needs rows×cols ≥ N with time running left to right
   cols=Math.ceil(N/rows);
-  dotD=cellD>=4?cellD-1:cellD>=2?cellD-1:1;Wd=Math.round(W*dpr);Hd=rows*cellD;
+  dotD=cellD-Math.max(1,Math.round(cellD/3));Wd=Math.round(W*dpr);Hd=rows*cellD;
   cv.width=Wd;cv.height=Hd+Math.round(AX*dpr);cv.style.height=(Hd/dpr+AX)+"px";img=ctx.createImageData(Wd,Hd);buf=new Uint32Array(img.data.buffer);
   tx=new Uint16Array(N);ty=new Uint16Array(N);const ox=Math.floor((Wd-cols*cellD)/2);
   for(let i=0;i<N;i++){tx[i]=ox+Math.floor(i/rows)*cellD;ty[i]=(i%rows)*cellD}
@@ -955,25 +955,27 @@ function initMass(){
  function axis(){ctx.clearRect(0,Hd,Wd,cv.height-Hd);ctx.fillStyle=MUTE;ctx.font=`700 ${Math.round(11*dpr)}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="top";
   marks.forEach(([x,t],k)=>{ctx.textAlign=k===0?"left":"center";ctx.fillRect(x,Hd,Math.max(1,dpr),Math.round(4*dpr));ctx.fillText(t,x,Hd+Math.round(8*dpr))})}
  // draws every dot at progress el (seconds); returns how many have landed
- const SP=3.4,LAUNCH=1.1;
- function frame(el){buf.fill(0);let landed=0;const cd=cellD<=1?0xff000000|0x6a6a6a:cU,front=Math.max(1,Wd);
+ const LAUNCH=2.4,DUR1=1.8;
+ function frame(el){buf.fill(0);let landed=0;const cd=cellD<=1?0xff000000|0x6a6a6a:cU;
   for(let i=0;i<N;i++){const X=tx[i],Y=ty[i];
    // release order follows the index (year order) with a little jitter; travel time grows with distance
-   const t0=(i/N)*LAUNCH+rel[i]*.35,dur=.25+SP*X/front,p=RM?1:(el-t0)/dur;if(p<=0)continue;let x,y;
-   if(p>=1){x=X;y=Y;landed++}else{const e=1-Math.pow(1-p,3);x=Math.round(X*e);y=Math.round(Hd*.5+(Y-Hd*.5)*e)}
+   // gathered from the four corners: each dot sets out from a corner (its own, by chance) and
+   // curves in to its place; release follows the year order, so the field fills left to right
+   const r=rel[i],q=(r*4)|0,sx=q&1?Wd-1:0,sy=q&2?Hd-1:0,t0=(i/N)*LAUNCH+(r*4-q)*.5,p=RM?1:(el-t0)/DUR1;if(p<=0)continue;let x,y;
+   if(p>=1){x=X;y=Y;landed++}else{const e=1-Math.pow(1-p,3),bend=Math.sin(Math.PI*p)*(q&1?-1:1)*Hd*.18;x=Math.round(sx+(X-sx)*e);y=Math.round(sy+(Y-sy)*e+bend);if(x<0||y<0||x>Wd-dotD||y>Hd-dotD)continue}
    const c=i<ys.length?cd:PALE;for(let a=0;a<dotD;a++){const o=(y+a)*Wd+x;for(let b=0;b<dotD;b++)buf[o+b]=c}}
   ctx.putImageData(img,0,0);return landed}
  if(!layout())return;
  MASS.note();
  const show=()=>{frame(1e9);axis()};
  if(RM){show();massDone=true;return}
- frame(-1);axis();MASS.drive=true;const tot=$("c-total");cntHold(tot,ALL);setCount(tot,0);let fr=0;
+ frame(-1);axis();
  const go=()=>{if(massDone)return;massDone=true;const start=performance.now();
-  (function step(now){const el=(now-start)/1000,k=frame(el);if(k>=N){tot._cu=(tot._cu||0)+1;tot.dataset.v="";setCount0(tot,ALL);$("mass-y").textContent="";return}
-   if((fr++&1)===0){const s=n(Math.round(ALL*k/N));if(tot.textContent!==s)tot.textContent=s}
+  (function step(now){const el=(now-start)/1000,k=frame(el);if(k>=N){$("mass-y").textContent="";return}
    const j=Math.min(ys.length-1,Math.floor(Math.min(1,el/LAUNCH)*N));$("mass-y").textContent=j>=0&&el<LAUNCH?fy(ys[j]):"";requestAnimationFrame(step)})(start)};
- // starts when either the total or the field comes into view
- once($("c-total")||box,go);once(box,go);
+ // たか 2026-12-01: on a short screen the field sits below the first view, so it starts only once
+ // the field itself comes into view; the total counts up on its own when it is seen.
+ if(!("IntersectionObserver" in window)){go()}else{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"0px 0px -12% 0px"});io.observe(box)}
  onWidth(()=>{if(layout()){if(massDone)show();else{frame(-1);axis()}}})}
 function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(ALL).length);
  {const t=L();$("col-parts").innerHTML=PARTS.map(p=>`<span><b class="mono">${n(p.v)}</b> ${esc(t.colPart[p.k])}${p.by?` <a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.by)}</a>`:""}</span>`).join("");
@@ -1283,7 +1285,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);lazy("pages",renderPages);renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!window.__pg){window.__pg=1;const go=()=>(window.requestIdleCallback||setTimeout)(()=>renderPages(),{timeout:4000});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}else renderPages();renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
@@ -1422,7 +1424,7 @@ async function renderGeo(){if(GEO.done)return GEO.pts&&GEO.pts.length>E.length;G
  if(RM){draw(N);return}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)})});return true}
 
 tlInit();
-lazy("net",()=>{initNet();renderWander()});MASS.drive=!!$("mass-cv")&&!RM;lazy("mass",initMass,"c-total"); // the dot field alone drives the total, so it never counts twice
+lazy("net",()=>{initNet();renderWander()});MASS.drive=false;lazy("mass",initMass,"c-total"); // the dot field alone drives the total, so it never counts twice
 // ---- song river (歌の川) ---------------------------------------------------------
 // MusicBrainz release groups whose title holds love / peace (10 languages each), counted
 // per year of first release. Every work is one dot; a year's column is filled at a fixed
@@ -1540,7 +1542,7 @@ function pgText(){const t=PGT[lang]||PGT.en;$("h-pg").textContent=t.h;$("m-pg").
 async function renderPages(){pgText();if(PG.started)return;PG.started=true;
  const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";
  try{const ix=await (await fetch(SB+"index.json")).json();PG.total=ix.total;
-  const pick=[...Array(ix.shards).keys()].sort(()=>Math.random()-.5).slice(0,3);
+  const pick=[...Array(ix.shards).keys()].sort(()=>Math.random()-.5).slice(0,matchMedia("(pointer:coarse)").matches||innerWidth<640?1:2);
   for(const s of await Promise.all(pick.map(k=>fetch(SB+"s/"+String(k).padStart(3,"0")+".json").then(r=>r.json()))))for(const [img,page,site,,title] of s)PG.items.push([img,site,page,title]);
  }catch(_){}
  if(!PG.items.length){$("pages").hidden=true;return}
@@ -1550,10 +1552,10 @@ function pgStart(){
  // Only images that have arrived are shown: no grey placeholders. Each column takes the next ready image when it has room at the top;
  // a card that falls off the bottom frees its bitmap. Loading runs only near the screen and keeps a small pool ready.
  const cv=$("pg-cv"),cap=$("pg-cap"),box=$("pgfall"),it=PG.items,GAP=8,RATIO=.525,PHONE=matchMedia("(pointer:coarse)").matches||innerWidth<640;
- const BW=PHONE?240:320,BH=Math.round(BW*RATIO),CONC=PHONE?4:8,POOL=PHONE?16:40,READY=[];let active=0,cursor=0,last=0,near=false,W0=0,raf=0;
+ const BW=PHONE?240:320,BH=Math.round(BW*RATIO),CONC=PHONE?6:10,READY=[];let POOL=PHONE?40:80;let active=0,cursor=0,last=0,W0=0,raf=0;
  const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return""}};
  const free=b=>{if(b&&b.close)try{b.close()}catch(_){}};
- function pump(){while(near&&active<CONC&&READY.length+active<POOL){const i=cursor++%it.length;active++;const im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";
+ function pump(){while(active<CONC&&READY.length+active<POOL){const i=cursor++%it.length;active++;const im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";
   const done=()=>{active--;im.onload=im.onerror=null;im.src="";pump()};const to=setTimeout(done,12000);
   im.onload=async()=>{clearTimeout(to);if(im.naturalWidth<80||im.naturalHeight<40){done();return}
    const W=im.naturalWidth,H=im.naturalHeight,r=Math.max(BW/W,BH/H),sw=BW/r,sh=BH/r;let b=null;
@@ -1564,19 +1566,23 @@ function pgStart(){
   PG.ctx=cv.getContext("2d");PG.ctx.setTransform(dpr,0,0,dpr,0,0);PG.W=r.width;PG.H=r.height;
   const tw=PG.W<640?96:170,c=Math.max(3,Math.round(PG.W/tw));PG.cw=(PG.W-GAP*(c+1))/c;PG.ch=PG.cw*RATIO;PG.step=PG.ch+22;
   for(const col of PG.cols||[])for(const k of col.cards)free(k.b);
-  PG.cols=Array.from({length:c},(_,k)=>({v:40+Math.random()*90,s:1,cards:[],x:GAP+k*(PG.cw+GAP),off:Math.random()*PG.step}))}
+  PG.cols=Array.from({length:c},(_,k)=>({v:40+Math.random()*90,s:1,cards:[],x:GAP+k*(PG.cw+GAP),off:Math.random()*PG.step,full:false}));
+  POOL=c*(Math.ceil(PG.H/PG.step)+3);pump()} // enough ready images to cover the whole field at once
  function hitAt(x,y){for(const c of PG.cols)if(x>=c.x&&x<=c.x+PG.cw)for(const k of c.cards)if(y>=k.y&&y<=k.y+PG.ch)return k;return null}
  const FMIN=PHONE?1000/31:0;let lastDraw=0; // phones: about 30 frames a second
+ // first fill: the whole field at once, one card per column in turn, from the top down
+ function fill(now){let put=true,any=false;while(put&&READY.length){put=false;for(const c of PG.cols){if(c.full||!READY.length)continue;
+   const r=READY.shift(),last=c.cards[c.cards.length-1];r.t=now;r.y=last?last.y+PG.step:-c.off;c.cards.push(r);put=any=true;if(r.y+PG.step>PG.H)c.full=true}}if(any)pump()}
  function wake(){if(PG.on&&!raf)raf=requestAnimationFrame(frame)}
  function frame(now){raf=0;if(!PG.on)return;if(now-lastDraw<FMIN){raf=requestAnimationFrame(frame);return}lastDraw=now;
   const dt=Math.min(.1,(now-(last||now))/1000);last=now;PG.boost*=Math.pow(.05,dt);
   const ctx=PG.ctx,h=PG.hover;ctx.clearRect(0,0,PG.W,PG.H);ctx.font="500 10px 'IBM Plex Mono',monospace";
+  fill(now);
   const hc=h?PG.cols.find(c=>h.x>=c.x-GAP/2&&h.x<=c.x+PG.cw+GAP/2):null;let moving=false;
   for(const c of PG.cols){c.s+=((c===hc?0:1)-c.s)*Math.min(1,dt*8);const dy=RM?0:c.v*(1+PG.boost)*c.s*dt;for(const k of c.cards)k.y+=dy;
    while(c.cards.length&&c.cards[c.cards.length-1].y>PG.H){free(c.cards.pop().b)}
-   if(RM&&READY.length&&c.cards.length&&c.cards[c.cards.length-1].y<PG.H-PG.step)for(const k of c.cards)k.y+=PG.step;
-   const top=c.cards.length?c.cards[0].y:PG.H+c.off; // room above the top card: take the next ready image
-   if(top>-PG.ch+GAP&&READY.length){const r=READY.shift();r.t=now;r.y=Math.min(top-PG.step,RM?top-PG.step:-PG.ch);c.cards.unshift(r);pump()}
+   if(!c.cards.length)c.full=false;
+   if(READY.length&&c.cards.length&&c.cards[0].y>-PG.ch+GAP){const r=READY.shift();r.t=now;r.y=Math.min(c.cards[0].y-PG.step,-PG.ch);c.cards.unshift(r);pump()}
    for(const k of c.cards){if(k.y>PG.H||k.y<-PG.step)continue;const a=Math.min(1,(now-k.t)/350);if(a<1)moving=true;ctx.globalAlpha=a;ctx.drawImage(k.b,c.x,k.y,PG.cw,PG.ch);ctx.globalAlpha=1;
     ctx.fillStyle="#6e6e6e";ctx.fillText(it[k.i][1],c.x,k.y+PG.ch+12,PG.cw)}
    if(c.s>.01)moving=true}
@@ -1587,9 +1593,9 @@ function pgStart(){
  cv.addEventListener("pointerleave",()=>{PG.hover=null;cap.hidden=true;cv.classList.remove("hit");wake()});
  cv.addEventListener("click",ev=>{const r=cv.getBoundingClientRect(),k=hitAt(ev.clientX-r.left,ev.clientY-r.top);if(k)window.open(it[k.i][2],"_blank","noopener")});
  layout();
- // load from a screen away; draw only while on screen
- if("IntersectionObserver" in window){new IntersectionObserver(es=>{near=es[0].isIntersecting;pump()},{rootMargin:"100% 0px"}).observe(box);
-  new IntersectionObserver(es=>{PG.on=es[0].isIntersecting;if(PG.on){last=0;wake()}}).observe(box)}else{near=PG.on=true;pump();wake()}
+ // the first screenful loads in the background after the page has loaded (no more than that until it is seen); draw only while on screen
+ if("IntersectionObserver" in window){pump();
+  new IntersectionObserver(es=>{PG.on=es[0].isIntersecting;if(PG.on){last=0;wake()}}).observe(box)}else{PG.on=true;pump();wake()}
  // phones resize on every scroll (address bar); only a width change needs a new layout
  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(box.getBoundingClientRect().width-W0)>1){layout();wake()}},200)})}
 
