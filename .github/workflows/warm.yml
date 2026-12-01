@@ -1,0 +1,15 @@
+name: warm
+# After each successful production deploy, fetch the data once so the first visitor
+# does not wait for the whole-database read (about 5 s when the CDN cache is empty).
+on:
+  deployment_status:
+jobs:
+  warm:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for p in /api/portal/data.js / /api/portal/names /api/portal/geo; do
+            curl -s -o /dev/null -w "$p %{http_code} %{time_total}s\n" --max-time 120 "https://lovepeace.hinoharahiro.com$p"
+          done
