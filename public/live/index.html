@@ -620,8 +620,12 @@ body{margin-bottom:0}
 .gn.ondk .gn-pop{border-color:#555}
 .dk .foot{border-top-color:var(--rule)}
 .dk a{color:inherit}
-#imgall>.sh,#weball>.sh,#namall>.sh{display:none}
-#imgall,#weball,#namall{padding-top:var(--space-12)}
+#weball>.sh,#namall>.sh{display:none}
+#weball,#namall{padding-top:var(--space-12)}
+.pa-flow{position:relative;overflow:hidden;margin-inline:calc(50% - 50vw + 16px);margin-bottom:var(--space-12)}
+.pa-ft{position:absolute;top:0;display:block;overflow:hidden;background:var(--data-track);will-change:transform}
+.pa-ft img{display:block;width:100%;height:100%;object-fit:cover}
+.pa-ft:hover .pa-cap{opacity:1;transform:none}
 .pa-cnt{margin:0 0 var(--space-6);display:flex;align-items:baseline;gap:var(--space-2)}
 .pa-cnt b{font-size:40px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 .pa-cnt span{font-size:13px;color:var(--ink-3)}
@@ -787,7 +791,7 @@ body{margin-bottom:0}
 
   <section class="sec" id="treaties" aria-labelledby="h-tr">
     <div class="sh"><h2 id="h-tr"></h2></div>
-    <div class="tr-big"><div><b class="tr-all" id="tr-all">0</b><span id="tr-k"></span></div><div><b id="tr-old"></b><span id="tr-ok"></span></div></div>
+    <div class="tr-big"><div><b class="tr-all" id="tr-all">&nbsp;</b><span id="tr-k"></span></div><div><b id="tr-old"></b><span id="tr-ok"></span></div></div>
     <div class="tr-f" id="tr-f"><canvas id="tr-cv" role="img"></canvas><div class="tr-tip" id="tr-tip" hidden></div></div>
     <div class="tr-ax mono" id="tr-ax"></div>
     <div class="tr-out"><div><div class="tr-yr" id="tr-yr"></div><div class="tr-cnt" id="tr-cnt"></div><p class="wall-foot tr-src" id="tr-src"></p></div><ul class="tr-ts" id="tr-ts"></ul></div>
@@ -2616,7 +2620,7 @@ const PG_CAT={research:"research",history:"history",thought:"thought",people:"pe
 const PG_SLUG=Object.fromEntries(Object.entries(PG_CAT).map(([s,c])=>[c,s]));
 // sections each page shows, besides its own head
 const PG_SHOW={music:["songs","catall"],treaties:["treaties","catall"],observances:["days","catall"],words:["quotes","catall"],places:["place","catall"],
- chronology:["time","longchr"],dictionary:["explore"],images:["images"],web:["pages"],names:["names"]};
+ chronology:["time","longchr"],dictionary:["explore"],images:["imgall"],web:["pages"],names:["names"]};
 const PG_CROSS=[["chronology","gnChr"],["dictionary","dict"],["images","gnImg"],["web","gnPg"],["names","gnNam"]];
 const PGK=(()=>{let s="";if(PG_LIVE)s=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,"").split("/")[0];else if(/^#p-/.test(location.hash))s=location.hash.slice(3);
  return PG_CAT[s]||PG_SHOW[s]?s:""})();
@@ -2645,7 +2649,7 @@ window.PG_NAV=()=>[["",pageS().nav,PGK?(PG_LIVE?"/#cats":pageHref("")):"#cats"]]
   document.querySelectorAll(".wrap > section, .wrap > .cover").forEach(s=>{if(!show.has(s.id))s.classList.add("pg-off")});
   ["policy","method"].forEach(id=>{const s=$(id);if(s)s.classList.add("pg-off")});
   const cat=PG_CAT[PGK];if(cat){TF.cat=cat;root.classList.add("pg-cat")}
-  setTimeout(()=>{if(PGK==="chronology")pageAddSection("longchr","time");if(PG_CAT[PGK])pageAddSection("catall",(PG_SHOW[PGK]||[]).filter(x=>x!=="catall").pop()||"pg-head");},0);
+  setTimeout(()=>{if(PGK==="chronology")pageAddSection("longchr","time");if(PGK==="images")pageAddSection("imgall","pg-head");if(PG_CAT[PGK])pageAddSection("catall",(PG_SHOW[PGK]||[]).filter(x=>x!=="catall").pop()||"pg-head");},0);
   if(PGK==="dictionary"){TF.sort="name";root.classList.add("pg-dict")}
   const h=document.createElement("section");h.className="pg-head";h.id="pg-head";h.innerHTML=`<h1 class="pg-h" id="pg-h"></h1>`;
   const w=document.querySelector(".wrap > .cover");w.parentNode.insertBefore(h,w)}
@@ -2674,13 +2678,30 @@ function pageAddSection(id,after){if($(id))return $(id);const s=document.createE
 function pageWall(box,items,tile){box.classList.add("pa-wall");const CH=600;let i=0;
  box.addEventListener("error",e=>{const a=e.target.closest&&e.target.closest("a");if(a)a.remove()},true);
  const step=()=>{const frag=document.createElement("div");frag.className="pa-chunk";frag.innerHTML=items.slice(i,i+CH).map(tile).join("");box.appendChild(frag);i+=CH;if(i<items.length)(window.requestIdleCallback||setTimeout)(step,{timeout:300})};step()}
-async function renderImgAll(){const s=$("images");if(!s||$("imgall-b"))return;const sec=pageAddSection("imgall","images");
+// images flowing in columns, alternately up and down; a fixed pool of tiles is recycled, so every image
+// passes through in turn while only the ones on screen are loaded (たか 2026-12-01: 全部の画像が流れている)
+function pageFlow(box,items,tile){if(!items.length)return;box.className="pa-flow";let W=0,H=0,cols=[],next=0,last=0,vis=true,run=false;
+ const take=()=>{const x=items[next%items.length];next++;return x};
+ const mk=(c,y)=>{const x=take(),r=Math.max(.5,Math.min(1.6,x.r||.75)),h=Math.round(c.w*r),el=document.createElement("a");el.className="pa-ft";el.href=x.page||"#";el.target="_blank";el.rel="noopener";
+  el.innerHTML=`<img decoding="async" src="${esc(x.src)}" alt="">${tile(x)}`;el.style.cssText=`left:${c.x}px;width:${c.w-4}px;height:${h-4}px`;el.querySelector("img").onerror=()=>{el.style.visibility="hidden"};box.appendChild(el);return {el,y,h}};
+ const layout=()=>{W=box.clientWidth;H=Math.round(Math.min(innerHeight*.88,960));box.style.height=H+"px";box.innerHTML="";const n=Math.max(3,Math.round(W/(innerWidth<640?120:180))),cw=W/n;
+  cols=[...Array(n)].map((_,i)=>{const c={x:Math.round(i*cw),w:Math.round(cw),d:i%2?1:-1,v:18+((i*37)%11)*2,t:[]};let y=-Math.random()*200;while(y<H+200){const tt=mk(c,y);c.t.push(tt);y+=tt.h}return c})};
+ const tick=now=>{const dt=Math.min(.1,(now-(last||now))/1000);last=now;
+  for(const c of cols){const dy=c.d*c.v*dt;for(const tt of c.t){tt.y+=dy;tt.el.style.transform=`translateY(${tt.y}px)`}
+   if(c.d<0){while(c.t.length&&c.t[0].y+c.t[0].h<-40){const o=c.t.shift();o.el.remove()}let e=c.t.length?c.t[c.t.length-1]:null;let y=e?e.y+e.h:H;while(y<H+200){const tt=mk(c,y);c.t.push(tt);y+=tt.h}}
+   else{while(c.t.length&&c.t[c.t.length-1].y>H+40){const o=c.t.pop();o.el.remove()}let y=c.t.length?c.t[0].y:0;while(y>-200){const tt=mk(c,0);tt.y=y-tt.h;y=tt.y;c.t.unshift(tt)}}}
+  if(vis&&!RM)requestAnimationFrame(tick);else run=false};
+ layout();for(const c of cols)for(const tt of c.t)tt.el.style.transform=`translateY(${tt.y}px)`;
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!run&&!RM){run=true;last=0;requestAnimationFrame(tick)}}).observe(box);else if(!RM){run=true;requestAnimationFrame(tick)}
+ let rw=W;onWidth(()=>{if(box.clientWidth!==rw){rw=box.clientWidth;layout()}})}
+async function renderImgAll(){if($("imgall-b")&&$("imgall-b").childElementCount)return;const sec=$("imgall")||pageAddSection("imgall","pg-head");
  const [a,h]=await Promise.all([API("/api/portal/images"),API("/api/portal/heritage")]);let it=[];
  if(a&&a.items)a.items.forEach(([src,r,y,tj,te,page,by,lic])=>it.push({src,r,y,t:lang==="ja"?tj||te:te||tj,page,by,lic}));
  if(h&&h.items)h.items.forEach(x=>it.push({src:x.img,r:null,y:x.y??null,t:x.t,page:x.url,by:x.by,lic:x.lic}));
  if(!it.length)it=E.filter(e=>e.img).map(e=>({src:e.img.src,r:e.img.ratio,y:e.year,t:nameOf(e),page:e.img.page,by:e.img.by,lic:e.img.lic}));
  for(let i=it.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[it[i],it[j]]=[it[j],it[i]]}
  $("imgall-h").textContent=L().hImg||"";pageCount("imgall-n",it.length,pageS().uImg);
+ if(!$("imgall-f")){const f=document.createElement("div");f.id="imgall-f";$("imgall-b").before(f)}pageFlow($("imgall-f"),it,x=>`<span class="pa-cap"><b>${esc(x.t||"")}</b>${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span>`);
  pageWall($("imgall-b"),it,x=>`<a class="pa-t pa-img" href="${esc(x.page)}" target="_blank" rel="noopener"${x.r?` style="--w:${Math.round(150/x.r)}px"`:""}><img loading="lazy" decoding="async" src="${esc(x.src)}" alt=""><span class="pa-cap"><b>${esc(x.t||"")}</b>${x.y!=null?esc(fmtYear({year:x.y,approx:false}))+" · ":""}${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span></a>`)}
 async function renderWebAll(){if($("weball-b"))return;const sec=pageAddSection("weball","pages");
  const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";let it=[];
@@ -3116,9 +3137,11 @@ const TRT={ja:["愛と平和に関する条約","条約・合意・宣言","最�
  ar:["معاهدات حول الحب والسلام","معاهدات واتفاقات وإعلانات","الأقدم","سنة غير معروفة","{n} أخرى","{n}","المصدر: ويكي بيانات (CC0)"]};
 const TR={by:{},words:[],hot:null,t0:null,run:false,vis:false,ready:false};
 function trYear(y){if(y==null)return(TRT[lang]||TRT.en)[3];if(lang==="ja")return y<0?`前${-y}年`:`${y}年`;if(lang==="zh")return y<0?`公元前${-y}年`:`${y}年`;if(lang==="ko")return y<0?`기원전 ${-y}년`:`${y}년`;if(lang==="ar")return y<0?`${-y} ق.م`:String(y);return y<0?`${-y} BCE`:String(y)}
-function trLoad(){const k=lang==="ja"?"ja":"en";if(TR.by[k])return Promise.resolve(TR.by[k]);
+// The names are fetched once the page has loaded (not when the section scrolls near), and a
+// fetch in flight is shared, so the section rarely waits on the network when it is reached.
+function trLoad(){const k=lang==="ja"?"ja":"en";if(TR.by[k])return Promise.resolve(TR.by[k]);const P=TR.p||(TR.p={});if(P[k])return P[k];
  if(window.TREATIES){const D={total:TREATIES.rows.length,rows:TREATIES.rows.map(r=>[r[0],k==="ja"?r[1]:r[2]])};TR.by[k]=D;return Promise.resolve(D)}
- return fetch("/api/portal/titles?cat=treaty&lang="+k).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.total)TR.by[k]=d;return d}).catch(()=>null)}
+ return P[k]=fetch("/api/portal/titles?cat=treaty&lang="+k).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.total)TR.by[k]=d;else delete P[k];return d}).catch(()=>{delete P[k];return null})}
 function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D=>{if(!D||!D.total){sec.hidden=true;return}
  const t=TRT[lang]||TRT.en;$("h-tr").textContent=t[0];$("tr-k").textContent=t[1];$("tr-ok").textContent=t[2];$("tr-src").textContent=t[6];$("tr-cv").setAttribute("aria-label",t[0]);
  const dated=D.rows.filter(r=>r[0]!=null),undated=D.rows.filter(r=>r[0]==null);TR.D=D;TR.dated=dated;TR.undated=undated;
@@ -3181,6 +3204,7 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
  const io=new IntersectionObserver(es=>{TR.vis=es[0].isIntersecting;if(TR.vis){if(!TR.counted){TR.counted=true;cu($("tr-all"),D.total)}go()}},{threshold:.1});io.observe(box);
  if(RM)draw(performance.now())})}
 {const ra=renderAll;renderAll=function(first){ra(first);lazy("treaties",renderTreaties)}}
+{const pf=()=>(window.requestIdleCallback||setTimeout)(()=>{if($("treaties"))trLoad()},{timeout:1500});document.readyState==="complete"?pf():addEventListener("load",pf,{once:true})}
 // ---- days (愛と平和に関する日) -------------------------------------------------------------
 // The year as 366 calendar days (29 February included). Every trace dated to the day is one
 // dot in its day's column, stacked upward, so a column's height is how many traces fall on
