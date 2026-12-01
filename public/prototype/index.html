@@ -2718,7 +2718,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){if(typeof pageText==="function")setTimeout(pageText,0);if(typeof renderPageViews==="function")setTimeout(()=>{if(!first){DICT.heads=null;DICT.local=null;DICT.head=null}if(!first)["imgall-b","weball-b","namall-b","longchr-b"].forEach(id=>{const b=$(id);if(b)b.closest("section").remove()});renderPageViews()},first?0:50);setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!window.__pg){window.__pg=1;const go=()=>(window.requestIdleCallback||setTimeout)(()=>renderPages(),{timeout:4000});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}else renderPages();renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){if(typeof pageText==="function")setTimeout(pageText,0);if(typeof renderPageViews==="function")setTimeout(()=>{if(!first){DICT.heads=null;DICT.local=null;DICT.head=null}if(!first)["imgall-b","weball-b","namall-b","longchr-b","catall-b"].forEach(id=>{const b=$(id);if(b)b.closest("section").remove()});renderPageViews()},first?0:50);setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!window.__pg){window.__pg=1;const go=()=>(window.requestIdleCallback||setTimeout)(()=>renderPages(),{timeout:4000});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}else renderPages();renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
 
 // ---- Pages (たか 2026-12-01: トップ＋分野ごとのページ＋年表・画像・ウェブページ・名前) ----
 // One template serves every page. Production: the path (/music, /chronology …) picks the page.
@@ -2727,7 +2727,7 @@ const PG_LIVE=/(^|\.)hinoharahiro\.com$|\.vercel\.app$|^localhost$|^127\./.test(
 const PG_CAT={research:"research",history:"history",thought:"thought",people:"person",music:"music",art:"art",places:"place",organizations:"org",treaties:"treaty",observances:"day",words:"words",symbols:"symbol",education:"edu",sports:"sport",law:"law",everyday:"everyday",surveys:"survey",observation:"observe"};
 const PG_SLUG=Object.fromEntries(Object.entries(PG_CAT).map(([s,c])=>[c,s]));
 // sections each page shows, besides its own head
-const PG_SHOW={music:["songs","explore"],treaties:["treaties","explore"],observances:["days","explore"],words:["quotes","explore"],places:["place","explore"],
+const PG_SHOW={music:["songs","catall"],treaties:["treaties","catall"],observances:["days","catall"],words:["quotes","catall"],places:["place","catall"],
  chronology:["time","longchr"],dictionary:["explore"],images:["images"],web:["pages"],names:["names"]};
 const PG_CROSS=[["chronology","gnChr"],["dictionary","dict"],["images","gnImg"],["web","gnPg"],["names","gnNam"]];
 const PGK=(()=>{let s="";if(PG_LIVE)s=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,"").split("/")[0];else if(/^#p-/.test(location.hash))s=location.hash.slice(3);
@@ -2753,11 +2753,11 @@ window.PG_NAV=()=>[["",pageS().nav,PGK?(PG_LIVE?"/#cats":pageHref("")):"#cats"]]
 (function(){
  const root=document.documentElement;
  if(PGK){root.classList.add("pgm");root.dataset.pg=PGK;
-  const show=new Set(PG_SHOW[PGK]||["explore"]);show.forEach(id=>{LZ[id]=true});
+  const show=new Set(PG_SHOW[PGK]||["catall"]);show.forEach(id=>{LZ[id]=true});
   document.querySelectorAll(".wrap > section, .wrap > .cover").forEach(s=>{if(!show.has(s.id))s.classList.add("pg-off")});
   ["policy","method"].forEach(id=>{const s=$(id);if(s)s.classList.add("pg-off")});
   const cat=PG_CAT[PGK];if(cat){TF.cat=cat;root.classList.add("pg-cat")}
-  setTimeout(()=>{if(PGK==="chronology")pageAddSection("longchr","time");},0);
+  setTimeout(()=>{if(PGK==="chronology")pageAddSection("longchr","time");if(PG_CAT[PGK])pageAddSection("catall",(PG_SHOW[PGK]||[]).filter(x=>x!=="catall").pop()||"pg-head");},0);
   if(PGK==="dictionary"){TF.sort="name";root.classList.add("pg-dict")}
   const h=document.createElement("section");h.className="pg-head";h.id="pg-head";h.innerHTML=`<h1 class="pg-h" id="pg-h"></h1>`;
   const w=document.querySelector(".wrap > .cover");w.parentNode.insertBefore(h,w)}
@@ -2807,13 +2807,21 @@ async function renderNamesAll(){if($("namall-b"))return;pageAddSection("namall",
  const coll=new Intl.Collator(lang);ns.sort((a,b)=>coll.compare(a,b));
  $("namall-h").textContent=L().namH||"";pageCount("namall-n",ns.length,pageS().uName);
  $("namall-b").className="pa-names";$("namall-b").innerHTML=ns.map(s=>`<span>${esc(s)}</span>`).join("")}
+// every artifact of a list in one long page: a row per year (oldest first), every name in it; no year at the end
+function pageYearRows(box,rows){const by=new Map(),un=[];rows.forEach(([y,tt])=>{if(!tt)return;if(y==null){un.push(tt);return}(by.get(y)||by.set(y,[]).get(y)).push(tt)});
+ const ys=[...by.keys()].sort((a,b)=>a-b);if(un.length)ys.push(null);box.className="pa-lc";box.innerHTML="";let i=0;
+ const row=y=>{const a=y==null?un:by.get(y);return `<div class="pa-y"><span class="pa-yl"><b>${esc(y==null?(L().tfUnknown||"—"):fmtYear({year:y,approx:false}))}</b><i>${n(a.length)}</i></span><p>${a.map(s=>`<span>${esc(s)}</span>`).join("")}</p></div>`};
+ const step=()=>{box.insertAdjacentHTML("beforeend",ys.slice(i,i+120).map(row).join(""));i+=120;if(i<ys.length)(window.requestIdleCallback||setTimeout)(step,{timeout:300})};step()}
 async function renderLongChr(){if($("longchr-b")&&$("longchr-b").childElementCount)return;const s=$("longchr")||pageAddSection("longchr","time");
  const j=await API(`/api/portal/titles?cat=all&dated=1&lang=${lang}`);
- let rows=j&&j.rows?j.rows:E.filter(e=>e.year!=null).map(e=>[e.year,nameOf(e),e.cat]).sort((a,b)=>a[0]-b[0]);
- const by=new Map();rows.forEach(([y,t])=>{if(y==null||!t)return;(by.get(y)||by.set(y,[]).get(y)).push(t)});
- $("longchr-h").textContent=pageS().lcH;pageCount("longchr-n",rows.length,pageS().uAll);
- const ys=[...by.keys()].sort((a,b)=>a-b),box=$("longchr-b");box.className="pa-lc";let i=0;
- const step=()=>{box.insertAdjacentHTML("beforeend",ys.slice(i,i+120).map(y=>{const a=by.get(y);return `<div class="pa-y"><span class="pa-yl"><b>${esc(fmtYear({year:y,approx:false}))}</b><i>${n(a.length)}</i></span><p>${a.map(t=>`<span>${esc(t)}</span>`).join("")}</p></div>`}).join(""));i+=120;if(i<ys.length)(window.requestIdleCallback||setTimeout)(step,{timeout:300})};step()}
+ const rows=j&&j.rows?j.rows:E.filter(e=>e.year!=null).map(e=>[e.year,nameOf(e),e.cat]).sort((a,b)=>a[0]-b[0]);
+ $("longchr-h").textContent=pageS().lcH;pageCount("longchr-n",rows.length,pageS().uAll);pageYearRows($("longchr-b"),rows)}
+// a field page: every artifact of the field, densely, by year (たか 2026-12-01: 各カテゴリーのページはなるべく全件、情報密度濃く)
+async function renderCatAll(){const cat=PG_CAT[PGK];if(!cat||($("catall-b")&&$("catall-b").childElementCount))return;
+ const after=(PG_SHOW[PGK]||[]).filter(x=>x!=="catall").pop()||"pg-head";const s=$("catall")||pageAddSection("catall",after);
+ const j=await API(`/api/portal/titles?cat=${cat}&lang=${lang}`);
+ const rows=j&&j.rows?j.rows:E.filter(e=>e.cat===cat).map(e=>[e.year,nameOf(e)]).sort((a,b)=>(a[0]??1e9)-(b[0]??1e9));
+ $("catall-h").textContent=pageS().catH(pageName(PGK));pageCount("catall-n",rows.length,pageS().uAll);pageYearRows($("catall-b"),rows)}
 // dictionary: every artifact by name, with the index of initials (A–Z, あかさたな…) from /api/portal/list?sort=name
 const DICT={heads:null,total:0,head:null,page:1,seq:0};
 async function dictRange(o,cnt){const per=50,p0=Math.floor(o/per)+1,p1=Math.floor((o+cnt-1)/per)+1,out=[];
@@ -2838,7 +2846,7 @@ async function dictList(jump){const seq=++DICT.seq,t=L(),per=50,hs=DICT.heads||[
  $("dict-l").innerHTML=rows.length?`<ol class="entries">${rows.map((e,i)=>entryRow(e,i)).join("")}</ol><nav class="pager"><span class="range">${t.range(n(a+1),n(a+rows.length),n(total))}</span><span class="pages">${b}</span></nav>`:`<p class="empty-state">${esc(t.none)}</p>`;
  if(jump)$("dict-n").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})}
 function renderPageViews(){if(!PGK)return;const go=f=>(window.requestIdleCallback||setTimeout)(f,{timeout:1500});
- if(PGK==="images")go(renderImgAll);if(PGK==="web")go(renderWebAll);if(PGK==="names")go(renderNamesAll);if(PGK==="chronology")go(renderLongChr);}
+ if(PGK==="images")go(renderImgAll);if(PGK==="web")go(renderWebAll);if(PGK==="names")go(renderNamesAll);if(PGK==="chronology")go(renderLongChr);if(PG_CAT[PGK])go(renderCatAll);}
 // global nav
 const GN=(()=>{
  const LINKS=[["collected","gnNum"],["now","gnNow"],["rain","gnWiki"],["quotes","gnQuo"],["images","gnImg"],["pages","gnPg"],["chrono","gnChr"],["songs","gnSong"],["treaties","gnTr"],["days","gnDay"],["time","gnTime"],["place","gnPlace"],["explore","gnExp"],["names","gnNam"],["policy","gnPol",1],["method","gnMet",1],["statement","gnWhy",1]];

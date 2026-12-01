@@ -1,7 +1,7 @@
 // Each page of the site (the same live design, picking its sections by path): status, visible sections, errors.
 import { chromium } from "playwright";
 const base = process.env.SITE_URL ?? "https://lovepeace.hinoharahiro.com";
-const paths = ["/", "/music", "/people", "/treaties", "/chronology", "/images", "/web", "/names", "/dictionary"];
+const paths = ["/", "/music", "/art", "/people", "/treaties", "/chronology", "/images", "/web", "/names", "/dictionary"];
 const b = await chromium.launch();
 for (const path of paths) {
   const p = await b.newPage({ locale: "ja-JP", viewport: { width: 1280, height: 900 } });
