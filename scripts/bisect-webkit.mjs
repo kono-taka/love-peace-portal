@@ -15,6 +15,7 @@ for (const sha of process.argv.slice(2)) {
   await p.route(base + "/", (r) => r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html }));
   const t = Date.now();
   let out = "";
+  const guard = setTimeout(() => { console.log(`${sha}: TIMEOUT (crashed=${crashed}) ${out}`); process.exit(2); }, 150000);
   try {
     await p.goto(base + "/", { waitUntil: "load", timeout: 90000 });
     out = `load ${Date.now() - t}ms`;
@@ -30,6 +31,7 @@ for (const sha of process.argv.slice(2)) {
     await p.waitForTimeout(2000);
     out += " | scrolled ok";
   } catch (e) { out += ` | FAIL ${e.message.split("\n")[0]}`; }
+  clearTimeout(guard);
   console.log(`${sha}: ${crashed ? "CRASH " : ""}${out} errors=${[...new Set(errs)].join(" | ").slice(0, 200) || "none"}`);
   await b.close().catch(() => {});
 }
