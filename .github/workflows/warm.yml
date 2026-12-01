@@ -29,3 +29,16 @@ jobs:
               sleep 5
             done
           done
+  # たか 2026-12-01: a Safari-only crash went unnoticed for an hour. Open the pages in WebKit and
+  # Chromium after every deploy; a crash fails this job (GitHub mails the failure).
+  browsers:
+    needs: warm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps webkit chromium
+      - run: node scripts/smoke-browsers.mjs
