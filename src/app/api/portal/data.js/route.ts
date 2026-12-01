@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { gunzipSync } from "node:zlib";
 import { buildPortalData, getPortalData } from "@/lib/portal-data";
+import { COUNTED } from "@/lib/counted";
 
 // Not prerendered at build time: reading the whole database there made deployments
 // fail when it ran long.
@@ -52,7 +53,8 @@ export async function GET(req: Request) {
   if (fresh && (!secret || req.headers.get("authorization") !== `Bearer ${secret}`)) {
     return new Response("unauthorized", { status: 401 });
   }
-  const body = (!fresh && (await fromSnapshot())) || (await fromDatabase(fresh));
+  // COUNTED comes from files in the repository, so it is added here and never goes stale in the snapshot.
+  const body = ((!fresh && (await fromSnapshot())) || (await fromDatabase(fresh))) + `const COUNTED=${JSON.stringify(COUNTED)};\n`;
   return new Response(body, {
     headers: {
       "content-type": "text/javascript; charset=utf-8",
