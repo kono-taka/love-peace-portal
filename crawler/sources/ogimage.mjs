@@ -10,7 +10,7 @@
 //     without og:image are skipped. A removal request is honoured by setting
 //     rights_status = 'rejected' on the asset (the crawler never re-adds a checked page).
 // Pages: the item's official website (Wikidata P856).
-import { db, getJSON, sleep, UA } from "../lib.mjs";
+import { db, getJSON, sleep, UA, rawOf } from "../lib.mjs";
 
 const robotsCache = new Map();
 async function allowed(url) {
@@ -73,19 +73,20 @@ export function readOg(html, base) {
   return { url, site: meta("og:site_name"), w: Number(meta("og:image:width")) || null, h: Number(meta("og:image:height")) || null };
 }
 
+// Reads only the columns it tests and fetches raw for the hits only (see pageimages.mjs).
 async function todo(mode) {
   const out = [];
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {
-    let q = db.from("entries").select("id, source_key, media, wikidata_id, raw, assets(id)")
+    const { data, error } = await db.from("entries").select("id, source_key, media, wikidata_id, oc:raw->>ogimage_checked, assets(id)")
       .not("wikidata_id", "is", null).gt("id", after).order("id").limit(1000);
-    if (mode !== "full") q = q.is("raw->>ogimage_checked", null);
-    const { data, error } = await q;
     if (error) throw error;
-    out.push(...data.filter((r) => !r.assets?.length));
-    if (data.length < 1000) return out;
+    out.push(...data.filter((r) => !r.assets?.length && (mode === "full" || r.oc == null)));
+    if (data.length < 1000) break;
     after = data[data.length - 1].id;
   }
+  const raw = await rawOf(out.map((r) => r.id));
+  return out.map(({ oc, ...r }) => ({ ...r, raw: raw.get(r.id) ?? {} }));
 }
 
 export async function crawl(run, _key, { mode, limit } = {}) {

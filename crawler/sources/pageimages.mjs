@@ -4,23 +4,26 @@
 // name goes into raw.image; the Commons rights check then reads the licence, author
 // and credit as for any other image, so the same rights rules apply.
 // Each entry is checked once (raw.pageimage_checked); a full run checks them again.
-import { db, getJSON, sleep } from "../lib.mjs";
+import { db, getJSON, sleep, rawOf } from "../lib.mjs";
 
 const WIKIS = ["en", "ja", "fr", "es", "pt", "zh", "ko", "ar", "de", "ru", "it", "nl", "pl", "sv", "hi"];
 
+// Reads only the columns it tests, a page of ids at a time, and fetches raw for the hits only:
+// filtering on raw->>… in the database scans the whole table once most rows are checked,
+// which ran into the statement timeout (2026-12-01).
 async function todo(mode) {
   const out = [];
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {
-    let q = db.from("entries").select("id, source_key, media, wikidata_id, raw")
-      .not("wikidata_id", "is", null).is("raw->>image", null).gt("id", after).order("id").limit(1000);
-    if (mode !== "full") q = q.is("raw->>pageimage_checked", null);
-    const { data, error } = await q;
+    const { data, error } = await db.from("entries").select("id, source_key, media, wikidata_id, img:raw->>image, pc:raw->>pageimage_checked")
+      .not("wikidata_id", "is", null).gt("id", after).order("id").limit(1000);
     if (error) throw error;
-    out.push(...data);
-    if (data.length < 1000) return out;
+    out.push(...data.filter((r) => r.img == null && (mode === "full" || r.pc == null)));
+    if (data.length < 1000) break;
     after = data[data.length - 1].id;
   }
+  const raw = await rawOf(out.map((r) => r.id));
+  return out.map(({ img, pc, ...r }) => ({ ...r, raw: raw.get(r.id) ?? {} }));
 }
 
 async function leadImages(lang, titles) {
