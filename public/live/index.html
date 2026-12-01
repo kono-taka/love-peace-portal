@@ -105,6 +105,11 @@ a{color:var(--ink)}
 .place{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--space-12)}
 @media (max-width:760px){.place{grid-template-columns:minmax(0,1fr)}}
 #map{width:100%;aspect-ratio:2.2/1;max-width:100%;position:relative}
+/* places page: the map stays at the top (under the header) while every name scrolls beneath it */
+html[data-pg="places"] #map{--pm-w:min(var(--bleed-w),calc(46svh*2.2));width:var(--pm-w)!important;margin-left:calc(50% - var(--pm-w)/2)!important;margin-right:calc(50% - var(--pm-w)/2)!important;position:sticky!important;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:3;background:var(--paper);box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax)}
+.geo-names{margin-top:var(--space-6);font-size:13px;line-height:1.75;font-weight:500;color:var(--ink-2)}
+.geo-names a{color:inherit;text-decoration:none;display:inline-block;max-width:100%;overflow-wrap:anywhere;margin-inline-end:.9em}
+.geo-names a:hover,.geo-names a.on{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 #map.geo-on .jvm-markers-group,#map.geo-on .jvm-marker{display:none}
 #map .jvm-marker{cursor:pointer}
 body.geo-hit .jvm-tooltip{display:none!important}
@@ -2096,7 +2101,15 @@ const n=v=>v.toLocaleString(isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US");
 
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const seen=new Set();
-function once(el,cb){if(!el)return;if(RM||!("IntersectionObserver" in window)){cb();return}const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();cb()}},{threshold:.2});io.observe(el)}
+// たか 2026-12-01: on phones an entrance had often finished before the section was reached.
+// An entrance starts only once enough of it is on screen: k of its height, or v of the screen
+// when it is taller than that.
+function inView(el,cb,k=.75,v=.5){if(!el)return;if(RM||!("IntersectionObserver" in window)){cb();return}const T=[];for(let i=0;i<=20;i++)T.push(i/20);
+ const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const vh=(e.rootBounds&&e.rootBounds.height)||innerHeight,h=e.boundingClientRect.height;
+  if(e.intersectionRect.height>=Math.min(h*k,vh*v)-1){io.disconnect();cb();return}}},{threshold:T});io.observe(el)}
+function once(el,cb){inView(el,cb)}
+// an entrance's clock runs only while it is drawn, so scrolling away and back does not skip it
+function clk(S,t){const d=S.lt?(t-S.lt)/1000:0;S.lt=t;S.el=(S.el||0)+(d>0&&d<.1?d:d>0?1/60:0);return S.el}
 function countUp(el,to){if(RM){el.textContent=n(to);return}const t0=performance.now(),ease=t=>1-Math.pow(1-t,4);(function f(now){const t=Math.min(1,(now-t0)/1400);el.textContent=n(Math.round(to*ease(t)));if(t<1)requestAnimationFrame(f)})(t0)}
 function renderStatic(){
  document.documentElement.lang=lang;document.documentElement.dir=isX()&&X[lang].dir?X[lang].dir:"ltr";
@@ -2356,7 +2369,7 @@ function initMass(){
    const j=Math.min(ys.length-1,Math.floor(Math.min(1,el/LAUNCH)*N));$("mass-y").textContent=j>=0&&el<LAUNCH?fy(ys[j]):"";requestAnimationFrame(step)})(start)};
  // たか 2026-12-01: on a short screen the field sits below the first view, so it starts only once
  // the field itself comes into view; the total counts up on its own when it is seen.
- if(!("IntersectionObserver" in window)){go()}else{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"0px 0px -12% 0px"});io.observe(box)}
+ inView(box,go,.5,.4)
  onWidth(()=>{if(layout()){if(massDone&&!ov)show();else{reset();axis()}}})}
 function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(ALL).length);
  {const t=L();$("col-parts").innerHTML=PARTS.map(p=>`<span><b class="mono">${n(p.v)}</b> ${esc(t.colPart[p.k])}${p.by?` <a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.by)}</a>`:""}</span>`).join("");
@@ -2724,7 +2737,7 @@ const PG_LIVE=/(^|\.)hinoharahiro\.com$|\.vercel\.app$|^localhost$|^127\./.test(
 const PG_CAT={research:"research",history:"history",thought:"thought",people:"person",music:"music",art:"art",places:"place",organizations:"org",treaties:"treaty",observances:"day",words:"words",symbols:"symbol",education:"edu",sports:"sport",law:"law",everyday:"everyday",surveys:"survey",observation:"observe"};
 const PG_SLUG=Object.fromEntries(Object.entries(PG_CAT).map(([s,c])=>[c,s]));
 // sections each page shows, besides its own head
-const PG_SHOW={music:["songs","catall"],treaties:["treaties","catall"],observances:["days","catall"],words:["quotes","catall"],places:["place","catall"],
+const PG_SHOW={music:["songs","catall"],treaties:["treaties","catall"],observances:["days","catall"],words:["quotes","catall"],places:["place"],
  chronology:["time","longchr"],dictionary:["explore"],images:["imgall"],web:["pages"],names:["names"]};
 const PG_CROSS=[["chronology","gnChr"],["dictionary","dict"],["images","gnImg"],["web","gnPg"],["names","gnNam"]];
 const PGK=(()=>{let s="";if(PG_LIVE)s=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,"").split("/")[0];else if(/^#p-/.test(location.hash))s=location.hash.slice(3);
@@ -2754,7 +2767,7 @@ window.PG_NAV=()=>[["",pageS().nav,PGK?(PG_LIVE?"/#cats":pageHref("")):"#cats"]]
   document.querySelectorAll(".wrap > section, .wrap > .cover").forEach(s=>{if(!show.has(s.id))s.classList.add("pg-off")});
   ["policy","method"].forEach(id=>{const s=$(id);if(s)s.classList.add("pg-off")});
   const cat=PG_CAT[PGK];if(cat){TF.cat=cat;root.classList.add("pg-cat")}
-  setTimeout(()=>{if(PGK==="chronology")pageAddSection("longchr","time");if(PGK==="images")pageAddSection("imgall","pg-head");if(PG_CAT[PGK])pageAddSection("catall",(PG_SHOW[PGK]||[]).filter(x=>x!=="catall").pop()||"pg-head");},0);
+  setTimeout(()=>{if(PGK==="chronology")pageAddSection("longchr","time");if(PGK==="images")pageAddSection("imgall","pg-head");if(PG_CAT[PGK]&&PGK!=="places")pageAddSection("catall",(PG_SHOW[PGK]||[]).filter(x=>x!=="catall").pop()||"pg-head");},0);
   if(PGK==="dictionary"){TF.sort="name";root.classList.add("pg-dict")}
   const h=document.createElement("section");h.className="pg-head";h.id="pg-head";h.innerHTML=`<h1 class="pg-h" id="pg-h"></h1>`;
   const w=document.querySelector(".wrap > .cover");w.parentNode.insertBefore(h,w)}
@@ -2861,7 +2874,7 @@ async function dictList(jump){const seq=++DICT.seq,t=L(),per=50,hs=DICT.heads||[
  $("dict-l").innerHTML=rows.length?`<ol class="entries">${rows.map((e,i)=>entryRow(e,i)).join("")}</ol><nav class="pager"><span class="range">${t.range(n(a+1),n(a+rows.length),n(total))}</span><span class="pages">${b}</span></nav>`:`<p class="empty-state">${esc(t.none)}</p>`;
  if(jump)$("dict-n").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})}
 function renderPageViews(){if(!PGK)return;const go=f=>(window.requestIdleCallback||setTimeout)(f,{timeout:1500});
- if(PGK==="images")go(renderImgAll);if(PGK==="web")go(renderWebAll);if(PGK==="names")go(renderNamesAll);if(PGK==="chronology")go(renderLongChr);if(PG_CAT[PGK])go(renderCatAll);}
+ if(PGK==="images")go(renderImgAll);if(PGK==="web")go(renderWebAll);if(PGK==="names")go(renderNamesAll);if(PGK==="chronology")go(renderLongChr);if(PG_CAT[PGK]&&PGK!=="places")go(renderCatAll);}
 // global nav
 const GN=(()=>{
  const LINKS=[["collected","gnNum"],["now","gnNow"],["rain","gnWiki"],["quotes","gnQuo"],["images","gnImg"],["pages","gnPg"],["chrono","gnChr"],["songs","gnSong"],["treaties","gnTr"],["days","gnDay"],["time","gnTime"],["place","gnPlace"],["explore","gnExp"],["names","gnNam"],["policy","gnPol",1],["method","gnMet",1],["statement","gnWhy",1]];
@@ -3152,8 +3165,8 @@ async function renderNames(){const sec=$("names");if(!sec)return;
    const sh=(c%2?LH*.5:0);let txt=fitC.get(s);if(txt===undefined||fitC.w!==cw){if(fitC.w!==cw){fitC.clear();fitC.w=cw}txt=s;if(ctx.measureText(txt).width>cw-16){while(txt.length>2&&ctx.measureText(txt+"…").width>cw-16)txt=txt.slice(0,-1);txt+="…"}fitC.set(s,txt)}ctx.fillText(txt,c*cw+cw/2,y+sh)}}}
   if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f)})(performance.now())}
 // Map: every record with a place, lit in order of year; continents come out of the points themselves
-const GEO={pts:null,done:false};
-async function renderGeo(){const again=GEO.done;if(!again){GEO.done=true;const j=await API("/api/portal/geo");const raw=Array.isArray(j)?j:(j&&j.points)||null;
+const GEO={pts:null,done:false,lang:null};
+async function renderGeo(){const NM=PGK==="places";if(NM&&GEO.done&&GEO.lang!==lang){GEO.done=false;GEO.pts=null}const again=GEO.done;if(!again){GEO.done=true;GEO.lang=lang;const j=await API(NM?`/api/portal/geo?names=1&lang=${lang}`:"/api/portal/geo");const raw=Array.isArray(j)?j:(j&&j.points)||null;
  GEO.pts=raw?raw.filter(p=>p[0]!=null&&p[1]!=null).sort((a,b)=>(a[2]==null?1e9:a[2])-(b[2]==null?1e9:b[2])):null}
  // the map is rebuilt when the language changes; the points are drawn again from the loaded list, without the build-up
  if(!GEO.pts||GEO.pts.length<=E.length)return false;const pts=GEO.pts;
@@ -3166,18 +3179,30 @@ async function renderGeo(){const again=GEO.done;if(!again){GEO.done=true;const j
  const proj=()=>{if(XY)return XY;XY=new Float32Array(pts.length*2);pts.forEach((p,i)=>{let q=null;if(onJ){try{q=map.coordsToPoint(p[0],p[1])}catch(e){}}else q={x:(p[1]+180)/360*W,y:(90-p[0])/180*H};XY[i*2]=q?q.x:NaN;XY[i*2+1]=q?q.y:NaN});return XY};
  const N=pts.length,fy=y=>y==null?"":isX()?X_(y):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
  function X_(y){return X[lang].year(y,false)}
- let shown=0,hot=-1;
+ let shown=0,hot=-1,sweep=null;
  function draw(k){shown=k;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const r=Math.max(.8,W/900),P=proj();for(let i=0;i<k;i++){const x=P[i*2],y=P[i*2+1];if(x!==x)continue;ctx.globalAlpha=i>k-60?1:.55;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;
+  if(sweep!=null&&sweep===sweep){ctx.fillStyle=INK();ctx.globalAlpha=.9;ctx.fillRect(Math.round(sweep)-.5,0,1,H);ctx.globalAlpha=1}
   if(hot>=0&&hot<k){const x=P[hot*2],y=P[hot*2+1];ctx.strokeStyle=INK();ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill()}$("geo-y").textContent=k<N&&k>0?fy(pts[k-1][2]):""}
  $("m-place").textContent=L().geoNote(n(N));
  // たか 2026-12-01: each point opens Google Maps at its coordinates (a plain maps URL, no key)
  const pill=$("geo-pill")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"geo-pill",className:"pill",hidden:true}));
  const near=(ev,rad)=>{const b=cv.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top,P=proj();let best=-1,bd=rad*rad;for(let i=0;i<shown;i++){const dx=P[i*2]-mx,dy=P[i*2+1]-my,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}return best};
  const gURL=p=>`https://www.google.com/maps/search/?api=1&query=${p[0]},${p[1]}`;
- const setHot=(i,ev)=>{if(i!==hot){hot=i;draw(shown)}box.style.cursor=i>=0?"pointer":"";document.body.classList.toggle("geo-hit",i>=0);if(i>=0&&ev){const y=fy(pts[i][2]);pill.textContent=(y?y+" · ":"")+"Google Maps ↗";pill.style.left=ev.clientX+"px";pill.style.top=ev.clientY+"px";pill.hidden=false}else pill.hidden=true};
+ const setHot=(i,ev)=>{if(i!==hot){hot=i;draw(shown);if(NL){const o=NL.querySelector("a.on");if(o)o.classList.remove("on");if(i>=0&&NA[i])NA[i].classList.add("on")}}box.style.cursor=i>=0?"pointer":"";document.body.classList.toggle("geo-hit",i>=0);if(i>=0&&ev){const y=fy(pts[i][2]);pill.textContent=(y?y+" · ":"")+"Google Maps ↗";pill.style.left=ev.clientX+"px";pill.style.top=ev.clientY+"px";pill.hidden=false}else pill.hidden=true};
  let mq=0;box.addEventListener("pointermove",ev=>{if(!cv.isConnected||ev.pointerType==="touch")return;if(mq)return;mq=requestAnimationFrame(()=>{mq=0;setHot(near(ev,9),ev)})});
  box.addEventListener("pointerleave",()=>{if(cv.isConnected)setHot(-1)});
  box.addEventListener("click",ev=>{if(!cv.isConnected)return;const i=near(ev,ev.pointerType==="touch"||matchMedia("(pointer:coarse)").matches?16:9);if(i<0)return;ev.preventDefault();ev.stopPropagation();window.open(gURL(pts[i]),"_blank","noopener")},true);
+ // places page (たか 2026-12-01, 案2): every name under the map, in the map's order from west to east.
+ // The map stays at the top while the names scroll; a line on the map stands at the longitude being read.
+ let NL=null,NA=[];if(NM){const old=$("geo-names");if(old)old.remove();NL=document.createElement("div");NL.id="geo-names";NL.className="geo-names";
+  const cm=onJ?11.5:0,key=p=>((p[1]-cm)%360+540)%360,ord=pts.map((p,i)=>i).sort((a,b)=>key(pts[a])-key(pts[b]));
+  NL.innerHTML=ord.map(i=>`<a href="${gURL(pts[i])}" target="_blank" rel="noopener" data-i="${i}">${esc(pts[i][3]||"—")}</a>`).join("");box.after(NL);
+  NA=[];[...NL.children].forEach(a=>{NA[+a.dataset.i]=a});const kids=NL.children;
+  NL.addEventListener("pointerover",ev=>{const a=ev.target.closest("a");if(!a||ev.pointerType==="touch")return;const i=+a.dataset.i;if(i!==hot){hot=i;draw(shown)}});
+  NL.addEventListener("pointerleave",()=>{if(hot>=0){hot=-1;draw(shown)}});
+  let tk=0;const onSc=()=>{if(tk||!cv.isConnected)return;tk=requestAnimationFrame(()=>{tk=0;const mb=box.getBoundingClientRect(),y=mb.bottom+(innerHeight-mb.bottom)*.35,lb=NL.getBoundingClientRect();let sx=null;
+   if(lb.top<y&&lb.bottom>y&&kids.length){let lo=0,hi=kids.length-1;while(lo<hi){const m=(lo+hi)>>1;if(kids[m].getBoundingClientRect().bottom<y)lo=m+1;else hi=m}sx=proj()[+kids[lo].dataset.i*2]}
+   if(sx!==sweep){sweep=sx;draw(shown)}})};addEventListener("scroll",onSc,{passive:true})}
  cvReady(cv,()=>{fit();onWidth(()=>{if(!cv.isConnected)return;if(onJ&&map&&map.updateSize)try{map.updateSize()}catch(e){}fit();draw(N)});
  if(RM||again){draw(N);return}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)})});return true}
 
@@ -3207,7 +3232,7 @@ function renderSongs(){const sec=$("songs");if(!sec)return;srLoad().then(D=>{if(
  // Works travel from 1900 (left) to their year, at the same speed per pixel, so later
  // years fill later; settled, a slow wave runs downstream through the dots.
  // Drawn as pixels into one image (80,000 separate rectangles per frame were too slow on phones).
- const draw=t=>{if(SR.t0===null)SR.t0=t;const el=(t-SR.t0)/1000,{W,H,MID,cw,sc,dpr}=SR;
+ const draw=t=>{const el=clk(SR,t),{W,H,MID,cw,sc,dpr}=SR;
   const Wd=cv.width,Hd=cv.height;if(!SR.img||SR.img.width!==Wd||SR.img.height!==Hd){SR.img=ctx.createImageData(Wd,Hd);SR.b32=new Uint32Array(SR.img.data.buffer);SR.a8=SR.img.data;
    const m=/^#?([0-9a-f]{6})$/i.exec((getComputedStyle(document.documentElement).getPropertyValue("--ink")||"").trim()),c=m?parseInt(m[1],16):0x111111;SR.inkC=((c&0xff)<<16)|(c&0xff00)|((c>>16)&0xff)}
   const A=SR.a8;SR.b32.fill(SR.inkC);
@@ -3217,14 +3242,15 @@ function renderSongs(){const sec=$("songs");if(!sec)return;srLoad().then(D=>{if(
    for(let a=0;a<rd;a++){let o=((y+a)*Wd+x)*4+3;for(let k=0;k<rd;k++,o+=4){const v=A[o];A[o]=v+(((255-v)*al)>>8)}}}
   ctx.setTransform(1,0,0,1,0,0);ctx.putImageData(SR.img,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink")||"#111";
   ctx.globalAlpha=1;if(SR.hover>=0)ctx.fillRect(SR.hover*cw+cw/2-.5,0,1,H);if(SR.vis&&!RM)requestAnimationFrame(draw);else SR.run=false};
- const go=()=>{if(!SR.run){SR.run=true;requestAnimationFrame(draw)}};
+ const go=()=>{if(SR.seen&&!SR.run){SR.run=true;requestAnimationFrame(draw)}};
  show(SR.hover>=0?SR.hover:peak);
  if(SR.ready){layout();go();return}SR.ready=true;layout();
  const pick=ev=>{const b=box.getBoundingClientRect(),i=Math.max(0,Math.min(Y.length-1,Math.floor((ev.clientX-b.left)/SR.cw)));if(i!==SR.hover){SR.hover=i;show(i);if(RM)draw(performance.now())}};
  box.addEventListener("pointermove",pick);box.addEventListener("pointerdown",pick);box.addEventListener("pointerleave",()=>{SR.hover=-1;if(RM)draw(performance.now())});
  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(box.clientWidth!==SR.W){layout();if(RM)draw(performance.now())}},150)});
  const cu=(el,to)=>{if(RM){el.textContent=n(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1400);el.textContent=n(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)};
- const io=new IntersectionObserver(es=>{SR.vis=es[0].isIntersecting;if(SR.vis){if(!SR.counted){SR.counted=true;cu($("sr-all"),sL+sP);cu($("sr-love"),sL);cu($("sr-peace"),sP)}go()}},{threshold:.1});io.observe(box);
+ const io=new IntersectionObserver(es=>{SR.vis=es[0].isIntersecting;if(SR.vis)go()},{threshold:.1});io.observe(box);
+ inView(box,()=>{SR.seen=true;if(!SR.counted){SR.counted=true;cu($("sr-all"),sL+sP);cu($("sr-love"),sL);cu($("sr-peace"),sP)}go()});
  if(RM)draw(performance.now())})}
 {const ra=renderAll;renderAll=function(first){ra(first);lazy("songs",renderSongs)}}
 // ---- treaties (条約の名前) ---------------------------------------------------------------
@@ -3281,7 +3307,7 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
  // has moved by a whole device pixel or the pointed name changed.
  const LAYERS=4,bake=()=>{const{W,H,dpr}=TR;TR.layers=[];for(let k=0;k<LAYERS;k++){const c=document.createElement("canvas");c.width=Math.ceil(W*dpr);c.height=Math.ceil(H*dpr);const g=c.getContext("2d");g.scale(dpr,dpr);g.font=F;g.fillStyle=ink;TR.layers.push({c,g,s:k/LAYERS})}
   for(const w of TR.words){const L=TR.layers[Math.floor(w.s*LAYERS)%LAYERS];L.g.globalAlpha=w.u?.5/.62:1;L.g.fillText(w.r[1],w.x,w.y)}TR.bakedW=W;TR.key=null;const c=document.createElement("canvas");c.width=Math.ceil(W*dpr);c.height=Math.ceil(H*dpr);const g=c.getContext("2d");for(const L of TR.layers)g.drawImage(L.c,0,0);TR.all=c};
- const draw=now=>{if(TR.t0===null)TR.t0=now;const el=(now-TR.t0)/1000,{W,H,dpr}=TR;
+ const draw=now=>{const el=clk(TR,now),{W,H,dpr}=TR;
   if(!TR.layers||TR.bakedW!==W)bake();
   // entrance: the names are uncovered from the left (oldest first) by a soft-edged sweep
   const sw=RM?1:Math.min(1,el/2.8),done=sw>=1,amp=RM?0:Math.min(1,Math.max(0,(el-2.8)/1.5));
@@ -3297,7 +3323,7 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
   ctx.setTransform(dpr,0,0,dpr,0,0);
   const h=TR.hot;if(h){ctx.globalAlpha=1;ctx.font=FB;const tw=ctx.measureText(h.r[1]).width;ctx.fillStyle=pap;ctx.fillRect(h.x-4,h.y-14,tw+8,19);ctx.fillStyle=ink;ctx.fillText(h.r[1],h.x,h.y)}
   ctx.globalAlpha=1;if(TR.vis&&!RM)requestAnimationFrame(draw);else TR.run=false};
- const go=()=>{if(!TR.run){TR.run=true;requestAnimationFrame(draw)}};
+ const go=()=>{if(TR.seen&&!TR.run){TR.run=true;requestAnimationFrame(draw)}};
  const first=dated.find(r=>Math.floor(r[0]/100)===19)||dated[0]||undated[0];
  TR.show=show;TR.W=box.clientWidth;if(first)show({r:first,u:first[0]==null});
  if(TR.ready){layout();if(RM)draw(performance.now());else go();return}TR.ready=true;layout();
@@ -3307,7 +3333,8 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(box.clientWidth!==TR.W){layout();if(RM)draw(performance.now())}},150)});
  const cu=(el,to)=>{if(RM){el.textContent=n(to);return}const t0=performance.now();(function f(q){const k=Math.min(1,(q-t0)/1400);el.textContent=n(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)};
  $("tr-all").textContent=n(D.total);
- const io=new IntersectionObserver(es=>{TR.vis=es[0].isIntersecting;if(TR.vis){if(!TR.counted){TR.counted=true;cu($("tr-all"),D.total)}go()}},{threshold:.1});io.observe(box);
+ const io=new IntersectionObserver(es=>{TR.vis=es[0].isIntersecting;if(TR.vis)go()},{threshold:.1});io.observe(box);
+ inView(box,()=>{TR.seen=true;if(!TR.counted){TR.counted=true;cu($("tr-all"),D.total)}go()});
  if(RM)draw(performance.now())})}
 {const ra=renderAll;renderAll=function(first){ra(first);lazy("treaties",renderTreaties)}}
 {const pf=()=>(window.requestIdleCallback||setTimeout)(()=>{if($("treaties"))trLoad()},{timeout:1500});document.readyState==="complete"?pf():addEventListener("load",pf,{once:true})}
@@ -3351,7 +3378,7 @@ function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C
   cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
   const ax=$("dy-ax");ax.innerHTML="";let acc=0;DYML.forEach((c,m)=>{const s=document.createElement("span");s.textContent=mfmt.format(Date.UTC(2024,m,1));s.style.left=(acc*cw)+"px";ax.appendChild(s);acc+=c})};
  // Dots set out from 1 January and travel to their day; once landed, a slow wave runs through the year.
- const draw=now=>{if(DY.t0===null)DY.t0=now;const el=(now-DY.t0)/1000,{W,H,dpr,cw,sz,step,top0,base}=DY,sp=W/2.6,ink=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111",ink3=getComputedStyle(document.documentElement).getPropertyValue("--ink-3").trim()||"#6e6e6e";
+ const draw=now=>{const el=clk(DY,now),{W,H,dpr,cw,sz,step,top0,base}=DY,sp=W/2.6,ink=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111",ink3=getComputedStyle(document.documentElement).getPropertyValue("--ink-3").trim()||"#6e6e6e";
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=ink;const lit=DY.hover>=0?DY.hover:DY.cur;
   for(const d of DY.dots){const p=RM?1:Math.min(1,Math.max(0,(el-d[3]*.9)/Math.max(.15,d[0]/sp)));if(p<=0)continue;const e=1-Math.pow(1-p,3),wv=p===1&&!RM?Math.sin(el*1.3-d[0]*.02+d[3])*.8:0;
    ctx.globalAlpha=lit<0?.85:d[2]===lit?1:Math.abs(d[2]-lit)<3?.7:.42;ctx.fillRect(d[0]*e,d[1]+(base-step-d[1])*(1-e)+wv,sz,sz)}
@@ -3360,7 +3387,7 @@ function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C
    ctx.font=NF;const nw=ctx.measureText(num).width;ctx.font=SF;const uw=t[3]?ctx.measureText(" "+t[3]).width:0,lw=ctx.measureText(lab).width,bw=Math.max(nw+uw,lw),bx=Math.min(W-bw,Math.max(0,x-bw/2));
    ctx.fillStyle=ink3;ctx.fillText(lab,bx,top0-56);ctx.fillStyle=ink;ctx.font=NF;ctx.fillText(num,bx,top0-14);if(t[3]){ctx.font=SF;ctx.fillText(" "+t[3],bx+nw,top0-14)}}
   if(DY.vis&&!RM)requestAnimationFrame(draw);else DY.run=false};
- const go=()=>{if(!DY.run){DY.run=true;requestAnimationFrame(draw)}};
+ const go=()=>{if(DY.seen&&!DY.run){DY.run=true;requestAnimationFrame(draw)}};
  DY.W=box.clientWidth;DY.show=show;show(DY.hover>=0?DY.hover:Math.max(0,DY.cur));
  if(DY.ready){layout();if(RM)draw(performance.now());else go();return}DY.ready=true;layout();
  const pick=ev=>{const b=box.getBoundingClientRect(),i=Math.max(0,Math.min(365,Math.floor((ev.clientX-b.left)/DY.cw)));if(i!==DY.hover){DY.hover=i;DY.show(i);if(RM)draw(performance.now())}};
@@ -3368,7 +3395,8 @@ function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C
  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(box.clientWidth!==DY.W){layout();if(RM)draw(performance.now())}},150)});
  const cu=(el,to)=>{if(RM){el.textContent=n(to);return}const t0=performance.now();(function f(q){const k=Math.min(1,(q-t0)/1400);el.textContent=n(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)};
  $("dy-n").textContent=n(366);$("dy-all").textContent=n(DY.total);
- const io=new IntersectionObserver(es=>{DY.vis=es[0].isIntersecting;if(DY.vis){if(!DY.counted){DY.counted=true;cu($("dy-n"),366);cu($("dy-all"),DY.total)}go()}},{threshold:.1});io.observe(box);
+ const io=new IntersectionObserver(es=>{DY.vis=es[0].isIntersecting;if(DY.vis)go()},{threshold:.1});io.observe(box);
+ inView(box,()=>{DY.seen=true;if(!DY.counted){DY.counted=true;cu($("dy-n"),366);cu($("dy-all"),DY.total)}go()});
  if(RM)draw(performance.now())})}
 {const ra=renderAll;renderAll=function(first){ra(first);lazy("days",renderDays)}}
 renderAll(true);if(window.__lpBoot)__lpBoot.done();
