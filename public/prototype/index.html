@@ -562,6 +562,11 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div id="tf-list"></div>
   </section>
 
+  <section class="sec" id="names" aria-labelledby="h-nam" hidden>
+    <div class="sh"><h2 id="h-nam" data-i="namH"></h2><span class="note" id="nam-note"></span></div>
+    <canvas id="nam-cv" class="nam" role="img" aria-hidden="true"></canvas>
+  </section>
+
   <section class="sec" id="policy" aria-labelledby="h-pol">
     <div class="sh"><h2 id="h-pol" data-i="hPol"></h2></div>
     <ol class="policy" id="policy-list"></ol>
@@ -571,11 +576,6 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
   <section class="sec" id="method" aria-labelledby="h-def">
     <div class="sh"><h2 id="h-def" data-i="hDef"></h2></div>
     <div class="defs" id="defs"></div>
-  </section>
-
-  <section class="sec" id="names" aria-labelledby="h-nam" hidden>
-    <div class="sh"><h2 id="h-nam" data-i="namH"></h2><span class="note" id="nam-note"></span></div>
-    <canvas id="nam-cv" class="nam" role="img" aria-hidden="true"></canvas>
   </section>
 
   <footer data-i="foot"></footer>
@@ -1513,6 +1513,9 @@ fr:{ftH:"Ce qu’une personne a accumulé pour l’amour et la paix",nowH:"L’a
 pt:{ftH:"O que uma pessoa somou pelo amor e pela paz",nowH:"Notícias sobre o amor e a paz, agora",talH:"Números de vestígios do amor e da paz",rainH:"Artigos da Wikipédia sobre o amor e a paz lidos ontem",quoH:"Palavras sobre o amor e a paz",hImg:"Imagens do amor e da paz",hChr:"Cronologia do amor e da paz",hTime:"Vestígios do amor e da paz por época",hPlace:"Onde estão os vestígios do amor e da paz",hExp:"Percorrer os vestígios do amor e da paz",namH:"Nomes nos vestígios do amor e da paz"},
 ar:{ftH:"ما راكمه شخص واحد من أجل الحب والسلام",nowH:"أخبار عن الحب والسلام، الآن",talH:"عدد آثار الحب والسلام",rainH:"مقالات ويكيبيديا عن الحب والسلام التي قُرئت أمس",quoH:"أقوال عن الحب والسلام",hImg:"صور عن الحب والسلام",hChr:"تسلسل زمني للحب والسلام",hTime:"آثار الحب والسلام حسب العصر",hPlace:"أين توجد آثار الحب والسلام",hExp:"تتبّع آثار الحب والسلام",namH:"أسماء في آثار الحب والسلام"}};
 Object.keys(HLP).forEach(k=>Object.assign(P[k],HLP[k]));
+// たか 2026-12-01: the numbers' footnote, short.
+(()=>{const F={ja:"数字は、それぞれの出典に依拠。",en:"Figures as given by their sources.",zh:"数字依据各自的出处。",ko:"숫자는 각 출처에 따름.",es:"Cifras según sus fuentes.",fr:"Chiffres selon leurs sources.",pt:"Números conforme as fontes.",ar:"الأرقام وفق مصادرها."};
+ Object.keys(F).forEach(k=>{if(P[k]){P[k].cntFoot=F[k];P[k].ftFoot=F[k]}})})();
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
