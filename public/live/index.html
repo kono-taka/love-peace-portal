@@ -106,6 +106,9 @@ a{color:var(--ink)}
 @media (max-width:760px){.place{grid-template-columns:minmax(0,1fr)}}
 #map{width:100%;aspect-ratio:2.2/1;max-width:100%;position:relative}
 #map.geo-on .jvm-markers-group,#map.geo-on .jvm-marker{display:none}
+#map .jvm-marker{cursor:pointer}
+body.geo-hit .jvm-tooltip{display:none!important}
+#geo-pill[hidden]{display:none}
 #map svg{width:100%;height:100%;display:block}
 #map .jvm-region{fill:var(--data-track)!important;stroke:var(--data-track)!important;stroke-width:1}
 #map .jvm-marker{fill:var(--data-1)!important;stroke:var(--paper)!important;fill-opacity:.85}
@@ -2166,7 +2169,7 @@ function renderMap(){
  const pts=E.map(e=>({name:fmtYear(e)+" "+nameOf(e),coords:[e.lat,e.lon]}));
  $("map").setAttribute("aria-label",L().hPlace);
  if(window.jsVectorMap&&mapMode!=="fallback"){
-  try{$("map").innerHTML="";map=new jsVectorMap({selector:"#map",map:"world",zoomButtons:false,zoomOnScroll:false,showTooltip:true,markers:pts,markerStyle:{initial:{r:3,fill:"#111",stroke:"#fff",strokeWidth:1},hover:{r:4.5}},regionStyle:{initial:{fill:"#efefef"},hover:{fillOpacity:1}}});mapMode="jvm";stampMap();return}
+  try{$("map").innerHTML="";map=new jsVectorMap({selector:"#map",map:"world",zoomButtons:false,zoomOnScroll:false,showTooltip:true,markers:pts,markerStyle:{initial:{r:3,fill:"#111",stroke:"#fff",strokeWidth:1},hover:{r:4.5,cursor:"pointer"}},onMarkerClick:(ev,i)=>{const e=E[+i];if(e)window.open(`https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}`,"_blank","noopener")},regionStyle:{initial:{fill:"#efefef"},hover:{fillOpacity:1}}});mapMode="jvm";stampMap();return}
   catch(err){console.warn("map fallback",err);mapMode="fallback"}
  }
  const W=720,H=360,x=lo=>(lo+180)/360*W,y=la=>(90-la)/180*H;
@@ -2759,8 +2762,18 @@ async function renderGeo(){const again=GEO.done;if(!again){GEO.done=true;const j
  const proj=()=>{if(XY)return XY;XY=new Float32Array(pts.length*2);pts.forEach((p,i)=>{let q=null;if(onJ){try{q=map.coordsToPoint(p[0],p[1])}catch(e){}}else q={x:(p[1]+180)/360*W,y:(90-p[0])/180*H};XY[i*2]=q?q.x:NaN;XY[i*2+1]=q?q.y:NaN});return XY};
  const N=pts.length,fy=y=>y==null?"":isX()?X_(y):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
  function X_(y){return X[lang].year(y,false)}
- function draw(k){ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const r=Math.max(.8,W/900),P=proj();for(let i=0;i<k;i++){const x=P[i*2],y=P[i*2+1];if(x!==x)continue;ctx.globalAlpha=i>k-60?1:.55;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;$("geo-y").textContent=k<N&&k>0?fy(pts[k-1][2]):""}
+ let shown=0,hot=-1;
+ function draw(k){shown=k;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const r=Math.max(.8,W/900),P=proj();for(let i=0;i<k;i++){const x=P[i*2],y=P[i*2+1];if(x!==x)continue;ctx.globalAlpha=i>k-60?1:.55;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;
+  if(hot>=0&&hot<k){const x=P[hot*2],y=P[hot*2+1];ctx.strokeStyle=INK();ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill()}$("geo-y").textContent=k<N&&k>0?fy(pts[k-1][2]):""}
  $("m-place").textContent=L().geoNote(n(N));
+ // たか 2026-12-01: each point opens Google Maps at its coordinates (a plain maps URL, no key)
+ const pill=$("geo-pill")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"geo-pill",className:"pill",hidden:true}));
+ const near=(ev,rad)=>{const b=cv.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top,P=proj();let best=-1,bd=rad*rad;for(let i=0;i<shown;i++){const dx=P[i*2]-mx,dy=P[i*2+1]-my,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}return best};
+ const gURL=p=>`https://www.google.com/maps/search/?api=1&query=${p[0]},${p[1]}`;
+ const setHot=(i,ev)=>{if(i!==hot){hot=i;draw(shown)}box.style.cursor=i>=0?"pointer":"";document.body.classList.toggle("geo-hit",i>=0);if(i>=0&&ev){const y=fy(pts[i][2]);pill.textContent=(y?y+" · ":"")+"Google Maps ↗";pill.style.left=ev.clientX+"px";pill.style.top=ev.clientY+"px";pill.hidden=false}else pill.hidden=true};
+ let mq=0;box.addEventListener("pointermove",ev=>{if(!cv.isConnected||ev.pointerType==="touch")return;if(mq)return;mq=requestAnimationFrame(()=>{mq=0;setHot(near(ev,9),ev)})});
+ box.addEventListener("pointerleave",()=>{if(cv.isConnected)setHot(-1)});
+ box.addEventListener("click",ev=>{if(!cv.isConnected)return;const i=near(ev,ev.pointerType==="touch"||matchMedia("(pointer:coarse)").matches?16:9);if(i<0)return;ev.preventDefault();ev.stopPropagation();window.open(gURL(pts[i]),"_blank","noopener")},true);
  cvReady(cv,()=>{fit();onWidth(()=>{if(!cv.isConnected)return;if(onJ&&map&&map.updateSize)try{map.updateSize()}catch(e){}fit();draw(N)});
  if(RM||again){draw(N);return}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)})});return true}
 
