@@ -19,6 +19,6 @@ jobs:
       - env:
           SHAS: ${{ inputs.shas }}
         run: |
-          [[ "$SHAS" =~ ^[0-9a-f\ ]+$ ]] || { echo "bad shas"; exit 1; }
+          [[ "$SHAS" =~ ^[0-9a-z./\ -]+$ ]] || { echo "bad shas"; exit 1; }
           node scripts/bisect-webkit.mjs $SHAS
         timeout-minutes: 20

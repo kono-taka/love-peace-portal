@@ -5,7 +5,7 @@ import { webkit } from "playwright";
 import { execFileSync } from "node:child_process";
 const base = process.env.SITE_URL ?? "https://lovepeace.hinoharahiro.com";
 for (const sha of process.argv.slice(2)) {
-  const html = execFileSync("git", ["show", `${sha}:public/live/index.html`], { maxBuffer: 64e6 }).toString();
+  const html = sha.endsWith(".html") ? (await import("node:fs")).readFileSync(sha, "utf8") : execFileSync("git", ["show", `${sha}:public/live/index.html`], { maxBuffer: 64e6 }).toString();
   const b = await webkit.launch();
   const p = await b.newPage({ locale: "ja-JP", viewport: { width: 1440, height: 1000 } });
   const errs = [];
