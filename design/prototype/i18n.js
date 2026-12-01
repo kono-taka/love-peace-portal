@@ -799,3 +799,8 @@ pt:{mExp:"",tfLegend:"Cada ponto é um vestígio. As faixas são campos; da esqu
 ar:{mExp:"",tfLegend:"كل نقطة أثر واحد. الأشرطة مجالات، والمحور الأفقي هو الزمن، وعرضه بحسب العدد.",tfUnknown:"سنة غير معروفة",tfNoField:"بلا مجال",tfNamed:"آثار حُمّلت أسماؤها",tfWalked:"آثار تتبّعتها",tfMet:"آثار صادفتها",tfOpen:"اضغط للفتح",tfHere:"اعرض هذا المجال وهذه الفترة",tfAll:"كل المجالات",
  tfKind:{same_creator:"المؤلف نفسه",same_award:"الجائزة نفسها",same_place:"المكان نفسه",location:"الموقع",part_of:"جزء من",same_event:"الحدث نفسه"}}};
 Object.keys(TRACE).forEach(k=>Object.assign(P[k],TRACE[k]));
+// たか 2026-12-01: no text that explains how the page works, how to operate it, or how it was made. Notes are dates and counts only.
+(()=>{const E=["massNote","pNoteS","geoNote"],S=["cntFoot","ftFoot","dayNote","imgFoot","chrHint2","mPlace","tfLegend","massTap"];
+ const C={ja:[d=>`${d} 時点。`,n=>`${n}件`],en:[d=>`As of ${d}.`,n=>`${n} artifacts`],zh:[d=>`截至${d}。`,n=>`${n}件`],ko:[d=>`${d} 기준.`,n=>`${n}건`],
+  es:[d=>`A ${d}.`,n=>`${n} rastros`],fr:[d=>`Au ${d}.`,n=>`${n} traces`],pt:[d=>`Em ${d}.`,n=>`${n} vestígios`],ar:[d=>`حتى ${d}.`,n=>`${n} أثرًا`]};
+ Object.keys(C).forEach(k=>{if(!P[k])P[k]={};const o=P[k];E.forEach(x=>o[x]=()=>"");S.forEach(x=>o[x]="");o.colNote=C[k][0];o.mChr=C[k][1];o.tNote=C[k][1]})})();

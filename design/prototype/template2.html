@@ -1296,14 +1296,14 @@ document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
 // ---- Page images: og:image of the pages around each trace, listed daily in Storage by the og-refs crawl.
 // Shown straight from each site (never copied), each opening its own page. Columns fall; the hovered column stops.
-const PGT={ja:{h:"ページの画像",m:"痕跡の出典や公式サイトのページが、共有されるときに見せる画像 {n}枚。押すと元のページが開きます。",f:"画像はそれぞれのページから直接表示しています。",r:"削除のご依頼"},
- en:{h:"Images from the pages",m:"{n} images that the pages of the artifacts’ sources and official sites show when shared. Click one to open its page.",f:"Each image is shown directly from its own page.",r:"Request removal"},
- zh:{h:"网页的图像",m:"痕迹的出处和官方网站的网页在分享时显示的图像，共 {n} 张。点击即可打开原网页。",f:"图像直接从各自的网页显示。",r:"申请删除"},
- ko:{h:"페이지의 이미지",m:"흔적의 출처와 공식 사이트 페이지가 공유될 때 보여 주는 이미지 {n}장. 누르면 원래 페이지가 열립니다.",f:"이미지는 각 페이지에서 직접 표시합니다.",r:"삭제 요청"},
- es:{h:"Imágenes de las páginas",m:"{n} imágenes que muestran, al compartirse, las páginas de las fuentes y sitios oficiales de los rastros. Haz clic en una para abrir su página.",f:"Cada imagen se muestra directamente desde su propia página.",r:"Solicitar la retirada"},
- fr:{h:"Images des pages",m:"{n} images qu’affichent, une fois partagées, les pages des sources et sites officiels des traces. Cliquez pour ouvrir la page.",f:"Chaque image est affichée directement depuis sa propre page.",r:"Demander le retrait"},
- pt:{h:"Imagens das páginas",m:"{n} imagens que as páginas das fontes e sites oficiais dos vestígios mostram ao serem partilhadas. Clique para abrir a página.",f:"Cada imagem é mostrada diretamente a partir da sua página.",r:"Pedir remoção"},
- ar:{h:"صور الصفحات",m:"{n} صورة تعرضها صفحات مصادر الآثار ومواقعها الرسمية عند مشاركتها. انقر لفتح الصفحة.",f:"تُعرض كل صورة مباشرة من صفحتها.",r:"طلب الإزالة"}};
+const PGT={ja:{h:"ページの画像",m:"{n}枚",f:"",r:"削除のご依頼"},
+ en:{h:"Images from the pages",m:"{n} images",f:"",r:"Request removal"},
+ zh:{h:"网页的图像",m:"{n} 张",f:"",r:"申请删除"},
+ ko:{h:"페이지의 이미지",m:"{n}장",f:"",r:"삭제 요청"},
+ es:{h:"Imágenes de las páginas",m:"{n} imágenes",f:"",r:"Solicitar la retirada"},
+ fr:{h:"Images des pages",m:"{n} images",f:"",r:"Demander le retrait"},
+ pt:{h:"Imagens das páginas",m:"{n} imagens",f:"",r:"Pedir remoção"},
+ ar:{h:"صور الصفحات",m:"{n} صورة",f:"",r:"طلب الإزالة"}};
 const PG={items:[],total:0,started:false,cols:[],on:false,boost:0,hover:null};
 function pgText(){const t=PGT[lang]||PGT.en;$("h-pg").textContent=t.h;$("m-pg").textContent=PG.total?t.m.replace("{n}",n(PG.total)):"";$("pg-foot").textContent=t.f;$("pg-rm").textContent=t.r;$("pg-cv").setAttribute("aria-label",t.h)}
 async function renderPages(){pgText();if(PG.started)return;PG.started=true;
