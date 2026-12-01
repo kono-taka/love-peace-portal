@@ -3,9 +3,10 @@ name: warm
 # pages once so the CDN holds them before the first visitor comes.
 on:
   status:
+  workflow_dispatch:
 jobs:
   warm:
-    if: github.event.state == 'success' && github.event.context == 'Vercel' && contains(github.event.branches.*.name, 'main')
+    if: github.event_name == 'workflow_dispatch' || (github.event.state == 'success' && github.event.context == 'Vercel' && contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
