@@ -359,6 +359,13 @@ a{color:var(--ink)}
 .defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-8) var(--space-12);font-size:13px;line-height:1.8;color:var(--ink-2)}
 .defs b{color:var(--ink);font-weight:700;display:block;margin-bottom:var(--space-1)}
 footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--hairline) solid var(--rule);font-size:12px;color:var(--ink-3)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2) var(--space-6)}
+.foot-links{display:flex;gap:var(--space-6)}
+.foot-links a{color:var(--ink-2);text-decoration:none;font-weight:700}
+.foot-links a:hover{color:var(--ink)}
+.stm-body{max-width:var(--measure)}
+.stm-body p{margin:0 0 1.6em;white-space:pre-line;font-size:15px;line-height:2;font-weight:500}
+.stm-body p.q{font-weight:700}
 /* motion: README「動き」. Resting state is the final state; .go starts each one once. */
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -578,7 +585,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div class="defs" id="defs"></div>
   </section>
 
-  <footer data-i="foot"></footer>
+  <section class="sec stm" id="statement" aria-labelledby="h-stm" hidden>
+    <div class="sh"><h2 id="h-stm"></h2></div>
+    <div class="stm-body" id="stm-body" lang="ja"></div>
+  </section>
+
+  <footer class="foot"><span data-i="foot"></span><nav class="foot-links"><a href="#statement" id="foot-stm"></a><a href="https://hinoharahiro.com" target="_blank" rel="noopener">HINOHARAHIRO</a></nav></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
@@ -2021,15 +2033,15 @@ function wGo(e,push=true){if(!e)return;if(push&&wCur&&wCur!==e){wTrail.push(wCur
 function renderWander(focus){
  const box=$("wander");if(!box||!E.length)return;const t=L();if(!wCur){const ls=E.filter(e=>tfLinks(e).length);const pool=ls.length?ls:E;wCur=pool[Math.floor(Math.random()*pool.length)];tfBind(wCur);tfWebAdd(wCur)}
  const e=wCur,nb=wNeighbours(e),fb=isFallback(e)?' dir="ltr" lang="en"':"";
- const item=(x,k)=>`<li><button type="button" data-w="${E.indexOf(x)}"><small>${esc(fmtYear(x))} · ${esc(catName(x.cat))}${k?` · ${esc((t.tfKind&&t.tfKind[k])||"")}`:""}</small><span${isFallback(x)?' dir="ltr" lang="en"':""}>${esc(nameOf(x))}</span></button></li>`;
+ const item=(x,k)=>`<li><button type="button" data-w="${E.indexOf(x)}"><small>${esc([fmtYear(x),catName(x.cat)].filter(Boolean).join(" · "))}${k?` · ${esc((t.tfKind&&t.tfKind[k])||"")}`:""}</small><span${isFallback(x)?' dir="ltr" lang="en"':""}>${esc(nameOf(x))}</span></button></li>`;
  const grp=(h,xs,none)=>`<div class="w-grp"><h4>${esc(h)}</h4>${xs.length?`<ul>${xs.join("")}</ul>`:`<p class="w-none">${esc(none)}</p>`}</div>`;
  const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
- box.innerHTML=`<article class="w-cur" tabindex="-1"><div><p class="w-m">${esc(fmtYear(e))} · ${esc(catName(e.cat))}</p><h3 class="w-t${[...nameOf(e)].length>60?" long":""}"${fb}>${esc(nameOf(e))}</h3><p class="w-s"${fb}>${esc(sumOf(e))}</p>
+ box.innerHTML=`<article class="w-cur" tabindex="-1"><div>${fmtYear(e)||e.cat?`<p class="w-m">${esc([fmtYear(e),catName(e.cat)].filter(Boolean).join(" · "))}</p>`:""}<h3 class="w-t${[...nameOf(e)].length>60?" long":""}"${fb}>${esc(nameOf(e))}</h3><p class="w-s"${fb}>${esc(sumOf(e))}</p>
  <p class="w-src">${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:""}</p>
  <div class="tf-acts"><button type="button" class="textbtn" data-wr="1">${esc(t.wRandom)}</button><button type="button" class="textbtn" data-wh="1">${esc(t.tfHere)}</button></div>
  ${wTrail.length?`<div class="w-trail"><span>${esc(t.wTrail)}</span>${wTrail.slice(-6).map(x=>`<button type="button" data-wt="${wTrail.lastIndexOf(x)}">${esc(nameOf(x))}</button><span>→</span>`).join("")}<span>${esc(nameOf(e))}</span></div>`:""}</div>
  ${e.img?`<figure style="margin:0"><img src="${esc(e.img.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption class="credit" style="font-size:11px;color:var(--ink-3);margin-top:4px">${credit(e.img)}</figcaption></figure>`:""}</article>
- <div class="w-next">${grp(t.wLinks,nb.links.map(l=>item(l.e,l.k)),t.wNoLinks)}${grp(t.wEra,nb.era.map(x=>item(x)),"")}${grp(t.wField(catName(e.cat)),nb.field.filter(x=>E.includes(x)).map(x=>item(x)),"")}</div>`;
+ <div class="w-next">${grp(t.wLinks,nb.links.map(l=>item(l.e,l.k)),t.wNoLinks)}${grp(t.wEra,nb.era.map(x=>item(x)),"")}${!e.cat?"":grp(t.wField(catName(e.cat)),nb.field.filter(x=>E.includes(x)).map(x=>item(x)),"")}</div>`;
  if(focus){const a=box.querySelector(".w-cur");a&&a.focus({preventScroll:true})}}
 document.addEventListener("click",ev=>{const b=ev.target.closest("#wander button");if(!b)return;
  if(b.dataset.w!=null)wGo(E[+b.dataset.w]);else if(b.dataset.wr){let x;do{x=E[Math.floor(Math.random()*E.length)]}while(E.length>1&&x===wCur);wGo(x)}
@@ -2389,7 +2401,7 @@ function quShow(k){const q=QU.list&&QU.list[k];if(!q)return;const t=L(),box=$("q
 // Credits roll: every name, drifting upward in columns, without end
 const NM={list:null,off:0,run:false,hold:false};
 async function renderNames(){const sec=$("names");if(!sec)return;
- if(!NM.list){const j=await API("/api/portal/names");if(j&&j.names&&j.names.length){NM.list=j.names.map(x=>Array.isArray(x)?x[0]:x);NM.total=j.total||NM.list.length;
+ if(!NM.list){const j=await API("/api/portal/names");if(j&&j.names&&j.names.length){NM.list=j.names.map(x=>String(Array.isArray(x)?x[0]:x||"").trim().replace(/^["“「『]+|["”」』]+$/g,"")).filter(s=>s&&!/[.。!?！？]$/.test(s)&&!/\d+:\d+/.test(s)&&s.split(/\s+/).length<=6);NM.total=j.pages>1?(j.total||NM.list.length):NM.list.length;
   for(let i=NM.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[NM.list[i],NM.list[k]]=[NM.list[k],NM.list[i]]}}
   else{NM.list=E.filter(e=>e.cat==="person").map(nameOf);NM.total=NM.list.length}}
  if(!NM.list.length){sec.hidden=true;return}sec.hidden=false;$("nam-note").textContent=L().namNote(n(NM.total));if(NM.run)return;NM.run=true;
@@ -2489,4 +2501,37 @@ function pgStart(){
   new IntersectionObserver(es=>{PG.on=es[0].isIntersecting;if(PG.on){last=0;wake()}}).observe(box)}else{near=PG.on=true;pump();wake()}
  // phones resize on every scroll (address bar); only a width change needs a new layout
  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(box.getBoundingClientRect().width-W0)>1){layout();wake()}},200)})}
+
+// たか 2026-12-01: statement, reached from the footer. Text is Japanese only until the wording is final.
+const STMT={ja:`私は現代の日本に暮らす、一人の中年である。
+愛と平和の活動家ではない。ごく普通の経営コンサルタントだ。
+仕事柄、数えきれないほどの打ち合わせを進行してきた。
+
+ファシリテーションには、ひとつのコツがある。
+誰もが分かっているはずの前提を、一度、全員の前で言葉にすることだ。
+
+「皆さん、このプロジェクトを成功させたいですよね？」
+
+思いの強さも、思い描く成功の形も、人によって違う。
+それでも、この一言で確かめておけば、議論がこじれたときに「自分は成功を望んでいるのに、あの人は邪魔をしている」と思わずに済む。
+プロジェクトがつまずいても、同じ出発点から、もう一度話しはじめられる。
+
+ある朝、まだ幼い二人の子どもとニュースを見ていて、思った。
+世界も同じだ。
+
+権力も、利害も、思想も、置かれた事情も違う。平和を名目にした戦争があり、愛を名目にした悲しい出来事もある。
+それでも、世界を不幸にし、愛を引き裂きたいと願って生きている人は、多くはないだろう。プロジェクトの失敗を望む人が、会議室にほとんどいないのと同じように。
+その底に共通して流れているのは、愛と平和への関心である。
+
+ただ、世界には、それを全員の前で言葉にする場がない。
+だから、言葉のかわりに痕跡を集めることにした。
+
+ここには、時代も場所も分野も異なる人々が、愛と平和に関心を寄せた痕跡が集まっている。善し悪しは問わない。ただ集め、数え、時間の上に並べる。
+それが、人類に共通する前提を確かめる、ひとつの手がかりになればと思う。`};
+const STMH={ja:"ステートメント",en:"Statement",zh:"声明",ko:"성명",es:"Declaración",fr:"Déclaration",pt:"Declaração",ar:"بيان"};
+function renderStmt(){const h=STMH[lang]||STMH.en,t=STMT[lang]||STMT.ja,b=$("stm-body");$("h-stm").textContent=h;$("foot-stm").textContent=h;b.lang=STMT[lang]?lang:"ja";b.dir=STMT[lang]?"":"ltr";b.innerHTML=t.split(/\n\s*\n/).map(s=>`<p${/^「/.test(s)?' class="q"':""}>${esc(s)}</p>`).join("")}
+{const _rs=renderStatic;renderStatic=function(){_rs.apply(this,arguments);renderStmt()};renderStmt();
+ const open=()=>{const s=$("statement");s.hidden=false;s.scrollIntoView({behavior:RM?"auto":"smooth"})};
+ $("foot-stm").addEventListener("click",e=>{e.preventDefault();open();history.replaceState(null,"","#statement")});
+ if(location.hash==="#statement")requestAnimationFrame(open)}
 </script>

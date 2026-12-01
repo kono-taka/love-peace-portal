@@ -359,6 +359,13 @@ a{color:var(--ink)}
 .defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-8) var(--space-12);font-size:13px;line-height:1.8;color:var(--ink-2)}
 .defs b{color:var(--ink);font-weight:700;display:block;margin-bottom:var(--space-1)}
 footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--hairline) solid var(--rule);font-size:12px;color:var(--ink-3)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-2) var(--space-6)}
+.foot-links{display:flex;gap:var(--space-6)}
+.foot-links a{color:var(--ink-2);text-decoration:none;font-weight:700}
+.foot-links a:hover{color:var(--ink)}
+.stm-body{max-width:var(--measure)}
+.stm-body p{margin:0 0 1.6em;white-space:pre-line;font-size:15px;line-height:2;font-weight:500}
+.stm-body p.q{font-weight:700}
 /* motion: README「動き」. Resting state is the final state; .go starts each one once. */
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -578,7 +585,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div class="defs" id="defs"></div>
   </section>
 
-  <footer data-i="foot"></footer>
+  <section class="sec stm" id="statement" aria-labelledby="h-stm" hidden>
+    <div class="sh"><h2 id="h-stm"></h2></div>
+    <div class="stm-body" id="stm-body" lang="ja"></div>
+  </section>
+
+  <footer class="foot"><span data-i="foot"></span><nav class="foot-links"><a href="#statement" id="foot-stm"></a><a href="https://hinoharahiro.com" target="_blank" rel="noopener">HINOHARAHIRO</a></nav></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
@@ -2601,4 +2613,37 @@ function pgStart(){
   new IntersectionObserver(es=>{PG.on=es[0].isIntersecting;if(PG.on){last=0;wake()}}).observe(box)}else{near=PG.on=true;pump();wake()}
  // phones resize on every scroll (address bar); only a width change needs a new layout
  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(box.getBoundingClientRect().width-W0)>1){layout();wake()}},200)})}
+
+// たか 2026-12-01: statement, reached from the footer. Text is Japanese only until the wording is final.
+const STMT={ja:`私は現代の日本に暮らす、一人の中年である。
+愛と平和の活動家ではない。ごく普通の経営コンサルタントだ。
+仕事柄、数えきれないほどの打ち合わせを進行してきた。
+
+ファシリテーションには、ひとつのコツがある。
+誰もが分かっているはずの前提を、一度、全員の前で言葉にすることだ。
+
+「皆さん、このプロジェクトを成功させたいですよね？」
+
+思いの強さも、思い描く成功の形も、人によって違う。
+それでも、この一言で確かめておけば、議論がこじれたときに「自分は成功を望んでいるのに、あの人は邪魔をしている」と思わずに済む。
+プロジェクトがつまずいても、同じ出発点から、もう一度話しはじめられる。
+
+ある朝、まだ幼い二人の子どもとニュースを見ていて、思った。
+世界も同じだ。
+
+権力も、利害も、思想も、置かれた事情も違う。平和を名目にした戦争があり、愛を名目にした悲しい出来事もある。
+それでも、世界を不幸にし、愛を引き裂きたいと願って生きている人は、多くはないだろう。プロジェクトの失敗を望む人が、会議室にほとんどいないのと同じように。
+その底に共通して流れているのは、愛と平和への関心である。
+
+ただ、世界には、それを全員の前で言葉にする場がない。
+だから、言葉のかわりに痕跡を集めることにした。
+
+ここには、時代も場所も分野も異なる人々が、愛と平和に関心を寄せた痕跡が集まっている。善し悪しは問わない。ただ集め、数え、時間の上に並べる。
+それが、人類に共通する前提を確かめる、ひとつの手がかりになればと思う。`};
+const STMH={ja:"ステートメント",en:"Statement",zh:"声明",ko:"성명",es:"Declaración",fr:"Déclaration",pt:"Declaração",ar:"بيان"};
+function renderStmt(){const h=STMH[lang]||STMH.en,t=STMT[lang]||STMT.ja,b=$("stm-body");$("h-stm").textContent=h;$("foot-stm").textContent=h;b.lang=STMT[lang]?lang:"ja";b.dir=STMT[lang]?"":"ltr";b.innerHTML=t.split(/\n\s*\n/).map(s=>`<p${/^「/.test(s)?' class="q"':""}>${esc(s)}</p>`).join("")}
+{const _rs=renderStatic;renderStatic=function(){_rs.apply(this,arguments);renderStmt()};renderStmt();
+ const open=()=>{const s=$("statement");s.hidden=false;s.scrollIntoView({behavior:RM?"auto":"smooth"})};
+ $("foot-stm").addEventListener("click",e=>{e.preventDefault();open();history.replaceState(null,"","#statement")});
+ if(location.hash==="#statement")requestAnimationFrame(open)}
 </script>
