@@ -43,3 +43,10 @@ for (const p of ["/", "/live", "/ja"]) {
   const res = await fetch(base + p, { redirect: "manual" });
   console.log(`${p} → ${res.status} ${res.headers.get("location") ?? ""}`);
 }
+{
+  const r = await fetch(`${base}/api/portal/headlines`);
+  const t = await r.text();
+  let j = null; try { j = JSON.parse(t); } catch {}
+  const items = Array.isArray(j) ? j : j?.items ?? j?.rows ?? null;
+  console.log(`headlines → ${r.status} keys=${j && !Array.isArray(j) ? Object.keys(j).join(",") : "array"} n=${items?.length ?? "?"} head=${JSON.stringify(t.slice(0, 200))}`);
+}
