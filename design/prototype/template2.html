@@ -476,6 +476,24 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .cgrid .cnt-a{font-size:clamp(14px,7cqi,28px)}
 @media (max-width:900px){.cg4{grid-template-columns:repeat(2,minmax(0,1fr))}.cg4>.cnt:nth-child(n+3){border-top:var(--hairline) solid var(--rule-strong)}}
 @media (max-width:640px){.cgrid{gap:0 var(--space-4)}.cgrid .cnt-l b{font-size:13px}}
+/* treaties (条約の名前): every treaty's name at its year, laid into rows where they overlap least; full bleed */
+#treaties .tr-f{position:relative;width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2);touch-action:pan-y}
+#treaties .tr-f canvas{display:block;width:100%}
+#treaties .tr-ax{position:relative;height:18px;font-size:11px;color:var(--ink-3);margin-top:6px;border-top:1px solid var(--ink);width:var(--bleed-w);margin-left:calc(50% - var(--bleed-w)/2)}
+#treaties .tr-ax span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap}
+#treaties .tr-tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--ink);padding:0 6px;font-size:11px;font-weight:700;font-family:var(--font-mono);line-height:1.6;z-index:2}
+#treaties .tr-big{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-12);align-items:flex-end;margin:0 0 var(--space-6)}
+#treaties .tr-big b{display:block;font-family:var(--font-mono);font-weight:700;font-size:clamp(24px,3.4vw,40px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#treaties .tr-big b.tr-all{font-size:clamp(40px,7vw,88px);letter-spacing:-.03em}
+#treaties .tr-big span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);margin-top:var(--space-2)}
+#treaties .tr-out{min-height:200px;margin-top:var(--space-6);display:grid;grid-template-columns:200px 1fr;gap:var(--space-6)}
+@media (max-width:640px){#treaties .tr-out{grid-template-columns:1fr;gap:var(--space-2)}}
+#treaties .tr-yr{font-family:var(--font-mono);font-weight:700;font-size:32px;line-height:1.1}
+#treaties .tr-cnt{font-size:13px;color:var(--ink-2);margin-top:var(--space-2)}
+#treaties .tr-ts{margin:0;padding:0;list-style:none;columns:3 220px;column-gap:var(--space-6);font-size:13px;line-height:1.7;min-width:0}
+#treaties .tr-ts li{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#treaties .tr-ts li .y{font-family:var(--font-mono);color:var(--ink-3);margin-inline-end:.6em}
+#treaties .tr-ts li.on{font-weight:700}
 /* song river (歌の川): one dot per song title, love bank above, peace bank below; full bleed */
 #songs .sr{position:relative;width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2);cursor:crosshair;touch-action:pan-y}
 #songs .sr canvas{display:block;width:100%}
@@ -592,12 +610,21 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
   </section>
 
   <section class="sec" id="songs" aria-labelledby="h-song">
-    <div class="sh"><h2 id="h-song" data-i="songH"></h2><span class="note" data-i="songNote"></span></div>
+    <div class="sh"><h2 id="h-song" data-i="songH"></h2></div>
     <div class="sr-big"><div><b class="sr-all" id="sr-all">0</b><span data-i="songWorks"></span></div><div><b id="sr-love">0</b><span>LOVE · 愛 · AMOR …</span></div><div><b id="sr-peace">0</b><span>PEACE · 平和 · PAZ …</span></div></div>
     <div class="sr" id="sr"><canvas id="sr-cv" role="img"></canvas><div class="sr-bank" id="sr-bl">LOVE</div><div class="sr-bank" id="sr-bp">PEACE</div></div>
     <div class="sr-ax mono" id="sr-ax"></div>
     <div class="sr-out"><div><div class="sr-yr" id="sr-yr"></div><div class="sr-cnt" id="sr-cnt"></div></div><ul class="sr-ts" id="sr-ts"></ul></div>
     <p class="wall-foot" id="sr-src"></p>
+  </section>
+
+  <section class="sec" id="treaties" aria-labelledby="h-tr">
+    <div class="sh"><h2 id="h-tr"></h2></div>
+    <div class="tr-big"><div><b class="tr-all" id="tr-all">0</b><span id="tr-k"></span></div><div><b id="tr-old"></b><span id="tr-ok"></span></div></div>
+    <div class="tr-f" id="tr-f"><canvas id="tr-cv" role="img"></canvas><div class="tr-tip" id="tr-tip" hidden></div></div>
+    <div class="tr-ax mono" id="tr-ax"></div>
+    <div class="tr-out"><div><div class="tr-yr" id="tr-yr"></div><div class="tr-cnt" id="tr-cnt"></div></div><ul class="tr-ts" id="tr-ts"></ul></div>
+    <p class="wall-foot" id="tr-src"></p>
   </section>
 
   <section class="sec" id="time" aria-labelledby="h-time">
@@ -1371,7 +1398,7 @@ function renderSongs(){const sec=$("songs");if(!sec)return;srLoad().then(D=>{if(
  const Y=Object.keys(D.years).map(Number).sort((a,b)=>a-b),Lv=Y.map(y=>D.years[y].love||0),Pv=Y.map(y=>D.years[y].peace||0);
  const sL=Lv.reduce((a,b)=>a+b,0),sP=Pv.reduce((a,b)=>a+b,0);
  $("sr-src").textContent=L().songSrc((D.fetched_at||"").slice(0,10));
- const show=i=>{const y=Y[i],r=D.years[y];$("sr-yr").textContent=y;$("sr-cnt").innerHTML=`LOVE <b class="mono">${n(r.love||0)}</b>　PEACE <b class="mono">${n(r.peace||0)}</b>`;const ul=$("sr-ts");ul.innerHTML="";(r.titles||[]).slice(0,SR.W<640?12:24).forEach((t,k)=>{const li=document.createElement("li");li.style.setProperty("--i",k);li.textContent=t[0];if(t[1]){const s=document.createElement("span");s.textContent=t[1];li.appendChild(s)}ul.appendChild(li)})};
+ const show=i=>{const y=Y[i],r=D.years[y];$("sr-yr").textContent=y;$("sr-cnt").innerHTML=`LOVE <b class="mono">${n(r.love||0)}</b>　PEACE <b class="mono">${n(r.peace||0)}</b>`;const ul=$("sr-ts");ul.innerHTML="";(r.titles||[]).map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]).slice(0,SR.W<640?12:24).forEach((t,k)=>{const li=document.createElement("li");li.style.setProperty("--i",k);li.textContent=t[0];if(t[1]){const s=document.createElement("span");s.textContent=t[1];li.appendChild(s)}ul.appendChild(li)})};
  let peak=0;Y.forEach((y,i)=>{if(Lv[i]+Pv[i]>Lv[peak]+Pv[peak])peak=i});
  const cv=$("sr-cv"),box=$("sr"),ctx=cv.getContext("2d");
  const layout=()=>{const dpr=Math.min(2,devicePixelRatio||1),W=box.clientWidth;if(!W)return;SR.W=W;const mob=W<640,mL=Math.max(...Lv),mP=Math.max(...Pv),maxH=mob?300:Math.min(560,W*.38),cw=W/Y.length,sc=(mL+mP)/(maxH*cw),hL=mL/(sc*cw),hP=mP/(sc*cw);
@@ -1396,6 +1423,68 @@ function renderSongs(){const sec=$("songs");if(!sec)return;srLoad().then(D=>{if(
  const io=new IntersectionObserver(es=>{SR.vis=es[0].isIntersecting;if(SR.vis){if(!SR.counted){SR.counted=true;cu($("sr-all"),sL+sP);cu($("sr-love"),sL);cu($("sr-peace"),sP)}go()}},{threshold:.1});io.observe(box);
  if(RM)draw(performance.now())})}
 {const ra=renderAll;renderAll=function(first){ra(first);lazy("songs",renderSongs)}}
+// ---- treaties (条約の名前) ---------------------------------------------------------------
+// Every treaty, agreement and declaration in the database is its own name, placed at its
+// year (time compressed before 1500 so the sparse ancient ones keep room). Names are laid
+// into rows where they overlap least, so crowded centuries become a dense block of text.
+// The live site fetches /api/portal/titles; the prototype inlines window.TREATIES.
+/*__TREATY__*/
+const TRT={ja:["愛と平和に関する条約","条約・合意・宣言","最も古いもの","年不明","ほか {n} 件","{n} 件","出典：Wikidata（CC0）"],
+ en:["Treaties concerning love and peace","treaties, agreements, declarations","oldest","year unknown","{n} more","{n}","Source: Wikidata (CC0)"],
+ zh:["关于爱与和平的条约","条约·协议·宣言","最早","年份不明","另有 {n} 件","{n} 件","来源：Wikidata（CC0）"],
+ ko:["사랑과 평화에 관한 조약","조약·협정·선언","가장 오래된 것","연도 미상","외 {n}건","{n}건","출처: Wikidata (CC0)"],
+ es:["Tratados sobre el amor y la paz","tratados, acuerdos, declaraciones","el más antiguo","año desconocido","{n} más","{n}","Fuente: Wikidata (CC0)"],
+ fr:["Traités sur l’amour et la paix","traités, accords, déclarations","le plus ancien","année inconnue","{n} de plus","{n}","Source : Wikidata (CC0)"],
+ pt:["Tratados sobre o amor e a paz","tratados, acordos, declarações","o mais antigo","ano desconhecido","mais {n}","{n}","Fonte: Wikidata (CC0)"],
+ ar:["معاهدات حول الحب والسلام","معاهدات واتفاقات وإعلانات","الأقدم","سنة غير معروفة","{n} أخرى","{n}","المصدر: ويكي بيانات (CC0)"]};
+const TR={by:{},words:[],hot:null,t0:null,run:false,vis:false,ready:false};
+function trYear(y){if(y==null)return(TRT[lang]||TRT.en)[3];if(lang==="ja")return y<0?`前${-y}年`:`${y}年`;if(lang==="zh")return y<0?`公元前${-y}年`:`${y}年`;if(lang==="ko")return y<0?`기원전 ${-y}년`:`${y}년`;if(lang==="ar")return y<0?`${-y} ق.م`:String(y);return y<0?`${-y} BCE`:String(y)}
+function trLoad(){const k=lang==="ja"?"ja":"en";if(TR.by[k])return Promise.resolve(TR.by[k]);
+ if(window.TREATIES){const D={total:TREATIES.rows.length,rows:TREATIES.rows.map(r=>[r[0],k==="ja"?r[1]:r[2]])};TR.by[k]=D;return Promise.resolve(D)}
+ return fetch("/api/portal/titles?cat=treaty&lang="+k).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.total)TR.by[k]=d;return d}).catch(()=>null)}
+function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D=>{if(!D||!D.total){sec.hidden=true;return}
+ const t=TRT[lang]||TRT.en;$("h-tr").textContent=t[0];$("tr-k").textContent=t[1];$("tr-ok").textContent=t[2];$("tr-src").textContent=t[6];$("tr-cv").setAttribute("aria-label",t[0]);
+ const dated=D.rows.filter(r=>r[0]!=null),undated=D.rows.filter(r=>r[0]==null);TR.D=D;TR.dated=dated;TR.undated=undated;
+ $("tr-old").textContent=dated.length?trYear(dated[0][0]):"";
+ const ST=[[-1300,0],[1000,.2],[1500,.36],[2030,.9]],tx=y=>{for(let i=1;i<ST.length;i++){const[a,pa]=ST[i-1],[b,pb]=ST[i];if(y<=b)return pa+(Math.max(y,-1300)-a)/(b-a)*(pb-pa)}return .9};
+ const cv=$("tr-cv"),box=$("tr-f"),ctx=cv.getContext("2d"),tip=$("tr-tip"),RH=17;
+ const fam=getComputedStyle(document.body).fontFamily,F="500 12px "+fam,FB="700 12px "+fam;
+ const cent=y=>{const c=Math.floor(y/100)*100;return c<0?`${trYear(c)} – ${trYear(c+99)}`:`${c} – ${c+99}`};
+ const show=w=>{const list=w.u?undated:dated.filter(r=>Math.floor(r[0]/100)===Math.floor(w.r[0]/100));
+  $("tr-yr").textContent=w.u?t[3]:cent(w.r[0]);$("tr-cnt").textContent=t[5].replace("{n}",n(list.length));
+  const ul=$("tr-ts");ul.innerHTML="";const cap=TR.W<640?24:120;
+  for(const r of list.slice(0,cap)){const li=document.createElement("li");if(r[0]!=null){const s=document.createElement("span");s.className="y";s.textContent=r[0]<0?trYear(r[0]):r[0];li.appendChild(s)}li.appendChild(document.createTextNode(r[1]||"—"));if(r===w.r)li.className="on";ul.appendChild(li)}
+  if(list.length>cap){const li=document.createElement("li");li.style.color="var(--ink-3)";li.textContent=t[4].replace("{n}",n(list.length-cap));ul.appendChild(li)}};
+ const layout=()=>{const dpr=Math.min(2,devicePixelRatio||1),W=box.clientWidth;if(!W)return;const H=W<640?560:Math.min(760,Math.max(520,innerHeight*.78)),rows=Math.floor((H-8)/RH);
+  Object.assign(TR,{dpr,W,H});ctx.font=F;const occ=Array.from({length:rows},()=>[]),cost=(r,a,b)=>occ[r].reduce((s,[x,y])=>s+Math.max(0,Math.min(b,y)-Math.max(a,x)),0);
+  let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,ux0=.915*W;TR.words=[];
+  for(const w of [...dated.map(r=>({r,cx:tx(r[0])*W})),...undated.map(r=>({r,cx:ux0+rnd()*(W-ux0),u:1}))]){if(!w.r[1])continue;
+   const tw=ctx.measureText(w.r[1]).width;let x=Math.max(0,Math.min(W-tw,w.cx-tw/2)),best=0,bc=1e9;const st=Math.floor(rnd()*rows);
+   for(let k=0;k<rows;k++){const r=(st+k)%rows,c=cost(r,x-6,x+tw+6);if(c<bc){bc=c;best=r;if(!c)break}}
+   occ[best].push([x-6,x+tw+6]);TR.words.push({...w,x,y:4+best*RH+12,w:tw,s:rnd()})}
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
+  const ax=$("tr-ax");ax.innerHTML="";for(const y of W<640?[-1000,0,1000,1500,1800]:[-1200,-800,-400,0,500,1000,1200,1400,1500,1600,1700,1800,1900,2000]){const s=document.createElement("span");s.textContent=y<0?trYear(y).replace(/年$|년$/,""):y;s.style.left=(tx(y)*W)+"px";ax.appendChild(s)}
+  if(undated.length){const s=document.createElement("span");s.textContent=t[3];s.style.left=((ux0+W)/2)+"px";ax.appendChild(s)}};
+ // Names arrive oldest first, sweeping left to right, then drift a little in place.
+ const draw=now=>{if(TR.t0===null)TR.t0=now;const el=(now-TR.t0)/1000,{W,H,dpr}=TR,ink=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111",pap=getComputedStyle(document.documentElement).getPropertyValue("--paper").trim()||"#fff";
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.font=F;ctx.fillStyle=ink;
+  for(const w of TR.words){if(w===TR.hot)continue;const p=RM?1:Math.min(1,Math.max(0,(el-(w.u?2.6+w.s*.8:(w.x/W)*2.4+w.s*.5))/.9));if(p<=0)continue;const e=1-Math.pow(1-p,3);
+   ctx.globalAlpha=e*(TR.hot?.28:w.u?.5:.62);ctx.fillText(w.r[1],w.x+(RM?0:Math.sin(el*.5+w.s*40)*3-(1-e)*24),w.y+(RM?0:Math.sin(el*.7+w.s*25)*1.5))}
+  const h=TR.hot;if(h){ctx.globalAlpha=1;ctx.font=FB;const tw=ctx.measureText(h.r[1]).width;ctx.fillStyle=pap;ctx.fillRect(h.x-4,h.y-14,tw+8,19);ctx.fillStyle=ink;ctx.fillText(h.r[1],h.x,h.y)}
+  ctx.globalAlpha=1;if(TR.vis&&!RM)requestAnimationFrame(draw);else TR.run=false};
+ const go=()=>{if(!TR.run){TR.run=true;requestAnimationFrame(draw)}};
+ const first=dated.find(r=>Math.floor(r[0]/100)===19)||dated[0]||undated[0];
+ TR.show=show;TR.W=box.clientWidth;if(first)show({r:first,u:first[0]==null});
+ if(TR.ready){layout();if(RM)draw(performance.now());else go();return}TR.ready=true;layout();
+ const near=ev=>{const b=box.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;let best=null,bd=1e9;for(const w of TR.words){if(my<w.y-14||my>w.y+5)continue;const cx=Math.max(w.x,Math.min(w.x+w.w,mx)),q=Math.abs(cx-mx)+Math.abs(w.y-5-my);if(q<bd){bd=q;best=w}}return bd<8?best:null};
+ const pick=ev=>{const w=near(ev);if(w===TR.hot)return;TR.hot=w;if(!w){tip.hidden=true}else{tip.textContent=trYear(w.r[0]);tip.hidden=false;tip.style.left=Math.min(TR.W-90,Math.max(0,w.x))+"px";tip.style.top=Math.max(0,w.y-40)+"px";TR.show(w)}if(RM)draw(performance.now())};
+ box.addEventListener("pointermove",pick);box.addEventListener("pointerdown",pick);box.addEventListener("pointerleave",()=>{TR.hot=null;tip.hidden=true;if(RM)draw(performance.now())});
+ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(box.clientWidth!==TR.W){layout();if(RM)draw(performance.now())}},150)});
+ const cu=(el,to)=>{if(RM){el.textContent=n(to);return}const t0=performance.now();(function f(q){const k=Math.min(1,(q-t0)/1400);el.textContent=n(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)};
+ $("tr-all").textContent=n(D.total);
+ const io=new IntersectionObserver(es=>{TR.vis=es[0].isIntersecting;if(TR.vis){if(!TR.counted){TR.counted=true;cu($("tr-all"),D.total)}go()}},{threshold:.1});io.observe(box);
+ if(RM)draw(performance.now())})}
+{const ra=renderAll;renderAll=function(first){ra(first);lazy("treaties",renderTreaties)}}
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
