@@ -15,7 +15,8 @@ async function pending(limit) {
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db
       .from("entries")
-      .select("id, raw, assets(id)")
+      // Only the file name: the whole raw JSON of every record with an image was most of this read.
+      .select("id, image:raw->>image, assets(id)")
       .not("raw->>image", "is", null)
       .order("id")
       .range(from, from + 999);
@@ -29,7 +30,7 @@ export async function crawl(run, _key, { limit } = {}) {
   const todo = await pending(limit);
   for (let i = 0; i < todo.length; i += 50) {
     const batch = todo.slice(i, i + 50);
-    const titles = batch.map((r) => `File:${r.raw.image}`);
+    const titles = batch.map((r) => `File:${r.image}`);
     const j = await getJSON(`${API}?action=query&format=json&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1600&titles=${encodeURIComponent(titles.join("|"))}`);
     // Map normalised/redirected titles back to the file names we asked for.
     const alias = new Map();
@@ -41,12 +42,12 @@ export async function crawl(run, _key, { limit } = {}) {
     const rows = [];
     for (const r of batch) {
       run.fetched++;
-      const ii = info.get(norm(r.raw.image));
+      const ii = info.get(norm(r.image));
       if (!ii) continue;
       const m = ii.extmetadata ?? {};
       const license = strip(m.LicenseShortName?.value) ?? "unknown";
       const cats = m.Categories?.value ?? "";
-      const excluded = EXCLUDE.test(norm(r.raw.image)) || EXCLUDE.test(cats);
+      const excluded = EXCLUDE.test(norm(r.image)) || EXCLUDE.test(cats);
       const ok = !excluded && FREE.some((re) => re.test(license));
       rows.push({
         entry_id: r.id,

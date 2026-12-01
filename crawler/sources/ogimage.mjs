@@ -63,6 +63,10 @@ export function readOg(html, base) {
   let url;
   try { url = new URL(img, base).href; } catch { return null; }
   if (!/^https:/.test(url)) return null; // the site is https; mixed content would not load
+  // Broken values written by the site itself never load (seen 2026-12-01: "https://www.gob.mxhttps://…",
+  // "https://life-peace.orgundefined/…"): a host must end in letters and hold no "http".
+  const h = new URL(url).hostname;
+  if (/https?|undefined|null/i.test(h) || !/\.[a-z]{2,}$/i.test(h)) return null;
   // Site logos, icons and stock placeholders are not images of the entry (and logos are
   // excluded everywhere on the portal).
   if (/logo|icon|favicon|sprite|placeholder|default[-_.]|no[-_]?image|blank\./i.test(url)) return null;

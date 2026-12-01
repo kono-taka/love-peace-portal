@@ -9,7 +9,7 @@
 // Mottos were collected once per translation of the motto; mottos.mjs now keeps one per holder.
 // Hidden rows keep status 'hidden' and raw.hidden_reason = 'duplicate' + raw.duplicate_of, so
 // the decision is reversible.
-import { db } from "../lib.mjs";
+import { db, rawOf } from "../lib.mjs";
 
 const norm = (s) => (s ?? "").normalize("NFKC").toLowerCase().replace(/[\p{P}\p{S}\s]+/gu, "");
 
@@ -18,7 +18,7 @@ async function rows(prefix) {
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {
     const { data, error } = await db.from("entries")
-      .select("id, source_key, media, year_start, raw, first_seen_at, entry_texts(lang,title,is_original)")
+      .select("id, source_key, media, year_start, first_seen_at, entry_texts(lang,title,is_original)")
       .like("source_key", `${prefix}%`).neq("status", "hidden")
       .gt("id", after).order("id").limit(1000);
     if (error) throw error;
@@ -65,10 +65,11 @@ export async function findDuplicates() {
 
 export async function crawl(run) {
   const hide = await findDuplicates();
+  const raws = await rawOf(hide.map((h) => h.row.id));
   for (let i = 0; i < hide.length; i += 100) {
     const batch = hide.slice(i, i + 100).map(({ row, of }) => ({
       id: row.id, source_key: row.source_key, media: row.media, status: "hidden",
-      raw: { ...(row.raw ?? {}), hidden_reason: "duplicate", duplicate_of: of },
+      raw: { ...(raws.get(row.id) ?? {}), hidden_reason: "duplicate", duplicate_of: of },
     }));
     const { error } = await db.from("entries").upsert(batch, { onConflict: "id" });
     if (error) throw error;
