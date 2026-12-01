@@ -2854,16 +2854,19 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
  // fixed random split) and each layer drifts as one; a frame is redrawn only when a layer
  // has moved by a whole device pixel or the pointed name changed.
  const LAYERS=4,bake=()=>{const{W,H,dpr}=TR;TR.layers=[];for(let k=0;k<LAYERS;k++){const c=document.createElement("canvas");c.width=Math.ceil(W*dpr);c.height=Math.ceil(H*dpr);const g=c.getContext("2d");g.scale(dpr,dpr);g.font=F;g.fillStyle=ink;TR.layers.push({c,g,s:k/LAYERS})}
-  for(const w of TR.words){const L=TR.layers[Math.floor(w.s*LAYERS)%LAYERS];L.g.globalAlpha=w.u?.5/.62:1;L.g.fillText(w.r[1],w.x,w.y)}TR.bakedW=W;TR.key=null};
+  for(const w of TR.words){const L=TR.layers[Math.floor(w.s*LAYERS)%LAYERS];L.g.globalAlpha=w.u?.5/.62:1;L.g.fillText(w.r[1],w.x,w.y)}TR.bakedW=W;TR.key=null;const c=document.createElement("canvas");c.width=Math.ceil(W*dpr);c.height=Math.ceil(H*dpr);const g=c.getContext("2d");for(const L of TR.layers)g.drawImage(L.c,0,0);TR.all=c};
  const draw=now=>{if(TR.t0===null)TR.t0=now;const el=(now-TR.t0)/1000,{W,H,dpr}=TR;
-  if(RM||el>4.2){if(!TR.layers||TR.bakedW!==W)bake();
-   const off=TR.layers.map(L=>[Math.round((RM?0:Math.sin(el*.5+L.s*40)*3)*dpr),Math.round((RM?0:Math.sin(el*.7+L.s*25)*1.5)*dpr)]),key=off.join()+"|"+(TR.hot?TR.hot.x+","+TR.hot.y:"");
-   if(key===TR.key){if(TR.vis&&!RM)requestAnimationFrame(draw);else TR.run=false;return}TR.key=key;
-   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W*dpr,H*dpr);
-   TR.layers.forEach((L,k)=>{ctx.globalAlpha=TR.hot?.28:.62;ctx.drawImage(L.c,off[k][0],off[k][1])})}
-  else{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W*dpr,H*dpr);
-   for(const w of TR.words){if(w===TR.hot)continue;const p=Math.min(1,Math.max(0,(el-(w.u?w.s*.5:(w.x/W)*2.4+w.s*.5))/.9));if(p<=0)continue;const e=1-Math.pow(1-p,3);
-    if(!w.img)w.img=sprite(w);ctx.globalAlpha=e*(TR.hot?.28:w.u?.5:.62);ctx.drawImage(w.img,Math.round((w.x-1+Math.sin(el*.5+w.s*40)*3-(1-e)*24)*dpr),Math.round((w.y-13+Math.sin(el*.7+w.s*25)*1.5)*dpr))}}
+  if(!TR.layers||TR.bakedW!==W)bake();
+  // entrance: the names are uncovered from the left (oldest first) by a soft-edged sweep
+  const sw=RM?1:Math.min(1,el/2.8),done=sw>=1,amp=RM?0:Math.min(1,Math.max(0,(el-2.8)/1.5));
+  const off=TR.layers.map(L=>done?[Math.round(amp*Math.sin(el*.5+L.s*40)*3*dpr),Math.round(amp*Math.sin(el*.7+L.s*25)*1.5*dpr)]:[0,0]),key=off.join()+"|"+(TR.hot?TR.hot.x+","+TR.hot.y:"")+"|"+(done?1:Math.round(sw*W));
+  if(key===TR.key){if(TR.vis&&!RM)requestAnimationFrame(draw);else TR.run=false;return}TR.key=key;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W*dpr,H*dpr);
+  const X=Math.round(sw*(W+60)*dpr),E=Math.round(60*dpr),a0=TR.hot?.28:.62;
+  if(done)TR.layers.forEach((L,k)=>{ctx.globalAlpha=a0;ctx.drawImage(L.c,off[k][0],off[k][1])});
+  else[{c:TR.all}].forEach(L=>{const ox=0,oy=0;
+   const full=Math.max(0,X-E);if(full>0){ctx.globalAlpha=a0;ctx.drawImage(L.c,0,0,full,L.c.height,ox,oy,full,L.c.height)}
+   for(let j=0;j<4;j++){const x0=full+j*E/4,w=Math.min(E/4,L.c.width-x0);if(w<=0)break;ctx.globalAlpha=a0*(1-(j+1)/5);ctx.drawImage(L.c,x0,0,w,L.c.height,x0+ox,oy,w,L.c.height)}});
   ctx.setTransform(dpr,0,0,dpr,0,0);
   const h=TR.hot;if(h){ctx.globalAlpha=1;ctx.font=FB;const tw=ctx.measureText(h.r[1]).width;ctx.fillStyle=pap;ctx.fillRect(h.x-4,h.y-14,tw+8,19);ctx.fillStyle=ink;ctx.fillText(h.r[1],h.x,h.y)}
   ctx.globalAlpha=1;if(TR.vis&&!RM)requestAnimationFrame(draw);else TR.run=false};
