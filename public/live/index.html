@@ -2888,7 +2888,7 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
 // The year as 366 calendar days (29 February included). Every trace dated to the day is one
 // dot in its day's column, stacked upward, so a column's height is how many traces fall on
 // that day across all years. The pointed day (today at first) shows its count above the
-// column and its traces below. Live: /api/portal/days; the prototype inlines window.DAYS.
+// column and its traces below; it stays chosen after the pointer leaves, so its list can be read. Live: /api/portal/days; the prototype inlines window.DAYS.
 /*__DAYS__*/
 const DYT={ja:["愛と平和に関する日","日","その日に起きた痕跡","件","ほか {n} 件","出典：Wikidata（CC0）"],
  en:["Days of love and peace","days","traces dated to the day","","{n} more","Source: Wikidata (CC0)"],
@@ -2913,7 +2913,7 @@ function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C
  const dl=i=>{const[m,d]=DYMD[i].split("-").map(Number);return dfmt.format(Date.UTC(2024,m-1,d))};
  const yl=y=>y<0?(lang==="ja"?`前${-y}`:`${-y} BCE`):String(y);
  const cv=$("dy-cv"),box=$("dy-f"),ctx=cv.getContext("2d"),FAM=getComputedStyle(document.body).fontFamily;
- const td=new Date(),today=DYMD.indexOf(String(td.getMonth()+1).padStart(2,"0")+"-"+String(td.getDate()).padStart(2,"0"));DY.cur=today;
+ const td=new Date(),today=DYMD.indexOf(String(td.getMonth()+1).padStart(2,"0")+"-"+String(td.getDate()).padStart(2,"0"));if(DY.cur<0)DY.cur=today;
  let seq=0;const show=i=>{const k=DYMD[i],my=++seq;$("dy-dt").textContent=dl(i);$("dy-cnt").textContent=n(C[i])+(t[3]?" "+t[3]:"");
   dyList(k).then(list=>{if(my!==seq)return;const ul=$("dy-ts");ul.innerHTML="";const named=list.filter(r=>r[1]),cap=DY.W<640?24:90;
    for(const r of named.slice(0,cap)){const li=document.createElement("li"),s=document.createElement("span");s.className="y";s.textContent=yl(r[0]);li.appendChild(s);li.appendChild(document.createTextNode(r[1]));ul.appendChild(li)}
@@ -2934,10 +2934,10 @@ function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C
    ctx.fillStyle=ink3;ctx.fillText(lab,bx,top0-56);ctx.fillStyle=ink;ctx.font=NF;ctx.fillText(num,bx,top0-14);if(t[3]){ctx.font=SF;ctx.fillText(" "+t[3],bx+nw,top0-14)}}
   if(DY.vis&&!RM)requestAnimationFrame(draw);else DY.run=false};
  const go=()=>{if(!DY.run){DY.run=true;requestAnimationFrame(draw)}};
- DY.W=box.clientWidth;DY.show=show;show(DY.hover>=0?DY.hover:Math.max(0,today));
+ DY.W=box.clientWidth;DY.show=show;show(DY.hover>=0?DY.hover:Math.max(0,DY.cur));
  if(DY.ready){layout();if(RM)draw(performance.now());else go();return}DY.ready=true;layout();
  const pick=ev=>{const b=box.getBoundingClientRect(),i=Math.max(0,Math.min(365,Math.floor((ev.clientX-b.left)/DY.cw)));if(i!==DY.hover){DY.hover=i;DY.show(i);if(RM)draw(performance.now())}};
- box.addEventListener("pointermove",pick);box.addEventListener("pointerdown",pick);box.addEventListener("pointerleave",()=>{DY.hover=-1;DY.show(Math.max(0,DY.cur));if(RM)draw(performance.now())});
+ box.addEventListener("pointermove",pick);box.addEventListener("pointerdown",pick);box.addEventListener("pointerleave",()=>{if(DY.hover>=0)DY.cur=DY.hover;DY.hover=-1;if(RM)draw(performance.now())});
  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(box.clientWidth!==DY.W){layout();if(RM)draw(performance.now())}},150)});
  const cu=(el,to)=>{if(RM){el.textContent=n(to);return}const t0=performance.now();(function f(q){const k=Math.min(1,(q-t0)/1400);el.textContent=n(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)};
  $("dy-n").textContent=n(366);$("dy-all").textContent=n(DY.total);
