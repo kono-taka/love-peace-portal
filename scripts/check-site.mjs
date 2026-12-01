@@ -17,7 +17,7 @@ const LANGS = ["ja", "en", "zh", "ko", "es", "fr", "pt", "ar"];
 const only = (process.env.SWEEP_ONLY ?? "").split(",").filter(Boolean);
 const links = new Map(); // href → first page it was seen on
 
-async function visit(b, ctxOpts, path, lang, { scroll = true, wait = 4000 } = {}) {
+async function visit(b, ctxOpts, path, lang, { scroll = true, wait = Number(process.env.SWEEP_WAIT) || 4000 } = {}) {
   const ctx = await b.newContext({ locale: "ja-JP", ...ctxOpts });
   await ctx.addInitScript((l) => { try { localStorage.setItem("lp-lang", l); } catch {} }, lang);
   const p = await ctx.newPage();
