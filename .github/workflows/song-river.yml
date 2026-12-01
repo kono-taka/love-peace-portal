@@ -1,9 +1,7 @@
 name: song-river
-# Read-only data pull for the song river prototype. Runs on pushes that change the script.
+# Refreshes the 歌の川 (song river) counts from MusicBrainz and commits them to the branch it
+# runs on. Manual only: MusicBrainz is slow from Actions (about 2 hours per full pass).
 on:
-  push:
-    branches: ["claude/**"]
-    paths: ["scripts/song-river.mjs", ".github/workflows/song-river.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,7 +20,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
-          git add data/song-river.json && git commit -m "Update song river data" && git push || true
+          git add data/song-river.json public/data/song-river.json && git commit -m "Update song river data" && git push || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

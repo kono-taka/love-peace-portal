@@ -1,7 +1,8 @@
 // One-off, read-only data pull for the "song river" prototype (歌の川).
 // Counts MusicBrainz release groups whose title contains love / peace (in several
 // languages) per year of first release, and keeps up to 100 titles per year.
-// Writes song-river.json; touches no database. MusicBrainz asks for ≤1 request/second.
+// Writes data/song-river.json (full, resumable) and public/data/song-river.json (what the
+// site's 歌の川 section fetches); touches no database. MusicBrainz asks for ≤1 request/second.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const UA = "LovePeacePortalBot/0.1 (https://github.com/kono-taka/love-peace-portal)";
@@ -59,4 +60,7 @@ for (let pass = 0; pass < 6; pass++) {
 for (const v of Object.values(out.years)) { v.titles = [...(v.loveTitles ?? []), ...(v.peaceTitles ?? []), ...(v.titles ?? [])].slice(0, 90); delete v.loveTitles; delete v.peaceTitles; }
 if (out.total.before == null) out.total.before = (await safe(`${titleQ(all)} AND firstreleasedate:[0001-01-01 TO ${FROM - 1}-12-31]`))?.count ?? null;
 save();
+// Compact copy the site fetches (/data/song-river.json): counts and up to 60 [title, artist] per year.
+const site = { fetched_at: out.fetched_at, total: out.total, years: Object.fromEntries(Object.entries(out.years).map(([y, v]) => [y, { love: v.love, peace: v.peace, titles: (v.titles ?? []).slice(0, 60).map((t) => [t[0], t[3]]) }])) };
+writeFileSync("public/data/song-river.json", JSON.stringify(site));
 console.log("done", out.total);
