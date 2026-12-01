@@ -56,6 +56,6 @@ for (const p of ["/api/portal/titles?cat=treaty&lang=ja", "/api/portal/days", "/
 }
 {
   const t0 = Date.now();
-  const rs = await Promise.all([1, 7, 33, 120, 400].map((pg) => fetch(`${base}/api/portal/list?page=${pg}&sort=random&lang=ja`).then((r) => r.status).catch((e) => "ERR " + e.message)));
+  const rs = await Promise.all([1, 7, 33, 120, 400].map((pg) => fetch(`${base}/api/portal/list?page=${pg}&sort=year&lang=ja`).then((r) => r.status).catch((e) => "ERR " + e.message)));
   console.log(`list x5 parallel → ${rs.join(",")} ${Date.now() - t0}ms`);
 }
