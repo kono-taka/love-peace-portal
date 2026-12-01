@@ -1,8 +1,14 @@
 name: song-river
 # Refreshes the 歌の川 (song river) counts from MusicBrainz and commits them to the branch it
 # runs on. Manual only: MusicBrainz is slow from Actions (about 2 hours per full pass).
+# mode "titles" only re-picks the titles shown per year (about 10 minutes).
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [counts, titles]
+        default: counts
 permissions:
   contents: write
 jobs:
@@ -15,6 +21,9 @@ jobs:
         with:
           node-version: 22
       - run: timeout 135m node scripts/song-river.mjs || true
+        if: inputs.mode != 'titles'
+      - run: timeout 135m node scripts/song-river-titles.mjs || true
+        if: inputs.mode == 'titles'
       - name: Save data into the branch
         if: always()
         run: |
