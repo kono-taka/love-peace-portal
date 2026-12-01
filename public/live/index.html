@@ -160,11 +160,14 @@ a{color:var(--ink)}
 #explore .wander{margin-top:var(--space-12)}
 .tf-acts{display:flex;flex-wrap:wrap;gap:0 var(--space-6)}
 #explore .w-trail{margin-top:var(--space-3)}
-.tf-lh{margin-top:var(--space-12)}
-.tf-chips{margin:var(--space-4) 0 var(--space-6)}
-.tf-row{cursor:pointer;transition:background-color var(--dur-fast) var(--ease-out)}
-.tf-row:hover{background:var(--paper-hover)}
-.tf-row:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.tf-cats{margin:var(--space-2) 0 var(--space-3)}
+.tf-total{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-4);margin:var(--space-8) 0 var(--space-4)}
+.tf-total b{font:700 clamp(32px,5vw,56px)/1 var(--font-mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tf-lh{margin:0}
+.tf-rand{margin-top:var(--space-6)}
+.tf-rand #tf-rand:empty{display:none}
+.tf-rand .entries{margin-top:var(--space-3)}
+.tf-chips{margin:0}
 .pager .gap{min-width:20px;text-align:center;color:var(--ink-3);font-family:var(--font-mono);font-size:12px;align-self:center}
 #tf-list[aria-busy="true"]{opacity:.5;transition:opacity var(--dur-fast)}
 /* explore */
@@ -483,6 +486,23 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .cgrid .cnt-a{font-size:clamp(14px,7cqi,28px)}
 @media (max-width:900px){.cg4{grid-template-columns:repeat(2,minmax(0,1fr))}.cg4>.cnt:nth-child(n+3){border-top:var(--hairline) solid var(--rule-strong)}}
 @media (max-width:640px){.cgrid{gap:0 var(--space-4)}.cgrid .cnt-l b{font-size:13px}}
+/* days (愛と平和に関する日): 366 day columns, one dot per trace dated to the day; full bleed */
+#days .dy-f{position:relative;width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2);cursor:crosshair;touch-action:pan-y}
+#days .dy-f canvas{display:block;width:100%}
+#days .dy-ax{position:relative;height:18px;font-size:11px;color:var(--ink-3);margin-top:4px;border-top:1px solid var(--ink);width:var(--bleed-w);margin-left:calc(50% - var(--bleed-w)/2)}
+#days .dy-ax span{position:absolute;top:2px;white-space:nowrap}
+#days .dy-big{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-12);align-items:flex-end;margin:0 0 var(--space-6)}
+#days .dy-big b{display:block;font-family:var(--font-mono);font-weight:700;font-size:clamp(24px,3.4vw,40px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#days .dy-big b.dy-n{font-size:clamp(40px,7vw,88px);letter-spacing:-.03em}
+#days .dy-big span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);margin-top:var(--space-2)}
+#days .dy-out{min-height:220px;margin-top:var(--space-6);display:grid;grid-template-columns:200px 1fr;gap:var(--space-6)}
+@media (max-width:640px){#days .dy-out{grid-template-columns:1fr;gap:var(--space-2)}}
+#days .dy-dt{font-family:var(--font-mono);font-weight:700;font-size:32px;line-height:1.1}
+#days .dy-cnt{font-size:13px;color:var(--ink-2);margin-top:var(--space-2)}
+#days .dy-src,#treaties .tr-src{margin:var(--space-4) 0 0}
+#days .dy-ts{margin:0;padding:0;list-style:none;columns:3 220px;column-gap:var(--space-6);font-size:13px;line-height:1.7;min-width:0}
+#days .dy-ts li{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#days .dy-ts li .y{font-family:var(--font-mono);color:var(--ink-3);margin-inline-end:.6em}
 /* treaties (条約の名前): every treaty's name at its year, laid into rows where they overlap least; full bleed */
 #treaties .tr-f{position:relative;width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2);touch-action:pan-y}
 #treaties .tr-f canvas{display:block;width:100%}
@@ -698,8 +718,15 @@ body{margin-bottom:0}
     <div class="tr-big"><div><b class="tr-all" id="tr-all">0</b><span id="tr-k"></span></div><div><b id="tr-old"></b><span id="tr-ok"></span></div></div>
     <div class="tr-f" id="tr-f"><canvas id="tr-cv" role="img"></canvas><div class="tr-tip" id="tr-tip" hidden></div></div>
     <div class="tr-ax mono" id="tr-ax"></div>
-    <div class="tr-out"><div><div class="tr-yr" id="tr-yr"></div><div class="tr-cnt" id="tr-cnt"></div></div><ul class="tr-ts" id="tr-ts"></ul></div>
-    <p class="wall-foot" id="tr-src"></p>
+    <div class="tr-out"><div><div class="tr-yr" id="tr-yr"></div><div class="tr-cnt" id="tr-cnt"></div><p class="wall-foot tr-src" id="tr-src"></p></div><ul class="tr-ts" id="tr-ts"></ul></div>
+  </section>
+
+  <section class="sec" id="days" aria-labelledby="h-dy">
+    <div class="sh"><h2 id="h-dy"></h2></div>
+    <div class="dy-big"><div><b class="dy-n" id="dy-n">0</b><span id="dy-nk"></span></div><div><b id="dy-all">0</b><span id="dy-ak"></span></div></div>
+    <div class="dy-f" id="dy-f"><canvas id="dy-cv" role="img"></canvas></div>
+    <div class="dy-ax mono" id="dy-ax"></div>
+    <div class="dy-out"><div><div class="dy-dt" id="dy-dt"></div><div class="dy-cnt" id="dy-cnt"></div><p class="wall-foot dy-src" id="dy-src"></p></div><ul class="dy-ts" id="dy-ts"></ul></div>
   </section>
 
   <section class="sec" id="time" aria-labelledby="h-time">
@@ -713,16 +740,11 @@ body{margin-bottom:0}
   </section>
 
   <section class="sec" id="explore" aria-labelledby="h-exp">
-    <div class="sh"><h2 id="h-exp" data-i="hExp"></h2><span class="note" data-i="tfLegend"></span></div>
-    <div class="tf" dir="ltr">
-      <div class="tf-field" id="tf-field"><canvas id="tf-cv0"></canvas><canvas id="tf-cv1"></canvas><div class="tf-bl" id="tf-bl"></div><div class="tf-tip" id="tf-tip" hidden></div></div>
-      <div class="tf-axis" id="tf-axis"></div>
-      <div class="tf-legend" id="tf-legend"></div>
-    </div>
-    <div class="tf-webw"><svg id="tf-web" role="group" aria-label="web"></svg><div class="tf-wcnt" id="tf-wcnt"></div></div>
-    <div class="wander" id="wander" aria-live="polite"></div>
-    <h3 class="sub-h tf-lh" id="tf-lh"></h3>
+    <div class="sh"><h2 id="h-exp" data-i="hExp"></h2></div>
+    <div class="chips tf-cats" id="tf-cats"></div>
     <div class="chips tf-chips" id="tf-chips"></div>
+    <div class="tf-rand"><button type="button" class="chip" id="tf-randb" data-i="tfRand"></button><ol class="entries" id="tf-rand" aria-live="polite"></ol></div>
+    <p class="tf-total"><b id="tf-total">&nbsp;</b><span class="sub-h tf-lh" id="tf-lh"></span></p>
     <div id="tf-list"></div>
   </section>
 
@@ -1170,14 +1192,14 @@ pt:(p,k,s)=>`Mostrando ${s} registros escolhidos ao acaso entre os ${p} com ano 
 ar:(p,k,s)=>`نعرض ${s} سجلًا اختيرت عشوائيًا من ${p} سجلًا معروفة السنة والمجال، مع تقديم ${k} سجلًا لها علاقة بسجل آخر. الرقم بجانب كل مجال يعدّ كل السجلات.`};
 Object.keys(NETSL).forEach(k=>P[k].netSampleL=NETSL[k]);
 const WANDER={
-ja:{navExplore:"たどる",hExp:"たどる",mExp:"無作為に選んだ1件から始めて、つながり、同じ時代、同じ分野の前後へ渡り歩く。",wDrill:"分野と時代から並べる",search:"言葉で絞る",searchPh:"名前・要約に含まれる言葉",prompt:"分野を選ぶか言葉を入れると、一覧を表示する。",wTrail:"たどった道",wRandom:"無作為に別の1件へ",wLinks:"つながっている痕跡",wNoLinks:"まだつながりが見つかっていない。",wEra:"同じ時代",wField:c=>`${c}の前後`},
-en:{navExplore:"Wander",hExp:"Wander",mExp:"Start from one record chosen at random and move along its connections, its time and its field.",wDrill:"List by field and period",search:"Narrow by words",searchPh:"Words in names and summaries",prompt:"Choose a field or enter words to show a list.",wTrail:"Path so far",wRandom:"Another record at random",wLinks:"Connected artifacts",wNoLinks:"No connections found yet.",wEra:"Same time",wField:c=>`Before and after in ${c}`},
-zh:{navExplore:"漫游",hExp:"漫游",mExp:"从随机选出的一条记录开始，沿着它的连接、同一时代和同一领域的前后走下去。",wDrill:"按领域和时代列出",search:"按词语筛选",searchPh:"名称和摘要中的词语",prompt:"选择领域或输入词语即可显示列表。",wTrail:"走过的路",wRandom:"随机换一条",wLinks:"相连的痕迹",wNoLinks:"尚未找到连接。",wEra:"同一时代",wField:c=>`${c}的前后`},
-ko:{navExplore:"따라가기",hExp:"따라가기",mExp:"무작위로 고른 한 건에서 시작해 연결, 같은 시대, 같은 분야의 앞뒤로 건너간다.",wDrill:"분야와 시대로 나열",search:"낱말로 좁히기",searchPh:"이름·요약에 든 낱말",prompt:"분야를 고르거나 낱말을 넣으면 목록을 보여 준다.",wTrail:"따라온 길",wRandom:"무작위로 다른 한 건",wLinks:"연결된 흔적",wNoLinks:"아직 연결이 발견되지 않았다.",wEra:"같은 시대",wField:c=>`${c}의 앞뒤`},
-es:{navExplore:"Recorrer",hExp:"Recorrer",mExp:"Empieza por un registro elegido al azar y pasa a sus conexiones, a su época y a su campo.",wDrill:"Listar por campo y periodo",search:"Filtrar por palabras",searchPh:"Palabras en nombres y resúmenes",prompt:"Elige un campo o escribe palabras para ver una lista.",wTrail:"Camino recorrido",wRandom:"Otro registro al azar",wLinks:"Huellas conectadas",wNoLinks:"Aún no se han encontrado conexiones.",wEra:"La misma época",wField:c=>`Antes y después en ${c}`},
-fr:{navExplore:"Parcourir",hExp:"Parcourir",mExp:"Partir d'une fiche tirée au hasard et passer à ses liens, à son époque et à son domaine.",wDrill:"Lister par domaine et période",search:"Filtrer par mots",searchPh:"Mots des noms et résumés",prompt:"Choisissez un domaine ou saisissez des mots pour afficher une liste.",wTrail:"Chemin parcouru",wRandom:"Une autre fiche au hasard",wLinks:"Traces liées",wNoLinks:"Aucun lien trouvé pour l'instant.",wEra:"Même époque",wField:c=>`Avant et après dans ${c}`},
-pt:{navExplore:"Percorrer",hExp:"Percorrer",mExp:"Comece por um registro escolhido ao acaso e passe às suas conexões, à sua época e ao seu campo.",wDrill:"Listar por campo e período",search:"Filtrar por palavras",searchPh:"Palavras em nomes e resumos",prompt:"Escolha um campo ou digite palavras para ver uma lista.",wTrail:"Caminho percorrido",wRandom:"Outro registro ao acaso",wLinks:"Vestígios ligados",wNoLinks:"Ainda não há conexões encontradas.",wEra:"Mesma época",wField:c=>`Antes e depois em ${c}`},
-ar:{navExplore:"تتبّع",hExp:"تتبّع",mExp:"ابدأ من سجل اختير عشوائيًا وانتقل إلى صلاته وعصره ومجاله.",wDrill:"عرض حسب المجال والفترة",search:"التصفية بالكلمات",searchPh:"كلمات في الأسماء والملخصات",prompt:"اختر مجالًا أو اكتب كلمات لعرض القائمة.",wTrail:"الطريق حتى الآن",wRandom:"سجل آخر عشوائيًا",wLinks:"آثار مرتبطة",wNoLinks:"لم تُعثر على صلات بعد.",wEra:"العصر نفسه",wField:c=>`قبل وبعد في ${c}`}};
+ja:{navExplore:"一覧",hExp:"たどる",mExp:"無作為に選んだ1件から始めて、つながり、同じ時代、同じ分野の前後へ渡り歩く。",wDrill:"分野と時代から並べる",search:"言葉で絞る",searchPh:"名前・要約に含まれる言葉",prompt:"分野を選ぶか言葉を入れると、一覧を表示する。",wTrail:"たどった道",wRandom:"無作為に別の1件へ",wLinks:"つながっている痕跡",wNoLinks:"まだつながりが見つかっていない。",wEra:"同じ時代",wField:c=>`${c}の前後`},
+en:{navExplore:"All",hExp:"Wander",mExp:"Start from one record chosen at random and move along its connections, its time and its field.",wDrill:"List by field and period",search:"Narrow by words",searchPh:"Words in names and summaries",prompt:"Choose a field or enter words to show a list.",wTrail:"Path so far",wRandom:"Another record at random",wLinks:"Connected artifacts",wNoLinks:"No connections found yet.",wEra:"Same time",wField:c=>`Before and after in ${c}`},
+zh:{navExplore:"全部",hExp:"漫游",mExp:"从随机选出的一条记录开始，沿着它的连接、同一时代和同一领域的前后走下去。",wDrill:"按领域和时代列出",search:"按词语筛选",searchPh:"名称和摘要中的词语",prompt:"选择领域或输入词语即可显示列表。",wTrail:"走过的路",wRandom:"随机换一条",wLinks:"相连的痕迹",wNoLinks:"尚未找到连接。",wEra:"同一时代",wField:c=>`${c}的前后`},
+ko:{navExplore:"전체",hExp:"따라가기",mExp:"무작위로 고른 한 건에서 시작해 연결, 같은 시대, 같은 분야의 앞뒤로 건너간다.",wDrill:"분야와 시대로 나열",search:"낱말로 좁히기",searchPh:"이름·요약에 든 낱말",prompt:"분야를 고르거나 낱말을 넣으면 목록을 보여 준다.",wTrail:"따라온 길",wRandom:"무작위로 다른 한 건",wLinks:"연결된 흔적",wNoLinks:"아직 연결이 발견되지 않았다.",wEra:"같은 시대",wField:c=>`${c}의 앞뒤`},
+es:{navExplore:"Todo",hExp:"Recorrer",mExp:"Empieza por un registro elegido al azar y pasa a sus conexiones, a su época y a su campo.",wDrill:"Listar por campo y periodo",search:"Filtrar por palabras",searchPh:"Palabras en nombres y resúmenes",prompt:"Elige un campo o escribe palabras para ver una lista.",wTrail:"Camino recorrido",wRandom:"Otro registro al azar",wLinks:"Huellas conectadas",wNoLinks:"Aún no se han encontrado conexiones.",wEra:"La misma época",wField:c=>`Antes y después en ${c}`},
+fr:{navExplore:"Tout",hExp:"Parcourir",mExp:"Partir d'une fiche tirée au hasard et passer à ses liens, à son époque et à son domaine.",wDrill:"Lister par domaine et période",search:"Filtrer par mots",searchPh:"Mots des noms et résumés",prompt:"Choisissez un domaine ou saisissez des mots pour afficher une liste.",wTrail:"Chemin parcouru",wRandom:"Une autre fiche au hasard",wLinks:"Traces liées",wNoLinks:"Aucun lien trouvé pour l'instant.",wEra:"Même époque",wField:c=>`Avant et après dans ${c}`},
+pt:{navExplore:"Tudo",hExp:"Percorrer",mExp:"Comece por um registro escolhido ao acaso e passe às suas conexões, à sua época e ao seu campo.",wDrill:"Listar por campo e período",search:"Filtrar por palavras",searchPh:"Palavras em nomes e resumos",prompt:"Escolha um campo ou digite palavras para ver uma lista.",wTrail:"Caminho percorrido",wRandom:"Outro registro ao acaso",wLinks:"Vestígios ligados",wNoLinks:"Ainda não há conexões encontradas.",wEra:"Mesma época",wField:c=>`Antes e depois em ${c}`},
+ar:{navExplore:"الكل",hExp:"تتبّع",mExp:"ابدأ من سجل اختير عشوائيًا وانتقل إلى صلاته وعصره ومجاله.",wDrill:"عرض حسب المجال والفترة",search:"التصفية بالكلمات",searchPh:"كلمات في الأسماء والملخصات",prompt:"اختر مجالًا أو اكتب كلمات لعرض القائمة.",wTrail:"الطريق حتى الآن",wRandom:"سجل آخر عشوائيًا",wLinks:"آثار مرتبطة",wNoLinks:"لم تُعثر على صلات بعد.",wEra:"العصر نفسه",wField:c=>`قبل وبعد في ${c}`}};
 Object.keys(WANDER).forEach(k=>Object.assign(P[k],WANDER[k]));
 const WFROM={ja:"ここからたどる",en:"Wander from here",zh:"从这里漫游",ko:"여기서부터 따라가기",es:"Recorrer desde aquí",fr:"Parcourir à partir d'ici",pt:"Percorrer a partir daqui",ar:"تتبّع من هنا"};
 Object.keys(WFROM).forEach(k=>P[k].wFrom=WFROM[k]);
@@ -1541,21 +1563,21 @@ ar:{nowL:"مقالًا إخباريًا تناول السلام أو الحب ف
 Object.keys(NOW3).forEach(k=>Object.assign(P[k],NOW3[k]));
 // たどる: one field of every record (fields × time), the path, the web of records met, the list.
 const TRACE={
-ja:{mExp:"",tfLegend:"点1つが痕跡1件。帯は分野、横は時間で、幅は件数に比例。",tfUnknown:"年不明",tfNoField:"分野なし",tfNamed:"名前を読み込んだ痕跡",tfWalked:"たどった痕跡",tfMet:"出会った痕跡",tfOpen:"押すと開く",tfHere:"この分野と時代を並べる",tfAll:"すべての分野",
+ja:{mExp:"",tfLegend:"点1つが痕跡1件。帯は分野、横は時間で、幅は件数に比例。",tfUnknown:"年不明",tfNoField:"分野なし",tfNamed:"名前を読み込んだ痕跡",tfWalked:"たどった痕跡",tfMet:"出会った痕跡",tfOpen:"押すと開く",tfHere:"この分野と時代を並べる",tfRand:"無作為に5件",tfAll:"すべての分野",
  tfKind:{same_creator:"同じ作者",same_award:"同じ賞",same_place:"同じ場所",location:"所在地",part_of:"一部をなす",same_event:"同じ出来事"}},
-en:{mExp:"",tfLegend:"One dot is one artifact. Bands are fields; across is time, with width in proportion to the count.",tfUnknown:"Year unknown",tfNoField:"No field",tfNamed:"Artifacts loaded by name",tfWalked:"Artifacts visited",tfMet:"Artifacts met",tfOpen:"Click to open",tfHere:"List this field and period",tfAll:"All fields",
+en:{mExp:"",tfLegend:"One dot is one artifact. Bands are fields; across is time, with width in proportion to the count.",tfUnknown:"Year unknown",tfNoField:"No field",tfNamed:"Artifacts loaded by name",tfWalked:"Artifacts visited",tfMet:"Artifacts met",tfOpen:"Click to open",tfHere:"List this field and period",tfRand:"5 at random",tfAll:"All fields",
  tfKind:{same_creator:"Same creator",same_award:"Same award",same_place:"Same place",location:"Location",part_of:"Part of",same_event:"Same event"}},
-zh:{mExp:"",tfLegend:"一个点是一条痕迹。横带是领域，横向是时间，宽度与条数成正比。",tfUnknown:"年份不明",tfNoField:"无领域",tfNamed:"已载入名称的痕迹",tfWalked:"走过的痕迹",tfMet:"遇到的痕迹",tfOpen:"点击打开",tfHere:"列出这个领域和时代",tfAll:"所有领域",
+zh:{mExp:"",tfLegend:"一个点是一条痕迹。横带是领域，横向是时间，宽度与条数成正比。",tfUnknown:"年份不明",tfNoField:"无领域",tfNamed:"已载入名称的痕迹",tfWalked:"走过的痕迹",tfMet:"遇到的痕迹",tfOpen:"点击打开",tfHere:"列出这个领域和时代",tfRand:"随机5条",tfAll:"所有领域",
  tfKind:{same_creator:"同一作者",same_award:"同一奖项",same_place:"同一地点",location:"所在地",part_of:"组成部分",same_event:"同一事件"}},
-ko:{mExp:"",tfLegend:"점 하나가 흔적 한 건. 띠는 분야, 가로는 시간이며 폭은 건수에 비례한다.",tfUnknown:"연도 미상",tfNoField:"분야 없음",tfNamed:"이름을 불러온 흔적",tfWalked:"따라간 흔적",tfMet:"만난 흔적",tfOpen:"누르면 열린다",tfHere:"이 분야와 시대를 나열",tfAll:"모든 분야",
+ko:{mExp:"",tfLegend:"점 하나가 흔적 한 건. 띠는 분야, 가로는 시간이며 폭은 건수에 비례한다.",tfUnknown:"연도 미상",tfNoField:"분야 없음",tfNamed:"이름을 불러온 흔적",tfWalked:"따라간 흔적",tfMet:"만난 흔적",tfOpen:"누르면 열린다",tfHere:"이 분야와 시대를 나열",tfRand:"무작위로 5건",tfAll:"모든 분야",
  tfKind:{same_creator:"같은 작가",same_award:"같은 상",same_place:"같은 장소",location:"소재지",part_of:"일부",same_event:"같은 사건"}},
-es:{mExp:"",tfLegend:"Cada punto es una huella. Las bandas son campos; de izquierda a derecha, el tiempo, con anchura proporcional al número.",tfUnknown:"Año desconocido",tfNoField:"Sin campo",tfNamed:"Huellas con nombre cargado",tfWalked:"Huellas recorridas",tfMet:"Huellas encontradas",tfOpen:"Pulsa para abrir",tfHere:"Listar este campo y periodo",tfAll:"Todos los campos",
+es:{mExp:"",tfLegend:"Cada punto es una huella. Las bandas son campos; de izquierda a derecha, el tiempo, con anchura proporcional al número.",tfUnknown:"Año desconocido",tfNoField:"Sin campo",tfNamed:"Huellas con nombre cargado",tfWalked:"Huellas recorridas",tfMet:"Huellas encontradas",tfOpen:"Pulsa para abrir",tfHere:"Listar este campo y periodo",tfRand:"5 al azar",tfAll:"Todos los campos",
  tfKind:{same_creator:"Mismo autor",same_award:"Mismo premio",same_place:"Mismo lugar",location:"Ubicación",part_of:"Parte de",same_event:"Mismo acontecimiento"}},
-fr:{mExp:"",tfLegend:"Un point, une trace. Les bandes sont les domaines ; de gauche à droite, le temps, la largeur suit le nombre.",tfUnknown:"Année inconnue",tfNoField:"Sans domaine",tfNamed:"Traces dont le nom est chargé",tfWalked:"Traces parcourues",tfMet:"Traces rencontrées",tfOpen:"Cliquer pour ouvrir",tfHere:"Lister ce domaine et cette période",tfAll:"Tous les domaines",
+fr:{mExp:"",tfLegend:"Un point, une trace. Les bandes sont les domaines ; de gauche à droite, le temps, la largeur suit le nombre.",tfUnknown:"Année inconnue",tfNoField:"Sans domaine",tfNamed:"Traces dont le nom est chargé",tfWalked:"Traces parcourues",tfMet:"Traces rencontrées",tfOpen:"Cliquer pour ouvrir",tfHere:"Lister ce domaine et cette période",tfRand:"5 au hasard",tfAll:"Tous les domaines",
  tfKind:{same_creator:"Même auteur",same_award:"Même prix",same_place:"Même lieu",location:"Emplacement",part_of:"Partie de",same_event:"Même événement"}},
-pt:{mExp:"",tfLegend:"Cada ponto é um vestígio. As faixas são campos; da esquerda para a direita, o tempo, com largura proporcional ao número.",tfUnknown:"Ano desconhecido",tfNoField:"Sem campo",tfNamed:"Vestígios com nome carregado",tfWalked:"Vestígios percorridos",tfMet:"Vestígios encontrados",tfOpen:"Clique para abrir",tfHere:"Listar este campo e período",tfAll:"Todos os campos",
+pt:{mExp:"",tfLegend:"Cada ponto é um vestígio. As faixas são campos; da esquerda para a direita, o tempo, com largura proporcional ao número.",tfUnknown:"Ano desconhecido",tfNoField:"Sem campo",tfNamed:"Vestígios com nome carregado",tfWalked:"Vestígios percorridos",tfMet:"Vestígios encontrados",tfOpen:"Clique para abrir",tfHere:"Listar este campo e período",tfRand:"5 ao acaso",tfAll:"Todos os campos",
  tfKind:{same_creator:"Mesmo autor",same_award:"Mesmo prêmio",same_place:"Mesmo lugar",location:"Localização",part_of:"Parte de",same_event:"Mesmo acontecimento"}},
-ar:{mExp:"",tfLegend:"كل نقطة أثر واحد. الأشرطة مجالات، والمحور الأفقي هو الزمن، وعرضه بحسب العدد.",tfUnknown:"سنة غير معروفة",tfNoField:"بلا مجال",tfNamed:"آثار حُمّلت أسماؤها",tfWalked:"آثار تتبّعتها",tfMet:"آثار صادفتها",tfOpen:"اضغط للفتح",tfHere:"اعرض هذا المجال وهذه الفترة",tfAll:"كل المجالات",
+ar:{mExp:"",tfLegend:"كل نقطة أثر واحد. الأشرطة مجالات، والمحور الأفقي هو الزمن، وعرضه بحسب العدد.",tfUnknown:"سنة غير معروفة",tfNoField:"بلا مجال",tfNamed:"آثار حُمّلت أسماؤها",tfWalked:"آثار تتبّعتها",tfMet:"آثار صادفتها",tfOpen:"اضغط للفتح",tfHere:"اعرض هذا المجال وهذه الفترة",tfRand:"5 عشوائيًا",tfAll:"كل المجالات",
  tfKind:{same_creator:"المؤلف نفسه",same_award:"الجائزة نفسها",same_place:"المكان نفسه",location:"الموقع",part_of:"جزء من",same_event:"الحدث نفسه"}}};
 Object.keys(TRACE).forEach(k=>Object.assign(P[k],TRACE[k]));
 // たか 2026-12-01: no text that explains how the page works, how to operate it, or how it was made. Notes are dates and counts only.
@@ -1565,14 +1587,14 @@ Object.keys(TRACE).forEach(k=>Object.assign(P[k],TRACE[k]));
  Object.keys(C).forEach(k=>{if(!P[k])P[k]={};const o=P[k];E.forEach(x=>o[x]=()=>"");S.forEach(x=>o[x]="");o.colNote=C[k][0];o.mChr=C[k][1];o.tNote=C[k][1]})})();
 // Section headings say what they are about: love and peace (たか 2026-12-01).
 const HLP={
-ja:{ftH:"愛と平和のために、ひとりの人が重ねた数",nowH:"愛と平和に関する、いまのニュース",talH:"愛と平和に関する痕跡の数",rainH:"きのう読まれた、愛と平和に関する Wikipedia 記事",quoH:"愛と平和に関する名言",hImg:"愛と平和に関する画像",hChr:"愛と平和に関する年表",hTime:"時代ごとの、愛と平和に関する痕跡",hPlace:"愛と平和に関する痕跡のある場所",hExp:"愛と平和に関する痕跡をたどる",namH:"愛と平和に関する痕跡に記された名前"},
-en:{ftH:"What one person added up for love and peace",nowH:"News on love and peace, now",talH:"Counts of artifacts of love and peace",rainH:"Wikipedia articles on love and peace, read yesterday",quoH:"Words on love and peace",hImg:"Images of love and peace",hChr:"A chronology of love and peace",hTime:"Artifacts of love and peace by era",hPlace:"Where the artifacts of love and peace are",hExp:"Wander through the artifacts of love and peace",namH:"Names in the artifacts of love and peace"},
-zh:{ftH:"为爱与和平，一个人累积的数字",nowH:"此刻关于爱与和平的新闻",talH:"关于爱与和平的痕迹之数",rainH:"昨天被阅读的爱与和平维基百科条目",quoH:"关于爱与和平的名言",hImg:"关于爱与和平的图像",hChr:"关于爱与和平的年表",hTime:"按时代看爱与和平的痕迹",hPlace:"爱与和平的痕迹所在之处",hExp:"沿着爱与和平的痕迹漫游",namH:"爱与和平的痕迹中记下的名字"},
-ko:{ftH:"사랑과 평화를 위해 한 사람이 쌓은 수",nowH:"지금, 사랑과 평화에 관한 뉴스",talH:"사랑과 평화에 관한 흔적의 수",rainH:"어제 읽힌 사랑과 평화에 관한 위키백과 문서",quoH:"사랑과 평화에 관한 명언",hImg:"사랑과 평화에 관한 이미지",hChr:"사랑과 평화에 관한 연표",hTime:"시대별 사랑과 평화의 흔적",hPlace:"사랑과 평화의 흔적이 있는 곳",hExp:"사랑과 평화의 흔적을 따라가기",namH:"사랑과 평화의 흔적에 적힌 이름"},
-es:{ftH:"Lo que una persona sumó por el amor y la paz",nowH:"Noticias sobre el amor y la paz, ahora",talH:"Cifras de rastros del amor y la paz",rainH:"Artículos de Wikipedia sobre el amor y la paz leídos ayer",quoH:"Palabras sobre el amor y la paz",hImg:"Imágenes del amor y la paz",hChr:"Cronología del amor y la paz",hTime:"Rastros del amor y la paz por época",hPlace:"Dónde están los rastros del amor y la paz",hExp:"Recorrer los rastros del amor y la paz",namH:"Nombres en los rastros del amor y la paz"},
-fr:{ftH:"Ce qu’une personne a accumulé pour l’amour et la paix",nowH:"L’actualité de l’amour et de la paix, maintenant",talH:"Le nombre de traces de l’amour et de la paix",rainH:"Les articles Wikipédia sur l’amour et la paix lus hier",quoH:"Paroles sur l’amour et la paix",hImg:"Images de l’amour et de la paix",hChr:"Chronologie de l’amour et de la paix",hTime:"Les traces de l’amour et de la paix par époque",hPlace:"Où se trouvent les traces de l’amour et de la paix",hExp:"Parcourir les traces de l’amour et de la paix",namH:"Les noms dans les traces de l’amour et de la paix"},
-pt:{ftH:"O que uma pessoa somou pelo amor e pela paz",nowH:"Notícias sobre o amor e a paz, agora",talH:"Números de vestígios do amor e da paz",rainH:"Artigos da Wikipédia sobre o amor e a paz lidos ontem",quoH:"Palavras sobre o amor e a paz",hImg:"Imagens do amor e da paz",hChr:"Cronologia do amor e da paz",hTime:"Vestígios do amor e da paz por época",hPlace:"Onde estão os vestígios do amor e da paz",hExp:"Percorrer os vestígios do amor e da paz",namH:"Nomes nos vestígios do amor e da paz"},
-ar:{ftH:"ما راكمه شخص واحد من أجل الحب والسلام",nowH:"أخبار عن الحب والسلام، الآن",talH:"عدد آثار الحب والسلام",rainH:"مقالات ويكيبيديا عن الحب والسلام التي قُرئت أمس",quoH:"أقوال عن الحب والسلام",hImg:"صور عن الحب والسلام",hChr:"تسلسل زمني للحب والسلام",hTime:"آثار الحب والسلام حسب العصر",hPlace:"أين توجد آثار الحب والسلام",hExp:"تتبّع آثار الحب والسلام",namH:"أسماء في آثار الحب والسلام"}};
+ja:{ftH:"愛と平和のために、ひとりの人が重ねた数",nowH:"愛と平和に関する、いまのニュース",talH:"愛と平和に関する痕跡の数",rainH:"きのう読まれた、愛と平和に関する Wikipedia 記事",quoH:"愛と平和に関する名言",hImg:"愛と平和に関する画像",hChr:"愛と平和に関する年表",hTime:"時代ごとの、愛と平和に関する痕跡",hPlace:"愛と平和に関する痕跡のある場所",hExp:"愛と平和に関するすべての痕跡",namH:"愛と平和に関する痕跡に記された名前"},
+en:{ftH:"What one person added up for love and peace",nowH:"News on love and peace, now",talH:"Counts of artifacts of love and peace",rainH:"Wikipedia articles on love and peace, read yesterday",quoH:"Words on love and peace",hImg:"Images of love and peace",hChr:"A chronology of love and peace",hTime:"Artifacts of love and peace by era",hPlace:"Where the artifacts of love and peace are",hExp:"Every artifact of love and peace",namH:"Names in the artifacts of love and peace"},
+zh:{ftH:"为爱与和平，一个人累积的数字",nowH:"此刻关于爱与和平的新闻",talH:"关于爱与和平的痕迹之数",rainH:"昨天被阅读的爱与和平维基百科条目",quoH:"关于爱与和平的名言",hImg:"关于爱与和平的图像",hChr:"关于爱与和平的年表",hTime:"按时代看爱与和平的痕迹",hPlace:"爱与和平的痕迹所在之处",hExp:"关于爱与和平的所有痕迹",namH:"爱与和平的痕迹中记下的名字"},
+ko:{ftH:"사랑과 평화를 위해 한 사람이 쌓은 수",nowH:"지금, 사랑과 평화에 관한 뉴스",talH:"사랑과 평화에 관한 흔적의 수",rainH:"어제 읽힌 사랑과 평화에 관한 위키백과 문서",quoH:"사랑과 평화에 관한 명언",hImg:"사랑과 평화에 관한 이미지",hChr:"사랑과 평화에 관한 연표",hTime:"시대별 사랑과 평화의 흔적",hPlace:"사랑과 평화의 흔적이 있는 곳",hExp:"사랑과 평화에 관한 모든 흔적",namH:"사랑과 평화의 흔적에 적힌 이름"},
+es:{ftH:"Lo que una persona sumó por el amor y la paz",nowH:"Noticias sobre el amor y la paz, ahora",talH:"Cifras de rastros del amor y la paz",rainH:"Artículos de Wikipedia sobre el amor y la paz leídos ayer",quoH:"Palabras sobre el amor y la paz",hImg:"Imágenes del amor y la paz",hChr:"Cronología del amor y la paz",hTime:"Rastros del amor y la paz por época",hPlace:"Dónde están los rastros del amor y la paz",hExp:"Todos los rastros del amor y la paz",namH:"Nombres en los rastros del amor y la paz"},
+fr:{ftH:"Ce qu’une personne a accumulé pour l’amour et la paix",nowH:"L’actualité de l’amour et de la paix, maintenant",talH:"Le nombre de traces de l’amour et de la paix",rainH:"Les articles Wikipédia sur l’amour et la paix lus hier",quoH:"Paroles sur l’amour et la paix",hImg:"Images de l’amour et de la paix",hChr:"Chronologie de l’amour et de la paix",hTime:"Les traces de l’amour et de la paix par époque",hPlace:"Où se trouvent les traces de l’amour et de la paix",hExp:"Toutes les traces de l’amour et de la paix",namH:"Les noms dans les traces de l’amour et de la paix"},
+pt:{ftH:"O que uma pessoa somou pelo amor e pela paz",nowH:"Notícias sobre o amor e a paz, agora",talH:"Números de vestígios do amor e da paz",rainH:"Artigos da Wikipédia sobre o amor e a paz lidos ontem",quoH:"Palavras sobre o amor e a paz",hImg:"Imagens do amor e da paz",hChr:"Cronologia do amor e da paz",hTime:"Vestígios do amor e da paz por época",hPlace:"Onde estão os vestígios do amor e da paz",hExp:"Todos os vestígios do amor e da paz",namH:"Nomes nos vestígios do amor e da paz"},
+ar:{ftH:"ما راكمه شخص واحد من أجل الحب والسلام",nowH:"أخبار عن الحب والسلام، الآن",talH:"عدد آثار الحب والسلام",rainH:"مقالات ويكيبيديا عن الحب والسلام التي قُرئت أمس",quoH:"أقوال عن الحب والسلام",hImg:"صور عن الحب والسلام",hChr:"تسلسل زمني للحب والسلام",hTime:"آثار الحب والسلام حسب العصر",hPlace:"أين توجد آثار الحب والسلام",hExp:"كل آثار الحب والسلام",namH:"أسماء في آثار الحب والسلام"}};
 Object.keys(HLP).forEach(k=>Object.assign(P[k],HLP[k]));
 // たか 2026-12-01: the numbers' footnote, short.
 (()=>{const F={ja:"数字は、それぞれの出典に依拠。",en:"Figures as given by their sources.",zh:"数字依据各自的出处。",ko:"숫자는 각 출처에 따름.",es:"Cifras según sus fuentes.",fr:"Chiffres selon leurs sources.",pt:"Números conforme as fontes.",ar:"الأرقام وفق مصادرها."};
@@ -2310,7 +2332,7 @@ async function tfList(){
  TF.slots.forEach(x=>{if(inSel(x))total++});
  if(TF.bin){const lo=TF.bin==="u"?1e9-1:BINS.find(b=>b[0]===TF.bin)[1];start=TF.slots.filter(x=>(TF.cat?x.c===TF.cat:x.c!=="_")&&order(x)<lo).length}else start=0;
  const pages=Math.max(1,Math.ceil(total/per));TF.page=Math.min(TF.page,pages);
- $("tf-lh").textContent=`${TF.cat?tfCatName(TF.cat):t.tfAll}${TF.bin?" · "+tfBinName(TF.bin):""}`;
+ $("tf-lh").textContent=`${TF.cat?tfCatName(TF.cat):t.tfAll}${TF.bin?" · "+tfBinName(TF.bin):""}`;if($("tf-total")){const el=$("tf-total"),from=+el.dataset.v||0,t0=performance.now(),D=RM?0:600;el.dataset.v=total;const f=tt=>{const p=D?Math.min(1,(tt-t0)/D):1,e=1-Math.pow(1-p,3);el.textContent=n(Math.round(from+(total-from)*e));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
  const a=(TF.page-1)*per,cnt=Math.min(per,total-a);
  let rows=[];
  if(cnt>0){$("tf-list").setAttribute("aria-busy","true");try{rows=await tfRange(TF.cat||"",start+a,cnt)}catch(_){rows=E.filter(e=>(!TF.cat||e.cat===TF.cat)&&(!TF.bin||tfBin(e.year)===TF.bin)).sort((p,q)=>p.year-q.year||p.id-q.id).slice(a,a+per)}$("tf-list").removeAttribute("aria-busy")}
@@ -2319,9 +2341,26 @@ async function tfList(){
   ps.forEach(p=>{if(p-prev>1)b+=`<span class="gap">…</span>`;prev=p;b+=`<button type="button" data-page="${p}" ${p===TF.page?'aria-current="page"':""}>${p}</button>`});
   b+=`<button type="button" data-page="${TF.page+1}" ${TF.page<pages?"":"disabled"} aria-label="next">→</button>`;return `<nav class="pager"><span class="range">${t.range(n(a+1),n(a+rows.length),n(total))}</span><span class="pages">${b}</span></nav>`};
  $("tf-list").innerHTML=rows.length?`<ol class="entries">${rows.map((e,i)=>entryRow(e,i).replace('<li class="entry','<li data-k="'+i+'" class="tf-row entry')).join("")}</ol>${pg()}`:`<p class="empty-state">${esc(t.none)}</p>`}
-function tfSel(){[...document.querySelectorAll(".tf-b")].forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===TF.cat));tfDraw();tfOver();tfChips();tfList()}
+function tfCats(){const el=$("tf-cats");if(!el)return;const tot=TF.catTot||{},all=Object.entries(tot).reduce((a,[c,k])=>c==="_"?a:a+k,0);
+ el.innerHTML=`<button type="button" class="chip" data-c="" aria-pressed="${!TF.cat}">${esc(L().tfAll)} <span class="c">${n(all)}</span></button>`+tfBands().filter(c=>tot[c]).map(c=>`<button type="button" class="chip" data-c="${c}" aria-pressed="${TF.cat===c}">${esc(tfCatName(c))} <span class="c">${n(tot[c])}</span></button>`).join("")}
+function tfSel(){tfCats();tfChips();tfList()}
 function renderCats(){if($("m-place"))$("m-place").textContent=SAMPLED?L().pNoteS(n(E.length)):L().mPlace}
-async function renderExplore(){tfChips();tfWebDraw();if(!TF.slots.length){TF.building=TF.building||(async()=>{await tfIdle();await tfSlots();[...wTrail,wCur].forEach(e=>e&&tfBind(e));await tfIdle()})();await TF.building;tfChips()}tfList();await tfIdle();if(await tfLayout()){tfDraw();tfOver()}}
+// Every artifact, by field and period, 50 at a time, counted from the whole database.
+async function renderExplore(){if(!TF.slots.length){TF.building=TF.building||(async()=>{await tfIdle();await tfSlots();await tfIdle()})();await TF.building}tfCats();tfChips();tfList()}
+// five artifacts drawn at random from the selected field (or everything), each fetched from the whole database
+async function tfRandom(){const pool=TF.slots.filter(x=>!TF.cat||x.c===TF.cat);if(!pool.length)return;const seq=++TF.randSeq;
+ const pick=[];const seen=new Set();while(pick.length<Math.min(5,pool.length)){const x=pool[Math.floor(Math.random()*pool.length)];if(!seen.has(x)){seen.add(x);pick.push(x)}}
+ $("tf-rand").setAttribute("aria-busy","true");
+ const rows=await Promise.all(pick.map(x=>x.e?Promise.resolve(x.e):tfRange(x.c,tfIndexInField(x),1).then(r=>r[0]).catch(()=>null)));
+ if(seq!==TF.randSeq)return;$("tf-rand").removeAttribute("aria-busy");
+ const es=rows.map((e,i)=>e||(E.length?E[Math.floor(Math.random()*E.length)]:null)).filter(Boolean);
+ $("tf-rand").innerHTML=es.map((e,i)=>entryRow(e,i)).join("")}
+(function(){if(!$("tf-cats"))return;TF.randSeq=0;
+ $("tf-randb").addEventListener("click",()=>{if(!TF.slots.length)return;tfRandom()});
+ $("tf-cats").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)return;TF.cat=b.dataset.c||null;TF.bin=null;TF.page=1;tfSel()});
+ $("tf-chips").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b||b.disabled)return;TF.bin=TF.bin===b.dataset.bin?null:b.dataset.bin;TF.page=1;tfChips();tfList()});
+ $("tf-list").addEventListener("click",ev=>{const p=ev.target.closest("[data-page]");if(!p||p.disabled)return;TF.page=+p.dataset.page;tfList();$("tf-total").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})});
+})();
 (function(){const f=$("tf-field");if(!f)return;const tip=$("tf-tip");
  const hide=()=>{tip.hidden=true;f.style.cursor=""};
  f.addEventListener("pointermove",ev=>{if(ev.target.closest(".tf-b")){hide();if(TF.hover>=0){TF.hover=-1;tfOver()}return}const r=f.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,i=tfPick(x,y);
@@ -2765,7 +2804,7 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
  const t=TRT[lang]||TRT.en;$("h-tr").textContent=t[0];$("tr-k").textContent=t[1];$("tr-ok").textContent=t[2];$("tr-src").textContent=t[6];$("tr-cv").setAttribute("aria-label",t[0]);
  const dated=D.rows.filter(r=>r[0]!=null),undated=D.rows.filter(r=>r[0]==null);TR.D=D;TR.dated=dated;TR.undated=undated;
  $("tr-old").textContent=dated.length?trYear(dated[0][0]):"";
- const ST=[[-1300,0],[1000,.2],[1500,.36],[2030,.9]],tx=y=>{for(let i=1;i<ST.length;i++){const[a,pa]=ST[i-1],[b,pb]=ST[i];if(y<=b)return pa+(Math.max(y,-1300)-a)/(b-a)*(pb-pa)}return .9};
+ const ST=[[-1300,.1],[1000,.28],[1500,.42],[2030,1]],tx=y=>{for(let i=1;i<ST.length;i++){const[a,pa]=ST[i-1],[b,pb]=ST[i];if(y<=b)return pa+(Math.max(y,-1300)-a)/(b-a)*(pb-pa)}return 1};
  const cv=$("tr-cv"),box=$("tr-f"),ctx=cv.getContext("2d"),tip=$("tr-tip"),RH=17;
  const fam=getComputedStyle(document.body).fontFamily,F="500 12px "+fam,FB="700 12px "+fam;
  const cent=y=>{const c=Math.floor(y/100)*100;return c<0?`${trYear(c)} – ${trYear(c+99)}`:`${c} – ${c+99}`};
@@ -2776,18 +2815,18 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
   if(list.length>cap){const li=document.createElement("li");li.style.color="var(--ink-3)";li.textContent=t[4].replace("{n}",n(list.length-cap));ul.appendChild(li)}};
  const layout=()=>{const dpr=Math.min(2,devicePixelRatio||1),W=box.clientWidth;if(!W)return;const H=W<640?560:Math.min(760,Math.max(520,innerHeight*.78)),rows=Math.floor((H-8)/RH);
   Object.assign(TR,{dpr,W,H});ctx.font=F;const occ=Array.from({length:rows},()=>[]),cost=(r,a,b)=>occ[r].reduce((s,[x,y])=>s+Math.max(0,Math.min(b,y)-Math.max(a,x)),0);
-  let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,ux0=.915*W;TR.words=[];
-  for(const w of [...dated.map(r=>({r,cx:tx(r[0])*W})),...undated.map(r=>({r,cx:ux0+rnd()*(W-ux0),u:1}))]){if(!w.r[1])continue;
+  let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,ux0=.085*W;TR.words=[];
+  for(const w of [...dated.map(r=>({r,cx:tx(r[0])*W})),...undated.map(r=>({r,cx:rnd()*ux0,u:1}))]){if(!w.r[1])continue;
    const tw=ctx.measureText(w.r[1]).width;let x=Math.max(0,Math.min(W-tw,w.cx-tw/2)),best=0,bc=1e9;const st=Math.floor(rnd()*rows);
    for(let k=0;k<rows;k++){const r=(st+k)%rows,c=cost(r,x-6,x+tw+6);if(c<bc){bc=c;best=r;if(!c)break}}
    occ[best].push([x-6,x+tw+6]);TR.words.push({...w,x,y:4+best*RH+12,w:tw,s:rnd()})}
   cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
   const ax=$("tr-ax");ax.innerHTML="";for(const y of W<640?[-1000,0,1000,1500,1800]:[-1200,-800,-400,0,500,1000,1200,1400,1500,1600,1700,1800,1900,2000]){const s=document.createElement("span");s.textContent=y<0?trYear(y).replace(/年$|년$/,""):y;s.style.left=(tx(y)*W)+"px";ax.appendChild(s)}
-  if(undated.length){const s=document.createElement("span");s.textContent=t[3];s.style.left=((ux0+W)/2)+"px";ax.appendChild(s)}};
+  if(undated.length){const s=document.createElement("span");s.textContent=t[3];s.style.left=(ux0/2)+"px";ax.appendChild(s)}};
  // Names arrive oldest first, sweeping left to right, then drift a little in place.
  const draw=now=>{if(TR.t0===null)TR.t0=now;const el=(now-TR.t0)/1000,{W,H,dpr}=TR,ink=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111",pap=getComputedStyle(document.documentElement).getPropertyValue("--paper").trim()||"#fff";
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.font=F;ctx.fillStyle=ink;
-  for(const w of TR.words){if(w===TR.hot)continue;const p=RM?1:Math.min(1,Math.max(0,(el-(w.u?2.6+w.s*.8:(w.x/W)*2.4+w.s*.5))/.9));if(p<=0)continue;const e=1-Math.pow(1-p,3);
+  for(const w of TR.words){if(w===TR.hot)continue;const p=RM?1:Math.min(1,Math.max(0,(el-(w.u?w.s*.5:(w.x/W)*2.4+w.s*.5))/.9));if(p<=0)continue;const e=1-Math.pow(1-p,3);
    ctx.globalAlpha=e*(TR.hot?.28:w.u?.5:.62);ctx.fillText(w.r[1],w.x+(RM?0:Math.sin(el*.5+w.s*40)*3-(1-e)*24),w.y+(RM?0:Math.sin(el*.7+w.s*25)*1.5))}
   const h=TR.hot;if(h){ctx.globalAlpha=1;ctx.font=FB;const tw=ctx.measureText(h.r[1]).width;ctx.fillStyle=pap;ctx.fillRect(h.x-4,h.y-14,tw+8,19);ctx.fillStyle=ink;ctx.fillText(h.r[1],h.x,h.y)}
   ctx.globalAlpha=1;if(TR.vis&&!RM)requestAnimationFrame(draw);else TR.run=false};
@@ -2804,6 +2843,66 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
  const io=new IntersectionObserver(es=>{TR.vis=es[0].isIntersecting;if(TR.vis){if(!TR.counted){TR.counted=true;cu($("tr-all"),D.total)}go()}},{threshold:.1});io.observe(box);
  if(RM)draw(performance.now())})}
 {const ra=renderAll;renderAll=function(first){ra(first);lazy("treaties",renderTreaties)}}
+// ---- days (愛と平和に関する日) -------------------------------------------------------------
+// The year as 366 calendar days (29 February included). Every trace dated to the day is one
+// dot in its day's column, stacked upward, so a column's height is how many traces fall on
+// that day across all years. The pointed day (today at first) shows its count above the
+// column and its traces below. Live: /api/portal/days; the prototype inlines window.DAYS.
+/*__DAYS__*/
+const DYT={ja:["愛と平和に関する日","日","その日に起きた痕跡","件","ほか {n} 件","出典：Wikidata（CC0）"],
+ en:["Days of love and peace","days","traces dated to the day","","{n} more","Source: Wikidata (CC0)"],
+ zh:["关于爱与和平的日子","天","发生在那一天的痕迹","件","另有 {n} 件","来源：Wikidata（CC0）"],
+ ko:["사랑과 평화에 관한 날","일","그날에 일어난 흔적","건","외 {n}건","출처: Wikidata (CC0)"],
+ es:["Días del amor y la paz","días","rastros fechados en ese día","","{n} más","Fuente: Wikidata (CC0)"],
+ fr:["Jours de l’amour et de la paix","jours","traces datées de ce jour","","{n} de plus","Source : Wikidata (CC0)"],
+ pt:["Dias do amor e da paz","dias","vestígios datados nesse dia","","mais {n}","Fonte: Wikidata (CC0)"],
+ ar:["أيام الحب والسلام","يومًا","آثار مؤرخة بذلك اليوم","","{n} أخرى","المصدر: ويكي بيانات (CC0)"]};
+const DY={lists:{},hover:-1,cur:-1,t0:null,run:false,vis:false,ready:false};
+const DYML=[31,29,31,30,31,30,31,31,30,31,30,31],DYMD=[];DYML.forEach((c,m)=>{for(let d=1;d<=c;d++)DYMD.push(String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"))});
+function dyLoad(){if(DY.counts)return Promise.resolve(DY.counts);
+ if(window.DAYS){DY.counts=DYMD.map(k=>(DAYS.by[k]||[]).length);DY.total=DAYS.total;return Promise.resolve(DY.counts)}
+ return fetch("/api/portal/days").then(r=>r.ok?r.json():null).then(d=>{if(d&&d.total){DY.counts=DYMD.map(k=>d.counts[k]||0);DY.total=d.total}return DY.counts||null}).catch(()=>null)}
+function dyList(k){const L2=lang==="ja"?"ja":"en",key=L2+k;if(DY.lists[key])return Promise.resolve(DY.lists[key]);
+ if(window.DAYS){const r=(DAYS.by[k]||[]).map(x=>[x[0],x[1]]);DY.lists[key]=r;return Promise.resolve(r)}
+ return fetch("/api/portal/days?md="+k+"&lang="+L2).then(r=>r.ok?r.json():null).then(d=>{const r=d&&d.rows||[];DY.lists[key]=r;return r}).catch(()=>[])}
+function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C){sec.hidden=true;return}
+ const t=DYT[lang]||DYT.en,loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US";
+ $("h-dy").textContent=t[0];$("dy-nk").textContent=t[1];$("dy-ak").textContent=t[2];$("dy-src").textContent=t[5];$("dy-cv").setAttribute("aria-label",t[0]);
+ const dfmt=new Intl.DateTimeFormat(loc,{month:"long",day:"numeric",timeZone:"UTC"}),mfmt=new Intl.DateTimeFormat(loc,{month:"short",timeZone:"UTC"});
+ const dl=i=>{const[m,d]=DYMD[i].split("-").map(Number);return dfmt.format(Date.UTC(2024,m-1,d))};
+ const yl=y=>y<0?(lang==="ja"?`前${-y}`:`${-y} BCE`):String(y);
+ const cv=$("dy-cv"),box=$("dy-f"),ctx=cv.getContext("2d"),FAM=getComputedStyle(document.body).fontFamily;
+ const td=new Date(),today=DYMD.indexOf(String(td.getMonth()+1).padStart(2,"0")+"-"+String(td.getDate()).padStart(2,"0"));DY.cur=today;
+ let seq=0;const show=i=>{const k=DYMD[i],my=++seq;$("dy-dt").textContent=dl(i);$("dy-cnt").textContent=n(C[i])+(t[3]?" "+t[3]:"");
+  dyList(k).then(list=>{if(my!==seq)return;const ul=$("dy-ts");ul.innerHTML="";const named=list.filter(r=>r[1]),cap=DY.W<640?24:90;
+   for(const r of named.slice(0,cap)){const li=document.createElement("li"),s=document.createElement("span");s.className="y";s.textContent=yl(r[0]);li.appendChild(s);li.appendChild(document.createTextNode(r[1]));ul.appendChild(li)}
+   if(named.length>cap){const li=document.createElement("li");li.style.color="var(--ink-3)";li.textContent=t[4].replace("{n}",n(named.length-cap));ul.appendChild(li)}})};
+ const layout=()=>{const dpr=Math.min(2,devicePixelRatio||1),W=box.clientWidth;if(!W)return;const cw=W/366,sz=Math.max(1.4,cw*.78),step=Math.max(sz+.6,cw*.95),top0=76,H=Math.ceil(top0+Math.max(...C)*step+2);
+  Object.assign(DY,{dpr,W,cw,sz,step,top0,H,base:H-1});let seed=3;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  DY.dots=[];C.forEach((c,i)=>{for(let k=0;k<c;k++)DY.dots.push([i*cw+(cw-sz)/2,H-1-(k+1)*step,i,rnd()])});
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
+  const ax=$("dy-ax");ax.innerHTML="";let acc=0;DYML.forEach((c,m)=>{const s=document.createElement("span");s.textContent=mfmt.format(Date.UTC(2024,m,1));s.style.left=(acc*cw)+"px";ax.appendChild(s);acc+=c})};
+ // Dots set out from 1 January and travel to their day; once landed, a slow wave runs through the year.
+ const draw=now=>{if(DY.t0===null)DY.t0=now;const el=(now-DY.t0)/1000,{W,H,dpr,cw,sz,step,top0,base}=DY,sp=W/2.6,ink=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#111",ink3=getComputedStyle(document.documentElement).getPropertyValue("--ink-3").trim()||"#6e6e6e";
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=ink;const lit=DY.hover>=0?DY.hover:DY.cur;
+  for(const d of DY.dots){const p=RM?1:Math.min(1,Math.max(0,(el-d[3]*.9)/Math.max(.15,d[0]/sp)));if(p<=0)continue;const e=1-Math.pow(1-p,3),wv=p===1&&!RM?Math.sin(el*1.3-d[0]*.02+d[3])*.8:0;
+   ctx.globalAlpha=lit<0?.85:d[2]===lit?1:Math.abs(d[2]-lit)<3?.7:.42;ctx.fillRect(d[0]*e,d[1]+(base-step-d[1])*(1-e)+wv,sz,sz)}
+  ctx.globalAlpha=1;
+  if(lit>=0){const x=(lit+.5)*cw;ctx.fillRect(x-.5,top0-8,1,H-top0+8);const num=n(C[lit]),lab=dl(lit),NF="700 40px "+getComputedStyle(document.documentElement).getPropertyValue("--font-mono"),SF="700 12px "+FAM;
+   ctx.font=NF;const nw=ctx.measureText(num).width;ctx.font=SF;const uw=t[3]?ctx.measureText(" "+t[3]).width:0,lw=ctx.measureText(lab).width,bw=Math.max(nw+uw,lw),bx=Math.min(W-bw,Math.max(0,x-bw/2));
+   ctx.fillStyle=ink3;ctx.fillText(lab,bx,top0-56);ctx.fillStyle=ink;ctx.font=NF;ctx.fillText(num,bx,top0-14);if(t[3]){ctx.font=SF;ctx.fillText(" "+t[3],bx+nw,top0-14)}}
+  if(DY.vis&&!RM)requestAnimationFrame(draw);else DY.run=false};
+ const go=()=>{if(!DY.run){DY.run=true;requestAnimationFrame(draw)}};
+ DY.W=box.clientWidth;DY.show=show;show(DY.hover>=0?DY.hover:Math.max(0,today));
+ if(DY.ready){layout();if(RM)draw(performance.now());else go();return}DY.ready=true;layout();
+ const pick=ev=>{const b=box.getBoundingClientRect(),i=Math.max(0,Math.min(365,Math.floor((ev.clientX-b.left)/DY.cw)));if(i!==DY.hover){DY.hover=i;DY.show(i);if(RM)draw(performance.now())}};
+ box.addEventListener("pointermove",pick);box.addEventListener("pointerdown",pick);box.addEventListener("pointerleave",()=>{DY.hover=-1;DY.show(Math.max(0,DY.cur));if(RM)draw(performance.now())});
+ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(box.clientWidth!==DY.W){layout();if(RM)draw(performance.now())}},150)});
+ const cu=(el,to)=>{if(RM){el.textContent=n(to);return}const t0=performance.now();(function f(q){const k=Math.min(1,(q-t0)/1400);el.textContent=n(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)};
+ $("dy-n").textContent=n(366);$("dy-all").textContent=n(DY.total);
+ const io=new IntersectionObserver(es=>{DY.vis=es[0].isIntersecting;if(DY.vis){if(!DY.counted){DY.counted=true;cu($("dy-n"),366);cu($("dy-all"),DY.total)}go()}},{threshold:.1});io.observe(box);
+ if(RM)draw(performance.now())})}
+{const ra=renderAll;renderAll=function(first){ra(first);lazy("days",renderDays)}}
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
