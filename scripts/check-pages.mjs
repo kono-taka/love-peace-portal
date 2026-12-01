@@ -12,7 +12,7 @@ for (const path of paths) {
     const r = await p.goto(base + path, { waitUntil: "load", timeout: 60000 });
     status = r?.status();
     for (let i = 0; i < 25; i++) { await p.mouse.wheel(0, 900); await p.waitForTimeout(120); }
-    await p.waitForTimeout(4000);
+    await p.waitForTimeout(path === "/dictionary" ? 10000 : 4000);
     const st = await p.evaluate(() => ({
       title: document.title,
       h: document.body.scrollHeight,
