@@ -2,7 +2,7 @@ import { connection, type NextRequest } from "next/server";
 import { publicClient } from "@/lib/supabase";
 import { commonsThumb } from "@/lib/portal-data";
 import { getListIndex, binOf, type IndexRow } from "@/lib/list-index";
-import { headings, headOf, headRank } from "@/lib/initials";
+import { headings, headOf, headRank, type Script } from "@/lib/initials";
 
 // The "List by field and period" list over the whole database (the page only holds a sample).
 //   ?cat=<category, or _ for records with no category>&bin=<b0..b8>&q=<words>&sort=year|yearDesc|name&head=<heading>&lang=<site lang>&page=<1..>
@@ -13,7 +13,7 @@ import { headings, headOf, headRank } from "@/lib/initials";
 //            counts from DBSTATS.byYearCat)
 //   byBin  — records matching q and cat, per period (only when q is given)
 //   rows   — up to 50 records of the page, each { row: RAW-format row (14 fields), img }
-//   heads  — only with sort=name: dictionary headings [heading, index of its first record, count]
+//   heads  — only with sort=name: dictionary headings [writing system, heading, index of its first record, count]
 //            over the whole sorted list (before head is applied), so the page can show every heading
 export const maxDuration = 60;
 const PAGE = 50;
@@ -65,16 +65,17 @@ export async function GET(req: NextRequest) {
   // Same order as the page: records with no year go last; ties by id (random).
   const name = (r: IndexRow) => (lang === "ja" ? r[3] || r[4] : r[4] || r[3]) || "";
   const coll = new Intl.Collator(lang);
-  // Name order is a dictionary's: by heading (A–Z, kana rows, 漢 …), then by the collator.
-  const rank = new Map<IndexRow, number>();
-  if (sort === "name") for (const r of idx) rank.set(r, headRank(headOf(name(r))));
+  // Name order is a dictionary's: by writing system (the visitor's own first), then heading, then the collator.
+  const rankOf = headRank(lang);
+  const hd = new Map<IndexRow, [Script, string]>(), rank = new Map<IndexRow, number>();
+  if (sort === "name") for (const r of idx) { const h = headOf(name(r)); hd.set(r, h); rank.set(r, rankOf(h)); }
   const yr = (r: IndexRow, d: 1 | -1) => (r[2] === null ? Infinity : d * r[2]);
   const by = sort === "name"
     ? (a: IndexRow, b: IndexRow) => rank.get(a)! - rank.get(b)! || coll.compare(name(a), name(b))
     : (a: IndexRow, b: IndexRow) => yr(a, sort === "year" ? 1 : -1) - yr(b, sort === "year" ? 1 : -1);
   const sorted = [...idx].sort((a, b) => by(a, b) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-  const heads = sort === "name" ? headings(sorted.map(name)) : undefined;
-  const list = sort === "name" && head ? sorted.filter((r) => headOf(name(r)) === head) : sorted;
+  const heads = sort === "name" ? headings(sorted.map((r) => hd.get(r)!)) : undefined;
+  const list = sort === "name" && head ? sorted.filter((r) => hd.get(r)![1] === head) : sorted;
   const ids = list.slice((page - 1) * PAGE, page * PAGE).map((r) => r[0]);
 
   const { data, error } = ids.length
