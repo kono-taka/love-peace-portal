@@ -825,3 +825,15 @@ Object.keys(CNTH).forEach(k=>{P[k].cntH=CNTH[k]});
 // たか 2026-12-01: 名言の下に「止める／再開」（下の名言だけ止まる。壁は流れ続ける）
 const QSTOP={ja:["止める","再開"],en:["Pause","Resume"],zh:["暂停","继续"],ko:["멈추기","다시 재생"],es:["Pausar","Reanudar"],fr:["Pause","Reprendre"],pt:["Pausar","Retomar"],ar:["إيقاف","استئناف"]};
 Object.keys(QSTOP).forEach(k=>{if(P[k]){P[k].quoStop=QSTOP[k][0];P[k].quoGo=QSTOP[k][1]}});
+
+// 歌の川 (thread 「アート・カルチャーの痕跡を見せる」, たか 2026-12-01)
+(()=>{const S={
+ja:["題名に LOVE と PEACE を含む歌","1点が1作品。左から右へ、1900年から今年まで。","作品",d=>`年にカーソルを当てると、その年の数と題名が出る。出典：MusicBrainz（CC0）。${d} 時点。`],
+en:["Songs with LOVE and PEACE in the title","One dot per work, from 1900 on the left to this year on the right.","works",d=>`Point at a year to see its count and titles. Source: MusicBrainz (CC0), as of ${d}.`],
+zh:["标题含有 LOVE 与 PEACE 的歌","一点即一部作品。从左到右，自1900年至今年。","部作品",d=>`将光标移到某一年，可看到该年的数量和标题。出处：MusicBrainz（CC0），截至 ${d}。`],
+ko:["제목에 LOVE와 PEACE가 들어간 노래","점 하나가 작품 하나. 왼쪽 1900년부터 오른쪽 올해까지.","작품",d=>`연도에 커서를 두면 그해의 수와 제목이 나온다. 출처: MusicBrainz(CC0), ${d} 기준.`],
+es:["Canciones con LOVE y PEACE en el título","Un punto por obra, de 1900 a la izquierda hasta este año a la derecha.","obras",d=>`Señala un año para ver su número y sus títulos. Fuente: MusicBrainz (CC0), a ${d}.`],
+fr:["Chansons avec LOVE et PEACE dans le titre","Un point par œuvre, de 1900 à gauche jusqu’à cette année à droite.","œuvres",d=>`Pointez une année pour voir son nombre et ses titres. Source : MusicBrainz (CC0), au ${d}.`],
+pt:["Canções com LOVE e PEACE no título","Um ponto por obra, de 1900 à esquerda até este ano à direita.","obras",d=>`Aponte um ano para ver o número e os títulos. Fonte: MusicBrainz (CC0), em ${d}.`],
+ar:["أغانٍ في عناوينها LOVE و PEACE","كل نقطة عمل واحد، من 1900 يسارًا حتى هذا العام يمينًا.","عملًا",d=>`أشر إلى سنة لترى عددها وعناوينها. المصدر: MusicBrainz ‏(CC0)، حتى ${d}.`]};
+ Object.keys(S).forEach(k=>{if(P[k])Object.assign(P[k],{songH:S[k][0],songNote:S[k][1],songWorks:S[k][2],songSrc:S[k][3]})})})();

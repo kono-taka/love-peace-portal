@@ -468,6 +468,24 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .cgrid .cnt-a{font-size:clamp(14px,7cqi,28px)}
 @media (max-width:900px){.cg4{grid-template-columns:repeat(2,minmax(0,1fr))}.cg4>.cnt:nth-child(n+3){border-top:var(--hairline) solid var(--rule-strong)}}
 @media (max-width:640px){.cgrid{gap:0 var(--space-4)}.cgrid .cnt-l b{font-size:13px}}
+/* song river (歌の川): one dot per song title, love bank above, peace bank below; full bleed */
+#songs .sr{position:relative;width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2);cursor:crosshair;touch-action:pan-y}
+#songs .sr canvas{display:block;width:100%}
+#songs .sr-bank{position:absolute;left:0;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);pointer-events:none}
+#songs .sr-ax{position:relative;height:18px;font-size:11px;color:var(--ink-3);margin-top:6px;width:var(--bleed-w);margin-left:calc(50% - var(--bleed-w)/2)}
+#songs .sr-ax span{position:absolute;top:0;transform:translateX(-50%)}
+#songs .sr-big{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-12);align-items:flex-end;margin:0 0 var(--space-6)}
+#songs .sr-big b{display:block;font-family:var(--font-mono);font-weight:700;font-size:clamp(24px,3.4vw,40px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#songs .sr-big b.sr-all{font-size:clamp(40px,7vw,88px);letter-spacing:-.03em}
+#songs .sr-big span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);margin-top:var(--space-2)}
+#songs .sr-out{min-height:236px;margin-top:var(--space-6);display:grid;grid-template-columns:200px 1fr;gap:var(--space-6)}
+@media (max-width:640px){#songs .sr-out{grid-template-columns:1fr;gap:var(--space-2)}}
+#songs .sr-yr{font-family:var(--font-mono);font-weight:700;font-size:40px;line-height:1}
+#songs .sr-cnt{font-size:13px;color:var(--ink-2);margin-top:var(--space-2)}
+#songs .sr-ts{margin:0;padding:0;list-style:none;columns:3 220px;column-gap:var(--space-6);font-size:13px;line-height:1.7;min-width:0}
+#songs .sr-ts li{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i)*18ms)}
+#songs .sr-ts li span{color:var(--ink-3);margin-left:.5em}
+@media (prefers-reduced-motion:reduce){#songs .sr-ts li{animation:none}}
 </style>
 
 <div class="wrap">
@@ -560,6 +578,15 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div class="chr" id="chr"><canvas id="chr-cv" role="img"></canvas><div class="net-tip" id="chr-tip" hidden></div></div>
     <p class="chr-hint" id="chr-hint"></p>
     <div class="chr-rw" id="chr-rw"><div class="chr-river" id="chr-river" tabindex="0"></div><div class="chr-dtip" id="chr-dtip" hidden></div></div>
+  </section>
+
+  <section class="sec" id="songs" aria-labelledby="h-song">
+    <div class="sh"><h2 id="h-song" data-i="songH"></h2><span class="note" data-i="songNote"></span></div>
+    <div class="sr-big"><div><b class="sr-all" id="sr-all">0</b><span data-i="songWorks"></span></div><div><b id="sr-love">0</b><span>LOVE · 愛 · AMOR …</span></div><div><b id="sr-peace">0</b><span>PEACE · 平和 · PAZ …</span></div></div>
+    <div class="sr" id="sr"><canvas id="sr-cv" role="img"></canvas><div class="sr-bank" id="sr-bl">LOVE</div><div class="sr-bank" id="sr-bp">PEACE</div></div>
+    <div class="sr-ax mono" id="sr-ax"></div>
+    <div class="sr-out"><div><div class="sr-yr" id="sr-yr"></div><div class="sr-cnt" id="sr-cnt"></div></div><ul class="sr-ts" id="sr-ts"></ul></div>
+    <p class="wall-foot" id="sr-src"></p>
   </section>
 
   <section class="sec" id="time" aria-labelledby="h-time">
@@ -1328,6 +1355,43 @@ async function renderGeo(){if(GEO.done)return GEO.pts&&GEO.pts.length>E.length;G
 
 tlInit();
 lazy("net",()=>{initNet();renderWander()});MASS.drive=!!$("mass-cv")&&!RM;lazy("mass",initMass,"c-total"); // the dot field alone drives the total, so it never counts twice
+// ---- song river (歌の川) ---------------------------------------------------------
+// MusicBrainz release groups whose title holds love / peace (10 languages each), counted
+// per year of first release. Every work is one dot; a year's column is filled at a fixed
+// density, so the river's thickness at a year is that year's count. Love above, peace below.
+// The prototype inlines the data (songriver.js); the live site fetches /data/song-river.json.
+/*__SONG__*/
+const SR={data:window.SONG_RIVER||null,dots:[],hover:-1,t0:null,run:false};
+function srLoad(){if(SR.data)return Promise.resolve(SR.data);return fetch("/data/song-river.json").then(r=>r.ok?r.json():null).then(d=>{SR.data=d;return d}).catch(()=>null)}
+function renderSongs(){const sec=$("songs");if(!sec)return;srLoad().then(D=>{if(!D){sec.hidden=true;return}
+ const Y=Object.keys(D.years).map(Number).sort((a,b)=>a-b),Lv=Y.map(y=>D.years[y].love||0),Pv=Y.map(y=>D.years[y].peace||0);
+ const sL=Lv.reduce((a,b)=>a+b,0),sP=Pv.reduce((a,b)=>a+b,0);
+ $("sr-src").textContent=L().songSrc((D.fetched_at||"").slice(0,10));
+ const show=i=>{const y=Y[i],r=D.years[y];$("sr-yr").textContent=y;$("sr-cnt").innerHTML=`LOVE <b class="mono">${n(r.love||0)}</b>　PEACE <b class="mono">${n(r.peace||0)}</b>`;const ul=$("sr-ts");ul.innerHTML="";(r.titles||[]).slice(0,SR.W<640?12:24).forEach((t,k)=>{const li=document.createElement("li");li.style.setProperty("--i",k);li.textContent=t[0];if(t[1]){const s=document.createElement("span");s.textContent=t[1];li.appendChild(s)}ul.appendChild(li)})};
+ let peak=0;Y.forEach((y,i)=>{if(Lv[i]+Pv[i]>Lv[peak]+Pv[peak])peak=i});
+ const cv=$("sr-cv"),box=$("sr"),ctx=cv.getContext("2d");
+ const layout=()=>{const dpr=Math.min(2,devicePixelRatio||1),W=box.clientWidth;if(!W)return;SR.W=W;const mob=W<640,mL=Math.max(...Lv),mP=Math.max(...Pv),maxH=mob?300:Math.min(560,W*.38),cw=W/Y.length,sc=(mL+mP)/(maxH*cw),hL=mL/(sc*cw),hP=mP/(sc*cw);
+  Object.assign(SR,{dpr,cw,sc,H:Math.ceil(hL+hP+24),MID:Math.round(hL+12)});cv.width=W*dpr;cv.height=SR.H*dpr;cv.style.height=SR.H+"px";
+  $("sr-bl").style.top=(SR.MID-26)+"px";$("sr-bp").style.top=(SR.MID+8)+"px";
+  const ax=$("sr-ax");ax.innerHTML="";const st=mob?40:20;for(let y=Math.ceil(Y[0]/st)*st;y<=Y[Y.length-1];y+=st){const s=document.createElement("span");s.textContent=y;s.style.left=((y-Y[0]+.5)*cw)+"px";ax.appendChild(s)}
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,g=()=>(rnd()+rnd()+rnd()-1.5)*cw*.9;SR.dots=[];
+  Y.forEach((y,i)=>{const x0=i*cw+cw/2,hl=Lv[i]/(sc*cw),hp=Pv[i]/(sc*cw);for(let k=0;k<Lv[i];k++)SR.dots.push([x0+g(),SR.MID-rnd()*hl,i,rnd()]);for(let k=0;k<Pv[i];k++)SR.dots.push([x0+g(),SR.MID+rnd()*hp,i,rnd()])})};
+ // Works travel from 1900 (left) to their year, at the same speed per pixel, so later
+ // years fill later; settled, a slow wave runs downstream through the dots.
+ const draw=t=>{if(SR.t0===null)SR.t0=t;const el=(t-SR.t0)/1000,{W,H,MID,cw,sc,dpr}=SR;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink")||"#111";
+  const sp=W/3.2,r=Math.max(.6,Math.min(1.4,Math.sqrt(1/sc)*.55));
+  for(const d of SR.dots){const p=RM?1:Math.min(1,Math.max(0,(el-d[3]*.9)/(d[0]/sp)));if(p<=0)continue;const e=1-Math.pow(1-p,3),live=p===1&&!RM,sw=live?Math.sin(el*1.6-d[0]*.035+d[3]*1.2)*cw*.6:0,yy=MID+(d[1]-MID)*e+(live?Math.sin(el*.9+d[3]*30)*.7:0);ctx.globalAlpha=SR.hover<0||d[2]===SR.hover?.85:.4;ctx.fillRect(d[0]*e+sw,yy,r,r)}
+  ctx.globalAlpha=1;if(SR.hover>=0)ctx.fillRect(SR.hover*cw+cw/2-.5,0,1,H);if(SR.vis&&!RM)requestAnimationFrame(draw);else SR.run=false};
+ const go=()=>{if(!SR.run){SR.run=true;requestAnimationFrame(draw)}};
+ show(SR.hover>=0?SR.hover:peak);
+ if(SR.ready){layout();go();return}SR.ready=true;layout();
+ const pick=ev=>{const b=box.getBoundingClientRect(),i=Math.max(0,Math.min(Y.length-1,Math.floor((ev.clientX-b.left)/SR.cw)));if(i!==SR.hover){SR.hover=i;show(i);if(RM)draw(performance.now())}};
+ box.addEventListener("pointermove",pick);box.addEventListener("pointerdown",pick);box.addEventListener("pointerleave",()=>{SR.hover=-1;if(RM)draw(performance.now())});
+ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(box.clientWidth!==SR.W){layout();if(RM)draw(performance.now())}},150)});
+ const cu=(el,to)=>{if(RM){el.textContent=n(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1400);el.textContent=n(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)};
+ const io=new IntersectionObserver(es=>{SR.vis=es[0].isIntersecting;if(SR.vis){if(!SR.counted){SR.counted=true;cu($("sr-all"),sL+sP);cu($("sr-love"),sL);cu($("sr-peace"),sP)}go()}},{threshold:.1});io.observe(box);
+ if(RM)draw(performance.now())})}
+{const ra=renderAll;renderAll=function(first){ra(first);lazy("songs",renderSongs)}}
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
