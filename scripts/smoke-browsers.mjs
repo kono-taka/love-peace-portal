@@ -44,7 +44,7 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
     const r = await p.goto(base + "/", { waitUntil: "load", timeout: 60000 });
     out = `${r?.status()}`;
     await p.waitForTimeout(4000);
-    for (let y = 0; y < 30000; y += 700) { await p.mouse.wheel(0, 700); await p.waitForTimeout(80); }
+    for (let y = 0; y < 30000; y += 700) { await p.evaluate((d) => window.scrollBy(0, d), 700); await p.waitForTimeout(80); }
     await p.waitForTimeout(1500);
     const cnt = await p.evaluate(() => { const e = document.querySelector(".cnt"); if (!e) return null; const s = getComputedStyle(e); return { gap: s.gap, pad: s.padding }; });
     out += ` scrolled h=${await p.evaluate(() => document.body.scrollHeight)} .cnt=${JSON.stringify(cnt)}`;
