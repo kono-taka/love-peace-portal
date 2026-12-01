@@ -8,7 +8,7 @@ for (const q of ["", `?t=${Date.now()}`]) {
   const bySrc = new Map();
   for (const r of d.IMGS) bySrc.set(r[1], (bySrc.get(r[1]) ?? 0) + 1);
   const top = [...bySrc].sort((a, b) => b[1] - a[1]).slice(0, 3);
-  console.log(`data.js${q ? " (uncached)" : ""}: status=${res.status} age=${res.headers.get("age")} cache=${res.headers.get("x-vercel-cache")}`);
+  console.log(`data.js${q ? " (uncached)" : ""}: status=${res.status} age=${res.headers.get("age")} cache=${res.headers.get("x-vercel-cache")} COUNTEDx${(js.match(/const COUNTED/g) || []).length} songsTotal=${(js.match(/"songs":\{"total":(\d+)/) || [])[1]}`);
   console.log(`  rows=${d.RAW.length} imgs=${d.IMGS.length} distinctImageFiles=${bySrc.size} mostRepeated=${JSON.stringify(top.map(([s, n]) => [s.split("/").pop().slice(0, 60), n]))}`);
   const ys = Object.values(d.DBSTATS.byYearCat ?? {}).flatMap((c) => Object.keys(c)).filter((y) => y !== "?").map(Number);
   const unknown = Object.values(d.DBSTATS.byYearCat ?? {}).reduce((n, c) => n + (c["?"] ?? 0), 0);
