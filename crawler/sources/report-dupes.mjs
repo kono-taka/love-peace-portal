@@ -3,6 +3,7 @@
 //   * motto entries: holders with more than one motto row, and motto rows dated by the holder
 // Prints one line per group with every source_key. Writes nothing.
 import { db } from "../lib.mjs";
+import { findDuplicates } from "./duplicates.mjs";
 
 async function all() {
   const rows = [];
@@ -59,4 +60,9 @@ export async function crawl() {
     "extra=" + multi.reduce((s, v) => s + v.length - 1, 0), "dated=" + mottos.filter((r) => r.year_start != null).length,
     "holder-also-an-entry=" + [...byHolder.keys()].filter((h) => holderRows.has(h)).length);
   for (const v of multi) console.log("MOTTO\t" + JSON.stringify(v.map(brief)));
+
+  // 3) what maintenance:duplicates would hide
+  const hide = await findDuplicates();
+  console.log("REPORT\twould-hide\t" + hide.length);
+  for (const h of hide) console.log("HIDE\t" + JSON.stringify([h.row.source_key, h.of, h.row.year_start, h.row.entry_texts.map((t) => t.lang + ":" + t.title.slice(0, 80))]));
 }

@@ -17,6 +17,7 @@ import * as newsGdelt from "./sources/news-gdelt.mjs";
 import * as dates from "./sources/dates.mjs";
 import * as nativenames from "./sources/nativenames.mjs";
 import * as namematches from "./sources/namematches.mjs";
+import * as duplicates from "./sources/duplicates.mjs";
 import * as translate from "./sources/translate.mjs";
 import * as reportPeople from "./sources/report-people.mjs";
 import * as reportOg from "./sources/report-og.mjs";
@@ -48,6 +49,7 @@ const SOURCES = [
   // Off by default until the database plan is decided (hundreds of thousands of rows).
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
   { key: "maintenance:name-matches", description: "Hide people collected only because their name contains a search word", run: namematches.crawl },
+  { key: "maintenance:duplicates", description: "Hide the same trace collected twice (prototype rows matching Wikidata rows, the same quotation from several Wikiquote pages)", run: duplicates.crawl },
   { key: "maintenance:categories", description: "Give a category to entries that have none, from their Wikidata item types", run: categories.crawl },
   { key: "maintenance:dates", description: "Clear impossible years; read dates again for undated Wikidata entries", run: dates.crawl },
   { key: "images:heritage", description: "Images of freely reusable museum, library and archive objects found by peace/love (Europeana, Japan Search): a list in Storage, no rows", run: imagesHeritage.crawl },
