@@ -440,6 +440,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .qw-in span.on{color:var(--ink);font-weight:700}
 .qw-in i{font-style:normal;color:var(--rule);padding:0 .4em}
 .quo{min-height:12em;display:grid;align-content:start;gap:var(--space-3);margin-top:var(--space-6)}
+.quo-ctl{margin-top:var(--space-2)}
 .quo blockquote.long{font-size:clamp(17px,1.9vw,24px);line-height:1.6}
 .quo blockquote{margin:0;font-size:clamp(22px,3vw,38px);line-height:1.45;font-weight:700;max-width:30em;text-wrap:pretty;overflow-wrap:anywhere}
 .quo .tr{margin:0;font-size:clamp(15px,1.5vw,19px);line-height:1.7;font-weight:500;max-width:40em}.quo .tr.none{font-size:12px;color:var(--ink-3)}
@@ -528,6 +529,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div class="sh"><h2 id="quo-h" data-i="quoH"></h2></div>
     <div class="qwall" id="qwall"><div class="qw-in" id="qw-in"></div></div>
     <div class="quo" id="quo-box" aria-live="polite"></div>
+    <div class="quo-ctl"><button type="button" class="textbtn" id="quo-stop" aria-pressed="false"></button></div>
     <p class="cnt-foot" id="quo-note"></p>
   </section>
 
@@ -1547,6 +1549,10 @@ Object.keys(HLP).forEach(k=>Object.assign(P[k],HLP[k]));
 const CNTH={ja:"人類と LOVE & PEACE の痕跡",en:"Artifacts of humanity and LOVE & PEACE",zh:"人类与 LOVE & PEACE 的痕迹",ko:"인류와 LOVE & PEACE의 흔적",es:"Rastros de la humanidad y LOVE & PEACE",fr:"Traces de l’humanité et de LOVE & PEACE",pt:"Vestígios da humanidade e LOVE & PEACE",ar:"آثار البشرية و LOVE & PEACE"};
 Object.keys(CNTH).forEach(k=>{P[k].cntH=CNTH[k]});
 
+// たか 2026-12-01: 名言の下に「止める／再開」（下の名言だけ止まる。壁は流れ続ける）
+const QSTOP={ja:["止める","再開"],en:["Pause","Resume"],zh:["暂停","继续"],ko:["멈추기","다시 재생"],es:["Pausar","Reanudar"],fr:["Pause","Reprendre"],pt:["Pausar","Retomar"],ar:["إيقاف","استئناف"]};
+Object.keys(QSTOP).forEach(k=>{if(P[k]){P[k].quoStop=QSTOP[k][0];P[k].quoGo=QSTOP[k][1]}});
+
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
 const NET={nodes:[],links:[],sim:null,ready:false};
@@ -2505,7 +2511,9 @@ async function renderQuotes(){const sec=$("quotes");if(!sec)return;
   for(let i=QU.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[QU.list[i],QU.list[k]]=[QU.list[k],QU.list[i]]}QU.built=false}
  else if(QU.list&&QU.lang!==lang){QU.list=null;return renderQuotes()}
  if(!QU.list||!QU.list.length){sec.hidden=true;return}sec.hidden=false;$("quo-note").textContent=L().quoNote(n(QU.list.length));
- if(!QU.built)quBuild();else if(QU.on)quShow(+QU.on.dataset.k)}
+ if(!QU.built)quBuild();else if(QU.on)quShow(+QU.on.dataset.k);quBtn()}
+// 止める／再開: holds only the quotation shown below; the wall keeps moving
+function quBtn(){const b=$("quo-stop");if(!b)return;b.textContent=QU.paused?L().quoGo:L().quoStop;b.setAttribute("aria-pressed",QU.paused?"true":"false")}
 const quRtl=l=>/^(ar|he|fa|ur)/.test(l||"")?' dir="rtl"':"";
 function quBuild(){const xs=QU.list,inn=$("qw-in");QU.built=true;
  inn.innerHTML=xs.map((q,k)=>{const a=[...String(q.text)];return `<span data-k="${k}" lang="${esc(q.olang||"")}"${quRtl(q.olang)}>${esc(a.length>160?a.slice(0,160).join("")+"…":q.text)}</span>`}).join("<i>/</i>");
@@ -2513,11 +2521,12 @@ function quBuild(){const xs=QU.list,inn=$("qw-in");QU.built=true;
  if(!QU.run){QU.run=true;const wall=$("qwall");
   if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!QU.vis){QU.vis=true;QU.last=performance.now();requestAnimationFrame(quTick)}else QU.vis=v}).observe(wall);
   inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){const d=quMark(sp);QU.next=performance.now()+Math.max(20000,d*2)}});
+  $("quo-stop").addEventListener("click",()=>{QU.paused=!QU.paused;if(!QU.paused)QU.next=Math.max(QU.next,performance.now()+2000);quBtn()});
   const box=$("quo-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")QU.hold=true});box.addEventListener("pointerleave",()=>{QU.hold=false;QU.next=Math.max(QU.next,performance.now()+3000)});
   QU.last=performance.now();requestAnimationFrame(quTick)}}
 function quTick(now){if(!QU.vis)return;const dt=Math.min(.05,(now-QU.last)/1000);QU.last=now;const wall=$("qwall"),inn=$("qw-in");
  if(!RM){QU.off+=dt*14;const max=inn.offsetHeight-wall.clientHeight;if(QU.off>max)QU.off=0;inn.style.transform=`translate3d(0,${-QU.off}px,0)`}
- if(now>QU.next&&!QU.hold){QU.next=now+7000;quPick()}
+ if(now>QU.next&&!QU.hold&&!QU.paused){QU.next=now+7000;quPick()}
  requestAnimationFrame(quTick)}
 function quPick(){const H=$("qwall").clientHeight,top=QU.off+H*.3,bot=QU.off+H*.7;const vis=QU.spans.filter(s=>{const y=s.offsetTop;return y>top&&y<bot});if(vis.length)quMark(vis[(Math.random()*vis.length)|0])}
 // Reading time grows with what is shown below (original + translation): at least 7 s, about 70 ms a character, at most 45 s.
