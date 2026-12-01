@@ -1,7 +1,7 @@
 import { connection, type NextRequest } from "next/server";
 import { publicClient } from "@/lib/supabase";
 import { commonsThumb } from "@/lib/portal-data";
-import { getListIndex, binOf, type IndexRow } from "@/lib/list-index";
+import { getListIndex, getCategoryIndex, binOf, type IndexRow } from "@/lib/list-index";
 import { headings, headOf, headRank, type Script } from "@/lib/initials";
 
 // The "List by field and period" list over the whole database (the page only holds a sample).
@@ -37,7 +37,12 @@ export async function GET(req: NextRequest) {
   // Records with no category are not in any field, and not in "All" on the page either.
   // cat=_ lists exactly those records (the page shows them as their own band, "No field").
   const none = cat === "_";
-  let idx: IndexRow[] = (await getListIndex()).filter((r) => (none ? r[1] === null : r[1] !== null));
+  // One field without words (the field pages) reads only that field's rows: one page from the
+  // database instead of ~70, so a cold start does not run into the time limit.
+  const one = !!cat && !none && !q;
+  let idx: IndexRow[] = one
+    ? await getCategoryIndex(cat)
+    : (await getListIndex()).filter((r) => (none ? r[1] === null : r[1] !== null));
   let byCat: Record<string, number> | undefined, byBin: Record<string, number> | undefined;
   if (q) {
     // Words in names and summaries (Japanese and English texts, as on the page).
