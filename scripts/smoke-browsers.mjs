@@ -31,4 +31,26 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
   }
   await b.close().catch(() => {});
 }
+// iPhone width in WebKit (Safari): the top page loads and scrolls to the end without a crash.
+{
+  const { devices } = await import("playwright");
+  const b = await webkit.launch();
+  const ctx = await b.newContext({ ...devices["iPhone 13"], locale: "ja-JP" });
+  const p = await ctx.newPage();
+  let crashed = false;
+  p.on("crash", () => { crashed = true; });
+  let out = "";
+  try {
+    const r = await p.goto(base + "/", { waitUntil: "load", timeout: 60000 });
+    out = `${r?.status()}`;
+    await p.waitForTimeout(4000);
+    for (let y = 0; y < 30000; y += 700) { await p.mouse.wheel(0, 700); await p.waitForTimeout(80); }
+    await p.waitForTimeout(1500);
+    const cnt = await p.evaluate(() => { const e = document.querySelector(".cnt"); if (!e) return null; const s = getComputedStyle(e); return { gap: s.gap, pad: s.padding }; });
+    out += ` scrolled h=${await p.evaluate(() => document.body.scrollHeight)} .cnt=${JSON.stringify(cnt)}`;
+  } catch (e) { out += ` FAIL ${e.message.split("\n")[0]}`; bad++; }
+  if (crashed) bad++;
+  console.log(`webkit-iphone /: ${crashed ? "CRASH " : ""}${out}`);
+  await b.close().catch(() => {});
+}
 process.exit(bad ? 1 : 0);

@@ -284,7 +284,7 @@ body.geo-hit .jvm-tooltip{display:none!important}
 .cnt.pre{opacity:0;transform:translateY(32px)}
 .cnt.go{opacity:1;transform:none;transition:opacity 500ms var(--ease-out),transform 700ms var(--ease-out)}
 .cnt.go .dg>span{transition:transform var(--roll,1400ms) cubic-bezier(.12,1,.3,1)}
-@media (max-width:640px){.cnt{flex-direction:column;align-items:flex-start}.cnt-l{justify-items:start;text-align:start;padding-bottom:0}.cnt-v{font-size:min(140px,24cqi,calc(96cqi / (var(--len,3) * .6)))}}
+@media (max-width:640px){.cnt{flex-direction:column;align-items:flex-start;gap:var(--space-2);padding:var(--space-6) 0 var(--space-12)}.cnt-l{justify-items:start;text-align:start;padding-bottom:0;gap:2px}.cnt-v{font-size:min(140px,24cqi,calc(96cqi / (var(--len,3) * .6)))}}
 /* chronology: one time axis, zoom to drill down */
 .chr{position:relative;width:100%}.chr canvas{display:block;width:100%;touch-action:pan-y;user-select:none}
 .chr-hint{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 var(--space-4)}
