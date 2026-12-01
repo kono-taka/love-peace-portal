@@ -25,6 +25,7 @@ import * as reportDemo from "./sources/report-demo.mjs";
 import * as imagesHeritage from "./sources/images-heritage.mjs";
 import * as reportAsia from "./sources/report-asia.mjs";
 import * as reportCatdump from "./sources/report-catdump.mjs";
+import * as reportDays from "./sources/report-days.mjs";
 import * as reportProbe from "./sources/report-probe.mjs";
 import * as reportCats from "./sources/report-cats.mjs";
 import * as reportGenres from "./sources/report-genres.mjs";
@@ -60,6 +61,7 @@ const SOURCES = [
   { key: "wikidata:people", description: "People (humans) named by records as author, composer, performer, director … (weekly)", run: people.crawl },
   { key: "report:people", description: "Read-only report of people named by records (run with --only)", run: reportPeople.crawl, enabled: false },
   { key: "report:catdump", description: "Read-only dump of one category (CAT env; run with --only)", run: reportCatdump.crawl, enabled: false },
+  { key: "report:days", description: "Read-only probe of peace/love days in the calendar (run with --only)", run: reportDays.crawl, enabled: false },
   { key: "report:probe", description: "Read-only probe for new sections (run with --only)", run: reportProbe.crawl, enabled: false },
   { key: "report:cats", description: "Read-only report: per category counts, types and sample titles (run with --only)", run: reportCats.crawl, enabled: false },
   { key: "report:genres", description: "Read-only report: entries per category and the size of candidate new sources (run with --only)", run: reportGenres.crawl, enabled: false },
