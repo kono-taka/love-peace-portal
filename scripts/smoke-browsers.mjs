@@ -5,7 +5,7 @@ const base = process.env.SITE_URL ?? "https://lovepeace.hinoharahiro.com";
 let bad = 0;
 for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
   const b = await bt.launch();
-  for (const path of ["/", "/art", "/images"]) {
+  for (const path of ["/", "/art", "/images", "/dictionary", "/places"]) {
     const p = await b.newPage({ locale: "ja-JP", viewport: { width: 1440, height: 1000 } });
     let crashed = false;
     p.on("crash", () => { crashed = true; });
@@ -39,9 +39,11 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
   const p = await ctx.newPage();
   let crashed = false;
   p.on("crash", () => { crashed = true; });
+  for (const path of ["/", "/dictionary", "/places"]) {
   let out = "";
+  crashed = false;
   try {
-    const r = await p.goto(base + "/", { waitUntil: "load", timeout: 60000 });
+    const r = await p.goto(base + path, { waitUntil: "load", timeout: 60000 });
     out = `${r?.status()}`;
     await p.waitForTimeout(4000);
     for (let y = 0; y < 30000; y += 700) { await p.evaluate((d) => window.scrollBy(0, d), 700); await p.waitForTimeout(80); }
@@ -50,7 +52,8 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
     out += ` scrolled h=${await p.evaluate(() => document.body.scrollHeight)} .cnt=${JSON.stringify(cnt)}`;
   } catch (e) { out += ` FAIL ${e.message.split("\n")[0]}`; bad++; }
   if (crashed) bad++;
-  console.log(`webkit-iphone /: ${crashed ? "CRASH " : ""}${out}`);
+  console.log(`webkit-iphone ${path}: ${crashed ? "CRASH " : ""}${out}`);
+  }
   await b.close().catch(() => {});
 }
 process.exit(bad ? 1 : 0);
