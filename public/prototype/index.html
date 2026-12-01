@@ -411,6 +411,12 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .go .sh::after{animation:growX var(--dur-slow) var(--ease-out) both}
 .go .sh h2,.go .sh .note{animation:rise var(--dur-base) var(--ease-out) both}
 .go .sh .note{animation-delay:120ms}
+/* SHDOTS (たか 2026-12-02, option C): each section heading's text and line are drawn by dots gathering from the screen edge, then the real ones take over.
+   While a heading is under SHDOTS its own grow/rise animation is off; sd-t / sd-l hide the text / line while the dots fly. */
+.sh.sd-on h2,.sh.sd-on::after{animation:none}
+.sh.sd-t h2{opacity:0}.sh.sd-l::after{opacity:0}
+.sh.sd-in h2,.sh.sd-in::after{transition:opacity 260ms var(--ease-out)}
+#lp-shdots{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:4}
 .hero.go .lede{animation:rise var(--dur-slow) var(--ease-out) both}
 .hero.go .fig{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(200ms + var(--i,0)*60ms)}
 .go .chart .bar{transform-box:fill-box;transform-origin:50% 100%;animation:growY var(--dur-slow) var(--ease-out) both;animation-delay:calc(var(--i,0)*40ms)}
@@ -2131,6 +2137,50 @@ const GATHER=(()=>{const MAX=600,PITCH=5,DOT=2,WAIT=180,on=new Map(),RMg=matchMe
  // mark an element busy for as long as a promise runs: GATHER.wait(el, rowsComing, promise)
  return {wait(el,n,p){if(!el)return p;el.dataset.n=n||"";el.setAttribute("aria-busy","true");const end=()=>el.removeAttribute("aria-busy");return Promise.resolve(p).then(v=>{end();return v},e=>{end();throw e})}}})();
 // /LOADING:GATHER
+// SHDOTS — section headings: text and line drawn by dots that gather from all around the screen edge (たか 2026-12-02, option C).
+// Prototype: /mnt/project-files/heading-dots/demo.html. One shared canvas fixed on <body>, made when a heading starts and removed when none is flying
+// (WebKit: never put a canvas inside the container-type boxes). Reduced motion or no IntersectionObserver: the headings simply stay as they are.
+const SHDOTS=(()=>{
+ const RMs=matchMedia("(prefers-reduced-motion: reduce)").matches,OK=!RMs&&"IntersectionObserver" in window,PITCH=2,FLY=1500,SPREAD=380,JIT=180;
+ let cv=null,cx=null,raf=0,W=0,H=0,DPR=1;const runs=new Map();
+ function canvas(){if(cv)return;cv=document.createElement("canvas");cv.id="lp-shdots";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);cx=cv.getContext("2d");size();addEventListener("resize",size)}
+ function size(){if(!cv)return;DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;cx.setTransform(DPR,0,0,DPR,0,0)}
+ // the heading text: each character drawn where the browser put it (wrapping and RTL included), sampled every PITCH px
+ function textPts(sh,R,out){const h2=sh.querySelector("h2");if(!h2)return;const cs=getComputedStyle(h2),S=2,w=Math.ceil(R.width),h=Math.ceil(R.height);if(!w||!h||w*h>4e6)return;
+  const oc=document.createElement("canvas");oc.width=w*S;oc.height=h*S;const o=oc.getContext("2d");
+  o.scale(S,S);o.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;o.textBaseline="middle";o.fillStyle="#000";
+  const tw=document.createTreeWalker(h2,NodeFilter.SHOW_TEXT),rg=document.createRange();let n;
+  while(n=tw.nextNode()){const t=n.data;for(let i=0;i<t.length;i++){if(/\s/.test(t[i]))continue;const j=i+(t.charCodeAt(i)>=0xD800&&t.charCodeAt(i)<0xDC00?2:1);rg.setStart(n,i);rg.setEnd(n,j);const b=rg.getClientRects()[0];
+   if(b)o.fillText(t.slice(i,j),b.left-R.left,b.top-R.top+b.height/2);i=j-1}}
+  const d=o.getImageData(0,0,w*S,h*S).data;
+  for(let y=0;y<h;y+=PITCH)for(let x=0;x<w;x+=PITCH)if(d[((y*S)*w*S+x*S)*4+3]>110)out.push(x,y,0)}
+ function clear(sh){sh.classList.remove("sd-t","sd-l")}
+ function start(sh){if(runs.has(sh))return;const R=sh.getBoundingClientRect();if(!R.width||!R.height){clear(sh);return}
+  const pts=[];try{textPts(sh,R,pts)}catch(e){}for(let x=0;x<R.width;x+=PITCH)pts.push(x,R.height-1,1);
+  const n=pts.length/3,P=new Float32Array(n*6),wid=Math.max(1,R.width),iw=innerWidth,ih=innerHeight,per=2*(iw+ih);
+  for(let i=0;i<n;i++){const tx=pts[i*3],ty=pts[i*3+1],u=Math.random()*per;let sx,sy;
+   // start just outside the screen, anywhere around its edge
+   if(u<iw){sx=u;sy=-12}else if(u<iw+ih){sx=iw+12;sy=u-iw}else if(u<2*iw+ih){sx=u-iw-ih;sy=ih+12}else{sx=-12;sy=u-2*iw-ih}
+   P.set([tx,ty,sx,sy,tx/wid*SPREAD+Math.random()*JIT,pts[i*3+2]],i*6)}
+  sh.classList.remove("sd-in");sh.classList.add("sd-t","sd-l");runs.set(sh,{P,t0:performance.now(),done:false});canvas();if(!raf)raf=requestAnimationFrame(frame)}
+ function frame(now){raf=0;if(!cv)return;cx.clearRect(0,0,W,H);cx.fillStyle="#111";
+  for(const [sh,s] of runs){const R=sh.getBoundingClientRect(),P=s.P,t=now-s.t0,end=SPREAD+JIT+FLY*0.55;
+   // with the ease-out every dot is within a few px of its place by ~55% of its flight: the real text/line takes over from there
+   if(t>end&&!s.done){s.done=true;sh.classList.add("sd-in");clear(sh)}
+   const fade=t>end?Math.max(0,1-(t-end)/260):1;if(fade<=0||!sh.isConnected){runs.delete(sh);continue}
+   if(R.bottom<-200||R.top>H+200)continue;
+   for(let i=0;i<P.length;i+=6){const k=Math.min(1,Math.max(0,(t-P[i+4])/FLY));if(k<=0)continue;const e=1-Math.pow(1-k,3);
+    const x=P[i+2]+(R.left+P[i]-P[i+2])*e,y=P[i+3]+(R.top+P[i+1]-P[i+3])*e;
+    cx.globalAlpha=(0.25+0.75*e)*fade;if(P[i+5]&&k>=1)cx.fillRect(x,y,PITCH,1);else cx.fillRect(x,y,1.6,1.6)}}
+  cx.globalAlpha=1;
+  if(runs.size)raf=requestAnimationFrame(frame);else{removeEventListener("resize",size);cv.remove();cv=cx=null}}
+ // hide a heading shortly before it comes on screen; start once it is well inside
+ function watch(sh){if(!OK||sh.dataset.sd)return;sh.dataset.sd="1";sh.classList.add("sd-on");
+  const pre=new IntersectionObserver(es=>{if(es[0].isIntersecting){pre.disconnect();if(sh.dataset.sd==="1")sh.classList.add("sd-t","sd-l")}},{rootMargin:"0px 0px 240px 0px"});
+  const go=new IntersectionObserver(es=>{if(es[0].isIntersecting){go.disconnect();pre.disconnect();sh.dataset.sd="2";start(sh)}},{rootMargin:"0px 0px -18% 0px"});
+  pre.observe(sh);go.observe(sh)}
+ return {watch};
+})();
 
 const CATS=[
  ["research","学術研究","Research",0],["history","歴史","History",0],["thought","思想・宗教・神話","Thought, religion & myth",1],
@@ -3535,6 +3585,7 @@ function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C
 renderAll(true);if(window.__lpBoot)__lpBoot.done();
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>document.querySelectorAll(".sec .sh").forEach(SHDOTS.watch));
 // ---- Page images: og:image of the pages around each trace, listed daily in Storage by the og-refs crawl.
 // Shown straight from each site (never copied), each opening its own page. Columns fall; the hovered column stops.
 const PGT={ja:{h:"愛と平和について触れているWebページ",m:"{n}枚",f:"",r:"削除のご依頼"},
