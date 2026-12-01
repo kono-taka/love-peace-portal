@@ -602,6 +602,55 @@ body{margin-bottom:0}
 .gn.ondk .gn-pop{border-color:#555}
 .dk .foot{border-top-color:var(--rule)}
 .dk a{color:inherit}
+#imgall>.sh,#weball>.sh,#namall>.sh{display:none}
+#imgall,#weball,#namall{padding-top:var(--space-12)}
+.pa-cnt{margin:0 0 var(--space-6);display:flex;align-items:baseline;gap:var(--space-2)}
+.pa-cnt b{font-size:40px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.pa-cnt span{font-size:13px;color:var(--ink-3)}
+.pa-wall{margin-inline:calc(50% - 50vw + 16px)}
+.pa-chunk{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;content-visibility:auto;contain-intrinsic-size:auto 2000px}
+.pa-t{position:relative;display:block;height:150px;background:var(--data-track,#efefef);overflow:hidden;flex:1 1 auto}
+.pa-img{width:var(--w,150px);max-width:100%}
+.pa-web{width:220px;height:116px}
+.pa-t img{display:block;width:100%;height:100%;object-fit:cover}
+.pa-cap{position:absolute;inset:auto 0 0 0;background:var(--paper);color:var(--ink-2);font-size:11px;line-height:1.5;padding:6px 8px;border-top:1px solid var(--ink);opacity:0;transform:translateY(4px);transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out);pointer-events:none}
+.pa-cap b{display:block;color:var(--ink);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pa-t:hover .pa-cap,.pa-t:focus-visible .pa-cap{opacity:1;transform:none}
+@media (max-width:640px){.pa-t{height:96px}.pa-web{width:150px;height:79px}.pa-img{width:calc(var(--w,150px)*.64)}}
+.pa-names{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13px;font-weight:700;line-height:1.7;content-visibility:auto;contain-intrinsic-size:auto 20000px}
+.pa-lc{border-top:1px solid var(--rule-strong)}
+.pa-y{display:grid;grid-template-columns:7.5em 1fr;gap:var(--space-4);padding:var(--space-2) 0;border-bottom:1px solid var(--rule);content-visibility:auto;contain-intrinsic-size:auto 60px}
+.pa-yl b{display:block;font-family:var(--font-mono);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.pa-yl i{display:block;font-style:normal;font-family:var(--font-mono);font-size:11px;color:var(--ink-3)}
+.pa-y p{margin:0;display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;line-height:1.7;font-weight:500;color:var(--ink)}
+.pa-idx{position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:2;background:var(--paper);display:flex;flex-wrap:wrap;gap:2px;padding:8px 0;border-bottom:1px solid var(--rule);margin-bottom:var(--space-4)}
+.pa-idx button{all:unset;cursor:pointer;min-width:34px;text-align:center;padding:2px 4px 0;line-height:1.2;transition:background-color var(--dur-fast) var(--ease-out)}
+.pa-idx button:hover{background:var(--paper-hover)}
+.pa-idx button b{display:block;font-size:17px;font-weight:700}
+.pa-idx button i{display:block;font-family:var(--font-mono);font-size:11px;font-style:normal;color:var(--ink-3)}
+.pa-idx .bar{display:block;height:3px;background:var(--ink);margin:2px auto 0}
+.pa-idx button[aria-current="true"]{background:var(--ink);color:var(--on-ink)}
+.pa-idx button[aria-current="true"] i{color:#bbb}
+.pa-idx button[aria-current="true"] .bar{background:var(--on-ink)}
+/* pages (2026-12-01): one template, a page per field + chronology, images, web pages, names */
+.pg-off{display:none!important}
+.pgm .gn-brand{opacity:1;transform:none;pointer-events:auto}
+.pg-head{padding-top:var(--space-16)}
+.pg-h{font-size:40px;line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
+.pg-cat #tf-cats{display:none}
+.pg-more{margin:var(--space-6) 0 0;font-size:15px;font-weight:700}
+.pg-more a{color:var(--ink);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:2px;transition:background-size var(--dur-fast) var(--ease-out)}
+.pg-more a:hover{background-size:0 1px}
+.pg-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.pg-cats a{display:flex;flex-direction:column;gap:2px;padding:var(--space-3) var(--space-3) var(--space-4) 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;min-width:0;transition:background-color var(--dur-fast) var(--ease-out)}
+.pg-cats a:hover{background:var(--paper-hover)}
+.pg-cats a b{font-size:14px;font-weight:700}
+.pg-cats a span{font-size:24px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+.pg-cats a[aria-disabled="true"]{color:var(--ink-3);pointer-events:none}
+.pg-idx{padding-top:var(--space-16);font-size:13px;font-weight:700}
+.pg-idx p{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin:0 0 var(--space-4)}
+.pg-idx a{text-decoration:none}
+.pg-idx a:hover,.pg-idx a[aria-current="page"]{text-decoration:underline}
 </style>
 
 <header class="gn" id="gn">
@@ -1421,20 +1470,141 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!window.__pg){window.__pg=1;const go=()=>(window.requestIdleCallback||setTimeout)(()=>renderPages(),{timeout:4000});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}else renderPages();renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){if(typeof pageText==="function")setTimeout(pageText,0);if(typeof renderPageViews==="function")setTimeout(()=>{if(!first){DICT.heads=null;DICT.local=null;DICT.head=null}if(!first)["imgall-b","weball-b","namall-b","longchr-b"].forEach(id=>{const b=$(id);if(b)b.closest("section").remove()});renderPageViews()},first?0:50);setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!window.__pg){window.__pg=1;const go=()=>(window.requestIdleCallback||setTimeout)(()=>renderPages(),{timeout:4000});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}else renderPages();renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
 
+// ---- Pages (たか 2026-12-01: トップ＋分野ごとのページ＋年表・画像・ウェブページ・名前) ----
+// One template serves every page. Production: the path (/music, /chronology …) picks the page.
+// Prototype (artifact or file): "#p-music" picks it. The top page is "/" (or no "#p-").
+const PG_LIVE=/(^|\.)hinoharahiro\.com$|\.vercel\.app$|^localhost$|^127\./.test(location.hostname);
+const PG_CAT={research:"research",history:"history",thought:"thought",people:"person",music:"music",art:"art",places:"place",organizations:"org",treaties:"treaty",observances:"day",words:"words",symbols:"symbol",education:"edu",sports:"sport",law:"law",everyday:"everyday",surveys:"survey",observation:"observe"};
+const PG_SLUG=Object.fromEntries(Object.entries(PG_CAT).map(([s,c])=>[c,s]));
+// sections each page shows, besides its own head
+const PG_SHOW={music:["songs","explore"],treaties:["treaties","explore"],observances:["days","explore"],words:["quotes","explore"],places:["place","explore"],
+ chronology:["time","longchr"],dictionary:["dict"],images:["images"],web:["pages"],names:["names"]};
+const PG_CROSS=[["chronology","gnChr"],["dictionary","dict"],["images","gnImg"],["web","gnPg"],["names","gnNam"]];
+const PGK=(()=>{let s="";if(PG_LIVE)s=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,"").split("/")[0];else if(/^#p-/.test(location.hash))s=location.hash.slice(3);
+ return PG_CAT[s]||PG_SHOW[s]?s:""})();
+const pageHref=s=>PG_LIVE?"/"+(s||""):"#p-"+(s||"");
+if(!PG_LIVE)addEventListener("hashchange",()=>{if(/^#p-/.test(location.hash))location.reload()});
+const PGS={
+ ja:{nav:"分野",catsH:"愛と平和に関する痕跡の分野",catH:c=>`愛と平和に関する${c}`,dict:"辞書",dictH:"愛と平和に関する辞書",lcH:"愛と平和に関する年表",uImg:"枚",uAll:"件",uName:"",uYear:"年"},
+ en:{nav:"Fields",catsH:"Fields of the artifacts of love and peace",catH:c=>`Love and peace in ${c}`,dict:"Dictionary",dictH:"A dictionary of love and peace",lcH:"A chronology of love and peace",uImg:"images",uAll:"artifacts",uName:"names",uYear:"years"},
+ zh:{nav:"领域",catsH:"爱与和平痕迹的领域",catH:c=>`关于爱与和平的${c}`,dict:"辞典",dictH:"关于爱与和平的辞典",lcH:"关于爱与和平的年表",uImg:"张",uAll:"条",uName:"",uYear:"个年份"},
+ ko:{nav:"분야",catsH:"사랑과 평화에 관한 흔적의 분야",catH:c=>`사랑과 평화에 관한 ${c}`,dict:"사전",dictH:"사랑과 평화에 관한 사전",lcH:"사랑과 평화에 관한 연표",uImg:"장",uAll:"건",uName:"",uYear:"개 연도"},
+ es:{nav:"Campos",catsH:"Campos de los rastros de amor y paz",catH:c=>`Amor y paz: ${c}`,dict:"Diccionario",dictH:"Diccionario del amor y la paz",lcH:"Cronología del amor y la paz",uImg:"imágenes",uAll:"rastros",uName:"nombres",uYear:"años"},
+ fr:{nav:"Domaines",catsH:"Domaines des traces d'amour et de paix",catH:c=>`Amour et paix : ${c}`,dict:"Dictionnaire",dictH:"Dictionnaire de l'amour et de la paix",lcH:"Chronologie de l'amour et de la paix",uImg:"images",uAll:"traces",uName:"noms",uYear:"années"},
+ pt:{nav:"Campos",catsH:"Campos dos vestígios de amor e paz",catH:c=>`Amor e paz: ${c}`,dict:"Dicionário",dictH:"Dicionário do amor e da paz",lcH:"Cronologia do amor e da paz",uImg:"imagens",uAll:"vestígios",uName:"nomes",uYear:"anos"},
+ ar:{nav:"المجالات",catsH:"مجالات آثار الحب والسلام",catH:c=>`الحب والسلام: ${c}`,dict:"القاموس",dictH:"قاموس الحب والسلام",lcH:"تسلسل زمني للحب والسلام",uImg:"صورة",uAll:"أثر",uName:"اسم",uYear:"سنة"}};
+const pageS=()=>PGS[lang]||PGS.en;
+// whole-database count per field (DBSTATS on production, the page's own records in the prototype)
+function pageCatTot(){const by=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat,t={};
+ if(by)Object.entries(by).forEach(([c,v])=>{t[c]=Object.values(v).reduce((a,k)=>a+k,0)});else E.forEach(e=>{t[e.cat]=(t[e.cat]||0)+1});return t}
+const pageName=s=>{if(!s)return "LOVE & PEACE PORTAL";if(PG_CAT[s])return catName(PG_CAT[s]);if(s==="dictionary")return pageS().dict;const x=PG_CROSS.find(p=>p[0]===s);return x?(L()[x[1]]||s):s};
+// header links: pages, not sections
+window.PG_NAV=()=>[["",pageS().nav,PGK?(PG_LIVE?"/#cats":pageHref("")):"#cats"]].concat(PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]));
+(function(){
+ const root=document.documentElement;
+ if(PGK){root.classList.add("pgm");root.dataset.pg=PGK;
+  const show=new Set(PG_SHOW[PGK]||["explore"]);show.forEach(id=>{LZ[id]=true});
+  document.querySelectorAll(".wrap > section, .wrap > .cover").forEach(s=>{if(!show.has(s.id))s.classList.add("pg-off")});
+  ["policy","method"].forEach(id=>{const s=$(id);if(s)s.classList.add("pg-off")});
+  const cat=PG_CAT[PGK];if(cat){TF.cat=cat;root.classList.add("pg-cat")}
+  setTimeout(()=>{if(PGK==="chronology")pageAddSection("longchr","time");if(PGK==="dictionary")pageAddSection("dict","pg-head")},0);
+  const h=document.createElement("section");h.className="pg-head";h.id="pg-head";h.innerHTML=`<h1 class="pg-h" id="pg-h"></h1>`;
+  const w=document.querySelector(".wrap > .cover");w.parentNode.insertBefore(h,w)}
+ else{["now","explore"].forEach(id=>{const s=$(id);if(s)s.classList.add("pg-off")});
+  const s=document.createElement("section");s.className="sec";s.id="cats";s.setAttribute("aria-labelledby","h-cats");
+  s.innerHTML=`<div class="sh"><h2 id="h-cats"></h2></div><div class="pg-cats" id="pg-cats"></div>`;$("top").after(s);
+  const MORE={images:"images",pages:"web",chrono:"chronology",songs:"music",treaties:"treaties",days:"observances",place:"places",quotes:"words",names:"names"};
+  Object.entries(MORE).forEach(([id,slug])=>{const sec=$(id);if(!sec)return;const p=document.createElement("p");p.className="pg-more";p.innerHTML=`<a href="${pageHref(slug)}" data-pg="${slug}"></a>`;sec.appendChild(p)})}
+ // page index at the foot of every page
+ const idx=document.createElement("nav");idx.className="pg-idx";idx.id="pg-idx";const f=document.querySelector("#dk .foot");f.parentNode.insertBefore(idx,f);
+})();
+function pageText(){const t=pageS(),tot=pageCatTot();
+ document.title=PGK?`${PG_CAT[PGK]?t.catH(pageName(PGK)):pageName(PGK)} | LOVE & PEACE PORTAL`:"LOVE & PEACE PORTAL";
+ if(PGK){$("pg-h").textContent=pageName(PGK);if(PG_CAT[PGK]&&$("h-exp"))$("h-exp").textContent=t.catH(pageName(PGK))}
+ if($("pg-cats")){$("h-cats").textContent=t.catsH;
+  $("pg-cats").innerHTML=CATS.map(c=>{const k=tot[c[0]]||0;return `<a href="${pageHref(PG_SLUG[c[0]])}"${k?"":' aria-disabled="true" tabindex="-1"'}><b>${esc(catName(c[0]))}</b><span>${n(k)}</span></a>`}).join("")}
+ document.querySelectorAll(".pg-more a").forEach(a=>{a.textContent=pageName(a.dataset.pg)+" →"});
+ const tl=CATS.filter(c=>tot[c[0]]).map(c=>[PG_SLUG[c[0]],catName(c[0])]),cr=PG_CROSS.map(([s])=>[s,pageName(s)]);
+ const ln=([s,l])=>`<a href="${pageHref(s)}"${s===PGK?' aria-current="page"':""}>${esc(l)}</a>`;
+ $("pg-idx").innerHTML=`<p>${ln(["","LOVE & PEACE PORTAL"])}${tl.map(ln).join("")}</p><p>${cr.map(ln).join("")}${PGK?`<a href="${PG_LIVE?"/#policy":pageHref("")}">${esc(L().gnPol||"")}</a><a href="${PG_LIVE?"/#method":pageHref("")}">${esc(L().gnMet||"")}</a>`:""}</p>`}
+// ---- Whole-collection views for the pages (たか 2026-12-01: 全件を壁のように／名前は縦長に全件／年のわかるものだけの長い年表／辞書)
+const pageCount=(id,v,u)=>{const el=$(id);if(el)el.innerHTML=`<b>${n(v)}</b>${u?`<span>${esc(u)}</span>`:""}`};
+function pageAddSection(id,after){if($(id))return $(id);const s=document.createElement("section");s.className="sec";s.id=id;s.innerHTML=`<div class="sh"><h2 id="${id}-h"></h2></div><p class="pa-cnt" id="${id}-n"></p><div id="${id}-b"></div>`;
+ const a=$(after)||document.querySelector(".wrap > .pg-head");a.after(s);return s}
+// the tile wall shared by images and web pages: plain lazy images, a caption on hover, broken ones drop out
+function pageWall(box,items,tile){box.classList.add("pa-wall");const CH=600;let i=0;
+ box.addEventListener("error",e=>{const a=e.target.closest&&e.target.closest("a");if(a)a.remove()},true);
+ const step=()=>{const frag=document.createElement("div");frag.className="pa-chunk";frag.innerHTML=items.slice(i,i+CH).map(tile).join("");box.appendChild(frag);i+=CH;if(i<items.length)(window.requestIdleCallback||setTimeout)(step,{timeout:300})};step()}
+async function renderImgAll(){const s=$("images");if(!s||$("imgall-b"))return;const sec=pageAddSection("imgall","images");
+ const [a,h]=await Promise.all([API("/api/portal/images"),API("/api/portal/heritage")]);let it=[];
+ if(a&&a.items)a.items.forEach(([src,r,y,tj,te,page,by,lic])=>it.push({src,r,y,t:lang==="ja"?tj||te:te||tj,page,by,lic}));
+ if(h&&h.items)h.items.forEach(x=>it.push({src:x.img,r:null,y:x.y??null,t:x.t,page:x.url,by:x.by,lic:x.lic}));
+ if(!it.length)it=E.filter(e=>e.img).map(e=>({src:e.img.src,r:e.img.ratio,y:e.year,t:nameOf(e),page:e.img.page,by:e.img.by,lic:e.img.lic}));
+ for(let i=it.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[it[i],it[j]]=[it[j],it[i]]}
+ $("imgall-h").textContent=L().hImg||"";pageCount("imgall-n",it.length,pageS().uImg);
+ pageWall($("imgall-b"),it,x=>`<a class="pa-t pa-img" href="${esc(x.page)}" target="_blank" rel="noopener"${x.r?` style="--w:${Math.round(150/x.r)}px"`:""}><img loading="lazy" decoding="async" src="${esc(x.src)}" alt=""><span class="pa-cap"><b>${esc(x.t||"")}</b>${x.y!=null?esc(fmtYear({year:x.y,approx:false}))+" · ":""}${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span></a>`)}
+async function renderWebAll(){if($("weball-b"))return;const sec=pageAddSection("weball","pages");
+ const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";let it=[];
+ try{const ix=await (await fetch(SB+"index.json")).json();const all=await Promise.all([...Array(ix.shards).keys()].map(k=>fetch(SB+"s/"+String(k).padStart(3,"0")+".json").then(r=>r.json()).catch(()=>[])));
+  all.forEach(s=>s.forEach(([img,page,site,,title])=>it.push({img,page,site,title})))}catch(_){}
+ if(!it.length){sec.hidden=true;return}
+ for(let i=it.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[it[i],it[j]]=[it[j],it[i]]}
+ $("weball-h").textContent=(PGT[lang]||PGT.en).h;pageCount("weball-n",it.length,pageS().uAll);
+ pageWall($("weball-b"),it,x=>`<a class="pa-t pa-web" href="${esc(x.page)}" target="_blank" rel="noopener"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(x.img)}" alt=""><span class="pa-cap"><b>${esc(x.title||"")}</b>${esc(x.site||"")}</span></a>`)}
+async function renderNamesAll(){if($("namall-b"))return;pageAddSection("namall","names");
+ const j=await API("/api/portal/names");let ns=j&&j.names?j.names.map(x=>String(Array.isArray(x)?x[0]:x||"").trim()).filter(Boolean):E.filter(e=>e.cat==="person").map(nameOf);
+ const coll=new Intl.Collator(lang);ns.sort((a,b)=>coll.compare(a,b));
+ $("namall-h").textContent=L().namH||"";pageCount("namall-n",ns.length,pageS().uName);
+ $("namall-b").className="pa-names";$("namall-b").innerHTML=ns.map(s=>`<span>${esc(s)}</span>`).join("")}
+async function renderLongChr(){if($("longchr-b")&&$("longchr-b").childElementCount)return;const s=$("longchr")||pageAddSection("longchr","time");
+ const j=await API(`/api/portal/titles?cat=all&dated=1&lang=${lang}`);
+ let rows=j&&j.rows?j.rows:E.filter(e=>e.year!=null).map(e=>[e.year,nameOf(e),e.cat]).sort((a,b)=>a[0]-b[0]);
+ const by=new Map();rows.forEach(([y,t])=>{if(y==null||!t)return;(by.get(y)||by.set(y,[]).get(y)).push(t)});
+ $("longchr-h").textContent=pageS().lcH;pageCount("longchr-n",rows.length,pageS().uAll);
+ const ys=[...by.keys()].sort((a,b)=>a-b),box=$("longchr-b");box.className="pa-lc";let i=0;
+ const step=()=>{box.insertAdjacentHTML("beforeend",ys.slice(i,i+120).map(y=>{const a=by.get(y);return `<div class="pa-y"><span class="pa-yl"><b>${esc(fmtYear({year:y,approx:false}))}</b><i>${n(a.length)}</i></span><p>${a.map(t=>`<span>${esc(t)}</span>`).join("")}</p></div>`}).join(""));i+=120;if(i<ys.length)(window.requestIdleCallback||setTimeout)(step,{timeout:300})};step()}
+// dictionary: every artifact by name, with the index of initials (A–Z, あかさたな…) from /api/portal/list?sort=name
+const DICT={heads:null,total:0,head:null,page:1,seq:0};
+async function dictRange(o,cnt){const per=50,p0=Math.floor(o/per)+1,p1=Math.floor((o+cnt-1)/per)+1,out=[];
+ for(let p=p0;p<=p1;p++){const j=await API(`/api/portal/list?sort=name&lang=${lang}&page=${p}`);if(!j)throw new Error("list");if(!DICT.heads&&j.heads)DICT.heads=j.heads;DICT.total=j.total;(j.rows||[]).forEach((x,i)=>{const e=rowToE(x.row,-1);if(x.img)e.img=x.img;out[(p-1)*per+i-o]=e})}
+ return out.slice(0,cnt).filter(Boolean)}
+async function renderDict(){const sec=$("dict")||pageAddSection("dict","pg-head");$("dict-h").textContent=pageS().dictH;
+ if(!$("dict-i")){$("dict-b").innerHTML=`<nav class="pa-idx" id="dict-i"></nav><div id="dict-l"></div>`;
+  $("dict-i").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;DICT.head=b.dataset.h;DICT.page=1;dictList(true)});
+  $("dict-l").addEventListener("click",ev=>{const b=ev.target.closest("[data-page]");if(!b||b.disabled)return;DICT.page=+b.dataset.page;dictList(true)})}
+ if(!DICT.heads){try{await dictRange(0,1)}catch(_){}}
+ if(!DICT.heads){const coll=new Intl.Collator(lang),es=E.slice().sort((a,b)=>coll.compare(nameOf(a),nameOf(b)));DICT.local=es;DICT.total=es.length;DICT.heads=[]}
+ DICT.head=DICT.head||(DICT.heads[0]&&DICT.heads[0][0])||null;dictList(false)}
+async function dictList(jump){const seq=++DICT.seq,t=L(),per=50,hs=DICT.heads||[],mx=Math.max(1,...hs.map(h=>h[2]));
+ $("dict-i").innerHTML=hs.map(([h,,k])=>`<button type="button" data-h="${esc(h)}" aria-current="${h===DICT.head}"><b>${esc(h)}</b><i>${n(k)}</i><span class="bar" style="width:${Math.max(1,Math.round(Math.sqrt(k/mx)*28))}px"></span></button>`).join("");
+ const hd=hs.find(h=>h[0]===DICT.head),start=hd?hd[1]:0,total=hd?hd[2]:DICT.total;
+ pageCount("dict-n",hd?total:DICT.total,pageS().uAll);
+ const pages=Math.max(1,Math.ceil(total/per));DICT.page=Math.min(DICT.page,pages);const a=(DICT.page-1)*per,cnt=Math.min(per,total-a);
+ let rows=[];if(DICT.local)rows=DICT.local.slice(a,a+per);else if(cnt>0){try{rows=await dictRange(start+a,cnt)}catch(_){}}
+ if(seq!==DICT.seq)return;
+ const ps=[1];for(let p=Math.max(2,DICT.page-2);p<=Math.min(pages-1,DICT.page+2);p++)ps.push(p);if(pages>1)ps.push(pages);let b=`<button type="button" data-page="${DICT.page-1}" ${DICT.page>1?"":"disabled"} aria-label="prev">←</button>`,prev=0;
+ ps.forEach(p=>{if(p-prev>1)b+=`<span class="gap">…</span>`;prev=p;b+=`<button type="button" data-page="${p}" ${p===DICT.page?'aria-current="page"':""}>${p}</button>`});b+=`<button type="button" data-page="${DICT.page+1}" ${DICT.page<pages?"":"disabled"} aria-label="next">→</button>`;
+ $("dict-l").innerHTML=rows.length?`<ol class="entries">${rows.map((e,i)=>entryRow(e,i)).join("")}</ol><nav class="pager"><span class="range">${t.range(n(a+1),n(a+rows.length),n(total))}</span><span class="pages">${b}</span></nav>`:`<p class="empty-state">${esc(t.none)}</p>`;
+ if(jump)$("dict-n").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})}
+function renderPageViews(){if(!PGK)return;const go=f=>(window.requestIdleCallback||setTimeout)(f,{timeout:1500});
+ if(PGK==="images")go(renderImgAll);if(PGK==="web")go(renderWebAll);if(PGK==="names")go(renderNamesAll);if(PGK==="chronology")go(renderLongChr);if(PGK==="dictionary")go(renderDict)}
 // global nav
 const GN=(()=>{
  const LINKS=[["collected","gnNum"],["now","gnNow"],["rain","gnWiki"],["quotes","gnQuo"],["images","gnImg"],["pages","gnPg"],["chrono","gnChr"],["songs","gnSong"],["treaties","gnTr"],["days","gnDay"],["time","gnTime"],["place","gnPlace"],["explore","gnExp"],["names","gnNam"],["policy","gnPol",1],["method","gnMet",1],["statement","gnWhy",1]];
  const gn=$("gn"),links=$("gn-links"),pl=$("gn-pl"),panel=$("gn-panel"),mb=$("gn-mb"),lb=$("gn-lb"),pop=$("gn-pop");
  let cur="";
  const lab=k=>L()[k]||k;
- function vis(){LINKS.forEach(([id])=>{const s=$(id),h=!s||s.hidden;document.querySelectorAll(`[data-gn="${id}"]`).forEach(a=>{a.hidden=h})});fit()}
- function mark(){document.querySelectorAll("a[data-gt]").forEach(a=>a.setAttribute("aria-current",a.dataset.gt===cur))}
+ function vis(){if(window.PG_NAV){fit();return}LINKS.forEach(([id])=>{const s=$(id),h=!s||s.hidden;document.querySelectorAll(`[data-gn="${id}"]`).forEach(a=>{a.hidden=h})});fit()}
+ function mark(){if(window.PG_NAV)return;document.querySelectorAll("a[data-gt]").forEach(a=>a.setAttribute("aria-current",a.dataset.gt===cur))}
  function fit(){gn.classList.remove("compact");const as=[...links.children].filter(a=>!a.hidden);let need=0;if(as.length){const r=as.map(a=>a.getBoundingClientRect());need=Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left))}if(innerWidth<=760||need>links.clientWidth+1)gn.classList.add("compact")}
  function render(){
+  if(window.PG_NAV){const P=PG_NAV();links.innerHTML=P.map(([s,l,h])=>`<a href="${h}"${s&&s===PGK?' aria-current="page"':""}>${esc(l)}</a>`).join("");
+   const C=CATS.filter(c=>(pageCatTot()[c[0]]||0)>0).map(c=>[PG_SLUG[c[0]],catName(c[0]),pageHref(PG_SLUG[c[0]])]);
+   pl.innerHTML=[["",pageName(""),pageHref("")]].concat(C,P.slice(1)).map(([s,l,h],i)=>`<li${i&&i<=C.length?' class="sm"':""}><a href="${h}" data-gt="p-${s}" style="--i:${i}"${s===PGK?' aria-current="page"':""}>${esc(l)}</a></li>`).join("")}else{
   links.innerHTML=LINKS.map(([id,k])=>`<a href="#${id}" data-gn="${id}" data-gt="${id}">${esc(lab(k))}</a>`).join("");
-  pl.innerHTML=LINKS.map(([id,k,sm],i)=>`<li data-gn="${id}"${sm?' class="sm"':''}><a href="#${id}" data-gt="${id}" style="--i:${i}">${esc(lab(k))}</a></li>`).join("");
+  pl.innerHTML=LINKS.map(([id,k,sm],i)=>`<li data-gn="${id}"${sm?' class="sm"':''}><a href="#${id}" data-gt="${id}" style="--i:${i}">${esc(lab(k))}</a></li>`).join("");}
   $("gn-ln").textContent=(LANGS.find(l=>l[0]===lang)||[,""])[1];$("gn-ml").textContent=lab("gnMenu");
   mb.setAttribute("aria-label",lab("gnMenu"));$("gn-x").setAttribute("aria-label",lab("gnClose"));lb.setAttribute("aria-label",lab("gnLang"));
   vis();mark();fit();
