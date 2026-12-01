@@ -818,3 +818,6 @@ Object.keys(HLP).forEach(k=>Object.assign(P[k],HLP[k]));
 // たか 2026-12-01: the numbers' footnote, short.
 (()=>{const F={ja:"数字は、それぞれの出典に依拠。",en:"Figures as given by their sources.",zh:"数字依据各自的出处。",ko:"숫자는 각 출처에 따름.",es:"Cifras según sus fuentes.",fr:"Chiffres selon leurs sources.",pt:"Números conforme as fontes.",ar:"الأرقام وفق مصادرها."};
  Object.keys(F).forEach(k=>{if(P[k]){P[k].cntFoot=F[k];P[k].ftFoot=F[k]}})})();
+// たか 2026-12-01: 「人類と LOVE & PEACE の痕跡を集める」→「人類と LOVE & PEACE の痕跡」
+const CNTH={ja:"人類と LOVE & PEACE の痕跡",en:"Artifacts of humanity and LOVE & PEACE",zh:"人类与 LOVE & PEACE 的痕迹",ko:"인류와 LOVE & PEACE의 흔적",es:"Rastros de la humanidad y LOVE & PEACE",fr:"Traces de l’humanité et de LOVE & PEACE",pt:"Vestígios da humanidade e LOVE & PEACE",ar:"آثار البشرية و LOVE & PEACE"};
+Object.keys(CNTH).forEach(k=>{P[k].cntH=CNTH[k]});
