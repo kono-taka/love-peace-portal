@@ -64,6 +64,11 @@ export async function getPortalData() {
   "use cache";
   cacheLife("hours");
   cacheTag("entries");
+  return buildPortalData();
+}
+
+// The same read without the cache, for the snapshot the workflows store (see data.js route).
+export async function buildPortalData() {
   const db = publicClient();
   if (!db) return { raw: [], imgs: [], dates: {}, rels: [], news: [], metrics: { day: null, v: {} }, stats: { total: 0, plottable: 0, linked: 0, byCat: {}, byYearCat: {}, sample: 0, asof: null } };
 
