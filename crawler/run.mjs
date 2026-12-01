@@ -12,6 +12,7 @@ import * as pageimages from "./sources/pageimages.mjs";
 import * as ogimage from "./sources/ogimage.mjs";
 import * as relations from "./sources/relations.mjs";
 import * as news from "./sources/news.mjs";
+import * as newsGdelt from "./sources/news-gdelt.mjs";
 import * as dates from "./sources/dates.mjs";
 import * as nativenames from "./sources/nativenames.mjs";
 import * as namematches from "./sources/namematches.mjs";
@@ -32,6 +33,7 @@ const SOURCES = [
   { key: "wikiquote:themes", description: "Quotations on Wikiquote theme pages (peace, love, nonviolence …) with speaker and source", run: wikiquote.crawl },
   { key: "wikidata:mottos", description: "Mottos (P1451) of organisations, universities, cities … that name peace or love", run: mottos.crawl },
   { key: "news:headlines", description: "News whose headline names peace or love (UN News, ReliefWeb): headline, date and link only", run: news.crawl },
+  { key: "news:gdelt-day", description: "Every news article GDELT lists for the last 24 hours that mentions peace or love: headline, language and link, as one file a day in Storage", run: newsGdelt.crawl },
   // Off by default until the database plan is decided (hundreds of thousands of rows).
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
   { key: "maintenance:name-matches", description: "Hide people collected only because their name contains a search word", run: namematches.crawl },
