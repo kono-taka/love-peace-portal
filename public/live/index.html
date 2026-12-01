@@ -151,6 +151,7 @@ a{color:var(--ink)}
 .tf-webw{position:relative;margin-top:var(--space-12);border-top:var(--hairline) solid var(--rule);border-bottom:var(--hairline) solid var(--rule)}
 .tf-webw svg{display:block;width:100%;height:clamp(380px,60vh,600px)}
 .tf-wcnt{position:absolute;top:var(--space-2);left:0;display:flex;gap:var(--space-4);font-size:12px;color:var(--ink-3);pointer-events:none}
+.tf-node text{transition:opacity var(--dur-fast) var(--ease-out)}.tf-node.q text{opacity:0}.tf-node.q:hover text,.tf-node.q:focus text{opacity:1}.tf-node:hover circle{r:5}
 .tf-wcnt b{font:700 15px var(--font-mono);color:var(--ink);margin-inline-end:var(--space-1);font-variant-numeric:tabular-nums}
 .tf-node{cursor:pointer}
 .tf-node text{font-family:var(--font-sans);paint-order:stroke;stroke-width:4px;stroke-linejoin:round}
@@ -391,6 +392,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 @keyframes wIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .w-cur .w-m{font-size:12px;color:var(--ink-3);margin:0 0 var(--space-1)}
 .w-cur .w-t{font-size:clamp(22px,3.2vw,34px);font-weight:700;line-height:1.25;margin:0 0 var(--space-2)}
+.w-cur .w-t.long{font-size:18px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
 .w-cur .w-s{font-size:15px;color:var(--ink-2);line-height:1.8;margin:0 0 var(--space-2);max-width:var(--measure,40em)}
 .w-cur .w-src{font-size:12px;color:var(--ink-3)}
 .w-cur img{width:100%;height:auto;max-height:14em;object-fit:cover;display:block;background:var(--rule)}
@@ -1666,7 +1668,7 @@ function renderStatic(){
  
  if($("asof"))$("asof").textContent=L().asof(ASOF);
  $("policy-list").innerHTML=L().pol.map((p,i)=>`<li style="--i:${i}"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join("");
- $("defs").innerHTML=L().defs.map(d=>`<div><b>${esc(d[0])}</b>${esc(d[1])}</div>`).join("");
+ $("defs").innerHTML=L().defs.map(d=>`<div><b>${esc(({"エントリ":"痕跡","Entry":"Artifact","条目":"痕迹","항목":"흔적","Entrada":lang==="pt"?"Vestígio":"Rastro","Entrée":"Trace","المدخل":"الأثر"})[d[0]]||d[0])}</b>${esc(d[1])}</div>`).join("");
  document.title=L().brand;
 }
 // counter: each digit is a reel 0–9 repeated; it rolls to its digit, the lower places spinning more turns
@@ -2008,7 +2010,7 @@ function renderWander(focus){
  const item=(x,k)=>`<li><button type="button" data-w="${E.indexOf(x)}"><small>${esc(fmtYear(x))} · ${esc(catName(x.cat))}${k?` · ${esc((t.tfKind&&t.tfKind[k])||"")}`:""}</small><span${isFallback(x)?' dir="ltr" lang="en"':""}>${esc(nameOf(x))}</span></button></li>`;
  const grp=(h,xs,none)=>`<div class="w-grp"><h4>${esc(h)}</h4>${xs.length?`<ul>${xs.join("")}</ul>`:`<p class="w-none">${esc(none)}</p>`}</div>`;
  const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
- box.innerHTML=`<article class="w-cur" tabindex="-1"><div><p class="w-m">${esc(fmtYear(e))} · ${esc(catName(e.cat))}</p><h3 class="w-t"${fb}>${esc(nameOf(e))}</h3><p class="w-s"${fb}>${esc(sumOf(e))}</p>
+ box.innerHTML=`<article class="w-cur" tabindex="-1"><div><p class="w-m">${esc(fmtYear(e))} · ${esc(catName(e.cat))}</p><h3 class="w-t${[...nameOf(e)].length>60?" long":""}"${fb}>${esc(nameOf(e))}</h3><p class="w-s"${fb}>${esc(sumOf(e))}</p>
  <p class="w-src">${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:""}</p>
  <div class="tf-acts"><button type="button" class="textbtn" data-wr="1">${esc(t.wRandom)}</button><button type="button" class="textbtn" data-wh="1">${esc(t.tfHere)}</button></div>
  ${wTrail.length?`<div class="w-trail"><span>${esc(t.wTrail)}</span>${wTrail.slice(-6).map(x=>`<button type="button" data-wt="${wTrail.lastIndexOf(x)}">${esc(nameOf(x))}</button><span>→</span>`).join("")}<span>${esc(nameOf(e))}</span></div>`:""}</div>
@@ -2039,13 +2041,14 @@ function tfWebDraw(){const el=$("tf-web");if(!el||typeof d3==="undefined"||!wCur
  let gl=svg.select("g.l");if(gl.empty()){gl=svg.append("g").attr("class","l");svg.append("g").attr("class","n")}
  gl.selectAll("line").data(links,d=>d.source+"~"+d.target).join("line").attr("stroke",d=>d.t==="trail"?ink:d.t==="link"?ink2:d3c).attr("stroke-width",d=>d.t==="trail"?2:1).attr("stroke-dasharray",d=>d.t==="field"?"3 3":null);
  const ng=svg.select("g.n").selectAll("g.tf-node").data(nodes,d=>d.id).join(en=>{const g=en.append("g").attr("class","tf-node").attr("tabindex",0).attr("role","button");g.append("circle");g.append("text").attr("dy","0.35em").attr("x",8);return g});
- const cur=d=>d.id===ck;
+ const cur=d=>d.id===ck,nbS=new Set();W.links.forEach(l=>{if(l.source===ck)nbS.add(l.target);if(l.target===ck)nbS.add(l.source)});const many=nodes.length>48;
+ ng.classed("q",d=>many&&!cur(d)&&!d.visited&&!nbS.has(d.id));
  ng.select("circle").attr("r",d=>cur(d)?6:d.visited?4:2.5).attr("fill",d=>d.visited||cur(d)?ink:d2);
  ng.select("text").text(d=>{const s=nameOf(d.e);return s.length>28?s.slice(0,27)+"…":s}).attr("font-size",d=>cur(d)?16:d.visited?13:11).attr("font-weight",d=>d.visited||cur(d)?700:500).attr("fill",d=>d.visited||cur(d)?ink:ink2).attr("stroke",paper);
  ng.on("click",(ev,d)=>wGo(d.e)).on("keydown",(ev,d)=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();wGo(d.e)}});
  if(!W.sim)W.sim=d3.forceSimulation().force("charge",d3.forceManyBody().strength(-260).distanceMax(420)).force("col",d3.forceCollide(d=>d.visited?30:20)).force("x",d3.forceX(0).strength(.02)).force("y",d3.forceY(0).strength(.04))
   .alphaDecay(.045).on("tick",()=>{const ww=TF.webW,hh=TF.webH,sel=TF.webSel;if(!sel)return;sel.l.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);
-   sel.n.attr("transform",d=>{d.x=Math.max(-ww/2+10,Math.min(ww/2-170,d.x));d.y=Math.max(-hh/2+34,Math.min(hh/2-12,d.y));return `translate(${d.x},${d.y})`})});
+   sel.n.attr("transform",d=>{d.x=Math.max(-ww/2+10,Math.min(ww/2-170,d.x));d.y=Math.max(-hh/2+52,Math.min(hh/2-12,d.y));return `translate(${d.x},${d.y})`})});
  TF.webW=w;TF.webH=h;TF.webSel={l:gl.selectAll("line"),n:svg.select("g.n").selectAll("g.tf-node")};
  W.sim.nodes(nodes).force("link",d3.forceLink(links).id(d=>d.id).distance(d=>d.t==="link"?90:d.t==="trail"?120:140).strength(d=>d.t==="trail"?.4:.25));
  W.sim.alpha(RM?0:.6).restart();if(RM)for(let i=0;i<200;i++)W.sim.tick();
@@ -2152,7 +2155,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);lazy("pages",renderPages);renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"method");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);lazy("pages",renderPages);renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
 $("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
