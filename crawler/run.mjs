@@ -21,6 +21,7 @@ import * as reportPeople from "./sources/report-people.mjs";
 import * as reportOg from "./sources/report-og.mjs";
 import * as categories from "./sources/categories.mjs";
 import * as reportDemo from "./sources/report-demo.mjs";
+import * as imagesHeritage from "./sources/images-heritage.mjs";
 import * as reportAsia from "./sources/report-asia.mjs";
 import * as reportGenres from "./sources/report-genres.mjs";
 import * as people from "./sources/people.mjs";
@@ -43,6 +44,7 @@ const SOURCES = [
   { key: "maintenance:name-matches", description: "Hide people collected only because their name contains a search word", run: namematches.crawl },
   { key: "maintenance:categories", description: "Give a category to entries that have none, from their Wikidata item types", run: categories.crawl },
   { key: "maintenance:dates", description: "Clear impossible years; read dates again for undated Wikidata entries", run: dates.crawl },
+  { key: "images:heritage", description: "Images of freely reusable museum, library and archive objects found by peace/love (Europeana, Japan Search): a list in Storage, no rows", run: imagesHeritage.crawl },
   { key: "wikipedia:page-images", description: "Free lead image of the Wikipedia article, for items with no Wikidata image", run: pageimages.crawl },
   { key: "commons:image-rights", description: "Licence and credit for images named on Wikidata items", run: commons.crawl },
   // After the Commons check: only entries that still have no image at all.

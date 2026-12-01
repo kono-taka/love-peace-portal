@@ -77,6 +77,17 @@ export async function crawl(run) {
     await tryPush("japansearch:items", w, async () =>
       (await getJSON(`https://jpsearch.go.jp/api/item/search/jps-cross?keyword=${encodeURIComponent(q)}&size=1`)).hit);
   }
+  // Japan Search items that may be reused freely, commercial use included (rights facet "com").
+  for (const [w, q] of [["peace", "平和"], ["love", "愛"], ["peace_en", "peace"], ["love_en", "love"]]) {
+    await tryPush("japansearch:open_items", w, async () => {
+      const j = await getJSON(`https://jpsearch.go.jp/api/item/search/jps-cross?keyword=${encodeURIComponent(q)}&size=1`);
+      const f = (j.facets ?? []).find((x) => x.key === "rights");
+      if (!f) throw new Error("no rights facet");
+      return f.counts.com ?? 0;
+    });
+  }
+  // Wikidata: films whose genre is romance film.
+  await tryPush("wikidata:romance_films", "*", () => sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P136 wd:Q1054574 }"));
   for (const w of ["peace", "love"]) {
     await tryPush("openlibrary:books_title", w, async () => (await getJSON(`https://openlibrary.org/search.json?title=${w}&limit=0`)).numFound);
     await tryPush("internetarchive:items_title", w, async () =>

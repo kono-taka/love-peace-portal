@@ -22,6 +22,12 @@ export const SPARQL_SOURCES = {
     category: "treaty",
     sparql: `SELECT DISTINCT ?item WHERE { ?item wdt:P31/wdt:P279* wd:Q625298 . }`,
   },
+  // たか 2026-12-01: love includes romance; numbers first, rows where the free tier allows.
+  "wikidata:romance-films": {
+    description: "Films whose genre (P136) is romance film",
+    category: "art",
+    sparql: `SELECT DISTINCT ?item WHERE { ?item wdt:P136 wd:Q1054574 . }`,
+  },
   "wikidata:nobel-peace-nominees": {
     description: "People and organisations nominated for the Nobel Peace Prize (P1411)",
     category: "person",
