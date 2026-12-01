@@ -2060,22 +2060,34 @@ function initMass(){
   marks.forEach(([x,t],k)=>{ctx.textAlign=k===0?"left":"center";ctx.fillRect(x,Hd,Math.max(1,dpr),Math.round(4*dpr));ctx.fillText(t,x,Hd+Math.round(8*dpr))})}
  // draws every dot at progress el (seconds); returns how many have landed
  const LAUNCH=2.4,DUR1=1.8;
- function frame(el){buf.fill(0);let landed=0;const cd=cellD<=1?0xff000000|0x6a6a6a:cU;
+ // たか 2026-12-01: the dots gather from the corners of the screen itself, as if they came from
+ // outside the phone. While they fly they are drawn on a clear layer over the whole screen; each
+ // one drops into the field when it lands.
+ let ov=null,octx=null,oimg=null,obuf=null,Vw=0,Vh=0;
+ function overlay(){const w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);if(ov&&w===Vw&&h===Vh)return;
+  if(!ov){ov=document.createElement("canvas");ov.setAttribute("aria-hidden","true");ov.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60";document.body.appendChild(ov);octx=ov.getContext("2d")}
+  Vw=w;Vh=h;ov.width=w;ov.height=h;oimg=octx.createImageData(w,h);obuf=new Uint32Array(oimg.data.buffer)}
+ function frame(el){buf.fill(0);let landed=0;const cd=cellD<=1?0xff000000|0x6a6a6a:cU,fly=ov&&!RM;
+  let fx=0,fy0=0,pad=0;if(fly){obuf.fill(0);const r=cv.getBoundingClientRect();fx=Math.round(r.left*dpr);fy0=Math.round(r.top*dpr);pad=Math.round(24*dpr)}
   for(let i=0;i<N;i++){const X=tx[i],Y=ty[i];
-   // release order follows the index (year order) with a little jitter; travel time grows with distance
-   // gathered from the four corners: each dot sets out from a corner (its own, by chance) and
-   // curves in to its place; release follows the year order, so the field fills left to right
-   const r=rel[i],q=(r*4)|0,sx=q&1?Wd-1:0,sy=q&2?Hd-1:0,t0=(i/N)*LAUNCH+(r*4-q)*.5,p=RM?1:(el-t0)/DUR1;if(p<=0)continue;let x,y;
-   if(p>=1){x=X;y=Y;landed++}else{const e=1-Math.pow(1-p,3),bend=Math.sin(Math.PI*p)*(q&1?-1:1)*Hd*.18;x=Math.round(sx+(X-sx)*e);y=Math.round(sy+(Y-sy)*e+bend);if(x<0||y<0||x>Wd-dotD||y>Hd-dotD)continue}
-   const c=i<ys.length?cd:PALE;for(let a=0;a<dotD;a++){const o=(y+a)*Wd+x;for(let b=0;b<dotD;b++)buf[o+b]=c}}
-  ctx.putImageData(img,0,0);return landed}
+   // release follows the year order with a little jitter, so the field fills left to right
+   const r=rel[i],q=(r*4)|0,t0=(i/N)*LAUNCH+(r*4-q)*.5,p=RM?1:(el-t0)/DUR1;if(p<=0)continue;
+   const c=i<ys.length?cd:PALE;
+   if(p>=1){landed++;for(let a=0;a<dotD;a++){const o=(Y+a)*Wd+X;for(let b=0;b<dotD;b++)buf[o+b]=c}continue}
+   if(!fly)continue;
+   // from just outside a corner of the screen to the dot's place in the field, wherever it is now
+   const sx=q&1?Vw+pad:-pad-dotD,sy=q&2?Vh+pad:-pad-dotD,gx=fx+X,gy=fy0+Y;
+   const e=1-Math.pow(1-p,3),bend=Math.sin(Math.PI*p)*(q&1?-1:1)*Vh*.14;
+   const x=Math.round(sx+(gx-sx)*e+bend*.5),y=Math.round(sy+(gy-sy)*e+bend);if(x<0||y<0||x>Vw-dotD||y>Vh-dotD)continue;
+   for(let a=0;a<dotD;a++){const o=(y+a)*Vw+x;for(let b=0;b<dotD;b++)obuf[o+b]=c}}
+  ctx.putImageData(img,0,0);if(fly)octx.putImageData(oimg,0,0);return landed}
  if(!layout())return;
  MASS.note();
  const show=()=>{frame(1e9);axis()};
  if(RM){show();massDone=true;return}
  frame(-1);axis();
- const go=()=>{if(massDone)return;massDone=true;const start=performance.now();
-  (function step(now){const el=(now-start)/1000,k=frame(el);if(k>=N){$("mass-y").textContent="";return}
+ const go=()=>{if(massDone)return;massDone=true;overlay();const start=performance.now();
+  (function step(now){overlay();const el=(now-start)/1000,k=frame(el);if(k>=N){$("mass-y").textContent="";if(ov){ov.remove();ov=null}return}
    const j=Math.min(ys.length-1,Math.floor(Math.min(1,el/LAUNCH)*N));$("mass-y").textContent=j>=0&&el<LAUNCH?fy(ys[j]):"";requestAnimationFrame(step)})(start)};
  // たか 2026-12-01: on a short screen the field sits below the first view, so it starts only once
  // the field itself comes into view; the total counts up on its own when it is seen.
