@@ -50,3 +50,12 @@ for (const p of ["/", "/live", "/ja"]) {
   const items = Array.isArray(j) ? j : j?.items ?? j?.rows ?? null;
   console.log(`headlines → ${r.status} keys=${j && !Array.isArray(j) ? Object.keys(j).join(",") : "array"} n=${items?.length ?? "?"} head=${JSON.stringify(t.slice(0, 200))}`);
 }
+for (const p of ["/api/portal/titles?cat=treaty&lang=ja", "/api/portal/days", "/api/portal/days?md=12-01&lang=ja"]) {
+  const t0 = Date.now(); const r = await fetch(base + p); const t = await r.text();
+  console.log(`${p} → ${r.status} ${Date.now() - t0}ms len=${t.length} head=${JSON.stringify(t.slice(0, 160))}`);
+}
+{
+  const t0 = Date.now();
+  const rs = await Promise.all([1, 7, 33, 120, 400].map((pg) => fetch(`${base}/api/portal/list?page=${pg}&sort=random&lang=ja`).then((r) => r.status).catch((e) => "ERR " + e.message)));
+  console.log(`list x5 parallel → ${rs.join(",")} ${Date.now() - t0}ms`);
+}
