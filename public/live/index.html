@@ -2602,8 +2602,10 @@ async function tfListByName(){const seq=++TF.listSeq,t=L(),per=50;
  const hk=(TF.heads||[]).find(h=>h[1]===TF.head);if(TF.head)$("tf-lh").textContent=`${TF.cat?tfCatName(TF.cat):t.tfAll}${TF.bin?" · "+tfBinName(TF.bin):""} · ${TF.head}${hk?" · "+(t.tfPages?t.tfPages(n(Math.max(1,Math.ceil(hk[3]/per)))):""):""}`;
  if(hk){const el=$("tf-total");el.dataset.v=hk[3];el.textContent=n(hk[3])}
  if(TF.shownHead!==TF.head)$("tf-list").innerHTML="";
- {const D=typeof DBSTATS!=="undefined"?DBSTATS:null;$("tf-list").dataset.n=hk?hk[3]:D?(TF.cat?(D.byCat||{})[TF.cat]:D.total)||"":""}$("tf-list").setAttribute("aria-busy","true");let j=await get(TF.head);
- if(seq===TF.listSeq&&j&&j.heads&&j.heads.length&&(!TF.head||!j.heads.some(h=>h[1]===TF.head))){const first=j.heads[0];TF.script=first[0];TF.head=first[1];TF.page=1;j=await get(TF.head)}
+ {const D=typeof DBSTATS!=="undefined"?DBSTATS:null;$("tf-list").dataset.n=hk?hk[3]:D?(TF.cat?(D.byCat||{})[TF.cat]:D.total)||"":""}$("tf-list").setAttribute("aria-busy","true");const p0=TF.page;let j=await get(TF.head);
+ if(seq===TF.listSeq&&j&&j.heads&&j.heads.length&&(!TF.head||!j.heads.some(h=>h[1]===TF.head))){const first=j.heads[0];TF.script=first[0];TF.head=first[1];TF.page=1;
+  // the whole list begins with the first heading, so its first page is already here (one request, not two)
+  if(j.rows&&p0===1&&first[2]===0)j={...j,total:first[3],rows:j.rows.slice(0,Math.min(per,first[3]))};else j=await get(TF.head)}
  if(seq!==TF.listSeq)return;$("tf-list").removeAttribute("aria-busy");TF.shownHead=TF.head;
  if(!j){TF.sort="year";tfSortChips();tfIdx();return tfList()}
  TF.heads=j.heads||[];const total=j.total||0,pages=Math.max(1,Math.ceil(total/per)),a=(TF.page-1)*per;
