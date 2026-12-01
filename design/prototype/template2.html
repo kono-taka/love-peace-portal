@@ -1284,7 +1284,7 @@ function initMass(){
  const cs=getComputedStyle(document.documentElement),hex=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c.trim());return m?parseInt(m[1],16):0x111111};
  const INK=hex(cs.getPropertyValue("--ink")),MUTE=cs.getPropertyValue("--ink-3").trim();
  const fy=y=>y==null?"?":isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
- let dpr=1,Wd=0,Hd=0,cellD=1,rows=1,cols=1,dotD=1,AX=26,split=false,rowsK=0,gapR=0,yA=0,gmap=null,img=null,buf=null,tx=null,ty=null,marks=[],rel=null,ox=0,ready=false;
+ let dpr=1,Wd=0,Hd=0,cellD=1,rows=1,cols=1,dotD=1,AX=26,split=false,rowsK=0,gapR=0,yA=0,img=null,buf=null,tx=null,ty=null,marks=[],rel=null,ox=0,ready=false;
  function layout(){dpr=Math.min(2,window.devicePixelRatio||1);const W=box.clientWidth;if(!W)return false;const mob=W<640;
   // たか 2026-12-01: each dot must read as a dot. A fixed cell of whole device pixels (no moiré):
   // about 2.5 px on a computer, 2 px on a phone, with a gap. The field grows as tall as the
@@ -1294,26 +1294,25 @@ function initMass(){
   // たか 2026-12-01: on a phone the pale dots (no known year) stood out as a band down the right
   // edge. There they follow the dated field with no gap: first the empty cells left at its end,
   // then row by row below it. たか 12/2: no year marks on a phone (little meaning there).
-  const K=ys.length;split=mob&&unk>0&&K>0;
-  if(split){rowsK=Math.ceil(K/cols);gapR=0;const left=cols*rowsK-K;rows=rowsK+Math.ceil(Math.max(0,unk-left)/cols)}
+  // たか 12/2: on a phone (a tall field) the dots fill top to bottom instead, row by row in year
+  // order, so the pale ones simply come last at the bottom.
+  split=mob;
+  if(split){rowsK=rows;gapR=0}
   // column-major filling needs rows×cols ≥ N with time running left to right
   else{cols=Math.ceil(N/rows);rowsK=rows;gapR=0}
   dotD=cellD-Math.max(1,Math.round(cellD/3));Wd=Math.round(W*dpr);Hd=rows*cellD;yA=split?rowsK*cellD:Hd;
   const AXd=split?0:Math.round(AX*dpr);cv.width=Wd;cv.height=Hd+AXd;cv.style.height=((Hd+AXd)/dpr)+"px";img=ctx.createImageData(Wd,Hd);buf=new Uint32Array(img.data.buffer);
   tx=new Uint16Array(N);ty=new Uint16Array(N);ox=Math.floor((Wd-cols*cellD)/2);
-  if(split){gmap=new Int32Array(cols*rows).fill(-1);let i=0;
-   for(;i<K;i++){const c=Math.floor(i/rowsK),r=i%rowsK;tx[i]=ox+c*cellD;ty[i]=r*cellD;gmap[r*cols+c]=i}
-   for(let c=0;c<cols&&i<N;c++)for(let r=0;r<rowsK&&i<N;r++){if(gmap[r*cols+c]>=0)continue;tx[i]=ox+c*cellD;ty[i]=r*cellD;gmap[r*cols+c]=i++}
-   for(let r=rowsK;r<rows&&i<N;r++)for(let c=0;c<cols&&i<N;c++){tx[i]=ox+c*cellD;ty[i]=r*cellD;gmap[r*cols+c]=i++}}
-  else{gmap=null;for(let i=0;i<N;i++){tx[i]=ox+Math.floor(i/rowsK)*cellD;ty[i]=(i%rowsK)*cellD}}
+  if(split)for(let i=0;i<N;i++){tx[i]=ox+(i%cols)*cellD;ty[i]=Math.floor(i/cols)*cellD}
+  else{for(let i=0;i<N;i++){tx[i]=ox+Math.floor(i/rowsK)*cellD;ty[i]=(i%rowsK)*cellD}}
   if(!rel){rel=new Float32Array(N);for(let i=0;i<N;i++)rel[i]=Math.random()}
   // year marks along the bottom: first dot of the first year at or after each mark, never crowding
   marks=[];let lastX=-1e9;const gap=(mob?56:72)*dpr;if(!split)MARKS.forEach(m=>{const i=ys.findIndex(y=>y>=m);if(i<0)return;const x=tx[i];if(x-lastX<gap)return;marks.push([x,fy(ys[i])]);lastX=x});
   if(unk&&!split){const x=tx[ys.length];if(x-lastX>=gap*.6)marks.push([x,"?"])}
   return true}
  // the record at grid column c, row r (or -1)
- function cellIdx(c,r){if(c<0||c>=cols||r<0||r>=rows)return -1;if(gmap)return gmap[r*cols+c];
-  const i=c*rows+r;return i<N?i:-1}
+ function cellIdx(c,r){if(c<0||c>=cols||r<0||r>=rows)return -1;
+  const i=split?r*cols+c:c*rows+r;return i<N?i:-1}
  const cU=0xff000000|((INK&0xff)<<16)|(INK&0xff00)|((INK>>16)&0xff),PALE=0xff000000|0xd8d8d8;
  function axis(){if(split)return;ctx.clearRect(0,yA,Wd,cv.height-Hd);ctx.fillStyle=MUTE;ctx.font=`700 ${Math.round(11*dpr)}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="top";
   marks.forEach(([x,t],k)=>{ctx.textAlign=k===0?"left":"center";ctx.fillRect(x,yA,Math.max(1,dpr),Math.round(4*dpr));ctx.fillText(t,x,yA+Math.round(8*dpr))})}
@@ -1334,13 +1333,13 @@ function initMass(){
  const col=i=>i<ys.length?(cellD<=1?0xff000000|0x6a6a6a:cU):PALE;
  function reset(){done=new Uint8Array(N);lo=0;nLand=0;buf.fill(0);ctx.putImageData(img,0,0)}
  function settle(){buf.fill(0);for(let i=0;i<N;i++)put(buf,Wd,tx[i],ty[i],dotD,col(i));done=new Uint8Array(N).fill(1);lo=nLand=N;ctx.putImageData(img,0,0)}
- function frame(el){const fly=!!ov;let x0=1e9,x1=-1,fx=0,fy0=0,pad=0;
+ function frame(el){const fly=!!ov;let x0=1e9,x1=-1,y0=1e9,y1=-1,fx=0,fy0=0,pad=0;
   if(fly){obuf.fill(0);const r=cv.getBoundingClientRect();fx=r.left;fy0=r.top;pad=24}
   while(lo<N&&done[lo])lo++;const hi=Math.min(N,Math.ceil(el/LAUNCH*N)+1);
   for(let i=lo;i<hi;i++){if(done[i])continue;
    // release follows the year order with a little jitter, so the field fills left to right
    const r=rel[i],q=(r*4)|0,p=(el-(i/N)*LAUNCH-(r*4-q)*.5)/DUR1;if(p<=0)continue;
-   if(p>=1){done[i]=1;nLand++;const X=tx[i];put(buf,Wd,X,ty[i],dotD,col(i));if(X<x0)x0=X;if(X>x1)x1=X;continue}
+   if(p>=1){done[i]=1;nLand++;const X=tx[i];put(buf,Wd,X,ty[i],dotD,col(i));if(X<x0)x0=X;if(X>x1)x1=X;const Y=ty[i];if(Y<y0)y0=Y;if(Y>y1)y1=Y;continue}
    if(!fly||i%kS)continue;
    // from just outside a corner of the screen to the dot's place in the field, wherever it is now
    // たか 12/1: not out of the corners but softly in from every side, "from all over the world":
@@ -1351,7 +1350,7 @@ function initMass(){
    const gx=fx+tx[i]/dpr,gy=fy0+ty[i]/dpr,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,dx=gx-sx,dy=gy-sy,w=Math.sin(Math.PI*e)*(h2-.5)*.5;
    const x=Math.round(sx+dx*e-dy*w),y=Math.round(sy+dy*e+dx*w);if(x<0||y<0||x>Vw-od||y>Vh-od)continue;
    put(obuf,Vw,x,y,od,col(i))}
-  if(x1>=0)ctx.putImageData(img,0,0,x0,0,x1-x0+dotD,Hd);if(fly)octx.putImageData(oimg,0,0);return nLand}
+  if(x1>=0)ctx.putImageData(img,0,0,x0,y0,x1-x0+dotD,y1-y0+dotD);if(fly)octx.putImageData(oimg,0,0);return nLand}
 
  // たか 2026-12-01: with a mouse, a fisheye lens follows the cursor and swells the dots under it,
  // so each trace shows itself as one round dot. たか: about one size bigger than the cursor, no rim,
