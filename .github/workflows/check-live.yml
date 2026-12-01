@@ -21,6 +21,8 @@ jobs:
       - run: npx playwright install --with-deps webkit firefox
       - run: node scripts/diag-pc.mjs
         timeout-minutes: 5
+      - run: node scripts/check-nav.mjs
+        timeout-minutes: 4
       - run: node scripts/render-live.mjs
       - run: node scripts/perf-live.mjs
       - run: node scripts/perf-phone.mjs
