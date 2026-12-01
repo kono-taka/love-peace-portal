@@ -10,7 +10,7 @@ import { locales } from "@/i18n/config";
 const pages = [
   "research", "history", "thought", "people", "music", "art", "places", "organizations", "treaties",
   "observances", "words", "symbols", "education", "sports", "law", "everyday", "surveys", "observation",
-  "chronology", "images", "web", "names",
+  "chronology", "dictionary", "images", "web", "names",
 ] as const;
 
 export function proxy(req: NextRequest) {
