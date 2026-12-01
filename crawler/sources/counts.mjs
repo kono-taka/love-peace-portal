@@ -67,6 +67,18 @@ export async function crawl(run) {
     await tryPush("musicbrainz:works_title", w, async () => (await getJSON(`https://musicbrainz.org/ws/2/work?query=work:${w}&fmt=json&limit=1`)).count);
     await new Promise((r) => setTimeout(r, 1100)); // MusicBrainz asks for ≤1 request/second
   }
+  // MusicBrainz release groups (singles, albums …) with love/peace in the title, in the same
+  // 10 + 10 words as the 歌の川 (scripts/song-river.mjs). "*" counts each title once. This is a
+  // stock count added to the top page's trace total, re-counted daily.
+  {
+    const q = (ws) => `releasegroup:(${ws.map((x) => `"${x}"`).join(" OR ")})`;
+    const LOVE = ["love", "愛", "爱", "사랑", "amor", "amour", "liebe", "любовь", "حب", "प्रेम"];
+    const PEACE = ["peace", "平和", "和平", "평화", "paz", "paix", "frieden", "мир", "سلام", "शांति"];
+    for (const [k, ws] of [["*", [...LOVE, ...PEACE]], ["love", LOVE], ["peace", PEACE]]) {
+      await tryPush("musicbrainz:release_groups_title", k, async () => (await getJSON(`https://musicbrainz.org/ws/2/release-group?query=${encodeURIComponent(q(ws))}&fmt=json&limit=1`)).count);
+      await new Promise((r) => setTimeout(r, 1100));
+    }
+  }
 
   // Libraries, archives and museums (added 2026-12-01, count only: the records are not
   // stored, so very large collections cost no space). Words in the title / catalogue.
