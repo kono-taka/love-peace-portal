@@ -2770,7 +2770,7 @@ const pageName=s=>{if(!s)return "LOVE & PEACE PORTAL";if(PG_CAT[s])return catNam
 window.PG_NAV=()=>[["",pageS().nav,PGK?(PG_LIVE?"/#cats":pageHref("")):"#cats"]].concat(PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]));
 (function(){
  const root=document.documentElement;
- if(PGK){root.classList.add("pgm");root.dataset.pg=PGK;
+ if(PGK){root.classList.add("pgm");root.dataset.pg=PGK;const br=$("gn-brand");if(br)br.href=pageHref("");
   const show=new Set(PG_SHOW[PGK]||["catall"]);show.forEach(id=>{LZ[id]=true});
   document.querySelectorAll(".wrap > section, .wrap > .cover").forEach(s=>{if(!show.has(s.id))s.classList.add("pg-off")});
   ["policy","method"].forEach(id=>{const s=$(id);if(s)s.classList.add("pg-off")});
