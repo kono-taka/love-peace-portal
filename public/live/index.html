@@ -1950,40 +1950,56 @@ let massDone=false;
 const MASS={note:()=>{},drive:false};
 const MARKS=[-3000,-1000,1,500,1000,1500,1800,1900,1950,2000];
 function initMass(){
- const box=$("mass"),cv=$("mass-cv"),card=$("mass-card");if(!box||!cv)return;const ctx=cv.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1);
- const {ys,unk,recs}=massYears(),N=ys.length+unk;if(!N)return;
- const first=new Map();ys.forEach((y,i)=>{if(!first.has(y))first.set(y,i)});
- const PT=14;let W=0,H=0,cell=0,cols=0,start=0,GX=0,sel=-1,shown=0,marks=[];
- const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--ink").trim(),mute=cs.getPropertyValue("--ink-3").trim();
- const fy=y=>y==null?"":isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
- function layout(){const BW=box.clientWidth;GX=BW<640?44:64;W=BW-GX;const target=Math.min(560,Math.max(300,W*.42)),min=BW<640?.8:1.1;
-  cell=Math.max(min,Math.min(16,Math.sqrt(W*target/N)));cols=Math.max(1,Math.floor(W/cell));H=Math.ceil(N/cols)*cell+PT;
-  cv.width=Math.round(BW*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
-  // year marks: the first dot of the first year at or after each mark; skip marks that would crowd the one before
-  marks=[];let lastRow=-99;MARKS.forEach(m=>{const i=ys.findIndex(y=>y>=m);if(i<0)return;const row=Math.floor(i/cols);if(row*cell-lastRow*cell<16)return;if(marks.length&&marks[marks.length-1].i===i)return;marks.push({i,row,m});lastRow=row});
-  if(unk){const i=ys.length,row=Math.floor(i/cols);if(row*cell-lastRow*cell>=16)marks.push({i,row,m:null})}}
- const pos=i=>[GX+(i%cols)*cell+cell/2,PT+Math.floor(i/cols)*cell+cell/2];
- let drawn=0;
- function draw(k,inc){if(inc&&k>=drawn&&sel<0){const r=Math.max(.35,cell*.32);ctx.fillStyle=ink;for(let i=drawn;i<k;i++){const [x,y]=pos(i);ctx.globalAlpha=i<ys.length?1:.25;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;
-  ctx.font=`700 ${GX<60?10:12}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="middle";marks.forEach(mk=>{if(mk.i<drawn||mk.i>=k)return;const [x,y]=pos(mk.i),ty=PT+mk.row*cell+cell/2;ctx.fillStyle=mute;ctx.fillText(mk.m==null?"?":fy(ys[mk.i]),0,ty);ctx.fillStyle=ink;ctx.fillRect(x-.75,y-cell*.5-6,1.5,6)});
-  drawn=k;shown=k;$("mass-y").textContent=k>0&&k<N&&k<=ys.length?fy(ys[k-1]):"";return}
-  drawn=k;shown=k;ctx.clearRect(0,0,W+GX,H);const r=Math.max(.35,cell*.32);ctx.fillStyle=ink;
-  ctx.globalAlpha=1;for(let i=0;i<Math.min(k,ys.length);i++){const [x,y]=pos(i);ctx.fillRect(x-r,y-r,r*2,r*2)}
-  ctx.globalAlpha=.25;for(let i=ys.length;i<k;i++){const [x,y]=pos(i);ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;
-  ctx.font=`700 ${GX<60?10:12}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="middle";
-  marks.forEach(mk=>{if(mk.i>=k)return;const [x,y]=pos(mk.i),ty=PT+mk.row*cell+cell/2;ctx.fillStyle=mute;ctx.fillText(mk.m==null?"?":fy(ys[mk.i]),0,ty);
-   ctx.fillStyle=ink;ctx.fillRect(x-.75,y-cell*.5-6,1.5,6)});
-  if(sel>=0&&sel<k){const [x,y]=pos(sel);ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,Math.max(6,cell),0,Math.PI*2);ctx.stroke()}
-  $("mass-y").textContent=k>0&&k<N&&k<=ys.length?fy(ys[k-1]):""}
- layout();
- MASS.note=()=>{$("mass-note").textContent=L().massNote(n(N),fy(ys[0]),fy(ys[ys.length-1]),unk?n(unk):"")+(L().massTap?" "+L().massTap:"")};MASS.note();
- if(RM){draw(N);massDone=true;return}
- draw(0);MASS.drive=true;const tot=$("c-total");cntHold(tot,ALL);setCount(tot,0);let fr=0;
- const DUR=Math.min(4500,Math.max(2000,N*.08)); // faster count-up (たか 2026-12-01)
- // equal time per record: the year counter races through eras that left few records and slows where they are many
- once($("c-total")||box,()=>{if(massDone)return;massDone=true;start=performance.now(); // starts with the total, so the number and the dots move together
-  (function step(now){const p=Math.min(1,(now-start)/DUR),k=Math.round(N*p);draw(k,true);if(p>=1){tot._cu=(tot._cu||0)+1;tot.dataset.v="";setCount0(tot,ALL)}else if((fr++&1)===0){const s=n(Math.round(ALL*k/N));if(tot.textContent!==s)tot.textContent=s}if(p<1)requestAnimationFrame(step)})(start)});
- onWidth(()=>{layout();draw(massDone?N:0)})}
+ // たか 2026-12-01: every trace is one dot, a picture of the volume (no tap). Time runs left to
+ // right: the field is filled column by column in year order, with year marks along the bottom.
+ // The dots surge in like the 歌の川: each is released in turn and flies from the left edge to
+ // its place, so the mass floods in, faster where the years hold more.
+ const box=$("mass"),cv=$("mass-cv");if(!box||!cv)return;const ctx=cv.getContext("2d");
+ const {ys,unk}=massYears(),N=ys.length+unk;if(!N)return;
+ const cs=getComputedStyle(document.documentElement),hex=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c.trim());return m?parseInt(m[1],16):0x111111};
+ const INK=hex(cs.getPropertyValue("--ink")),MUTE=cs.getPropertyValue("--ink-3").trim();
+ const fy=y=>y==null?"?":isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
+ let dpr=1,Wd=0,Hd=0,cellD=1,rows=1,cols=1,dotD=1,AX=26,img=null,buf=null,tx=null,ty=null,marks=[],rel=null;
+ function layout(){dpr=Math.min(2,window.devicePixelRatio||1);const W=box.clientWidth;if(!W)return false;const mob=W<640,Ht=mob?Math.min(520,Math.max(300,W*1.1)):Math.min(560,Math.max(300,W*.42));
+  // integer device pixels per cell, so the grid never beats into a moiré pattern
+  // the field spans the full width: the largest whole cell whose grid still fits the height
+  const Wp=Math.round(W*dpr),fit=c=>Math.ceil(N/Math.floor(Wp/c))*c<=Ht*dpr*1.1;cellD=Math.max(1,Math.floor(Math.sqrt(Wp*Ht*dpr/N))+1);while(cellD>1&&!fit(cellD))cellD--;
+  cols=Math.floor(Wp/cellD);rows=Math.ceil(N/cols);
+  // column-major filling needs rows×cols ≥ N with time running left to right
+  cols=Math.ceil(N/rows);
+  dotD=cellD>=4?cellD-1:cellD>=2?cellD-1:1;Wd=Math.round(W*dpr);Hd=rows*cellD;
+  cv.width=Wd;cv.height=Hd+Math.round(AX*dpr);cv.style.height=(Hd/dpr+AX)+"px";img=ctx.createImageData(Wd,Hd);buf=new Uint32Array(img.data.buffer);
+  tx=new Uint16Array(N);ty=new Uint16Array(N);const ox=Math.floor((Wd-cols*cellD)/2);
+  for(let i=0;i<N;i++){tx[i]=ox+Math.floor(i/rows)*cellD;ty[i]=(i%rows)*cellD}
+  if(!rel){rel=new Float32Array(N);for(let i=0;i<N;i++)rel[i]=Math.random()}
+  // year marks along the bottom: first dot of the first year at or after each mark, never crowding
+  marks=[];let lastX=-1e9;const gap=(mob?56:72)*dpr;MARKS.forEach(m=>{const i=ys.findIndex(y=>y>=m);if(i<0)return;const x=tx[i];if(x-lastX<gap)return;marks.push([x,fy(ys[i])]);lastX=x});
+  if(unk){const x=tx[ys.length];if(x-lastX>=gap*.6)marks.push([x,"?"])}
+  return true}
+ const cU=0xff000000|((INK&0xff)<<16)|(INK&0xff00)|((INK>>16)&0xff),PALE=0xff000000|0xd8d8d8;
+ function axis(){ctx.clearRect(0,Hd,Wd,cv.height-Hd);ctx.fillStyle=MUTE;ctx.font=`700 ${Math.round(11*dpr)}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="top";
+  marks.forEach(([x,t],k)=>{ctx.textAlign=k===0?"left":"center";ctx.fillRect(x,Hd,Math.max(1,dpr),Math.round(4*dpr));ctx.fillText(t,x,Hd+Math.round(8*dpr))})}
+ // draws every dot at progress el (seconds); returns how many have landed
+ const SP=3.4,LAUNCH=1.1;
+ function frame(el){buf.fill(0);let landed=0;const cd=cellD<=1?0xff000000|0x6a6a6a:cU,front=Math.max(1,Wd);
+  for(let i=0;i<N;i++){const X=tx[i],Y=ty[i];
+   // release order follows the index (year order) with a little jitter; travel time grows with distance
+   const t0=(i/N)*LAUNCH+rel[i]*.35,dur=.25+SP*X/front,p=RM?1:(el-t0)/dur;if(p<=0)continue;let x,y;
+   if(p>=1){x=X;y=Y;landed++}else{const e=1-Math.pow(1-p,3);x=Math.round(X*e);y=Math.round(Hd*.5+(Y-Hd*.5)*e)}
+   const c=i<ys.length?cd:PALE;for(let a=0;a<dotD;a++){const o=(y+a)*Wd+x;for(let b=0;b<dotD;b++)buf[o+b]=c}}
+  ctx.putImageData(img,0,0);return landed}
+ if(!layout())return;
+ MASS.note();
+ const show=()=>{frame(1e9);axis()};
+ if(RM){show();massDone=true;return}
+ frame(-1);axis();MASS.drive=true;const tot=$("c-total");cntHold(tot,ALL);setCount(tot,0);let fr=0;
+ const go=()=>{if(massDone)return;massDone=true;const start=performance.now();
+  (function step(now){const el=(now-start)/1000,k=frame(el);if(k>=N){tot._cu=(tot._cu||0)+1;tot.dataset.v="";setCount0(tot,ALL);$("mass-y").textContent="";return}
+   if((fr++&1)===0){const s=n(Math.round(ALL*k/N));if(tot.textContent!==s)tot.textContent=s}
+   const j=Math.min(ys.length-1,Math.floor(Math.min(1,el/LAUNCH)*N));$("mass-y").textContent=j>=0&&el<LAUNCH?fy(ys[j]):"";requestAnimationFrame(step)})(start)};
+ // starts when either the total or the field comes into view
+ once($("c-total")||box,go);once(box,go);
+ onWidth(()=>{if(layout()){if(massDone)show();else{frame(-1);axis()}}})}
 function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(ALL).length);
  {const t=L();$("col-parts").innerHTML=PARTS.map(p=>`<span><b class="mono">${n(p.v)}</b> ${esc(t.colPart[p.k])}${p.by?` <a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.by)}</a>`:""}</span>`).join("");
   const yt=MV("youtube:videos_title_day"),nl=MV("gdelt:news_articles_24h","love"),np=MV("gdelt:news_articles_24h","peace"),rows=[];
