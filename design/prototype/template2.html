@@ -1355,7 +1355,7 @@ async function renderQuotes(){const sec=$("quotes");if(!sec)return;
 // 止める／再開: holds only the quotation shown below; the wall keeps moving
 function quBtn(){const b=$("quo-stop");if(!b)return;b.textContent=QU.paused?L().quoGo:L().quoStop;b.setAttribute("aria-pressed",QU.paused?"true":"false")}
 const quRtl=l=>/^(ar|he|fa|ur)/.test(l||"")?' dir="rtl"':"";
-// Lanes fill the wall's height. Each quotation enters at the right edge and crosses in 10–14 s, so long
+// Lanes fill the wall's height. Each quotation enters at the right edge and crosses in 14–19 s, so long
 // ones move faster, as comments do. A lane takes the next quotation in the shuffled order when the one
 // before has moved far enough in; a follower is slowed to its leader's speed if it would catch up.
 function quBuild(){const inn=$("qw-in");QU.built=true;inn.textContent="";QU.items=[];QU.k=0;QU.on=null;QU.next=performance.now()+1500;quLanes();
@@ -1373,7 +1373,7 @@ function quLanes(){const wall=$("qwall"),fs=parseFloat(getComputedStyle($("qw-in
 function quSpawn(ln,x){const xs=QU.list,k=QU.k++%xs.length,q=xs[k],a=[...String(q.text)],el=document.createElement("span");
  el.dataset.k=k;el.lang=q.olang||"";if(/^(ar|he|fa|ur)/.test(q.olang||""))el.dir="rtl";el.textContent=a.length>90?a.slice(0,90).join("")+"…":q.text;
  el.style.top=Math.round(QU.top+ln.i*QU.lh)+"px";$("qw-in").appendChild(el);const w=el.offsetWidth;
- let v=(QU.W+w)/(10+Math.random()*4);const p=ln.last;
+ let v=(QU.W+w)/(14+Math.random()*5);const p=ln.last;
  if(p&&p.el.isConnected&&v>p.v){const gap=x-(p.x+p.w),rem=(p.x+p.w)/p.v;if(gap/(v-p.v)<rem)v=p.v}
  const it={el,k,x,w,v,ln};el.style.transform=`translate3d(${x}px,0,0)`;QU.items.push(it);ln.last=it;ln.gap=QU.lh*2+Math.random()*QU.W*.25;return it}
 function quTick(now){if(!QU.vis)return;const dt=Math.min(.05,(now-QU.last)/1000);QU.last=now;
