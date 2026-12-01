@@ -29,6 +29,18 @@ export async function getJSON(url, init = {}, tries = 4) {
   }
 }
 
+// raw JSON of the given entries, by id. Scans read only the columns they test and fetch raw
+// for the few rows they change (raw of every row was most of a daily scan's database egress).
+export async function rawOf(ids) {
+  const out = new Map();
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await db.from("entries").select("id, raw").in("id", ids.slice(i, i + 100));
+    if (error) throw error;
+    for (const r of data) out.set(r.id, r.raw);
+  }
+  return out;
+}
+
 // --- run log ---------------------------------------------------------------
 export async function startRun(sourceKey, mode, description) {
   await db.from("crawl_sources").upsert({ key: sourceKey, description }, { onConflict: "key", ignoreDuplicates: false });
