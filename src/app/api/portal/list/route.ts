@@ -2,6 +2,7 @@ import { connection, type NextRequest } from "next/server";
 import { publicClient } from "@/lib/supabase";
 import { commonsThumb } from "@/lib/portal-data";
 import { getListIndex, binOf, type IndexRow } from "@/lib/list-index";
+import { headings, headOf, headRank } from "@/lib/initials";
 
 // The "List by field and period" list over the whole database (the page only holds a sample).
 //   ?cat=<category, or _ for records with no category>&bin=<b0..b8>&q=<words>&sort=year|yearDesc|name&lang=<site lang>&page=<1..>
@@ -11,6 +12,8 @@ import { getListIndex, binOf, type IndexRow } from "@/lib/list-index";
 //            counts from DBSTATS.byYearCat)
 //   byBin  — records matching q and cat, per period (only when q is given)
 //   rows   — up to 50 records of the page, each { row: RAW-format row (14 fields), img }
+//   heads  — only with sort=name: dictionary headings [heading, index of its first record, count]
+//            over the whole sorted list, so the page can jump to a letter
 export const maxDuration = 60;
 const PAGE = 50;
 
@@ -60,12 +63,16 @@ export async function GET(req: NextRequest) {
   // Same order as the page: records with no year go last; ties by id (random).
   const name = (r: IndexRow) => (lang === "ja" ? r[3] || r[4] : r[4] || r[3]) || "";
   const coll = new Intl.Collator(lang);
+  // Name order is a dictionary's: by heading (A–Z, kana rows, 漢 …), then by the collator.
+  const rank = new Map<IndexRow, number>();
+  if (sort === "name") for (const r of idx) rank.set(r, headRank(headOf(name(r))));
   const yr = (r: IndexRow, d: 1 | -1) => (r[2] === null ? Infinity : d * r[2]);
   const by = sort === "name"
-    ? (a: IndexRow, b: IndexRow) => coll.compare(name(a), name(b))
+    ? (a: IndexRow, b: IndexRow) => rank.get(a)! - rank.get(b)! || coll.compare(name(a), name(b))
     : (a: IndexRow, b: IndexRow) => yr(a, sort === "year" ? 1 : -1) - yr(b, sort === "year" ? 1 : -1);
   const list = [...idx].sort((a, b) => by(a, b) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   const ids = list.slice((page - 1) * PAGE, page * PAGE).map((r) => r[0]);
+  const heads = sort === "name" ? headings(list.map(name)) : undefined;
 
   const { data, error } = ids.length
     ? await db.from("entries")
@@ -87,5 +94,5 @@ export async function GET(req: NextRequest) {
       : null;
     return { row, img };
   });
-  return Response.json({ total: list.length, byCat, byBin, rows }, { headers: { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
+  return Response.json({ total: list.length, byCat, byBin, heads, rows }, { headers: { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
 }
