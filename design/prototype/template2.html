@@ -1185,7 +1185,7 @@ function initMass(){
     lc.fillStyle=pass?"#d8d8d8":inkC;lc.fill()}}
   function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;s=on?Math.min(1,s+dt/.22):Math.max(0,s-dt/.18);
    // たか 12/1: it chases the cursor on a spring and, catching up, overshoots a little and swings back
-   for(let n=Math.ceil(dt*240),h=dt/n;n>0;n--){vx+=(484*(lx-cx)-19*vx)*h;vy+=(484*(ly-cy)-19*vy)*h;cx+=vx*h;cy+=vy*h}draw();raf=(on||s>0)?requestAnimationFrame(tick):0}
+   for(let n=Math.ceil(dt*240),h=dt/n;n>0;n--){vx+=(484*(lx-cx)-24*vx)*h;vy+=(484*(ly-cy)-24*vy)*h;cx+=vx*h;cy+=vy*h}draw();raf=(on||s>0)?requestAnimationFrame(tick):0}
   const kick=()=>{if(raf)return;last=performance.now();raf=requestAnimationFrame(tick)};
   let mq=0;
   box.addEventListener("pointermove",ev=>{if(ev.pointerType==="touch"||!ready)return;const r=cv.getBoundingClientRect();lx=ev.clientX-r.left;ly=ev.clientY-r.top;
