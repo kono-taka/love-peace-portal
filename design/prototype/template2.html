@@ -1311,14 +1311,14 @@ document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
 // ---- Page images: og:image of the pages around each trace, listed daily in Storage by the og-refs crawl.
 // Shown straight from each site (never copied), each opening its own page. Columns fall; the hovered column stops.
-const PGT={ja:{h:"ページの画像",m:"{n}枚",f:"",r:"削除のご依頼"},
- en:{h:"Images from the pages",m:"{n} images",f:"",r:"Request removal"},
- zh:{h:"网页的图像",m:"{n} 张",f:"",r:"申请删除"},
- ko:{h:"페이지의 이미지",m:"{n}장",f:"",r:"삭제 요청"},
- es:{h:"Imágenes de las páginas",m:"{n} imágenes",f:"",r:"Solicitar la retirada"},
- fr:{h:"Images des pages",m:"{n} images",f:"",r:"Demander le retrait"},
- pt:{h:"Imagens das páginas",m:"{n} imagens",f:"",r:"Pedir remoção"},
- ar:{h:"صور الصفحات",m:"{n} صورة",f:"",r:"طلب الإزالة"}};
+const PGT={ja:{h:"愛と平和について触れているWebページ",m:"{n}枚",f:"",r:"削除のご依頼"},
+ en:{h:"Web pages that touch on love and peace",m:"{n} images",f:"",r:"Request removal"},
+ zh:{h:"谈及爱与和平的网页",m:"{n} 张",f:"",r:"申请删除"},
+ ko:{h:"사랑과 평화를 다룬 웹페이지",m:"{n}장",f:"",r:"삭제 요청"},
+ es:{h:"Páginas web que hablan de amor y paz",m:"{n} imágenes",f:"",r:"Solicitar la retirada"},
+ fr:{h:"Pages web qui parlent d’amour et de paix",m:"{n} images",f:"",r:"Demander le retrait"},
+ pt:{h:"Páginas web que falam de amor e paz",m:"{n} imagens",f:"",r:"Pedir remoção"},
+ ar:{h:"صفحات ويب تتناول الحب والسلام",m:"{n} صورة",f:"",r:"طلب الإزالة"}};
 const PG={items:[],total:0,started:false,cols:[],on:false,boost:0,hover:null};
 function pgText(){const t=PGT[lang]||PGT.en;$("h-pg").textContent=t.h;$("m-pg").textContent=PG.total?t.m.replace("{n}",n(PG.total)):"";$("pg-foot").textContent=t.f;$("pg-rm").textContent=t.r;$("pg-cv").setAttribute("aria-label",t.h)}
 async function renderPages(){pgText();if(PG.started)return;PG.started=true;
@@ -1370,7 +1370,6 @@ function pgStart(){
   if(k){const t=it[k.i];cap.hidden=false;cap.innerHTML="";const b=document.createElement("b");b.textContent=t[3]||t[1];const s=document.createElement("small");s.textContent=dom(t[2]);cap.append(b,s);cap.style.left=Math.min(PG.hover.x+14,r.width-260)+"px";cap.style.top=(PG.hover.y+14)+"px"}else cap.hidden=true;wake()});
  cv.addEventListener("pointerleave",()=>{PG.hover=null;cap.hidden=true;cv.classList.remove("hit");wake()});
  cv.addEventListener("click",ev=>{const r=cv.getBoundingClientRect(),k=hitAt(ev.clientX-r.left,ev.clientY-r.top);if(k)window.open(it[k.i][2],"_blank","noopener")});
- addEventListener("wheel",()=>{if(PG.on)PG.boost=Math.min(4,PG.boost+.6)},{passive:true});
  layout();
  // load from a screen away; draw only while on screen
  if("IntersectionObserver" in window){new IntersectionObserver(es=>{near=es[0].isIntersecting;pump()},{rootMargin:"100% 0px"}).observe(box);
