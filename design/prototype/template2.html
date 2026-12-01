@@ -445,7 +445,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 @media (max-width:640px){.w-cur{grid-template-columns:1fr}.w-cur figure{order:-1}}
 .mass{position:relative;margin-top:var(--space-6)}
 .mass canvas{display:block;width:100%;touch-action:manipulation}
-.mass canvas.mass-lens{position:absolute;left:0;top:0;width:auto;pointer-events:none;z-index:2;will-change:transform}
+canvas.mass-lens{position:absolute;left:0;top:0;display:block;pointer-events:none;z-index:2}canvas.mass-lens[hidden]{display:none}
 .mass-hov{position:absolute;left:0;top:0;pointer-events:none;z-index:2}.mass-hov[hidden]{display:none}
 .mass-hov i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--ink);border-radius:50%;background:var(--paper,#fff);box-sizing:border-box}
 .mass-hov i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
@@ -622,6 +622,13 @@ body{margin-bottom:0}
 .dk a{color:inherit}
 #weball>.sh,#namall>.sh{display:none}
 #weball,#namall{padding-top:var(--space-12)}
+html[data-pg="images"] .pg-head{display:none}
+html[data-pg="images"] #imgall{padding-top:0;position:relative}
+html[data-pg="images"] #imgall>.sh,html[data-pg="images"] #imgall>.pa-cnt{position:absolute;z-index:3;left:0;background:var(--paper);padding:var(--space-2) var(--space-4);margin:0;border:1px solid var(--ink)}
+html[data-pg="images"] #imgall>.sh{bottom:72px}
+html[data-pg="images"] #imgall>.sh h2{margin:0}
+html[data-pg="images"] #imgall>.pa-cnt{bottom:16px}
+.pa-flow.pa-full{margin-bottom:0}
 .pa-flow{position:relative;overflow:hidden;margin-inline:calc(50% - 50vw + 16px);margin-bottom:var(--space-12)}
 .pa-ft{position:absolute;top:0;display:block;overflow:hidden;background:var(--data-track);will-change:transform}
 .pa-ft img{display:block;width:100%;height:100%;object-fit:cover}
@@ -1166,14 +1173,16 @@ function initMass(){
  // edge breathes with a few slow waves and its middle trails the cursor a little.
  // Drawn on its own small canvas from the same grid; touch screens get none. Works once every dot
  // has landed.
- {const LR=36,A=4.2,S=Math.ceil(LR*2.6),C=S/2,ld=document.createElement("canvas");ld.className="mass-lens";ld.setAttribute("aria-hidden","true");box.appendChild(ld);
-  const lc=ld.getContext("2d"),inkC="#"+INK.toString(16).padStart(6,"0"),paper=cs.getPropertyValue("--paper").trim()||"#fff";
-  let lx=0,ly=0,cx=0,cy=0,vx=0,vy=0,on=false,s=0,raf=0,last=0,T=0,ldpr=0,yr="";
+ {const LR=36,A=4.2,S=Math.ceil(LR*2.6),C=S/2,inkC="#"+INK.toString(16).padStart(6,"0"),paper=cs.getPropertyValue("--paper").trim()||"#fff";
+  let lx=0,ly=0,cx=0,cy=0,vx=0,vy=0,on=false,s=0,raf=0,last=0,T=0,ldpr=0,yr="",ld=null,lc=null;
+  // Safari: a canvas added inside the field's section (a size container) on load crashed WebKit, so the
+  // lens is made only on the first mouse hover, with a fixed size, and lives on <body> outside it.
+  function make(){if(ld)return;ld=document.createElement("canvas");ld.className="mass-lens";ld.setAttribute("aria-hidden","true");ld.hidden=true;ldpr=dpr;ld.width=ld.height=Math.round(S*dpr);ld.style.width=ld.style.height=S+"px";document.body.appendChild(ld);lc=ld.getContext("2d")}
   // f(t)=t+A·t·(1−t)⁴: 5.2× in the middle, back to 1 at the edge, never folding over
   const F=t=>{const u=1-t;return t+A*t*u*u*u*u},dF=t=>{const u=1-t;return 1+A*u*u*u*(1-5*t)};
-  function draw(){if(ldpr!==dpr){ldpr=dpr;ld.width=ld.height=Math.round(S*dpr);ld.style.width=ld.style.height=S+"px"}
+  function draw(){if(!ld)return;if(ldpr!==dpr){ldpr=dpr;ld.width=ld.height=Math.round(S*dpr);ld.style.width=ld.style.height=S+"px"}
    const ox0=Math.round((cx-C)*dpr)/dpr,oy0=Math.round((cy-C)*dpr)/dpr;
-   lc.setTransform(dpr,0,0,dpr,0,0);lc.clearRect(0,0,S,S);ld.style.transform=`translate(${ox0}px,${oy0}px)`;if(s<.01)return;
+   lc.setTransform(dpr,0,0,dpr,0,0);lc.clearRect(0,0,S,S);ld.hidden=s<.01;if(s<.01)return;const br=cv.getBoundingClientRect();ld.style.transform=`translate(${ox0+br.left+scrollX}px,${oy0+br.top+scrollY}px)`;
    const sp=Math.hypot(vx,vy),st=Math.min(.18,sp/2400),va=Math.atan2(vy,vx),R=LR*(.35+.65*s),RM=R*1.25,Rd=RM*1.1*dpr,mx=cx*dpr,my=cy*dpr,h=dotD/2,b=dotD/2/dpr;
    const g=lc.createRadialGradient(C,C,0,C,C,R*1.2);g.addColorStop(0,paper);g.addColorStop(.55,paper);g.addColorStop(1,"rgba(255,255,255,0)");
    lc.beginPath();lc.arc(C,C,R*1.2,0,6.2832);lc.fillStyle=g;lc.fill();
@@ -1192,7 +1201,7 @@ function initMass(){
    for(let n=Math.ceil(dt*240),h=dt/n;n>0;n--){vx+=(484*(lx-cx)-24*vx)*h;vy+=(484*(ly-cy)-24*vy)*h;cx+=vx*h;cy+=vy*h}draw();raf=(on||s>0)?requestAnimationFrame(tick):0}
   const kick=()=>{if(raf)return;last=performance.now();raf=requestAnimationFrame(tick)};
   let mq=0;
-  box.addEventListener("pointermove",ev=>{if(ev.pointerType==="touch"||!ready)return;const r=cv.getBoundingClientRect();lx=ev.clientX-r.left;ly=ev.clientY-r.top;
+  box.addEventListener("pointermove",ev=>{if(ev.pointerType==="touch"||!ready)return;make();const r=cv.getBoundingClientRect();lx=ev.clientX-r.left;ly=ev.clientY-r.top;
    if(!on&&s<=0){cx=lx;cy=ly;vx=vy=0}
    if(mq)return;mq=requestAnimationFrame(()=>{mq=0;on=ly>=0&&ly*dpr<Hd;
     const c=Math.floor((lx*dpr-ox)/cellD),w=Math.floor(ly*dpr/cellD),i=c*rows+w,t=on&&c>=0&&c<cols&&i<N?(i<ys.length?fy(ys[i]):"?"):"";if(t!==yr){yr=t;$("mass-y").textContent=t}
@@ -1630,11 +1639,11 @@ function pageWall(box,items,tile){box.classList.add("pa-wall");const CH=600;let 
  const step=()=>{const frag=document.createElement("div");frag.className="pa-chunk";frag.innerHTML=items.slice(i,i+CH).map(tile).join("");box.appendChild(frag);i+=CH;if(i<items.length)(window.requestIdleCallback||setTimeout)(step,{timeout:300})};step()}
 // images flowing in columns, alternately up and down; a fixed pool of tiles is recycled, so every image
 // passes through in turn while only the ones on screen are loaded (たか 2026-12-01: 全部の画像が流れている)
-function pageFlow(box,items,tile){if(!items.length)return;box.className="pa-flow";let W=0,H=0,cols=[],next=0,last=0,vis=true,run=false;
+function pageFlow(box,items,tile){if(!items.length)return;box.className="pa-flow"+(box.dataset.full?" pa-full":"");let W=0,H=0,cols=[],next=0,last=0,vis=true,run=false;
  const take=()=>{const x=items[next%items.length];next++;return x};
  const mk=(c,y)=>{const x=take(),r=Math.max(.5,Math.min(1.6,x.r||.75)),h=Math.round(c.w*r),el=document.createElement("a");el.className="pa-ft";el.href=x.page||"#";el.target="_blank";el.rel="noopener";
   el.innerHTML=`<img decoding="async" src="${esc(x.src)}" alt="">${tile(x)}`;el.style.cssText=`left:${c.x}px;width:${c.w-4}px;height:${h-4}px`;el.querySelector("img").onerror=()=>{el.style.visibility="hidden"};box.appendChild(el);return {el,y,h}};
- const layout=()=>{W=box.clientWidth;H=Math.round(Math.min(innerHeight*.88,960));box.style.height=H+"px";box.innerHTML="";const n=Math.max(3,Math.round(W/(innerWidth<640?120:180))),cw=W/n;
+ const layout=()=>{W=box.clientWidth;const g=$("gn");H=box.classList.contains("pa-full")?Math.round(innerHeight-(g?g.offsetHeight:0)):Math.round(Math.min(innerHeight*.88,960));box.style.height=H+"px";box.innerHTML="";const n=Math.max(3,Math.round(W/(innerWidth<640?120:180))),cw=W/n;
   cols=[...Array(n)].map((_,i)=>{const c={x:Math.round(i*cw),w:Math.round(cw),d:i%2?1:-1,v:18+((i*37)%11)*2,t:[]};let y=-Math.random()*200;while(y<H+200){const tt=mk(c,y);c.t.push(tt);y+=tt.h}return c})};
  const tick=now=>{const dt=Math.min(.1,(now-(last||now))/1000);last=now;
   for(const c of cols){const dy=c.d*c.v*dt;for(const tt of c.t){tt.y+=dy;tt.el.style.transform=`translateY(${tt.y}px)`}
@@ -1651,8 +1660,8 @@ async function renderImgAll(){if($("imgall-b")&&$("imgall-b").childElementCount)
  if(!it.length)it=E.filter(e=>e.img).map(e=>({src:e.img.src,r:e.img.ratio,y:e.year,t:nameOf(e),page:e.img.page,by:e.img.by,lic:e.img.lic}));
  for(let i=it.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[it[i],it[j]]=[it[j],it[i]]}
  $("imgall-h").textContent=L().hImg||"";pageCount("imgall-n",it.length,pageS().uImg);
- if(!$("imgall-f")){const f=document.createElement("div");f.id="imgall-f";$("imgall-b").before(f)}pageFlow($("imgall-f"),it,x=>`<span class="pa-cap"><b>${esc(x.t||"")}</b>${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span>`);
- pageWall($("imgall-b"),it,x=>`<a class="pa-t pa-img" href="${esc(x.page)}" target="_blank" rel="noopener"${x.r?` style="--w:${Math.round(150/x.r)}px"`:""}><img loading="lazy" decoding="async" src="${esc(x.src)}" alt=""><span class="pa-cap"><b>${esc(x.t||"")}</b>${x.y!=null?esc(fmtYear({year:x.y,approx:false}))+" · ":""}${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span></a>`)}
+ if(!$("imgall-f")){const f=document.createElement("div");f.id="imgall-f";$("imgall-b").before(f)}$("imgall-f").dataset.full="1";pageFlow($("imgall-f"),it,x=>`<span class="pa-cap"><b>${esc(x.t||"")}</b>${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span>`);
+ if(false)pageWall($("imgall-b"),it,x=>`<a class="pa-t pa-img" href="${esc(x.page)}" target="_blank" rel="noopener"${x.r?` style="--w:${Math.round(150/x.r)}px"`:""}><img loading="lazy" decoding="async" src="${esc(x.src)}" alt=""><span class="pa-cap"><b>${esc(x.t||"")}</b>${x.y!=null?esc(fmtYear({year:x.y,approx:false}))+" · ":""}${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span></a>`)}
 async function renderWebAll(){if($("weball-b"))return;const sec=pageAddSection("weball","pages");
  const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";let it=[];
  try{const ix=await (await fetch(SB+"index.json")).json();const all=await Promise.all([...Array(ix.shards).keys()].map(k=>fetch(SB+"s/"+String(k).padStart(3,"0")+".json").then(r=>r.json()).catch(()=>[])));
