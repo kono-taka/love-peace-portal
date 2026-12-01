@@ -447,6 +447,13 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .qw-in span:hover{color:var(--ink-2)}
 .qw-in span.on{color:var(--ink);font-weight:700}
 .qw-in i{font-style:normal;color:var(--rule);padding:0 .4em}
+/* quotes (たか 2026-12-01): each quotation crosses the wall right to left on its own line, like comments over a video */
+.qflow{-webkit-mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.qf{position:absolute;inset:0;font-size:15px;line-height:1.2;font-weight:500;color:var(--data-3)}
+@media (max-width:640px){.qf{font-size:13px}}
+.qf span{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;cursor:pointer;transition:color var(--dur-base) var(--ease-out)}
+.qf span:hover{color:var(--ink-2)}
+.qf span.on{color:var(--ink);font-weight:700}
 .quo{min-height:12em;display:grid;align-content:start;gap:var(--space-3);margin-top:var(--space-6)}
 .quo-ctl{margin-top:var(--space-2)}
 .quo blockquote.long{font-size:clamp(17px,1.9vw,24px);line-height:1.6}
@@ -574,7 +581,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
   <section class="sec viz" id="quotes" aria-labelledby="quo-h" hidden>
     <div class="sh"><h2 id="quo-h" data-i="quoH"></h2></div>
-    <div class="qwall" id="qwall"><div class="qw-in" id="qw-in"></div></div>
+    <div class="qwall qflow" id="qwall"><div class="qf" id="qw-in"></div></div>
     <div class="quo" id="quo-box" aria-live="polite"></div>
     <div class="quo-ctl"><button type="button" class="textbtn" id="quo-stop" aria-pressed="false"></button></div>
     <p class="cnt-foot" id="quo-note"></p>
@@ -1333,10 +1340,10 @@ function renderRain(){const sec=$("rain");if(!sec)return;const a=metVal("wikiped
  let wake=null;if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&wake){const w=wake;wake=null;w()}}).observe(cv);
  let sk=false;(function f(now){if(innerWidth<640&&(sk=!sk)){if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f);return}if(vis&&ctx){const t=now/1000;ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const L0=10;
   for(const d of drops){const y=((t/T*d.s+d.p)%1)*(H+L0)-L0;ctx.fillRect(Math.round(d.x*W),y,1.2,L0)}}if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f)})(performance.now())}
-// Quotes: every quotation as one wall of original text, drifting without stop. Every few seconds one
-// in view turns black and is read below in full: the original, and the translation in the reader's
-// language when one exists. A tap lights that one instead; the wall keeps moving.
-const QU={list:null,loading:false,on:null,off:0,next:0,run:false,vis:true};
+// Quotes: every quotation, in its original text, crossing the wall right to left without stop. Every few
+// seconds one in view turns black and is read below in full: the original, and the translation in the
+// reader's language when one exists. A tap lights that one instead; nothing on the wall stops.
+const QU={list:null,loading:false,on:null,next:0,run:false,vis:true,items:[],lanes:[]};
 async function renderQuotes(){const sec=$("quotes");if(!sec)return;
  if(!QU.list&&!QU.loading){QU.loading=true;const j=await API("/api/portal/quotes?lang="+lang);QU.loading=false;QU.list=(j&&(j.quotes||j))||[];QU.lang=lang;
   for(let i=QU.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[QU.list[i],QU.list[k]]=[QU.list[k],QU.list[i]]}QU.built=false}
@@ -1346,20 +1353,34 @@ async function renderQuotes(){const sec=$("quotes");if(!sec)return;
 // 止める／再開: holds only the quotation shown below; the wall keeps moving
 function quBtn(){const b=$("quo-stop");if(!b)return;b.textContent=QU.paused?L().quoGo:L().quoStop;b.setAttribute("aria-pressed",QU.paused?"true":"false")}
 const quRtl=l=>/^(ar|he|fa|ur)/.test(l||"")?' dir="rtl"':"";
-function quBuild(){const xs=QU.list,inn=$("qw-in");QU.built=true;
- inn.innerHTML=xs.map((q,k)=>{const a=[...String(q.text)];return `<span data-k="${k}" lang="${esc(q.olang||"")}"${quRtl(q.olang)}>${esc(a.length>160?a.slice(0,160).join("")+"…":q.text)}</span>`}).join("<i>/</i>");
- QU.spans=[...inn.children].filter(e=>e.tagName==="SPAN");QU.off=0;QU.on=null;QU.next=0;
+// Lanes fill the wall's height. Each quotation enters at the right edge and crosses in 10–14 s, so long
+// ones move faster, as comments do. A lane takes the next quotation in the shuffled order when the one
+// before has moved far enough in; a follower is slowed to its leader's speed if it would catch up.
+function quBuild(){const inn=$("qw-in");QU.built=true;inn.textContent="";QU.items=[];QU.k=0;QU.on=null;QU.next=performance.now()+1500;quLanes();
  if(!QU.run){QU.run=true;const wall=$("qwall");
   if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!QU.vis){QU.vis=true;QU.last=performance.now();requestAnimationFrame(quTick)}else QU.vis=v}).observe(wall);
   inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){const d=quMark(sp);QU.next=performance.now()+Math.max(20000,d*2)}});
   $("quo-stop").addEventListener("click",()=>{QU.paused=!QU.paused;if(!QU.paused)QU.next=Math.max(QU.next,performance.now()+2000);quBtn()});
   const box=$("quo-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")QU.hold=true});box.addEventListener("pointerleave",()=>{QU.hold=false;QU.next=Math.max(QU.next,performance.now()+3000)});
-  QU.last=performance.now();requestAnimationFrame(quTick)}}
-function quTick(now){if(!QU.vis)return;const dt=Math.min(.05,(now-QU.last)/1000);QU.last=now;const wall=$("qwall"),inn=$("qw-in");
- if(!RM){QU.off+=dt*14;const max=inn.offsetHeight-wall.clientHeight;if(QU.off>max)QU.off=0;inn.style.transform=`translate3d(0,${-QU.off}px,0)`}
+  let rw=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>40){rw=innerWidth;quBuild()}});
+  QU.last=performance.now();requestAnimationFrame(quTick)}
+ // already flowing on arrival: each lane starts part-way across
+ for(const ln of QU.lanes){let x=Math.random()*QU.W*.6;while(x<QU.W){const it=quSpawn(ln,x);x+=it.w+ln.gap}}}
+function quLanes(){const wall=$("qwall"),fs=parseFloat(getComputedStyle($("qw-in")).fontSize)||15,lh=Math.round(fs*1.9),H=wall.clientHeight,n=Math.max(4,Math.floor(H/lh)-1);
+ QU.W=wall.clientWidth;QU.lh=lh;QU.top=(H-n*lh)/2;QU.lanes=Array.from({length:n},(_,i)=>({i,last:null,gap:0}))}
+function quSpawn(ln,x){const xs=QU.list,k=QU.k++%xs.length,q=xs[k],a=[...String(q.text)],el=document.createElement("span");
+ el.dataset.k=k;el.lang=q.olang||"";if(/^(ar|he|fa|ur)/.test(q.olang||""))el.dir="rtl";el.textContent=a.length>90?a.slice(0,90).join("")+"…":q.text;
+ el.style.top=Math.round(QU.top+ln.i*QU.lh)+"px";$("qw-in").appendChild(el);const w=el.offsetWidth;
+ let v=(QU.W+w)/(10+Math.random()*4);const p=ln.last;
+ if(p&&p.el.isConnected&&v>p.v){const gap=x-(p.x+p.w),rem=(p.x+p.w)/p.v;if(gap/(v-p.v)<rem)v=p.v}
+ const it={el,k,x,w,v,ln};el.style.transform=`translate3d(${x}px,0,0)`;QU.items.push(it);ln.last=it;ln.gap=QU.lh*2+Math.random()*QU.W*.25;return it}
+function quTick(now){if(!QU.vis)return;const dt=Math.min(.05,(now-QU.last)/1000);QU.last=now;
+ if(!RM){for(const it of QU.items){it.x-=it.v*dt;it.el.style.transform=`translate3d(${it.x}px,0,0)`}
+  QU.items=QU.items.filter(it=>{if(it.x+it.w>0)return true;it.el.remove();return false});
+  for(const ln of QU.lanes){const p=ln.last;if(!p||!p.el.isConnected||p.x+p.w+ln.gap<QU.W)quSpawn(ln,QU.W)}}
  if(now>QU.next&&!QU.hold&&!QU.paused){QU.next=now+7000;quPick()}
  requestAnimationFrame(quTick)}
-function quPick(){const H=$("qwall").clientHeight,top=QU.off+H*.3,bot=QU.off+H*.7;const vis=QU.spans.filter(s=>{const y=s.offsetTop;return y>top&&y<bot});if(vis.length)quMark(vis[(Math.random()*vis.length)|0])}
+function quPick(){const W=QU.W,c=QU.items.filter(it=>it.x>W*.1&&it.x+it.w<W*.8&&it.el!==QU.on);if(c.length)quMark(c[(Math.random()*c.length)|0].el)}
 // Reading time grows with what is shown below (original + translation): at least 7 s, about 70 ms a character, at most 45 s.
 // The text below waits while the mouse is over it; the wall itself never stops.
 function quMark(sp){if(QU.on)QU.on.classList.remove("on");QU.on=sp;sp.classList.add("on");const k=+sp.dataset.k;quShow(k);

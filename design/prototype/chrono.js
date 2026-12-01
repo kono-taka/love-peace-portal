@@ -65,7 +65,7 @@ function tlBandLayer(){const L0=TL.L,W=TL.W,H=TL.H,C=TL.C,key=`${W}|${TL.t}|${TL
  if(hb){const x=(hb.x0+hb.x1)/2;ctx.fillRect(Math.round(x),L0.top,1,L0.AX-L0.top)}
  if(L0.k>1){ctx.fillStyle=C.mute;ctx.textAlign="left";ctx.fillText(L().chrPer(n(L0.k)),0,L0.top+10)}
  TL.bl=c;TL.blKey=key;return c}
-function tlDrawBand(){if(!TL.L)return;if(!TL.C)tlColors();const cv=$("chr-cv"),ctx=cv.getContext("2d"),L0=TL.L,W=TL.W,H=TL.H,layer=tlBandLayer();
+function tlDrawBand(){if(!TL.L||!(TL.W>0)||!(TL.H>0))return;if(!TL.C)tlColors();const cv=$("chr-cv"),ctx=cv.getContext("2d"),L0=TL.L,W=TL.W,H=TL.H,layer=tlBandLayer();
  ctx.clearRect(0,0,W,H);
  // the span the column below is showing
  let a=0,b=0;if(TL.win){a=L0.sx(TL.win[0]);b=Math.max(a+2,L0.sx(TL.win[1]+1));ctx.fillStyle="rgba(17,17,17,.06)";ctx.fillRect(a,0,b-a,L0.AX)}
