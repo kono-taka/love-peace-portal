@@ -1046,7 +1046,7 @@ function initMass(){
  function axis(){ctx.clearRect(0,Hd,Wd,cv.height-Hd);ctx.fillStyle=MUTE;ctx.font=`700 ${Math.round(11*dpr)}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="top";
   marks.forEach(([x,t],k)=>{ctx.textAlign=k===0?"left":"center";ctx.fillRect(x,Hd,Math.max(1,dpr),Math.round(4*dpr));ctx.fillText(t,x,Hd+Math.round(8*dpr))})}
  // draws every dot at progress el (seconds); returns how many have landed
- const LAUNCH=2.4,DUR1=1.8;
+ const LAUNCH=2.6,DUR1=2.4;
  // たか 2026-12-01: the dots gather from the corners of the screen itself, as if they came from
  // outside the phone. While they fly they are drawn on a clear layer over the whole screen; each
  // one drops into the field when it lands.
@@ -1071,8 +1071,13 @@ function initMass(){
    if(p>=1){done[i]=1;nLand++;const X=tx[i];put(buf,Wd,X,ty[i],dotD,col(i));if(X<x0)x0=X;if(X>x1)x1=X;continue}
    if(!fly||i%kS)continue;
    // from just outside a corner of the screen to the dot's place in the field, wherever it is now
-   const sx=q&1?Vw+pad:-pad-od,sy=q&2?Vh+pad:-pad-od,gx=fx+tx[i]/dpr,gy=fy0+ty[i]/dpr,u=1-p,e=1-u*u*u,bend=Math.sin(Math.PI*p)*(q&1?-1:1)*Vh*.14;
-   const x=Math.round(sx+(gx-sx)*e+bend*.5),y=Math.round(sy+(gy-sy)*e+bend);if(x<0||y<0||x>Vw-od||y>Vh-od)continue;
+   // たか 12/1: not out of the corners but softly in from every side, "from all over the world":
+   // each dot starts at its own point along the whole edge of the screen and drifts in on a
+   // gentle curve, slowing smoothly as it settles.
+   const h1=(r*7919.37)%1,h2=(r*104729.13)%1,P=h1*2*(Vw+Vh);let sx,sy;
+   if(P<Vw){sx=P;sy=-pad}else if(P<Vw+Vh){sx=Vw+pad;sy=P-Vw}else if(P<2*Vw+Vh){sx=2*Vw+Vh-P;sy=Vh+pad}else{sx=-pad;sy=2*(Vw+Vh)-P}
+   const gx=fx+tx[i]/dpr,gy=fy0+ty[i]/dpr,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,dx=gx-sx,dy=gy-sy,w=Math.sin(Math.PI*e)*(h2-.5)*.5;
+   const x=Math.round(sx+dx*e-dy*w),y=Math.round(sy+dy*e+dx*w);if(x<0||y<0||x>Vw-od||y>Vh-od)continue;
    put(obuf,Vw,x,y,od,col(i))}
   if(x1>=0)ctx.putImageData(img,0,0,x0,0,x1-x0+dotD,Hd);if(fly)octx.putImageData(oimg,0,0);return nLand}
  if(!layout())return;
