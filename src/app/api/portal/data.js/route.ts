@@ -53,8 +53,11 @@ export async function GET(req: Request) {
   if (fresh && (!secret || req.headers.get("authorization") !== `Bearer ${secret}`)) {
     return new Response("unauthorized", { status: 401 });
   }
-  // COUNTED comes from files in the repository, so it is added here and never goes stale in the snapshot.
-  const body = ((!fresh && (await fromSnapshot())) || (await fromDatabase(fresh))) + `const COUNTED=${JSON.stringify(COUNTED)};\n`;
+  const base = (!fresh && (await fromSnapshot())) || (await fromDatabase(fresh));
+  // COUNTED comes from files in the repository, so it is added on every normal request and never
+  // kept in the Storage snapshot (scripts/snapshot-data.sh saves the ?fresh=1 response as is).
+  // A snapshot that somehow holds it already is stripped first: declaring it twice breaks the script.
+  const body = fresh ? base : base.replace(/^const COUNTED=.*\n?/m, "") + `const COUNTED=${JSON.stringify(COUNTED)};\n`;
   return new Response(body, {
     headers: {
       "content-type": "text/javascript; charset=utf-8",
