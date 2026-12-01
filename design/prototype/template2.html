@@ -863,7 +863,7 @@ function initMass(){
  document.addEventListener("pointerdown",ev=>{if(sel>=0&&!card.contains(ev.target)&&ev.target!==cv)close()}); // any tap outside the card closes it
  if(RM){draw(N);massDone=true;return}
  draw(0);MASS.drive=true;const tot=$("c-total");cntHold(tot,TOTAL);setCount(tot,0);let fr=0;
- const DUR=Math.min(9000,Math.max(3200,N*.16));
+ const DUR=Math.min(4500,Math.max(2000,N*.08)); // faster count-up (たか 2026-12-01)
  // equal time per record: the year counter races through eras that left few records and slows where they are many
  once($("c-total")||box,()=>{if(massDone)return;massDone=true;start=performance.now(); // starts with the total, so the number and the dots move together
   (function step(now){const p=Math.min(1,(now-start)/DUR),k=Math.round(N*p);draw(k,true);if(p>=1){tot._cu=(tot._cu||0)+1;tot.dataset.v="";setCount0(tot,TOTAL)}else if((fr++&1)===0){const s=n(Math.round(TOTAL*k/N));if(tot.textContent!==s)tot.textContent=s}if(p<1)requestAnimationFrame(step)})(start)});
