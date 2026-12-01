@@ -234,6 +234,13 @@ a{color:var(--ink)}
 .col-n .cnt-v{font-size:min(300px,calc(86cqi / (var(--len,3) * .6)))}
 .col-u{font-size:clamp(20px,3vw,40px);font-weight:700;padding-bottom:.35em}
 .col-note{font-size:12px;color:var(--ink-3);margin:var(--space-2) 0 0}
+.col-parts{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-6);font-size:13px;color:var(--ink-2);margin:var(--space-3) 0 0}
+.col-parts a,.col-flow a{color:var(--ink-3);font-size:12px}
+.col-parts b,.col-flow b{color:var(--ink);font-weight:700}
+.col-flow{margin:var(--space-6) 0 0;padding:var(--space-3) 0 0;border-top:var(--hairline) solid var(--rule)}
+.col-flow-l{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);margin:0 0 var(--space-1)}
+.col-flow-v{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-6);font-size:13px;color:var(--ink-2);margin:0}
+.col-flow-v b{font-size:22px;letter-spacing:-.01em}
 /* counts: the totals hit one after another, digits rolling into place like counters */
 .counts{container-type:inline-size}
 /* the heading line is the top line of the first row */
@@ -421,7 +428,8 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .mass .mass-card{bottom:auto;right:auto;width:min(420px,100%);z-index:3}
 .mass-y{position:absolute;right:0;top:-1.6em;margin:0;font:700 13px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .cnt-tag{display:inline-block;font-size:11px;font-weight:700;border:var(--hairline) solid var(--ink-3);color:var(--ink-3);padding:0 5px;margin-inline-end:6px;line-height:1.6;vertical-align:1px}
-.nwall{margin-top:var(--space-6)}.nwall .qw-in{text-align:start}
+.nwall{margin-top:var(--space-2)}.nwall .qw-in{text-align:start}
+.nw-box{min-height:7em}
 .nw-box .hl{margin:0;font-size:clamp(20px,2.6vw,32px);line-height:1.45;font-weight:700;max-width:32em;text-wrap:pretty;overflow-wrap:anywhere}
 .nw-box .by .l{font:700 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
 .stance{white-space:pre-line;margin:var(--space-6) 0 0;font-size:clamp(15px,1.4vw,18px);line-height:1.8;font-weight:700;max-width:36em;text-wrap:pretty;word-break:auto-phrase}
@@ -440,6 +448,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .qw-in span.on{color:var(--ink);font-weight:700}
 .qw-in i{font-style:normal;color:var(--rule);padding:0 .4em}
 .quo{min-height:12em;display:grid;align-content:start;gap:var(--space-3);margin-top:var(--space-6)}
+.quo-ctl{margin-top:var(--space-2)}
 .quo blockquote.long{font-size:clamp(17px,1.9vw,24px);line-height:1.6}
 .quo blockquote{margin:0;font-size:clamp(22px,3vw,38px);line-height:1.45;font-weight:700;max-width:30em;text-wrap:pretty;overflow-wrap:anywhere}
 .quo .tr{margin:0;font-size:clamp(15px,1.5vw,19px);line-height:1.7;font-weight:500;max-width:40em}.quo .tr.none{font-size:12px;color:var(--ink-3)}
@@ -467,6 +476,24 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .cgrid .cnt-a{font-size:clamp(14px,7cqi,28px)}
 @media (max-width:900px){.cg4{grid-template-columns:repeat(2,minmax(0,1fr))}.cg4>.cnt:nth-child(n+3){border-top:var(--hairline) solid var(--rule-strong)}}
 @media (max-width:640px){.cgrid{gap:0 var(--space-4)}.cgrid .cnt-l b{font-size:13px}}
+/* song river (歌の川): one dot per song title, love bank above, peace bank below; full bleed */
+#songs .sr{position:relative;width:var(--bleed-w);max-width:none;margin-left:calc(50% - var(--bleed-w)/2);margin-right:calc(50% - var(--bleed-w)/2);cursor:crosshair;touch-action:pan-y}
+#songs .sr canvas{display:block;width:100%}
+#songs .sr-bank{position:absolute;left:0;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);pointer-events:none}
+#songs .sr-ax{position:relative;height:18px;font-size:11px;color:var(--ink-3);margin-top:6px;width:var(--bleed-w);margin-left:calc(50% - var(--bleed-w)/2)}
+#songs .sr-ax span{position:absolute;top:0;transform:translateX(-50%)}
+#songs .sr-big{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-12);align-items:flex-end;margin:0 0 var(--space-6)}
+#songs .sr-big b{display:block;font-family:var(--font-mono);font-weight:700;font-size:clamp(24px,3.4vw,40px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#songs .sr-big b.sr-all{font-size:clamp(40px,7vw,88px);letter-spacing:-.03em}
+#songs .sr-big span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);margin-top:var(--space-2)}
+#songs .sr-out{min-height:236px;margin-top:var(--space-6);display:grid;grid-template-columns:200px 1fr;gap:var(--space-6)}
+@media (max-width:640px){#songs .sr-out{grid-template-columns:1fr;gap:var(--space-2)}}
+#songs .sr-yr{font-family:var(--font-mono);font-weight:700;font-size:40px;line-height:1}
+#songs .sr-cnt{font-size:13px;color:var(--ink-2);margin-top:var(--space-2)}
+#songs .sr-ts{margin:0;padding:0;list-style:none;columns:3 220px;column-gap:var(--space-6);font-size:13px;line-height:1.7;min-width:0}
+#songs .sr-ts li{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i)*18ms)}
+#songs .sr-ts li span{color:var(--ink-3);margin-left:.5em}
+@media (prefers-reduced-motion:reduce){#songs .sr-ts li{animation:none}}
 </style>
 
 <div class="wrap">
@@ -488,7 +515,10 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <h2 class="col-h" id="col-h" data-i="colH"></h2>
     <p class="col-n"><span class="cnt-v" id="c-total"></span><span class="col-u" data-i="colU"></span></p>
     <p class="col-note" id="col-note"></p>
-    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p><div class="mass-hov" id="mass-hov" hidden><i></i><span></span></div><div class="depth-card mass-card" id="mass-card" hidden></div></div>
+    <p class="col-parts" id="col-parts"></p>
+    <p class="col-note" data-i="colUnit"></p>
+    <div class="col-flow" id="col-flow" hidden><p class="col-flow-l" id="col-flow-l"></p><p class="col-flow-v" id="col-flow-v"></p></div>
+    <div class="mass" id="mass"><canvas id="mass-cv" role="img"></canvas><p class="mass-y" id="mass-y" aria-hidden="true"></p></div>
     <p class="col-note" id="mass-note"></p>
   </section>
 
@@ -507,8 +537,8 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
   <section class="sec counts now" id="now" aria-labelledby="now-h" hidden>
     <div class="sh"><h2 id="now-h" data-i="nowH"></h2></div>
     <div><div class="cnt" id="now-cnt"><span class="cnt-v" id="now-v"></span><span class="cnt-l"><b id="now-l"></b><small id="now-s"></small></span></div></div>
-    <div class="qwall nwall" id="nwall"><div class="qw-in" id="nw-in"></div></div>
     <div class="quo nw-box" id="nw-box" aria-live="polite"></div>
+    <div class="qwall nwall" id="nwall"><div class="qw-in" id="nw-in"></div></div>
     <p class="cnt-foot" id="now-foot"></p>
   </section>
 
@@ -528,6 +558,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div class="sh"><h2 id="quo-h" data-i="quoH"></h2></div>
     <div class="qwall" id="qwall"><div class="qw-in" id="qw-in"></div></div>
     <div class="quo" id="quo-box" aria-live="polite"></div>
+    <div class="quo-ctl"><button type="button" class="textbtn" id="quo-stop" aria-pressed="false"></button></div>
     <p class="cnt-foot" id="quo-note"></p>
   </section>
 
@@ -558,6 +589,15 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div class="chr" id="chr"><canvas id="chr-cv" role="img"></canvas><div class="net-tip" id="chr-tip" hidden></div></div>
     <p class="chr-hint" id="chr-hint"></p>
     <div class="chr-rw" id="chr-rw"><div class="chr-river" id="chr-river" tabindex="0"></div><div class="chr-dtip" id="chr-dtip" hidden></div></div>
+  </section>
+
+  <section class="sec" id="songs" aria-labelledby="h-song">
+    <div class="sh"><h2 id="h-song" data-i="songH"></h2><span class="note" data-i="songNote"></span></div>
+    <div class="sr-big"><div><b class="sr-all" id="sr-all">0</b><span data-i="songWorks"></span></div><div><b id="sr-love">0</b><span>LOVE · 愛 · AMOR …</span></div><div><b id="sr-peace">0</b><span>PEACE · 平和 · PAZ …</span></div></div>
+    <div class="sr" id="sr"><canvas id="sr-cv" role="img"></canvas><div class="sr-bank" id="sr-bl">LOVE</div><div class="sr-bank" id="sr-bp">PEACE</div></div>
+    <div class="sr-ax mono" id="sr-ax"></div>
+    <div class="sr-out"><div><div class="sr-yr" id="sr-yr"></div><div class="sr-cnt" id="sr-cnt"></div></div><ul class="sr-ts" id="sr-ts"></ul></div>
+    <p class="wall-foot" id="sr-src"></p>
   </section>
 
   <section class="sec" id="time" aria-labelledby="h-time">
@@ -1387,14 +1427,14 @@ Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k]
 
 // Now (2026-11-30): the day's count and every headline behind it.
 const NOW3={
-ja:{nowL:"本の記事が、この24時間に世界のニュースで平和や愛にふれた",nowS:(p,l)=>`平和 ${p}本・愛 ${l}本。`,nowFoot:d=>`${d}までの24時間に、GDELT が世界の約65言語のニュースから見つけた記事の見出しです。元の言葉のまま、見つかった順に流れています。押すと下に出ます。`,nowRead:"記事を開く"},
-en:{nowL:"news articles touched on peace or love in the last 24 hours",nowS:(p,l)=>`Peace ${p} · Love ${l}.`,nowFoot:d=>`Headlines of the articles GDELT found in world news, in about 65 languages, in the 24 hours to ${d}. They run in their original language, in the order they were found. Tap one to read it below.`,nowRead:"Open article"},
-zh:{nowL:"篇新闻报道在过去24小时提及和平或爱",nowS:(p,l)=>`和平 ${p}篇 · 爱 ${l}篇。`,nowFoot:d=>`截至${d}的24小时内，GDELT 在全球约65种语言的新闻中找到的报道标题。保留原文，按找到的顺序流动。点击一条，会在下方显示。`,nowRead:"打开报道"},
-ko:{nowL:"건의 기사가 지난 24시간 세계 뉴스에서 평화나 사랑을 다뤘다",nowS:(p,l)=>`평화 ${p}건 · 사랑 ${l}건.`,nowFoot:d=>`${d}까지 24시간 동안 GDELT가 세계 약 65개 언어의 뉴스에서 찾은 기사 제목입니다. 원어 그대로, 찾은 순서대로 흐릅니다. 누르면 아래에 나옵니다.`,nowRead:"기사 열기"},
-es:{nowL:"noticias mencionaron la paz o el amor en las últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Titulares de los artículos que GDELT encontró en las noticias del mundo, en unos 65 idiomas, en las 24 horas hasta ${d}. Pasan en su idioma original, en el orden en que se encontraron. Toque uno para leerlo abajo.`,nowRead:"Abrir el artículo"},
-fr:{nowL:"articles ont évoqué la paix ou l'amour ces dernières 24 heures",nowS:(p,l)=>`Paix ${p} · Amour ${l}.`,nowFoot:d=>`Titres des articles trouvés par GDELT dans l'actualité mondiale, en quelque 65 langues, durant les 24 heures précédant ${d}. Ils défilent dans leur langue d'origine, dans l'ordre où ils ont été trouvés. Touchez-en un pour le lire ci-dessous.`,nowRead:"Ouvrir l'article"},
-pt:{nowL:"notícias mencionaram a paz ou o amor nas últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Títulos dos artigos que o GDELT encontrou nas notícias do mundo, em cerca de 65 idiomas, nas 24 horas até ${d}. Passam no idioma original, na ordem em que foram encontrados. Toque em um para lê-lo abaixo.`,nowRead:"Abrir o artigo"},
-ar:{nowL:"مقالًا إخباريًا تناول السلام أو الحب في آخر 24 ساعة",nowS:(p,l)=>`السلام ${p} · الحب ${l}.`,nowFoot:d=>`عناوين المقالات التي وجدها GDELT في أخبار العالم بنحو 65 لغة خلال الساعات الأربع والعشرين حتى ${d}. تمر بلغتها الأصلية وبالترتيب الذي وُجدت به. اضغط على أحدها لتقرأه أدناه.`,nowRead:"فتح المقال"}};
+ja:{nowL:"本の記事が、この24時間に世界のニュースで平和や愛にふれた",nowS:(p,l)=>`平和 ${p}本・愛 ${l}本。`,nowFoot:d=>`${d}までの24時間に、GDELT が世界の約65言語のニュースから見つけた記事の見出しです。元の言葉のまま、見つかった順に流れています。`,nowRead:"記事を開く"},
+en:{nowL:"news articles touched on peace or love in the last 24 hours",nowS:(p,l)=>`Peace ${p} · Love ${l}.`,nowFoot:d=>`Headlines of the articles GDELT found in world news, in about 65 languages, in the 24 hours to ${d}. They run in their original language, in the order they were found.`,nowRead:"Open article"},
+zh:{nowL:"篇新闻报道在过去24小时提及和平或爱",nowS:(p,l)=>`和平 ${p}篇 · 爱 ${l}篇。`,nowFoot:d=>`截至${d}的24小时内，GDELT 在全球约65种语言的新闻中找到的报道标题。保留原文，按找到的顺序流动。`,nowRead:"打开报道"},
+ko:{nowL:"건의 기사가 지난 24시간 세계 뉴스에서 평화나 사랑을 다뤘다",nowS:(p,l)=>`평화 ${p}건 · 사랑 ${l}건.`,nowFoot:d=>`${d}까지 24시간 동안 GDELT가 세계 약 65개 언어의 뉴스에서 찾은 기사 제목입니다. 원어 그대로, 찾은 순서대로 흐릅니다.`,nowRead:"기사 열기"},
+es:{nowL:"noticias mencionaron la paz o el amor en las últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Titulares de los artículos que GDELT encontró en las noticias del mundo, en unos 65 idiomas, en las 24 horas hasta ${d}. Pasan en su idioma original, en el orden en que se encontraron.`,nowRead:"Abrir el artículo"},
+fr:{nowL:"articles ont évoqué la paix ou l'amour ces dernières 24 heures",nowS:(p,l)=>`Paix ${p} · Amour ${l}.`,nowFoot:d=>`Titres des articles trouvés par GDELT dans l'actualité mondiale, en quelque 65 langues, durant les 24 heures précédant ${d}. Ils défilent dans leur langue d'origine, dans l'ordre où ils ont été trouvés.`,nowRead:"Ouvrir l'article"},
+pt:{nowL:"notícias mencionaram a paz ou o amor nas últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Títulos dos artigos que o GDELT encontrou nas notícias do mundo, em cerca de 65 idiomas, nas 24 horas até ${d}. Passam no idioma original, na ordem em que foram encontrados.`,nowRead:"Abrir o artigo"},
+ar:{nowL:"مقالًا إخباريًا تناول السلام أو الحب في آخر 24 ساعة",nowS:(p,l)=>`السلام ${p} · الحب ${l}.`,nowFoot:d=>`عناوين المقالات التي وجدها GDELT في أخبار العالم بنحو 65 لغة خلال الساعات الأربع والعشرين حتى ${d}. تمر بلغتها الأصلية وبالترتيب الذي وُجدت به.`,nowRead:"فتح المقال"}};
 Object.keys(NOW3).forEach(k=>Object.assign(P[k],NOW3[k]));
 // たどる: one field of every record (fields × time), the path, the web of records met, the list.
 const TRACE={
@@ -1437,6 +1477,37 @@ Object.keys(HLP).forEach(k=>Object.assign(P[k],HLP[k]));
 // たか 2026-12-01: 「人類と LOVE & PEACE の痕跡を集める」→「人類と LOVE & PEACE の痕跡」
 const CNTH={ja:"人類と LOVE & PEACE の痕跡",en:"Artifacts of humanity and LOVE & PEACE",zh:"人类与 LOVE & PEACE 的痕迹",ko:"인류와 LOVE & PEACE의 흔적",es:"Rastros de la humanidad y LOVE & PEACE",fr:"Traces de l’humanité et de LOVE & PEACE",pt:"Vestígios da humanidade e LOVE & PEACE",ar:"آثار البشرية و LOVE & PEACE"};
 Object.keys(CNTH).forEach(k=>{P[k].cntH=CNTH[k]});
+
+// たか 2026-12-01: 名言の下に「止める／再開」（下の名言だけ止まる。壁は流れ続ける）
+const QSTOP={ja:["止める","再開"],en:["Pause","Resume"],zh:["暂停","继续"],ko:["멈추기","다시 재생"],es:["Pausar","Reanudar"],fr:["Pause","Reprendre"],pt:["Pausar","Retomar"],ar:["إيقاف","استئناف"]};
+Object.keys(QSTOP).forEach(k=>{if(P[k]){P[k].quoStop=QSTOP[k][0];P[k].quoGo=QSTOP[k][1]}});
+
+// 歌の川 (thread 「アート・カルチャーの痕跡を見せる」, たか 2026-12-01)
+(()=>{const S={
+ja:["題名に LOVE と PEACE を含む歌","1点が1作品。左から右へ、1900年から今年まで。","作品",d=>`年にカーソルを当てると、その年の数と題名が出る。出典：MusicBrainz（CC0）。${d} 時点。`],
+en:["Songs with LOVE and PEACE in the title","One dot per work, from 1900 on the left to this year on the right.","works",d=>`Point at a year to see its count and titles. Source: MusicBrainz (CC0), as of ${d}.`],
+zh:["标题含有 LOVE 与 PEACE 的歌","一点即一部作品。从左到右，自1900年至今年。","部作品",d=>`将光标移到某一年，可看到该年的数量和标题。出处：MusicBrainz（CC0），截至 ${d}。`],
+ko:["제목에 LOVE와 PEACE가 들어간 노래","점 하나가 작품 하나. 왼쪽 1900년부터 오른쪽 올해까지.","작품",d=>`연도에 커서를 두면 그해의 수와 제목이 나온다. 출처: MusicBrainz(CC0), ${d} 기준.`],
+es:["Canciones con LOVE y PEACE en el título","Un punto por obra, de 1900 a la izquierda hasta este año a la derecha.","obras",d=>`Señala un año para ver su número y sus títulos. Fuente: MusicBrainz (CC0), a ${d}.`],
+fr:["Chansons avec LOVE et PEACE dans le titre","Un point par œuvre, de 1900 à gauche jusqu’à cette année à droite.","œuvres",d=>`Pointez une année pour voir son nombre et ses titres. Source : MusicBrainz (CC0), au ${d}.`],
+pt:["Canções com LOVE e PEACE no título","Um ponto por obra, de 1900 à esquerda até este ano à direita.","obras",d=>`Aponte um ano para ver o número e os títulos. Fonte: MusicBrainz (CC0), em ${d}.`],
+ar:["أغانٍ في عناوينها LOVE و PEACE","كل نقطة عمل واحد، من 1900 يسارًا حتى هذا العام يمينًا.","عملًا",d=>`أشر إلى سنة لترى عددها وعناوينها. المصدر: MusicBrainz ‏(CC0)، حتى ${d}.`]};
+ Object.keys(S).forEach(k=>{if(P[k])Object.assign(P[k],{songH:S[k][0],songNote:S[k][1],songWorks:S[k][2],songSrc:S[k][3]})})})();
+
+// たか 2026-12-01: the total counts every trace, stored here or counted at its source; daily flows
+// (videos, news) are shown beside it and not added. (thread 「アート・カルチャーの痕跡を見せる」)
+(()=>{const C={
+ja:{db:"このサイトに収めた痕跡",songs:"題名に LOVE・PEACE を含む歌",papers:"平和を題名に含む論文",pax:"和平合意",h:"合計とは別に、1日であらたに生まれている数（前日の分）",yt:"本の動画（題名に LOVE か PEACE）",news:w=>`本のニュース記事（${w}）`,about:v=>`約${v}`},
+en:{db:"traces kept on this site",songs:"songs with LOVE or PEACE in the title",papers:"papers with peace in the title",pax:"peace agreements",h:"Not in the total: what appears in a single day (yesterday)",yt:"videos with LOVE or PEACE in the title",news:w=>`news articles (${w})`,about:v=>`about ${v}`},
+zh:{db:"本站收录的痕迹",songs:"标题含 LOVE・PEACE 的歌",papers:"标题含和平的论文",pax:"和平协议",h:"不计入总数：一天之内新出现的数量（前一天）",yt:"个视频（标题含 LOVE 或 PEACE）",news:w=>`篇新闻报道（${w}）`,about:v=>`约${v}`},
+ko:{db:"이 사이트에 담은 흔적",songs:"제목에 LOVE・PEACE가 들어간 노래",papers:"제목에 평화가 들어간 논문",pax:"평화 협정",h:"합계와 별도로, 하루에 새로 생기는 수(전날 기준)",yt:"개의 동영상(제목에 LOVE 또는 PEACE)",news:w=>`건의 뉴스 기사(${w})`,about:v=>`약 ${v}`},
+es:{db:"rastros guardados en este sitio",songs:"canciones con LOVE o PEACE en el título",papers:"artículos con paz en el título",pax:"acuerdos de paz",h:"Fuera del total: lo que aparece en un solo día (ayer)",yt:"vídeos con LOVE o PEACE en el título",news:w=>`noticias (${w})`,about:v=>`unos ${v}`},
+fr:{db:"traces conservées sur ce site",songs:"chansons avec LOVE ou PEACE dans le titre",papers:"articles avec paix dans le titre",pax:"accords de paix",h:"Hors total : ce qui paraît en une seule journée (hier)",yt:"vidéos avec LOVE ou PEACE dans le titre",news:w=>`articles de presse (${w})`,about:v=>`environ ${v}`},
+pt:{db:"vestígios guardados neste site",songs:"canções com LOVE ou PEACE no título",papers:"artigos com paz no título",pax:"acordos de paz",h:"Fora do total: o que surge num só dia (ontem)",yt:"vídeos com LOVE ou PEACE no título",news:w=>`notícias (${w})`,about:v=>`cerca de ${v}`},
+ar:{db:"أثرًا محفوظًا في هذا الموقع",songs:"أغنية في عنوانها LOVE أو PEACE",papers:"بحثًا في عنوانه السلام",pax:"اتفاق سلام",h:"خارج المجموع: ما يظهر في يوم واحد (أمس)",yt:"مقطع فيديو في عنوانه LOVE أو PEACE",news:w=>`مقالًا إخباريًا (${w})`,about:v=>`نحو ${v}`}};
+ Object.keys(C).forEach(k=>{const c=C[k];if(P[k])Object.assign(P[k],{colPart:{db:c.db,songs:c.songs,papers:c.papers,pax:c.pax},colFlowH:c.h,colYt:c.yt,colNews:c.news,colAbout:c.about})})})();
+// たか 2026-12-01: what counts as one, per source (shown under the total's parts).
+(()=>{const U={"ja": "1件の数え方は、それぞれの出典が1件と数える単位に従う。このサイトに収めた痕跡は項目1つ（世界中に広がった運動も1件）、歌はリリース1つ、論文は1本、和平合意は合意文書1つ。", "en": "Each source's own unit counts as one: a trace on this site is one entry (a movement that spread worldwide is one), a song is one release, a paper is one paper, a peace agreement is one agreement document.", "zh": "一件的计法依照各出处自己的单位：本站的痕迹是一个条目（遍及世界的运动也算一件），歌是一次发行，论文是一篇，和平协议是一份协议文件。", "ko": "1건을 세는 방식은 각 출처가 1건으로 세는 단위를 따른다. 이 사이트의 흔적은 항목 하나(세계로 퍼진 운동도 1건), 노래는 발매 하나, 논문은 한 편, 평화 협정은 협정 문서 하나.", "es": "Cada fuente cuenta con su propia unidad: un rastro de este sitio es una entrada (un movimiento extendido por todo el mundo cuenta como uno), una canción es un lanzamiento, un artículo es un artículo y un acuerdo de paz es un documento.", "fr": "Chaque source compte selon sa propre unité : une trace de ce site est une fiche (un mouvement répandu dans le monde entier compte pour un), une chanson est une parution, un article est un article, un accord de paix est un document.", "pt": "Cada fonte conta pela sua própria unidade: um vestígio deste site é uma entrada (um movimento espalhado pelo mundo conta como um), uma canção é um lançamento, um artigo é um artigo e um acordo de paz é um documento.", "ar": "تُعدّ كل وحدة كما يعدّها مصدرها: الأثر في هذا الموقع مدخل واحد (حركة انتشرت في العالم تُعدّ واحدًا)، والأغنية إصدار واحد، والبحث بحث واحد، واتفاق السلام وثيقة اتفاق واحدة."};Object.keys(U).forEach(k=>{if(P[k])P[k].colUnit=U[k]})})();
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1668,6 +1739,12 @@ const T={
 const rowToE=(r,i)=>({id:i,cat:r[0],year:r[1],approx:!!r[2],lat:r[3],lon:r[4],c:r[5],media:r[6],tags:r[7],name:{ja:r[8],en:r[9]},sum:{ja:r[10],en:r[11]},src:r[12],reg:(CTRY[r[5]]||[])[2],bin:r[1]==null?"":(BINS.find(b=>r[1]>=b[1]&&r[1]<=b[2])||(r[1]<0?BINS[0]:BINS[BINS.length-1]))[0]});const E=RAW.map(rowToE);
 // production serves a uniform random sample of the database; the true total comes with it
 const TOTAL=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.total)||E.length,SAMPLED=TOTAL>E.length;
+// たか 2026-12-01: a trace is any counted instance of people caring about LOVE & PEACE, stored here or not.
+// Stock counts (songs, papers, peace agreements) are re-counted daily and join the total; flow counts
+// (YouTube videos and news articles per day) are shown beside it, never added.
+const MV=(k,s="*")=>{const m=typeof METRICS!=="undefined"&&METRICS&&METRICS.v&&METRICS.v[k];return m&&+m[s]||0};
+const PARTS=[{k:"db",v:TOTAL},{k:"songs",v:MV("musicbrainz:release_groups_title")||(typeof COUNTED!=="undefined"&&COUNTED.songs&&COUNTED.songs.total)||0,by:"MusicBrainz",src:"https://musicbrainz.org/"},{k:"papers",v:MV("openalex:peace_works"),by:"OpenAlex",src:"https://openalex.org/"},{k:"pax",v:MV("pax:agreements"),by:"PA-X",src:"https://www.peaceagreements.org/"}].filter(p=>p.v>0);
+const ALL=PARTS.reduce((a,p)=>a+p.v,0);
 const sampleNote=()=>SAMPLED?L().sampleNote(n(TOTAL),n(E.length)):"";
 const wpKey=u=>{try{return decodeURIComponent((u.split("/wiki/")[1]||"").split("#")[0]).replace(/_/g," ")}catch(e){return ""}};
 const IMGBY=new Map(IMGS.map(r=>[r[0],{src:r[1],lic:r[2],by:r[3],page:r[4],ratio:r[5]}]));
@@ -1782,7 +1859,7 @@ function renderFeats(anim){
  else{els.forEach(r=>r.classList.add("go"));FEATS.forEach(h=>setCount($("f-"+h.k),h.v))}
 }
 // Now: every news headline of the last 24 hours that touches on peace or love, in its own language,
-// drifting as one wall in the order GDELT found them. Every few seconds one in view is read below;
+// drifting down as one wall, newspaper-like, in the order GDELT found them. Every few seconds one in view is read above it;
 // a tap reads that one instead. The wall never stops.
 const NW={d:null,loading:false,built:false,run:false,vis:true,off:0,next:0,on:null,rolled:false};
 const nwDom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
@@ -1802,15 +1879,15 @@ async function renderNow(){const sec=$("now");if(!sec)return;
  if(!NW.built)nwBuild();else if(NW.on)nwShow(+NW.on.dataset.k)}
 const nwRtl=l=>/^(ar|he|fa|ur|ps)/.test(l||"")?' dir="rtl"':' dir="ltr"';
 function nwBuild(){const xs=NW.d.items,inn=$("nw-in");NW.built=true;
- inn.innerHTML=xs.map((r,k)=>`<span data-k="${k}" lang="${esc(r[1]||"")}"${nwRtl(r[1])}>${esc(r[0])}</span>`).join("<i>/</i>");
- NW.spans=[...inn.children].filter(e=>e.tagName==="SPAN");NW.off=0;NW.on=null;NW.next=0;
+ inn.innerHTML=xs.map((r,k)=>`<span data-k="${k}" lang="${esc(r[1]||"")}"${nwRtl(r[1])}>${esc(r[0])}</span>`).reverse().join("<i>/</i>");
+ NW.spans=[...inn.children].filter(e=>e.tagName==="SPAN");NW.off=-1;NW.on=null;NW.next=0;
  if(NW.run)return;NW.run=true;const wall=$("nwall");
  if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!NW.vis){NW.vis=true;NW.last=performance.now();requestAnimationFrame(nwTick)}else NW.vis=v}).observe(wall);
  inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){nwMark(sp);NW.next=performance.now()+20000}});
  const box=$("nw-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")NW.hold=true});box.addEventListener("pointerleave",()=>{NW.hold=false;NW.next=Math.max(NW.next,performance.now()+3000)});
  NW.last=performance.now();requestAnimationFrame(nwTick)}
 function nwTick(now){if(!NW.vis)return;const dt=Math.min(.05,(now-NW.last)/1000);NW.last=now;const wall=$("nwall"),inn=$("nw-in");
- if(!RM){NW.off+=dt*16;const max=inn.offsetHeight-wall.clientHeight;if(NW.off>max)NW.off=0;inn.style.transform=`translate3d(0,${-NW.off}px,0)`}
+ if(!RM){const max=Math.max(0,inn.offsetHeight-wall.clientHeight);NW.off-=dt*16;if(NW.off<0)NW.off=max;inn.style.transform=`translate3d(0,${-NW.off}px,0)`}
  if(now>NW.next&&!NW.hold){NW.next=now+6000;const H=wall.clientHeight,top=NW.off+H*.3,bot=NW.off+H*.7;const vis=NW.spans.filter(s=>{const y=s.offsetTop;return y>top&&y<bot});if(vis.length)nwMark(vis[(Math.random()*vis.length)|0])}
  requestAnimationFrame(nwTick)}
 function nwMark(sp){if(NW.on)NW.on.classList.remove("on");NW.on=sp;sp.classList.add("on");nwShow(+sp.dataset.k)}
@@ -1837,6 +1914,9 @@ let cntDone=false;
 function massYears(){
  const bc=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat;
  if(bc){const per=new Map();let unk=0;for(const c in bc){const m=bc[c];for(const y in m){const k=m[y]|0;if(y==="?"){unk+=k;continue}per.set(+y,(per.get(+y)||0)+k)}}
+  unk+=Math.max(0,TOTAL-[...per.values()].reduce((a,b)=>a+b,0)-unk);
+  const NOW=new Date().getFullYear(),addY=(m,total)=>{let s=0;if(m)for(const y in m){const k=m[y]|0;if(!/^-?\d+$/.test(y)||+y>NOW||!k)continue;per.set(+y,(per.get(+y)||0)+k);s+=k}unk+=Math.max(0,total-s)};
+  PARTS.forEach(p=>{if(p.k==="songs")addY(typeof COUNTED!=="undefined"&&COUNTED.songs&&COUNTED.songs.byYear,p.v);else if(p.k==="papers")addY(typeof METRICS!=="undefined"&&METRICS.v&&METRICS.v["openalex:peace_works_by_year"],p.v);else if(p.k!=="db")unk+=p.v});
   const ys=[];[...per.keys()].sort((a,b)=>a-b).forEach(y=>{const k=per.get(y);for(let i=0;i<k;i++)ys.push(y)});return {ys,unk,recs:null}}
  const recs=E.slice().sort((a,b)=>a.year-b.year||a.id-b.id);return {ys:recs.map(e=>e.year),unk:0,recs}}
 let massDone=false;
@@ -1849,7 +1929,7 @@ function initMass(){
  const PT=14;let W=0,H=0,cell=0,cols=0,start=0,GX=0,sel=-1,shown=0,marks=[];
  const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--ink").trim(),mute=cs.getPropertyValue("--ink-3").trim();
  const fy=y=>y==null?"":isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
- function layout(){const BW=box.clientWidth;GX=BW<640?44:64;W=BW-GX;const target=Math.min(520,Math.max(220,W*.42)),min=BW<640?3.6:5;
+ function layout(){const BW=box.clientWidth;GX=BW<640?44:64;W=BW-GX;const target=Math.min(560,Math.max(300,W*.42)),min=BW<640?.8:1.1;
   cell=Math.max(min,Math.min(16,Math.sqrt(W*target/N)));cols=Math.max(1,Math.floor(W/cell));H=Math.ceil(N/cols)*cell+PT;
   cv.width=Math.round(BW*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
   // year marks: the first dot of the first year at or after each mark; skip marks that would crowd the one before
@@ -1857,10 +1937,10 @@ function initMass(){
   if(unk){const i=ys.length,row=Math.floor(i/cols);if(row*cell-lastRow*cell>=16)marks.push({i,row,m:null})}}
  const pos=i=>[GX+(i%cols)*cell+cell/2,PT+Math.floor(i/cols)*cell+cell/2];
  let drawn=0;
- function draw(k,inc){if(inc&&k>=drawn&&sel<0){const r=Math.max(1,cell*.3);ctx.fillStyle=ink;for(let i=drawn;i<k;i++){const [x,y]=pos(i);ctx.globalAlpha=i<ys.length?1:.25;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;
+ function draw(k,inc){if(inc&&k>=drawn&&sel<0){const r=Math.max(.35,cell*.32);ctx.fillStyle=ink;for(let i=drawn;i<k;i++){const [x,y]=pos(i);ctx.globalAlpha=i<ys.length?1:.25;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;
   ctx.font=`700 ${GX<60?10:12}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="middle";marks.forEach(mk=>{if(mk.i<drawn||mk.i>=k)return;const [x,y]=pos(mk.i),ty=PT+mk.row*cell+cell/2;ctx.fillStyle=mute;ctx.fillText(mk.m==null?"?":fy(ys[mk.i]),0,ty);ctx.fillStyle=ink;ctx.fillRect(x-.75,y-cell*.5-6,1.5,6)});
   drawn=k;shown=k;$("mass-y").textContent=k>0&&k<N&&k<=ys.length?fy(ys[k-1]):"";return}
-  drawn=k;shown=k;ctx.clearRect(0,0,W+GX,H);const r=Math.max(1,cell*.3);ctx.fillStyle=ink;
+  drawn=k;shown=k;ctx.clearRect(0,0,W+GX,H);const r=Math.max(.35,cell*.32);ctx.fillStyle=ink;
   ctx.globalAlpha=1;for(let i=0;i<Math.min(k,ys.length);i++){const [x,y]=pos(i);ctx.fillRect(x-r,y-r,r*2,r*2)}
   ctx.globalAlpha=.25;for(let i=ys.length;i<k;i++){const [x,y]=pos(i);ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;
   ctx.font=`700 ${GX<60?10:12}px ${cs.getPropertyValue("--font-mono")||"monospace"}`;ctx.textBaseline="middle";
@@ -1870,37 +1950,21 @@ function initMass(){
   $("mass-y").textContent=k>0&&k<N&&k<=ys.length?fy(ys[k-1]):""}
  layout();
  MASS.note=()=>{$("mass-note").textContent=L().massNote(n(N),fy(ys[0]),fy(ys[ys.length-1]),unk?n(unk):"")+(L().massTap?" "+L().massTap:"")};MASS.note();
- // tap a dot: show that record
- const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return ""}};
- function cardHTML(e){const t=L(),fb=isFallback(e)?' dir="ltr" lang="en"':"";
-  return `<button type="button" class="x" data-mc="x" aria-label="${esc(t.catchClose||"Close")}">×</button><p class="m">${e.year==null?esc(t.massUnk):esc(fmtYear(e))}${e.cat?" · "+esc(catName(e.cat)):""}</p><h3${fb}>${esc(nameOf(e))}</h3>${sumOf(e)?`<p class="s"${fb}>${esc(sumOf(e))}</p>`:""}${e.img?`<p class="cr">${credit(e.img)}</p>`:""}<div class="acts">${e.src?`<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(dom(e.src))} ↗</a>`:""}${E.includes(e)?`<button type="button" class="textbtn" data-mc="w">${esc(t.wFrom)}</button>`:""}</div>`}
- let cur=null,req=0;
- function place(i){const [x,y]=pos(i),bw=box.clientWidth,cw=card.offsetWidth,ch=card.offsetHeight;let L0=Math.min(bw-cw,Math.max(0,x-cw/2)),T0=y+cell+10;if(T0+ch>H&&y-ch-10>0)T0=y-ch-cell-10;card.style.left=L0+"px";card.style.top=T0+"px"}
- async function open(i){sel=i;draw(shown);const nth=`<p class="m nth">${esc(L().massNth(n(i+1),n(N)))}</p>`;const y=i<ys.length?ys[i]:null,k=y==null?i-ys.length:i-first.get(y),my=++req;
-  card.hidden=false;card.innerHTML=`<button type="button" class="x" data-mc="x" aria-label="${esc(L().catchClose||"Close")}">×</button><p class="m">${y==null?esc(L().massUnk):esc(fy(y))}</p><p class="s">…</p>`;place(i);
-  let e=null;if(recs)e=recs[i]||null;else{try{const r=await fetch(`/api/portal/at?y=${y==null?"?":y}&k=${k}`);if(r.ok){const j=await r.json();if(j&&j.row){e=rowToE(j.row,-1);const im=IMGBY.get(wpKey(e.src));if(j.img||im)e.img=j.img||im;const inS=E.find(x=>x.src&&x.src===e.src&&x.year===e.year);if(inS)e=inS}}}catch(_){}}
-  if(my!==req)return;cur=e;card.innerHTML=e?cardHTML(e).replace('<p class="m">',nth+'<p class="m">'):`<button type="button" class="x" data-mc="x" aria-label="${esc(L().catchClose||"Close")}">×</button>${nth}<p class="m">${y==null?esc(L().massUnk):esc(fy(y))}</p><p class="s">${esc(L().massFail)}</p>`;place(i)}
- function close(){sel=-1;cur=null;card.hidden=true;draw(shown)}
- const hit=ev=>{const b=cv.getBoundingClientRect(),x=ev.clientX-b.left-GX,y=ev.clientY-b.top-PT;if(x<-cell||y<0)return -1;const c=Math.max(0,Math.min(cols-1,Math.floor(x/cell))),r=Math.floor(y/cell),i=r*cols+c;return i>=0&&i<shown?i:-1};
- cv.addEventListener("click",ev=>{const i=hit(ev);hov.hidden=true;if(i<0||i===sel){close();return}open(i)});
- const hov=$("mass-hov");
- cv.addEventListener("pointermove",ev=>{if(ev.pointerType!=="mouse")return;const i=hit(ev);cv.style.cursor=i>=0?"pointer":"default";if(i<0||i===sel){hov.hidden=true;return}
-  const [x,y]=pos(i),yr=i<ys.length?fy(ys[i]):L().massUnk;hov.hidden=false;hov.style.transform=`translate(${x}px,${y}px)`;const sp=hov.querySelector("span");sp.textContent=`${yr} · ${L().massNth(n(i+1),n(N))}`;
-  const w=sp.offsetWidth;sp.style.left=(x+12+w>box.clientWidth?-12-w:12)+"px"});
- cv.addEventListener("pointerleave",()=>{hov.hidden=true});
- card.addEventListener("click",ev=>{const b=ev.target.closest("[data-mc]");if(!b)return;if(b.dataset.mc==="x")close();if(b.dataset.mc==="w"&&cur){const e=cur;close();wGo(e);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})}});
- addEventListener("keydown",ev=>{if(ev.key==="Escape"&&sel>=0)close()});
- document.addEventListener("pointerdown",ev=>{if(sel>=0&&!card.contains(ev.target)&&ev.target!==cv)close()}); // any tap outside the card closes it
  if(RM){draw(N);massDone=true;return}
- draw(0);MASS.drive=true;const tot=$("c-total");cntHold(tot,TOTAL);setCount(tot,0);let fr=0;
+ draw(0);MASS.drive=true;const tot=$("c-total");cntHold(tot,ALL);setCount(tot,0);let fr=0;
  const DUR=Math.min(4500,Math.max(2000,N*.08)); // faster count-up (たか 2026-12-01)
  // equal time per record: the year counter races through eras that left few records and slows where they are many
  once($("c-total")||box,()=>{if(massDone)return;massDone=true;start=performance.now(); // starts with the total, so the number and the dots move together
-  (function step(now){const p=Math.min(1,(now-start)/DUR),k=Math.round(N*p);draw(k,true);if(p>=1){tot._cu=(tot._cu||0)+1;tot.dataset.v="";setCount0(tot,TOTAL)}else if((fr++&1)===0){const s=n(Math.round(TOTAL*k/N));if(tot.textContent!==s)tot.textContent=s}if(p<1)requestAnimationFrame(step)})(start)});
- onWidth(()=>{layout();draw(massDone?N:0);if(sel>=0&&!card.hidden)place(sel)})}
-function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(TOTAL).length);
+  (function step(now){const p=Math.min(1,(now-start)/DUR),k=Math.round(N*p);draw(k,true);if(p>=1){tot._cu=(tot._cu||0)+1;tot.dataset.v="";setCount0(tot,ALL)}else if((fr++&1)===0){const s=n(Math.round(ALL*k/N));if(tot.textContent!==s)tot.textContent=s}if(p<1)requestAnimationFrame(step)})(start)});
+ onWidth(()=>{layout();draw(massDone?N:0)})}
+function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(ALL).length);
+ {const t=L();$("col-parts").innerHTML=PARTS.map(p=>`<span><b class="mono">${n(p.v)}</b> ${esc(t.colPart[p.k])}${p.by?` <a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.by)}</a>`:""}</span>`).join("");
+  const yt=MV("youtube:videos_title_day"),nl=MV("gdelt:news_articles_24h","love"),np=MV("gdelt:news_articles_24h","peace"),rows=[];
+  if(yt)rows.push(`<span><b class="mono">${esc(t.colAbout(n(yt)))}</b> ${esc(t.colYt)} <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></span>`);
+  [["LOVE",nl],["PEACE",np]].forEach(([w,v])=>{if(v)rows.push(`<span><b class="mono">${n(v)}</b> ${esc(t.colNews(w))} <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT</a></span>`)});
+  $("col-flow").hidden=!rows.length;$("col-flow-l").textContent=t.colFlowH;$("col-flow-v").innerHTML=rows.join("")}
  const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;const ad=new Date(asof),ds=isNaN(ad)||!/T/.test(asof)?asof.slice(0,10).replace(/-/g,"."):`${ad.getFullYear()}.${String(ad.getMonth()+1).padStart(2,"0")}.${String(ad.getDate()).padStart(2,"0")}`;$("col-note").textContent=L().colNote(ds);
- if(MASS.drive){if(!massDone)setCount(el,0)}else if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,TOTAL,true)})}else setCount(el,TOTAL)}
+ if(MASS.drive){if(!massDone)setCount(el,0)}else if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,ALL,true)})}else setCount(el,ALL)}
 let colDone=false;
 function renderTotals(anim){renderCollected(anim);
  const t=L(),rows=$("cnt-rows");
@@ -2393,7 +2457,9 @@ async function renderQuotes(){const sec=$("quotes");if(!sec)return;
   for(let i=QU.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[QU.list[i],QU.list[k]]=[QU.list[k],QU.list[i]]}QU.built=false}
  else if(QU.list&&QU.lang!==lang){QU.list=null;return renderQuotes()}
  if(!QU.list||!QU.list.length){sec.hidden=true;return}sec.hidden=false;$("quo-note").textContent=L().quoNote(n(QU.list.length));
- if(!QU.built)quBuild();else if(QU.on)quShow(+QU.on.dataset.k)}
+ if(!QU.built)quBuild();else if(QU.on)quShow(+QU.on.dataset.k);quBtn()}
+// 止める／再開: holds only the quotation shown below; the wall keeps moving
+function quBtn(){const b=$("quo-stop");if(!b)return;b.textContent=QU.paused?L().quoGo:L().quoStop;b.setAttribute("aria-pressed",QU.paused?"true":"false")}
 const quRtl=l=>/^(ar|he|fa|ur)/.test(l||"")?' dir="rtl"':"";
 function quBuild(){const xs=QU.list,inn=$("qw-in");QU.built=true;
  inn.innerHTML=xs.map((q,k)=>{const a=[...String(q.text)];return `<span data-k="${k}" lang="${esc(q.olang||"")}"${quRtl(q.olang)}>${esc(a.length>160?a.slice(0,160).join("")+"…":q.text)}</span>`}).join("<i>/</i>");
@@ -2401,11 +2467,12 @@ function quBuild(){const xs=QU.list,inn=$("qw-in");QU.built=true;
  if(!QU.run){QU.run=true;const wall=$("qwall");
   if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!QU.vis){QU.vis=true;QU.last=performance.now();requestAnimationFrame(quTick)}else QU.vis=v}).observe(wall);
   inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){const d=quMark(sp);QU.next=performance.now()+Math.max(20000,d*2)}});
+  $("quo-stop").addEventListener("click",()=>{QU.paused=!QU.paused;if(!QU.paused)QU.next=Math.max(QU.next,performance.now()+2000);quBtn()});
   const box=$("quo-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")QU.hold=true});box.addEventListener("pointerleave",()=>{QU.hold=false;QU.next=Math.max(QU.next,performance.now()+3000)});
   QU.last=performance.now();requestAnimationFrame(quTick)}}
 function quTick(now){if(!QU.vis)return;const dt=Math.min(.05,(now-QU.last)/1000);QU.last=now;const wall=$("qwall"),inn=$("qw-in");
  if(!RM){QU.off+=dt*14;const max=inn.offsetHeight-wall.clientHeight;if(QU.off>max)QU.off=0;inn.style.transform=`translate3d(0,${-QU.off}px,0)`}
- if(now>QU.next&&!QU.hold){QU.next=now+7000;quPick()}
+ if(now>QU.next&&!QU.hold&&!QU.paused){QU.next=now+7000;quPick()}
  requestAnimationFrame(quTick)}
 function quPick(){const H=$("qwall").clientHeight,top=QU.off+H*.3,bot=QU.off+H*.7;const vis=QU.spans.filter(s=>{const y=s.offsetTop;return y>top&&y<bot});if(vis.length)quMark(vis[(Math.random()*vis.length)|0])}
 // Reading time grows with what is shown below (original + translation): at least 7 s, about 70 ms a character, at most 45 s.
@@ -2450,6 +2517,43 @@ async function renderGeo(){if(GEO.done)return GEO.pts&&GEO.pts.length>E.length;G
 
 tlInit();
 lazy("net",()=>{initNet();renderWander()});MASS.drive=!!$("mass-cv")&&!RM;lazy("mass",initMass,"c-total"); // the dot field alone drives the total, so it never counts twice
+// ---- song river (歌の川) ---------------------------------------------------------
+// MusicBrainz release groups whose title holds love / peace (10 languages each), counted
+// per year of first release. Every work is one dot; a year's column is filled at a fixed
+// density, so the river's thickness at a year is that year's count. Love above, peace below.
+// The prototype inlines the data (songriver.js); the live site fetches /data/song-river.json.
+/*__SONG__*/
+const SR={data:window.SONG_RIVER||null,dots:[],hover:-1,t0:null,run:false};
+function srLoad(){if(SR.data)return Promise.resolve(SR.data);return fetch("/data/song-river.json").then(r=>r.ok?r.json():null).then(d=>{SR.data=d;return d}).catch(()=>null)}
+function renderSongs(){const sec=$("songs");if(!sec)return;srLoad().then(D=>{if(!D){sec.hidden=true;return}
+ const Y=Object.keys(D.years).map(Number).sort((a,b)=>a-b),Lv=Y.map(y=>D.years[y].love||0),Pv=Y.map(y=>D.years[y].peace||0);
+ const sL=Lv.reduce((a,b)=>a+b,0),sP=Pv.reduce((a,b)=>a+b,0);
+ $("sr-src").textContent=L().songSrc((D.fetched_at||"").slice(0,10));
+ const show=i=>{const y=Y[i],r=D.years[y];$("sr-yr").textContent=y;$("sr-cnt").innerHTML=`LOVE <b class="mono">${n(r.love||0)}</b>　PEACE <b class="mono">${n(r.peace||0)}</b>`;const ul=$("sr-ts");ul.innerHTML="";(r.titles||[]).slice(0,SR.W<640?12:24).forEach((t,k)=>{const li=document.createElement("li");li.style.setProperty("--i",k);li.textContent=t[0];if(t[1]){const s=document.createElement("span");s.textContent=t[1];li.appendChild(s)}ul.appendChild(li)})};
+ let peak=0;Y.forEach((y,i)=>{if(Lv[i]+Pv[i]>Lv[peak]+Pv[peak])peak=i});
+ const cv=$("sr-cv"),box=$("sr"),ctx=cv.getContext("2d");
+ const layout=()=>{const dpr=Math.min(2,devicePixelRatio||1),W=box.clientWidth;if(!W)return;SR.W=W;const mob=W<640,mL=Math.max(...Lv),mP=Math.max(...Pv),maxH=mob?300:Math.min(560,W*.38),cw=W/Y.length,sc=(mL+mP)/(maxH*cw),hL=mL/(sc*cw),hP=mP/(sc*cw);
+  Object.assign(SR,{dpr,cw,sc,H:Math.ceil(hL+hP+24),MID:Math.round(hL+12)});cv.width=W*dpr;cv.height=SR.H*dpr;cv.style.height=SR.H+"px";
+  $("sr-bl").style.top=(SR.MID-26)+"px";$("sr-bp").style.top=(SR.MID+8)+"px";
+  const ax=$("sr-ax");ax.innerHTML="";const st=mob?40:20;for(let y=Math.ceil(Y[0]/st)*st;y<=Y[Y.length-1];y+=st){const s=document.createElement("span");s.textContent=y;s.style.left=((y-Y[0]+.5)*cw)+"px";ax.appendChild(s)}
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,g=()=>(rnd()+rnd()+rnd()-1.5)*cw*.9;SR.dots=[];
+  Y.forEach((y,i)=>{const x0=i*cw+cw/2,hl=Lv[i]/(sc*cw),hp=Pv[i]/(sc*cw);for(let k=0;k<Lv[i];k++)SR.dots.push([x0+g(),SR.MID-rnd()*hl,i,rnd()]);for(let k=0;k<Pv[i];k++)SR.dots.push([x0+g(),SR.MID+rnd()*hp,i,rnd()])})};
+ // Works travel from 1900 (left) to their year, at the same speed per pixel, so later
+ // years fill later; settled, a slow wave runs downstream through the dots.
+ const draw=t=>{if(SR.t0===null)SR.t0=t;const el=(t-SR.t0)/1000,{W,H,MID,cw,sc,dpr}=SR;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink")||"#111";
+  const sp=W/3.2,r=Math.max(.6,Math.min(1.4,Math.sqrt(1/sc)*.55));
+  for(const d of SR.dots){const p=RM?1:Math.min(1,Math.max(0,(el-d[3]*.9)/(d[0]/sp)));if(p<=0)continue;const e=1-Math.pow(1-p,3),live=p===1&&!RM,sw=live?Math.sin(el*1.6-d[0]*.035+d[3]*1.2)*cw*.6:0,yy=MID+(d[1]-MID)*e+(live?Math.sin(el*.9+d[3]*30)*.7:0);ctx.globalAlpha=SR.hover<0||d[2]===SR.hover?.85:.4;ctx.fillRect(d[0]*e+sw,yy,r,r)}
+  ctx.globalAlpha=1;if(SR.hover>=0)ctx.fillRect(SR.hover*cw+cw/2-.5,0,1,H);if(SR.vis&&!RM)requestAnimationFrame(draw);else SR.run=false};
+ const go=()=>{if(!SR.run){SR.run=true;requestAnimationFrame(draw)}};
+ show(SR.hover>=0?SR.hover:peak);
+ if(SR.ready){layout();go();return}SR.ready=true;layout();
+ const pick=ev=>{const b=box.getBoundingClientRect(),i=Math.max(0,Math.min(Y.length-1,Math.floor((ev.clientX-b.left)/SR.cw)));if(i!==SR.hover){SR.hover=i;show(i);if(RM)draw(performance.now())}};
+ box.addEventListener("pointermove",pick);box.addEventListener("pointerdown",pick);box.addEventListener("pointerleave",()=>{SR.hover=-1;if(RM)draw(performance.now())});
+ let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(box.clientWidth!==SR.W){layout();if(RM)draw(performance.now())}},150)});
+ const cu=(el,to)=>{if(RM){el.textContent=n(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1400);el.textContent=n(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)};
+ const io=new IntersectionObserver(es=>{SR.vis=es[0].isIntersecting;if(SR.vis){if(!SR.counted){SR.counted=true;cu($("sr-all"),sL+sP);cu($("sr-love"),sL);cu($("sr-peace"),sP)}go()}},{threshold:.1});io.observe(box);
+ if(RM)draw(performance.now())})}
+{const ra=renderAll;renderAll=function(first){ra(first);lazy("songs",renderSongs)}}
 renderAll(true);
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});

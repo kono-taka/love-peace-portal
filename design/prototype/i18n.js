@@ -771,14 +771,14 @@ Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k]
 
 // Now (2026-11-30): the day's count and every headline behind it.
 const NOW3={
-ja:{nowL:"本の記事が、この24時間に世界のニュースで平和や愛にふれた",nowS:(p,l)=>`平和 ${p}本・愛 ${l}本。`,nowFoot:d=>`${d}までの24時間に、GDELT が世界の約65言語のニュースから見つけた記事の見出しです。元の言葉のまま、見つかった順に流れています。押すと下に出ます。`,nowRead:"記事を開く"},
-en:{nowL:"news articles touched on peace or love in the last 24 hours",nowS:(p,l)=>`Peace ${p} · Love ${l}.`,nowFoot:d=>`Headlines of the articles GDELT found in world news, in about 65 languages, in the 24 hours to ${d}. They run in their original language, in the order they were found. Tap one to read it below.`,nowRead:"Open article"},
-zh:{nowL:"篇新闻报道在过去24小时提及和平或爱",nowS:(p,l)=>`和平 ${p}篇 · 爱 ${l}篇。`,nowFoot:d=>`截至${d}的24小时内，GDELT 在全球约65种语言的新闻中找到的报道标题。保留原文，按找到的顺序流动。点击一条，会在下方显示。`,nowRead:"打开报道"},
-ko:{nowL:"건의 기사가 지난 24시간 세계 뉴스에서 평화나 사랑을 다뤘다",nowS:(p,l)=>`평화 ${p}건 · 사랑 ${l}건.`,nowFoot:d=>`${d}까지 24시간 동안 GDELT가 세계 약 65개 언어의 뉴스에서 찾은 기사 제목입니다. 원어 그대로, 찾은 순서대로 흐릅니다. 누르면 아래에 나옵니다.`,nowRead:"기사 열기"},
-es:{nowL:"noticias mencionaron la paz o el amor en las últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Titulares de los artículos que GDELT encontró en las noticias del mundo, en unos 65 idiomas, en las 24 horas hasta ${d}. Pasan en su idioma original, en el orden en que se encontraron. Toque uno para leerlo abajo.`,nowRead:"Abrir el artículo"},
-fr:{nowL:"articles ont évoqué la paix ou l'amour ces dernières 24 heures",nowS:(p,l)=>`Paix ${p} · Amour ${l}.`,nowFoot:d=>`Titres des articles trouvés par GDELT dans l'actualité mondiale, en quelque 65 langues, durant les 24 heures précédant ${d}. Ils défilent dans leur langue d'origine, dans l'ordre où ils ont été trouvés. Touchez-en un pour le lire ci-dessous.`,nowRead:"Ouvrir l'article"},
-pt:{nowL:"notícias mencionaram a paz ou o amor nas últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Títulos dos artigos que o GDELT encontrou nas notícias do mundo, em cerca de 65 idiomas, nas 24 horas até ${d}. Passam no idioma original, na ordem em que foram encontrados. Toque em um para lê-lo abaixo.`,nowRead:"Abrir o artigo"},
-ar:{nowL:"مقالًا إخباريًا تناول السلام أو الحب في آخر 24 ساعة",nowS:(p,l)=>`السلام ${p} · الحب ${l}.`,nowFoot:d=>`عناوين المقالات التي وجدها GDELT في أخبار العالم بنحو 65 لغة خلال الساعات الأربع والعشرين حتى ${d}. تمر بلغتها الأصلية وبالترتيب الذي وُجدت به. اضغط على أحدها لتقرأه أدناه.`,nowRead:"فتح المقال"}};
+ja:{nowL:"本の記事が、この24時間に世界のニュースで平和や愛にふれた",nowS:(p,l)=>`平和 ${p}本・愛 ${l}本。`,nowFoot:d=>`${d}までの24時間に、GDELT が世界の約65言語のニュースから見つけた記事の見出しです。元の言葉のまま、見つかった順に流れています。`,nowRead:"記事を開く"},
+en:{nowL:"news articles touched on peace or love in the last 24 hours",nowS:(p,l)=>`Peace ${p} · Love ${l}.`,nowFoot:d=>`Headlines of the articles GDELT found in world news, in about 65 languages, in the 24 hours to ${d}. They run in their original language, in the order they were found.`,nowRead:"Open article"},
+zh:{nowL:"篇新闻报道在过去24小时提及和平或爱",nowS:(p,l)=>`和平 ${p}篇 · 爱 ${l}篇。`,nowFoot:d=>`截至${d}的24小时内，GDELT 在全球约65种语言的新闻中找到的报道标题。保留原文，按找到的顺序流动。`,nowRead:"打开报道"},
+ko:{nowL:"건의 기사가 지난 24시간 세계 뉴스에서 평화나 사랑을 다뤘다",nowS:(p,l)=>`평화 ${p}건 · 사랑 ${l}건.`,nowFoot:d=>`${d}까지 24시간 동안 GDELT가 세계 약 65개 언어의 뉴스에서 찾은 기사 제목입니다. 원어 그대로, 찾은 순서대로 흐릅니다.`,nowRead:"기사 열기"},
+es:{nowL:"noticias mencionaron la paz o el amor en las últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Titulares de los artículos que GDELT encontró en las noticias del mundo, en unos 65 idiomas, en las 24 horas hasta ${d}. Pasan en su idioma original, en el orden en que se encontraron.`,nowRead:"Abrir el artículo"},
+fr:{nowL:"articles ont évoqué la paix ou l'amour ces dernières 24 heures",nowS:(p,l)=>`Paix ${p} · Amour ${l}.`,nowFoot:d=>`Titres des articles trouvés par GDELT dans l'actualité mondiale, en quelque 65 langues, durant les 24 heures précédant ${d}. Ils défilent dans leur langue d'origine, dans l'ordre où ils ont été trouvés.`,nowRead:"Ouvrir l'article"},
+pt:{nowL:"notícias mencionaram a paz ou o amor nas últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Títulos dos artigos que o GDELT encontrou nas notícias do mundo, em cerca de 65 idiomas, nas 24 horas até ${d}. Passam no idioma original, na ordem em que foram encontrados.`,nowRead:"Abrir o artigo"},
+ar:{nowL:"مقالًا إخباريًا تناول السلام أو الحب في آخر 24 ساعة",nowS:(p,l)=>`السلام ${p} · الحب ${l}.`,nowFoot:d=>`عناوين المقالات التي وجدها GDELT في أخبار العالم بنحو 65 لغة خلال الساعات الأربع والعشرين حتى ${d}. تمر بلغتها الأصلية وبالترتيب الذي وُجدت به.`,nowRead:"فتح المقال"}};
 Object.keys(NOW3).forEach(k=>Object.assign(P[k],NOW3[k]));
 // たどる: one field of every record (fields × time), the path, the web of records met, the list.
 const TRACE={
@@ -821,3 +821,34 @@ Object.keys(HLP).forEach(k=>Object.assign(P[k],HLP[k]));
 // たか 2026-12-01: 「人類と LOVE & PEACE の痕跡を集める」→「人類と LOVE & PEACE の痕跡」
 const CNTH={ja:"人類と LOVE & PEACE の痕跡",en:"Artifacts of humanity and LOVE & PEACE",zh:"人类与 LOVE & PEACE 的痕迹",ko:"인류와 LOVE & PEACE의 흔적",es:"Rastros de la humanidad y LOVE & PEACE",fr:"Traces de l’humanité et de LOVE & PEACE",pt:"Vestígios da humanidade e LOVE & PEACE",ar:"آثار البشرية و LOVE & PEACE"};
 Object.keys(CNTH).forEach(k=>{P[k].cntH=CNTH[k]});
+
+// たか 2026-12-01: 名言の下に「止める／再開」（下の名言だけ止まる。壁は流れ続ける）
+const QSTOP={ja:["止める","再開"],en:["Pause","Resume"],zh:["暂停","继续"],ko:["멈추기","다시 재생"],es:["Pausar","Reanudar"],fr:["Pause","Reprendre"],pt:["Pausar","Retomar"],ar:["إيقاف","استئناف"]};
+Object.keys(QSTOP).forEach(k=>{if(P[k]){P[k].quoStop=QSTOP[k][0];P[k].quoGo=QSTOP[k][1]}});
+
+// 歌の川 (thread 「アート・カルチャーの痕跡を見せる」, たか 2026-12-01)
+(()=>{const S={
+ja:["題名に LOVE と PEACE を含む歌","1点が1作品。左から右へ、1900年から今年まで。","作品",d=>`年にカーソルを当てると、その年の数と題名が出る。出典：MusicBrainz（CC0）。${d} 時点。`],
+en:["Songs with LOVE and PEACE in the title","One dot per work, from 1900 on the left to this year on the right.","works",d=>`Point at a year to see its count and titles. Source: MusicBrainz (CC0), as of ${d}.`],
+zh:["标题含有 LOVE 与 PEACE 的歌","一点即一部作品。从左到右，自1900年至今年。","部作品",d=>`将光标移到某一年，可看到该年的数量和标题。出处：MusicBrainz（CC0），截至 ${d}。`],
+ko:["제목에 LOVE와 PEACE가 들어간 노래","점 하나가 작품 하나. 왼쪽 1900년부터 오른쪽 올해까지.","작품",d=>`연도에 커서를 두면 그해의 수와 제목이 나온다. 출처: MusicBrainz(CC0), ${d} 기준.`],
+es:["Canciones con LOVE y PEACE en el título","Un punto por obra, de 1900 a la izquierda hasta este año a la derecha.","obras",d=>`Señala un año para ver su número y sus títulos. Fuente: MusicBrainz (CC0), a ${d}.`],
+fr:["Chansons avec LOVE et PEACE dans le titre","Un point par œuvre, de 1900 à gauche jusqu’à cette année à droite.","œuvres",d=>`Pointez une année pour voir son nombre et ses titres. Source : MusicBrainz (CC0), au ${d}.`],
+pt:["Canções com LOVE e PEACE no título","Um ponto por obra, de 1900 à esquerda até este ano à direita.","obras",d=>`Aponte um ano para ver o número e os títulos. Fonte: MusicBrainz (CC0), em ${d}.`],
+ar:["أغانٍ في عناوينها LOVE و PEACE","كل نقطة عمل واحد، من 1900 يسارًا حتى هذا العام يمينًا.","عملًا",d=>`أشر إلى سنة لترى عددها وعناوينها. المصدر: MusicBrainz ‏(CC0)، حتى ${d}.`]};
+ Object.keys(S).forEach(k=>{if(P[k])Object.assign(P[k],{songH:S[k][0],songNote:S[k][1],songWorks:S[k][2],songSrc:S[k][3]})})})();
+
+// たか 2026-12-01: the total counts every trace, stored here or counted at its source; daily flows
+// (videos, news) are shown beside it and not added. (thread 「アート・カルチャーの痕跡を見せる」)
+(()=>{const C={
+ja:{db:"このサイトに収めた痕跡",songs:"題名に LOVE・PEACE を含む歌",papers:"平和を題名に含む論文",pax:"和平合意",h:"合計とは別に、1日であらたに生まれている数（前日の分）",yt:"本の動画（題名に LOVE か PEACE）",news:w=>`本のニュース記事（${w}）`,about:v=>`約${v}`},
+en:{db:"traces kept on this site",songs:"songs with LOVE or PEACE in the title",papers:"papers with peace in the title",pax:"peace agreements",h:"Not in the total: what appears in a single day (yesterday)",yt:"videos with LOVE or PEACE in the title",news:w=>`news articles (${w})`,about:v=>`about ${v}`},
+zh:{db:"本站收录的痕迹",songs:"标题含 LOVE・PEACE 的歌",papers:"标题含和平的论文",pax:"和平协议",h:"不计入总数：一天之内新出现的数量（前一天）",yt:"个视频（标题含 LOVE 或 PEACE）",news:w=>`篇新闻报道（${w}）`,about:v=>`约${v}`},
+ko:{db:"이 사이트에 담은 흔적",songs:"제목에 LOVE・PEACE가 들어간 노래",papers:"제목에 평화가 들어간 논문",pax:"평화 협정",h:"합계와 별도로, 하루에 새로 생기는 수(전날 기준)",yt:"개의 동영상(제목에 LOVE 또는 PEACE)",news:w=>`건의 뉴스 기사(${w})`,about:v=>`약 ${v}`},
+es:{db:"rastros guardados en este sitio",songs:"canciones con LOVE o PEACE en el título",papers:"artículos con paz en el título",pax:"acuerdos de paz",h:"Fuera del total: lo que aparece en un solo día (ayer)",yt:"vídeos con LOVE o PEACE en el título",news:w=>`noticias (${w})`,about:v=>`unos ${v}`},
+fr:{db:"traces conservées sur ce site",songs:"chansons avec LOVE ou PEACE dans le titre",papers:"articles avec paix dans le titre",pax:"accords de paix",h:"Hors total : ce qui paraît en une seule journée (hier)",yt:"vidéos avec LOVE ou PEACE dans le titre",news:w=>`articles de presse (${w})`,about:v=>`environ ${v}`},
+pt:{db:"vestígios guardados neste site",songs:"canções com LOVE ou PEACE no título",papers:"artigos com paz no título",pax:"acordos de paz",h:"Fora do total: o que surge num só dia (ontem)",yt:"vídeos com LOVE ou PEACE no título",news:w=>`notícias (${w})`,about:v=>`cerca de ${v}`},
+ar:{db:"أثرًا محفوظًا في هذا الموقع",songs:"أغنية في عنوانها LOVE أو PEACE",papers:"بحثًا في عنوانه السلام",pax:"اتفاق سلام",h:"خارج المجموع: ما يظهر في يوم واحد (أمس)",yt:"مقطع فيديو في عنوانه LOVE أو PEACE",news:w=>`مقالًا إخباريًا (${w})`,about:v=>`نحو ${v}`}};
+ Object.keys(C).forEach(k=>{const c=C[k];if(P[k])Object.assign(P[k],{colPart:{db:c.db,songs:c.songs,papers:c.papers,pax:c.pax},colFlowH:c.h,colYt:c.yt,colNews:c.news,colAbout:c.about})})})();
+// たか 2026-12-01: what counts as one, per source (shown under the total's parts).
+(()=>{const U={"ja": "1件の数え方は、それぞれの出典が1件と数える単位に従う。このサイトに収めた痕跡は項目1つ（世界中に広がった運動も1件）、歌はリリース1つ、論文は1本、和平合意は合意文書1つ。", "en": "Each source's own unit counts as one: a trace on this site is one entry (a movement that spread worldwide is one), a song is one release, a paper is one paper, a peace agreement is one agreement document.", "zh": "一件的计法依照各出处自己的单位：本站的痕迹是一个条目（遍及世界的运动也算一件），歌是一次发行，论文是一篇，和平协议是一份协议文件。", "ko": "1건을 세는 방식은 각 출처가 1건으로 세는 단위를 따른다. 이 사이트의 흔적은 항목 하나(세계로 퍼진 운동도 1건), 노래는 발매 하나, 논문은 한 편, 평화 협정은 협정 문서 하나.", "es": "Cada fuente cuenta con su propia unidad: un rastro de este sitio es una entrada (un movimiento extendido por todo el mundo cuenta como uno), una canción es un lanzamiento, un artículo es un artículo y un acuerdo de paz es un documento.", "fr": "Chaque source compte selon sa propre unité : une trace de ce site est une fiche (un mouvement répandu dans le monde entier compte pour un), une chanson est une parution, un article est un article, un accord de paix est un document.", "pt": "Cada fonte conta pela sua própria unidade: um vestígio deste site é uma entrada (um movimento espalhado pelo mundo conta como um), uma canção é um lançamento, um artigo é um artigo e um acordo de paz é um documento.", "ar": "تُعدّ كل وحدة كما يعدّها مصدرها: الأثر في هذا الموقع مدخل واحد (حركة انتشرت في العالم تُعدّ واحدًا)، والأغنية إصدار واحد، والبحث بحث واحد، واتفاق السلام وثيقة اتفاق واحدة."};Object.keys(U).forEach(k=>{if(P[k])P[k].colUnit=U[k]})})();
