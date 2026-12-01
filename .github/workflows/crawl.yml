@@ -63,3 +63,11 @@ jobs:
           if [ -n "$SITE_URL" ]; then
             curl -fsS -X POST -H "Authorization: Bearer $REVALIDATE_SECRET" "$SITE_URL/api/revalidate"
           fi
+      - name: Store the page data snapshot
+        if: always() && inputs.task != 'seed'
+        env:
+          SITE_URL: https://lovepeace.hinoharahiro.com
+          SUPABASE_URL: https://jkdcaykjyxnstvkcqukb.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: bash scripts/snapshot-data.sh

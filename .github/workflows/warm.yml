@@ -1,14 +1,24 @@
 name: warm
-# After each successful production deploy, fetch the data once so the first visitor
-# does not wait for the whole-database read (about 5 s when the CDN cache is empty).
+# After each successful production deploy, rebuild the stored data file, then fetch the
+# pages once so the CDN holds them before the first visitor comes.
 on:
   status:
 jobs:
   warm:
     if: github.event.state == 'success' && github.event.context == 'Vercel' && contains(github.event.branches.*.name, 'main')
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
+      # The deploy may have changed what the data holds: rebuild the stored copy first.
+      - name: Store the page data snapshot
+        env:
+          SITE_URL: https://lovepeace.hinoharahiro.com
+          SUPABASE_URL: https://jkdcaykjyxnstvkcqukb.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        continue-on-error: true
+        run: bash scripts/snapshot-data.sh
       - run: |
           # A failed read (500) is not cached, so the next visitor would wait again: retry.
           for p in /api/portal/data.js / /api/portal/names /api/portal/geo; do
