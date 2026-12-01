@@ -3,6 +3,7 @@ const base = process.env.SITE_URL ?? "https://lovepeace.hinoharahiro.com";
 for (const q of ["", `?t=${Date.now()}`]) {
   const res = await fetch(`${base}/api/portal/data.js${q}`);
   const js = await res.text();
+  if (!/RAW\s*=/.test(js)) { console.log(`data.js${q}: status=${res.status} len=${js.length} head=${JSON.stringify(js.slice(0, 300))}`); continue; }
   const d = new Function(`${js};return {RAW,IMGS,DATES,RELS:typeof RELS!=="undefined"?RELS:null,METRICS:typeof METRICS!=="undefined"?METRICS:null,NEWS:typeof NEWS!=="undefined"?NEWS:null,DBSTATS}`)();
   const bySrc = new Map();
   for (const r of d.IMGS) bySrc.set(r[1], (bySrc.get(r[1]) ?? 0) + 1);
@@ -41,4 +42,11 @@ for (const [y, k] of [["1971", 0], ["1971", 5], ["?", 0], ["-479", 0]]) {
 for (const p of ["/", "/live", "/ja"]) {
   const res = await fetch(base + p, { redirect: "manual" });
   console.log(`${p} → ${res.status} ${res.headers.get("location") ?? ""}`);
+}
+{
+  const r = await fetch(`${base}/api/portal/headlines`);
+  const t = await r.text();
+  let j = null; try { j = JSON.parse(t); } catch {}
+  const items = Array.isArray(j) ? j : j?.items ?? j?.rows ?? null;
+  console.log(`headlines → ${r.status} keys=${j && !Array.isArray(j) ? Object.keys(j).join(",") : "array"} n=${items?.length ?? "?"} head=${JSON.stringify(t.slice(0, 200))}`);
 }

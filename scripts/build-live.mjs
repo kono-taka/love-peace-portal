@@ -28,6 +28,10 @@ html = html.replace(/const ASOF="[^"]*"/, 'const ASOF=(typeof DBSTATS!=="undefin
 // Description / OGP (the template has only a <title>). Same catch as the site dictionaries.
 const DESC = "世界中から集めた、人類と LOVE & PEACE の痕跡";
 const meta = `<meta name="description" content="${DESC}"><meta property="og:title" content="LOVE &amp; PEACE PORTAL"><meta property="og:description" content="${DESC}"><meta property="og:type" content="website"><meta property="og:url" content="https://lovepeace.hinoharahiro.com/"><meta name="twitter:card" content="summary">`;
+// Standards mode and UTF-8 (the design template starts at <title>, which puts browsers in quirks mode).
+if (!/^\s*<!doctype/i.test(html)) html = '<!doctype html><html lang="ja"><meta charset="utf-8">' + html;
+// Phones lay the page out at their own width (without this, iPhone renders at 980px and scales down).
+if (!html.includes('name="viewport"')) html = html.replace("</title>", '</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">');
 if (!html.includes('name="description"')) html = html.replace("</title>", "</title>" + meta);
 fs.writeFileSync(new URL("../public/live/index.html", import.meta.url), html);
 console.log("wrote public/live/index.html", html.length, "bytes");

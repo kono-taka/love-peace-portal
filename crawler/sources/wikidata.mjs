@@ -22,6 +22,17 @@ export const SPARQL_SOURCES = {
     category: "treaty",
     sparql: `SELECT DISTINCT ?item WHERE { ?item wdt:P31/wdt:P279* wd:Q625298 . }`,
   },
+  // たか 2026-12-01: love includes romance; numbers first, rows where the free tier allows.
+  "wikidata:romance-films": {
+    description: "Films whose genre (P136) is romance film",
+    category: "art",
+    sparql: `SELECT DISTINCT ?item WHERE { ?item wdt:P136 wd:Q1054574 . }`,
+  },
+  "wikidata:nobel-peace-nominees": {
+    description: "People and organisations nominated for the Nobel Peace Prize (P1411)",
+    category: "person",
+    sparql: `SELECT DISTINCT ?item WHERE { ?item wdt:P1411 wd:Q35637 . }`,
+  },
 };
 
 const LABEL_TERMS = {
@@ -38,7 +49,34 @@ const LABEL_TERMS = {
   hi: ["शांति", "प्रेम"],
 };
 
+// Search words for "peace"/"love" in many languages, for type-restricted searches.
+const PEACE_Q = "(peace OR pacifism OR nonviolence OR reconciliation OR friendship OR 平和 OR 和平 OR 평화 OR paz OR paix OR Frieden OR pace OR мир OR سلام)";
+const LOVE_Q = "(love OR 愛 OR 爱 OR 사랑 OR amor OR amour OR Liebe OR amore OR любовь OR حب)";
+// Added 2026-12-01 to fill thin categories (report:genres). `category` is used when the
+// item's type is not in TYPE_MAP.
+const TYPED_SEARCHES = {
+  "days:international": ["day", 'inlabel:"international day"@en (peace OR nonviolence OR friendship OR tolerance OR coexistence OR solidarity OR conscience OR love OR harmony OR reconciliation OR "living together" OR dialogue)'],
+  "days:holidays": ["day", `haswbstatement:P31=Q1197685 (${PEACE_Q} OR ${LOVE_Q})`],
+  "days:festivals": ["day", `haswbstatement:P31=Q132241 (${PEACE_Q} OR ${LOVE_Q})`],
+  "places:monuments": ["place", `haswbstatement:P31=Q4989906 ${PEACE_Q}`],
+  "places:memorials": ["place", `haswbstatement:P31=Q5003624 ${PEACE_Q}`],
+  "places:museums": ["place", `haswbstatement:P31=Q33506 ${PEACE_Q}`],
+  "places:parks": ["place", `haswbstatement:P31=Q22698 ${PEACE_Q}`],
+  "places:sculptures": ["place", `haswbstatement:P31=Q860861 ${PEACE_Q}`],
+  "places:bridges": ["place", `haswbstatement:P31=Q12280 ${PEACE_Q}`],
+  "places:streets": ["place", `haswbstatement:P31=Q79007 ${PEACE_Q}`],
+  "awards:peace": ["org", `haswbstatement:P31=Q618779 ${PEACE_Q}`],
+  "symbols": ["symbol", `haswbstatement:P31=Q80071 (${PEACE_Q} OR ${LOVE_Q})`],
+  "schools:peace": ["edu", `(haswbstatement:P31=Q3918 OR haswbstatement:P31=Q3914) ${PEACE_Q}`],
+  "events:peace": ["history", `haswbstatement:P31=Q1656682 ${PEACE_Q}`],
+  "games": ["art", `haswbstatement:P31=Q7889 (${PEACE_Q} OR ${LOVE_Q})`],
+  "photographs": ["art", `haswbstatement:P31=Q125191 (${PEACE_Q} OR ${LOVE_Q})`],
+  "songs:love": ["music", `haswbstatement:P31=Q7366 ${LOVE_Q}`],
+};
+
 export const SEARCH_SOURCES = {
+  ...Object.fromEntries(Object.entries(TYPED_SEARCHES).map(([k, [category, query]]) =>
+    [`wikidata:${k}`, { description: `Items found by type and peace/love words (${k})`, query, category }])),
   "wikidata:subject-peace": { description: "Items whose main subject (P921) is peace", query: "haswbstatement:P921=Q454" },
   "wikidata:subject-love": { description: "Items whose main subject (P921) is love", query: "haswbstatement:P921=Q316" },
   ...Object.fromEntries(
@@ -58,7 +96,36 @@ const TYPE_MAP = {
   Q7725634: ["art", "text"], Q571: ["art", "text"],
   Q131569: ["treaty", "text"], Q625298: ["treaty", "text"],
   Q43229: ["org", "org"], Q163740: ["org", "org"], Q79913: ["org", "org"],
+  // Added 2026-12-01: types that left 45% of entries with no category (report:genres).
+  // art: screen, stage, print, games, books
+  Q21191270: ["art", "video"], Q506240: ["art", "video"], Q15416: ["art", "video"], Q3464665: ["art", "video"],
+  Q24862: ["art", "video"], Q102364578: ["art", "video"], Q63952888: ["art", "video"], Q1107: ["art", "video"],
+  Q21198342: ["art", "text"], Q8274: ["art", "text"], Q1004: ["art", "text"], Q7889: ["art", "text"],
+  Q43099500: ["art", "event"], Q58483083: ["art", "event"], Q25379: ["art", "text"], Q1344: ["art", "event"],
+  Q11060274: ["art", "image"], Q125191: ["art", "image"], Q838948: ["art", "image"], Q18593264: ["art", "image"],
+  Q47461344: ["art", "text"], Q3331189: ["art", "text"], Q15632617: ["art", "text"], Q17537576: ["art", "text"],
+  // music: tracks, lyrics, singles, EPs, groups
+  Q55850593: ["music", "audio"], Q602446: ["music", "text"], Q6128115: ["music", "audio"], Q169930: ["music", "audio"],
+  Q215380: ["music", "org"], Q2188189: ["music", "audio"], Q207628: ["music", "audio"],
+  // education: schools of every level
+  Q3914: ["edu", "place"], Q126807: ["edu", "place"], Q19855165: ["edu", "place"], Q136386339: ["edu", "place"],
+  Q9842: ["edu", "place"], Q159334: ["edu", "place"], Q3918: ["edu", "place"], Q2385804: ["edu", "place"],
+  Q875538: ["edu", "place"], Q1244442: ["edu", "place"],
+  // research: theses and scholarly reviews
+  Q187685: ["research", "text"], Q1266946: ["research", "text"], Q7318358: ["research", "text"],
+  // organisations
+  Q4830453: ["org", "org"], Q7278: ["org", "org"], Q6138528: ["org", "org"], Q16334295: ["org", "org"],
+  // days, festivals, ceremonies
+  Q1197685: ["day", "event"], Q132241: ["day", "event"], Q1445650: ["day", "event"], Q2558684: ["day", "event"],
+  Q15275719: ["day", "event"],
+  // sport
+  Q16510064: ["sport", "event"], Q476028: ["sport", "org"], Q847017: ["sport", "org"], Q13406554: ["sport", "event"],
+  // symbols, law, history, news
+  Q80071: ["symbol", "image"], Q820655: ["law", "text"], Q7748: ["law", "text"],
+  Q1656682: ["history", "event"], Q1190554: ["history", "event"], Q5707594: ["observe", "text"],
 };
+// Category of a set of Wikidata types (P31), or null.
+export const categoryOf = (types) => types.map((t) => TYPE_MAP[t]).find(Boolean)?.[0] ?? null;
 
 const SPARQL = "https://query.wikidata.org/sparql";
 const API = "https://www.wikidata.org/w/api.php";
@@ -183,7 +250,7 @@ export async function crawlSearch(run, key, { limit } = {}) {
   // Label searches match words inside names; subject (P921) searches do not.
   const nameSearch = !/haswbstatement/.test(q.query);
   for await (const ids of searchIds(q.query)) {
-    await ingest(run, ids, null, { nameSearch });
+    await ingest(run, ids, q.category ?? null, { nameSearch });
     n += ids.length;
     if (limit && n >= limit) break;
   }

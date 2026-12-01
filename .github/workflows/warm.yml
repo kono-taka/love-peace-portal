@@ -1,0 +1,31 @@
+name: warm
+# After each successful production deploy, rebuild the stored data file, then fetch the
+# pages once so the CDN holds them before the first visitor comes.
+on:
+  status:
+jobs:
+  warm:
+    if: github.event.state == 'success' && github.event.context == 'Vercel' && contains(github.event.branches.*.name, 'main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # The deploy may have changed what the data holds: rebuild the stored copy first.
+      - name: Store the page data snapshot
+        env:
+          SITE_URL: https://lovepeace.hinoharahiro.com
+          SUPABASE_URL: https://jkdcaykjyxnstvkcqukb.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        continue-on-error: true
+        run: bash scripts/snapshot-data.sh
+      - run: |
+          # A failed read (500) is not cached, so the next visitor would wait again: retry.
+          for p in /api/portal/data.js / /api/portal/names /api/portal/geo; do
+            for try in 1 2 3; do
+              c=$(curl -s -o /dev/null -w "%{http_code} %{time_total}s" --max-time 120 "https://lovepeace.hinoharahiro.com$p" || echo 000)
+              echo "$p try $try: $c"
+              [ "${c%% *}" = 200 ] && break
+              sleep 5
+            done
+          done

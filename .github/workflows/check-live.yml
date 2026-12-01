@@ -1,16 +1,26 @@
 name: check-live
 on:
   workflow_dispatch:
+    inputs:
+      removal_test:
+        description: "also send one test removal request"
+        type: boolean
+        default: false
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node scripts/check-live.mjs
+      - if: inputs.removal_test
+        run: node scripts/check-removal.mjs
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps webkit firefox
+      - run: node scripts/diag-pc.mjs
+        timeout-minutes: 5
       - run: node scripts/render-live.mjs
       - run: node scripts/perf-live.mjs
       - run: node scripts/perf-phone.mjs

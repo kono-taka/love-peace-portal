@@ -639,7 +639,7 @@ Object.keys(VOICE).forEach(k=>Object.assign(P[k],VOICE[k]));
 "出典・原典・調査方法・権利情報を明示する。":"出典、原典、調べ方、権利の情報を明らかにします。",
 "思想、作品、場所、合意、組織、人物、出来事など、平和または愛に向けた営み1つを1件と数える。":"考え、作品、場所、合意、組織、人物、出来事など、平和や愛に向けた営み1つを1件と数えています。",
 "発表・設立・出来事の場所を座標で持つ。国や地域で区切って数えない。":"発表や設立、出来事のあった場所を座標で持っています。国や地域で区切って数えることはしません。",
-"未確認は、出典とメディア種別を編集者がまだ確認していないもの。内容の良し悪しは確認しない。":"「未確認」は、出典と種類をまだ編集者が確かめていない記録です。内容の良し悪しは判断しません。",
+"未確認は、出典とメディア種別を編集者がまだ確認していないもの。内容の良し悪しは確認しない。":"「未確認」は、出典と種類をまだ編集者が確かめていない痕跡です。内容の良し悪しは判断しません。",
 "パブリックドメイン、CC0、CC BY、CC BY-SAの画像だけを載せる。作者・ライセンス・原典ページを必ず表示する。団体のロゴや紋章は載せない。":"載せるのは、パブリックドメイン、CC0、CC BY、CC BY-SA の画像だけです。作者、ライセンス、元のページを必ず添えます。団体のロゴや紋章は載せません。"};
 const fix=a=>Array.isArray(a)?a.map(x=>Array.isArray(x)?x.map(s=>R[s]||s):(R[x]||x)):a;
 window.JAFIX=fix;
@@ -724,3 +724,104 @@ fr:{ytl:"vidéos publiées hier sur YouTube avaient love dans le titre",ytp:"vid
 pt:{ytl:"vídeos publicados ontem no YouTube tinham love no título",ytp:"vídeos publicados ontem no YouTube tinham peace no título"},
 ar:{ytl:"فيديو نُشر أمس على يوتيوب يحمل عنوانه كلمة love",ytp:"فيديو نُشر أمس على يوتيوب يحمل عنوانه كلمة peace"}};
 Object.keys(YTD).forEach(k=>{if(P[k].tal){for(const x of ["ytl","ytp"])if(P[k].tal[x])P[k].tal[x]=[YTD[k][x],P[k].tal[x][1]]}});
+// たか 2026-11-30: what the site collects is called 痕跡 / artifacts, never 記録 / records, in every language.
+(()=>{const R={ja:[[/記録/g,"痕跡"]],en:[[/\bRecords\b/g,"Artifacts"],[/\brecords\b/g,"artifacts"],[/\bRecord\b/g,"Artifact"],[/\brecord\b/g,"artifact"]],zh:[[/记录/g,"痕迹"]],ko:[[/기록/g,"흔적"]],
+ es:[[/\bregistros\b/g,"rastros"],[/\bregistro\b/g,"rastro"],[/\bRegistros\b/g,"Rastros"],[/\bRegistro\b/g,"Rastro"]],fr:[[/\bfiches\b/g,"traces"],[/\bfiche\b/g,"trace"],[/\bFiches\b/g,"Traces"],[/\bFiche\b/g,"Trace"],[/\bentrées\b/g,"traces"]],
+ pt:[[/\bregistros\b/g,"vestígios"],[/\bregistro\b/g,"vestígio"],[/\bRegistros\b/g,"Vestígios"],[/\bRegistro\b/g,"Vestígio"]],ar:[[/سجلات/g,"آثار"],[/سجلًا/g,"أثرًا"],[/السجل/g,"الأثر"],[/سجل/g,"أثر"]]};
+ const fx=(rs,v)=>typeof v==="string"?rs.reduce((s,[a,b])=>s.replace(a,b),v):typeof v==="function"?(...a)=>fx(rs,v(...a)):Array.isArray(v)?v.map(x=>fx(rs,x)):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fx(rs,x)])):v;
+ window.TRACEFIX=(lang,obj)=>R[lang]?fx(R[lang],obj):obj;
+ Object.keys(R).forEach(l=>{if(P[l])P[l]=fx(R[l],P[l])})})();
+// たか 2026-11-30 wording pass
+const W2={ja:{colNote:d=>`${d} 時点。毎日収集しています。`,massNote:()=>"点の1つ1つが1件の痕跡です。",massTap:"",talH:"痕跡の数",mImg:"",netCap:()=>"",ftFoot:"伝承や推定による数字は出典による。",namNote:n=>`痕跡に記された${n}人の名前。`},
+en:{colNote:d=>`As of ${d}. Collected every day.`,massNote:()=>"Each dot is one artifact.",massTap:"",talH:"Artifact counts",mImg:"",netCap:()=>"",ftFoot:"Figures based on tradition or estimates are as given by their sources.",namNote:n=>`${n} names recorded in the artifacts.`},
+zh:{colNote:d=>`截至${d}。每天收集。`,massNote:()=>"每个点是一件痕迹。",massTap:"",talH:"痕迹的数量",mImg:"",netCap:()=>"",ftFoot:"基于传说或推估的数字依据出处。",namNote:n=>`痕迹中记载的${n}个名字。`},
+ko:{colNote:d=>`${d} 기준. 매일 수집하고 있습니다.`,massNote:()=>"점 하나가 흔적 1건입니다.",massTap:"",talH:"흔적의 수",mImg:"",netCap:()=>"",ftFoot:"전승이나 추정에 의한 숫자는 출처에 따릅니다.",namNote:n=>`흔적에 적힌 ${n}명의 이름.`},
+es:{colNote:d=>`A ${d}. Se recopila cada día.`,massNote:()=>"Cada punto es un rastro.",massTap:"",talH:"Recuento de rastros",mImg:"",netCap:()=>"",ftFoot:"Las cifras basadas en tradiciones o estimaciones son las de sus fuentes.",namNote:n=>`${n} nombres escritos en los rastros.`},
+fr:{colNote:d=>`Au ${d}. Collecte quotidienne.`,massNote:()=>"Chaque point est une trace.",massTap:"",talH:"Nombre de traces",mImg:"",netCap:()=>"",ftFoot:"Les chiffres fondés sur la tradition ou une estimation sont ceux des sources.",namNote:n=>`${n} noms inscrits dans les traces.`},
+pt:{colNote:d=>`Em ${d}. Recolhido todos os dias.`,massNote:()=>"Cada ponto é um vestígio.",massTap:"",talH:"Contagem de vestígios",mImg:"",netCap:()=>"",ftFoot:"Números baseados em tradição ou estimativa seguem as fontes.",namNote:n=>`${n} nomes registrados nos vestígios.`},
+ar:{colNote:d=>`حتى ${d}. نجمعها كل يوم.`,massNote:()=>"كل نقطة أثر واحد.",massTap:"",talH:"عدد الآثار",mImg:"",netCap:()=>"",ftFoot:"الأرقام القائمة على رواية متوارثة أو تقدير مأخوذة من مصادرها.",namNote:n=>`${n} اسمًا مذكورًا في الآثار.`}};
+Object.keys(W2).forEach(k=>Object.assign(P[k],W2[k],{note:"",foot:"LOVE & PEACE PORTAL"}));
+const YTA={ja:["約","YouTube の検索が示す推定値で、取るたびに変わります。上2桁に丸めています。"],en:["about","An estimate from YouTube search that changes each time it is taken, rounded to two significant digits."],zh:["约","YouTube 搜索给出的估计值，每次获取都会变化，取前两位有效数字。"],ko:["약","YouTube 검색이 보여 주는 추정치로, 가져올 때마다 달라집니다. 앞 두 자리로 반올림했습니다."],es:["unos","Estimación de la búsqueda de YouTube que cambia cada vez; redondeada a dos cifras."],fr:["environ","Estimation de la recherche YouTube, qui change à chaque relevé ; arrondie à deux chiffres."],pt:["cerca de","Estimativa da pesquisa do YouTube, que muda a cada leitura; arredondada a dois algarismos."],ar:["نحو","تقدير من بحث يوتيوب يتغيّر في كل مرة، مقرَّب إلى رقمين."]};
+Object.keys(YTA).forEach(k=>{P[k].approx=YTA[k][0];if(P[k].tal)for(const x of ["ytl","ytp"])if(P[k].tal[x])P[k].tal[x]=[P[k].tal[x][0],YTA[k][1]]});
+const SBR={ja:"比べない。",en:"does not compare them.",zh:"也不加以比较。",ko:"비교하지 않는다.",es:"ni los compara.",fr:"ne les compare pas.",pt:"nem os compara.",ar:"ولا تقارن بينها."};
+Object.keys(SBR).forEach(k=>{const s=P[k].stance,m=SBR[k],i=s?s.indexOf(m):-1;if(i>=0)P[k].stance=s.slice(0,i+m.length)+"\n"+s.slice(i+m.length).trim()});
+// Chronology v2 (overview band + walk down the ages)
+const CHR2={
+ja:{chrHint2:"上の帯は全期間で、今に近い年ほど幅が広い。押すか、なぞると、下の年表がその時代へ動く。下の年表はスクロールで時代を下る。点はひとつずつ痕跡で、押すとその痕跡が出る。",chrStep:(s,f)=>`${f}年ごと`,chrEnd:u=>`ここが今。年がわからない痕跡が、ほかに${u}件ある。`,chrEnd0:"ここが今。"},
+en:{chrHint2:"The band above covers every era and widens toward the present. Press or drag on it to move the chronology below to that era. Scroll the chronology to walk down the ages. Each dot is one artifact; press it to see it.",chrStep:(s,f)=>s===1?"every year":`every ${f} years`,chrEnd:u=>`This is now. Another ${u} artifacts have no known year.`,chrEnd0:"This is now."},
+zh:{chrHint2:"上方条带涵盖全部时期，越接近现在越宽。点按或拖动，下方年表会移到那个时代。滚动下方年表，便沿着时代而下。每个点是一条痕迹，点按即可看到。",chrStep:(s,f)=>`每${f}年`,chrEnd:u=>`这里是现在。另有${u}条痕迹年份不明。`,chrEnd0:"这里是现在。"},
+ko:{chrHint2:"위의 띠는 전체 기간이며, 현재에 가까울수록 넓습니다. 누르거나 끌면 아래 연표가 그 시대로 움직입니다. 아래 연표를 스크롤하면 시대를 따라 내려갑니다. 점 하나가 흔적 하나이며, 누르면 그 흔적이 나옵니다.",chrStep:(s,f)=>`${f}년 단위`,chrEnd:u=>`여기가 지금. 연도를 모르는 흔적이 ${u}건 더 있습니다.`,chrEnd0:"여기가 지금."},
+es:{chrHint2:"La franja de arriba abarca todas las épocas y se ensancha hacia el presente. Púlsala o arrastra sobre ella para llevar la cronología de abajo a esa época. Desplaza la cronología para bajar por las épocas. Cada punto es un rastro; púlsalo para verlo.",chrStep:(s,f)=>s===1?"cada año":`cada ${f} años`,chrEnd:u=>`Aquí es ahora. Hay otros ${u} rastros sin año conocido.`,chrEnd0:"Aquí es ahora."},
+fr:{chrHint2:"La bande du haut couvre toutes les époques et s'élargit vers le présent. Touchez-la ou faites-y glisser le doigt pour amener la chronologie du dessous à cette époque. Faites défiler la chronologie pour descendre les époques. Chaque point est une trace ; touchez-le pour la voir.",chrStep:(s,f)=>s===1?"chaque année":`tous les ${f} ans`,chrEnd:u=>`Ici, c'est maintenant. ${u} autres traces n'ont pas d'année connue.`,chrEnd0:"Ici, c'est maintenant."},
+pt:{chrHint2:"A faixa de cima abrange todas as épocas e fica mais larga perto do presente. Toque ou arraste nela para levar a cronologia de baixo a essa época. Role a cronologia para descer pelas épocas. Cada ponto é um vestígio; toque para vê-lo.",chrStep:(s,f)=>s===1?"cada ano":`a cada ${f} anos`,chrEnd:u=>`Aqui é agora. Há outros ${u} vestígios sem ano conhecido.`,chrEnd0:"Aqui é agora."},
+ar:{chrHint2:"الشريط في الأعلى يغطي كل العصور، ويتسع كلما اقترب من الحاضر. اضغط عليه أو اسحب لينتقل التسلسل الزمني أدناه إلى ذلك العصر. مرّر التسلسل الزمني لتنزل عبر العصور. كل نقطة أثر واحد؛ اضغط عليها لتراه.",chrStep:(s,f)=>s===1?"كل سنة":`كل ${f} سنة`,chrEnd:u=>`هنا الآن. وهناك ${u} أثرًا آخر بلا سنة معروفة.`,chrEnd0:"هنا الآن."}};
+Object.keys(CHR2).forEach(k=>Object.assign(P[k],CHR2[k]));
+window.POL2={ja:{0:"愛と平和を望み、考え、実践してきた人々の営みを中心に置きます。内容の是非や善し悪しは問いません。",3:"「愛と平和への関心」と言う共通項を持つ限り、論文も音楽も映画も市民活動も垣根なく扱います。"},
+en:{0:"At the centre are the ways people have wished for, thought about and practised love and peace. Whether they were right or good is not judged.",3:"As long as they share an interest in love and peace, papers, music, film and civic action are all included, with no walls between them."},
+zh:{0:"以人们渴望、思考并实践爱与和平的种种努力为中心。不问其内容的是非与好坏。",3:"只要具有“对爱与和平的关注”这一共同点，论文、音乐、电影和市民活动都不分界限地收录。"},
+ko:{0:"사랑과 평화를 바라고, 생각하고, 실천해 온 사람들의 활동을 중심에 둡니다. 내용의 옳고 그름이나 좋고 나쁨은 묻지 않습니다.",3:"‘사랑과 평화에 대한 관심’이라는 공통점을 지니는 한, 논문도 음악도 영화도 시민 활동도 경계 없이 다룹니다."},
+es:{0:"En el centro está lo que la gente ha hecho para desear, pensar y practicar el amor y la paz. No se juzga si estuvo bien o mal.",3:"Mientras compartan el interés por el amor y la paz, artículos, música, cine y acción ciudadana se tratan sin barreras entre ellos."},
+fr:{0:"Au centre, ce que les gens ont fait pour souhaiter, penser et pratiquer l’amour et la paix. On ne juge pas si c’était juste ou bon.",3:"Dès lors qu’ils partagent un intérêt pour l’amour et la paix, articles, musique, cinéma et action citoyenne sont traités sans cloisons."},
+pt:{0:"No centro está o que as pessoas fizeram para desejar, pensar e praticar o amor e a paz. Não se julga se foi certo ou bom.",3:"Desde que partilhem o interesse pelo amor e pela paz, artigos, música, cinema e ação cívica são tratados sem barreiras."},
+ar:{0:"في المركز ما فعله الناس ليتمنّوا الحب والسلام ويفكروا فيهما ويمارسوهما. لا يُحكم على صواب المضمون أو خطئه.",3:"ما دامت تشترك في «الاهتمام بالحب والسلام»، تُعامل الأبحاث والموسيقى والأفلام والعمل المدني دون حواجز بينها."}};
+const PV1={ja:["回、「愛」と「平和」の Wikipedia 記事が前日に読まれた","全言語版の合計。人による閲覧だけ。"],en:["reads of the Wikipedia articles on love and peace yesterday","All language editions combined. Human readers only."],zh:["次，“爱”与“和平”的维基百科条目在前一天被阅读","所有语言版本合计，仅限人工阅读。"],ko:["회, '사랑'과 '평화' 위키백과 문서가 전날 읽혔다","모든 언어판 합계. 사람의 열람만."],es:["lecturas ayer de los artículos de Wikipedia sobre el amor y la paz","Todas las ediciones. Solo lectores humanos."],fr:["lectures hier des articles Wikipédia sur l'amour et la paix","Toutes éditions confondues. Lecteurs humains seulement."],pt:["leituras ontem dos artigos da Wikipédia sobre o amor e a paz","Todas as edições. Apenas leitores humanos."],ar:["قراءة أمس لمقالات ويكيبيديا عن الحب والسلام","مجموع كل الطبعات. القراء البشر فقط."]};
+Object.keys(PV1).forEach(k=>{if(P[k].tal)P[k].tal.pv=PV1[k];else P[k].tal={pv:PV1[k]}});
+const YT1={ja:"本の動画が、きのう YouTube に投稿され、タイトルに love か peace が入っていた",en:"videos posted to YouTube yesterday had love or peace in the title",zh:"个视频昨天上传到 YouTube，标题中含有 love 或 peace",ko:"개의 동영상이 어제 YouTube에 올라왔고, 제목에 love나 peace가 들어 있었다",es:"vídeos subidos ayer a YouTube llevaban love o peace en el título",fr:"vidéos publiées hier sur YouTube avaient love ou peace dans le titre",pt:"vídeos publicados ontem no YouTube tinham love ou peace no título",ar:"مقطعًا نُشر أمس على يوتيوب وفي عنوانه love أو peace"};
+Object.keys(YT1).forEach(k=>{if(!P[k].tal)P[k].tal={};P[k].tal.yt=[YT1[k],YTA[k][1]]});
+
+// Now (2026-11-30): the day's count and every headline behind it.
+const NOW3={
+ja:{nowL:"本の記事が、この24時間に世界のニュースで平和や愛にふれた",nowS:(p,l)=>`平和 ${p}本・愛 ${l}本。`,nowFoot:d=>`${d}までの24時間に、GDELT が世界の約65言語のニュースから見つけた記事の見出しです。元の言葉のまま、見つかった順に流れています。押すと下に出ます。`,nowRead:"記事を開く"},
+en:{nowL:"news articles touched on peace or love in the last 24 hours",nowS:(p,l)=>`Peace ${p} · Love ${l}.`,nowFoot:d=>`Headlines of the articles GDELT found in world news, in about 65 languages, in the 24 hours to ${d}. They run in their original language, in the order they were found. Tap one to read it below.`,nowRead:"Open article"},
+zh:{nowL:"篇新闻报道在过去24小时提及和平或爱",nowS:(p,l)=>`和平 ${p}篇 · 爱 ${l}篇。`,nowFoot:d=>`截至${d}的24小时内，GDELT 在全球约65种语言的新闻中找到的报道标题。保留原文，按找到的顺序流动。点击一条，会在下方显示。`,nowRead:"打开报道"},
+ko:{nowL:"건의 기사가 지난 24시간 세계 뉴스에서 평화나 사랑을 다뤘다",nowS:(p,l)=>`평화 ${p}건 · 사랑 ${l}건.`,nowFoot:d=>`${d}까지 24시간 동안 GDELT가 세계 약 65개 언어의 뉴스에서 찾은 기사 제목입니다. 원어 그대로, 찾은 순서대로 흐릅니다. 누르면 아래에 나옵니다.`,nowRead:"기사 열기"},
+es:{nowL:"noticias mencionaron la paz o el amor en las últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Titulares de los artículos que GDELT encontró en las noticias del mundo, en unos 65 idiomas, en las 24 horas hasta ${d}. Pasan en su idioma original, en el orden en que se encontraron. Toque uno para leerlo abajo.`,nowRead:"Abrir el artículo"},
+fr:{nowL:"articles ont évoqué la paix ou l'amour ces dernières 24 heures",nowS:(p,l)=>`Paix ${p} · Amour ${l}.`,nowFoot:d=>`Titres des articles trouvés par GDELT dans l'actualité mondiale, en quelque 65 langues, durant les 24 heures précédant ${d}. Ils défilent dans leur langue d'origine, dans l'ordre où ils ont été trouvés. Touchez-en un pour le lire ci-dessous.`,nowRead:"Ouvrir l'article"},
+pt:{nowL:"notícias mencionaram a paz ou o amor nas últimas 24 horas",nowS:(p,l)=>`Paz ${p} · Amor ${l}.`,nowFoot:d=>`Títulos dos artigos que o GDELT encontrou nas notícias do mundo, em cerca de 65 idiomas, nas 24 horas até ${d}. Passam no idioma original, na ordem em que foram encontrados. Toque em um para lê-lo abaixo.`,nowRead:"Abrir o artigo"},
+ar:{nowL:"مقالًا إخباريًا تناول السلام أو الحب في آخر 24 ساعة",nowS:(p,l)=>`السلام ${p} · الحب ${l}.`,nowFoot:d=>`عناوين المقالات التي وجدها GDELT في أخبار العالم بنحو 65 لغة خلال الساعات الأربع والعشرين حتى ${d}. تمر بلغتها الأصلية وبالترتيب الذي وُجدت به. اضغط على أحدها لتقرأه أدناه.`,nowRead:"فتح المقال"}};
+Object.keys(NOW3).forEach(k=>Object.assign(P[k],NOW3[k]));
+// たどる: one field of every record (fields × time), the path, the web of records met, the list.
+const TRACE={
+ja:{mExp:"",tfLegend:"点1つが痕跡1件。帯は分野、横は時間で、幅は件数に比例。",tfUnknown:"年不明",tfNoField:"分野なし",tfNamed:"名前を読み込んだ痕跡",tfWalked:"たどった痕跡",tfMet:"出会った痕跡",tfOpen:"押すと開く",tfHere:"この分野と時代を並べる",tfAll:"すべての分野",
+ tfKind:{same_creator:"同じ作者",same_award:"同じ賞",same_place:"同じ場所",location:"所在地",part_of:"一部をなす",same_event:"同じ出来事"}},
+en:{mExp:"",tfLegend:"One dot is one artifact. Bands are fields; across is time, with width in proportion to the count.",tfUnknown:"Year unknown",tfNoField:"No field",tfNamed:"Artifacts loaded by name",tfWalked:"Artifacts visited",tfMet:"Artifacts met",tfOpen:"Click to open",tfHere:"List this field and period",tfAll:"All fields",
+ tfKind:{same_creator:"Same creator",same_award:"Same award",same_place:"Same place",location:"Location",part_of:"Part of",same_event:"Same event"}},
+zh:{mExp:"",tfLegend:"一个点是一条痕迹。横带是领域，横向是时间，宽度与条数成正比。",tfUnknown:"年份不明",tfNoField:"无领域",tfNamed:"已载入名称的痕迹",tfWalked:"走过的痕迹",tfMet:"遇到的痕迹",tfOpen:"点击打开",tfHere:"列出这个领域和时代",tfAll:"所有领域",
+ tfKind:{same_creator:"同一作者",same_award:"同一奖项",same_place:"同一地点",location:"所在地",part_of:"组成部分",same_event:"同一事件"}},
+ko:{mExp:"",tfLegend:"점 하나가 흔적 한 건. 띠는 분야, 가로는 시간이며 폭은 건수에 비례한다.",tfUnknown:"연도 미상",tfNoField:"분야 없음",tfNamed:"이름을 불러온 흔적",tfWalked:"따라간 흔적",tfMet:"만난 흔적",tfOpen:"누르면 열린다",tfHere:"이 분야와 시대를 나열",tfAll:"모든 분야",
+ tfKind:{same_creator:"같은 작가",same_award:"같은 상",same_place:"같은 장소",location:"소재지",part_of:"일부",same_event:"같은 사건"}},
+es:{mExp:"",tfLegend:"Cada punto es una huella. Las bandas son campos; de izquierda a derecha, el tiempo, con anchura proporcional al número.",tfUnknown:"Año desconocido",tfNoField:"Sin campo",tfNamed:"Huellas con nombre cargado",tfWalked:"Huellas recorridas",tfMet:"Huellas encontradas",tfOpen:"Pulsa para abrir",tfHere:"Listar este campo y periodo",tfAll:"Todos los campos",
+ tfKind:{same_creator:"Mismo autor",same_award:"Mismo premio",same_place:"Mismo lugar",location:"Ubicación",part_of:"Parte de",same_event:"Mismo acontecimiento"}},
+fr:{mExp:"",tfLegend:"Un point, une trace. Les bandes sont les domaines ; de gauche à droite, le temps, la largeur suit le nombre.",tfUnknown:"Année inconnue",tfNoField:"Sans domaine",tfNamed:"Traces dont le nom est chargé",tfWalked:"Traces parcourues",tfMet:"Traces rencontrées",tfOpen:"Cliquer pour ouvrir",tfHere:"Lister ce domaine et cette période",tfAll:"Tous les domaines",
+ tfKind:{same_creator:"Même auteur",same_award:"Même prix",same_place:"Même lieu",location:"Emplacement",part_of:"Partie de",same_event:"Même événement"}},
+pt:{mExp:"",tfLegend:"Cada ponto é um vestígio. As faixas são campos; da esquerda para a direita, o tempo, com largura proporcional ao número.",tfUnknown:"Ano desconhecido",tfNoField:"Sem campo",tfNamed:"Vestígios com nome carregado",tfWalked:"Vestígios percorridos",tfMet:"Vestígios encontrados",tfOpen:"Clique para abrir",tfHere:"Listar este campo e período",tfAll:"Todos os campos",
+ tfKind:{same_creator:"Mesmo autor",same_award:"Mesmo prêmio",same_place:"Mesmo lugar",location:"Localização",part_of:"Parte de",same_event:"Mesmo acontecimento"}},
+ar:{mExp:"",tfLegend:"كل نقطة أثر واحد. الأشرطة مجالات، والمحور الأفقي هو الزمن، وعرضه بحسب العدد.",tfUnknown:"سنة غير معروفة",tfNoField:"بلا مجال",tfNamed:"آثار حُمّلت أسماؤها",tfWalked:"آثار تتبّعتها",tfMet:"آثار صادفتها",tfOpen:"اضغط للفتح",tfHere:"اعرض هذا المجال وهذه الفترة",tfAll:"كل المجالات",
+ tfKind:{same_creator:"المؤلف نفسه",same_award:"الجائزة نفسها",same_place:"المكان نفسه",location:"الموقع",part_of:"جزء من",same_event:"الحدث نفسه"}}};
+Object.keys(TRACE).forEach(k=>Object.assign(P[k],TRACE[k]));
+// たか 2026-12-01: no text that explains how the page works, how to operate it, or how it was made. Notes are dates and counts only.
+(()=>{const E=["massNote","pNoteS","geoNote"],S=["cntFoot","ftFoot","dayNote","imgFoot","chrHint2","mPlace","tfLegend","massTap"];
+ const C={ja:[d=>`${d} 時点。`,n=>`${n}件`],en:[d=>`As of ${d}.`,n=>`${n} artifacts`],zh:[d=>`截至${d}。`,n=>`${n}件`],ko:[d=>`${d} 기준.`,n=>`${n}건`],
+  es:[d=>`A ${d}.`,n=>`${n} rastros`],fr:[d=>`Au ${d}.`,n=>`${n} traces`],pt:[d=>`Em ${d}.`,n=>`${n} vestígios`],ar:[d=>`حتى ${d}.`,n=>`${n} أثرًا`]};
+ Object.keys(C).forEach(k=>{if(!P[k])P[k]={};const o=P[k];E.forEach(x=>o[x]=()=>"");S.forEach(x=>o[x]="");o.colNote=C[k][0];o.mChr=C[k][1];o.tNote=C[k][1]})})();
+// Section headings say what they are about: love and peace (たか 2026-12-01).
+const HLP={
+ja:{ftH:"愛と平和のために、ひとりの人が重ねた数",nowH:"愛と平和に関する、いまのニュース",talH:"愛と平和に関する痕跡の数",rainH:"きのう読まれた、愛と平和に関する Wikipedia 記事",quoH:"愛と平和に関する名言",hImg:"愛と平和に関する画像",hChr:"愛と平和に関する年表",hTime:"時代ごとの、愛と平和に関する痕跡",hPlace:"愛と平和に関する痕跡のある場所",hExp:"愛と平和に関する痕跡をたどる",namH:"愛と平和に関する痕跡に記された名前"},
+en:{ftH:"What one person added up for love and peace",nowH:"News on love and peace, now",talH:"Counts of artifacts of love and peace",rainH:"Wikipedia articles on love and peace, read yesterday",quoH:"Words on love and peace",hImg:"Images of love and peace",hChr:"A chronology of love and peace",hTime:"Artifacts of love and peace by era",hPlace:"Where the artifacts of love and peace are",hExp:"Wander through the artifacts of love and peace",namH:"Names in the artifacts of love and peace"},
+zh:{ftH:"为爱与和平，一个人累积的数字",nowH:"此刻关于爱与和平的新闻",talH:"关于爱与和平的痕迹之数",rainH:"昨天被阅读的爱与和平维基百科条目",quoH:"关于爱与和平的名言",hImg:"关于爱与和平的图像",hChr:"关于爱与和平的年表",hTime:"按时代看爱与和平的痕迹",hPlace:"爱与和平的痕迹所在之处",hExp:"沿着爱与和平的痕迹漫游",namH:"爱与和平的痕迹中记下的名字"},
+ko:{ftH:"사랑과 평화를 위해 한 사람이 쌓은 수",nowH:"지금, 사랑과 평화에 관한 뉴스",talH:"사랑과 평화에 관한 흔적의 수",rainH:"어제 읽힌 사랑과 평화에 관한 위키백과 문서",quoH:"사랑과 평화에 관한 명언",hImg:"사랑과 평화에 관한 이미지",hChr:"사랑과 평화에 관한 연표",hTime:"시대별 사랑과 평화의 흔적",hPlace:"사랑과 평화의 흔적이 있는 곳",hExp:"사랑과 평화의 흔적을 따라가기",namH:"사랑과 평화의 흔적에 적힌 이름"},
+es:{ftH:"Lo que una persona sumó por el amor y la paz",nowH:"Noticias sobre el amor y la paz, ahora",talH:"Cifras de rastros del amor y la paz",rainH:"Artículos de Wikipedia sobre el amor y la paz leídos ayer",quoH:"Palabras sobre el amor y la paz",hImg:"Imágenes del amor y la paz",hChr:"Cronología del amor y la paz",hTime:"Rastros del amor y la paz por época",hPlace:"Dónde están los rastros del amor y la paz",hExp:"Recorrer los rastros del amor y la paz",namH:"Nombres en los rastros del amor y la paz"},
+fr:{ftH:"Ce qu’une personne a accumulé pour l’amour et la paix",nowH:"L’actualité de l’amour et de la paix, maintenant",talH:"Le nombre de traces de l’amour et de la paix",rainH:"Les articles Wikipédia sur l’amour et la paix lus hier",quoH:"Paroles sur l’amour et la paix",hImg:"Images de l’amour et de la paix",hChr:"Chronologie de l’amour et de la paix",hTime:"Les traces de l’amour et de la paix par époque",hPlace:"Où se trouvent les traces de l’amour et de la paix",hExp:"Parcourir les traces de l’amour et de la paix",namH:"Les noms dans les traces de l’amour et de la paix"},
+pt:{ftH:"O que uma pessoa somou pelo amor e pela paz",nowH:"Notícias sobre o amor e a paz, agora",talH:"Números de vestígios do amor e da paz",rainH:"Artigos da Wikipédia sobre o amor e a paz lidos ontem",quoH:"Palavras sobre o amor e a paz",hImg:"Imagens do amor e da paz",hChr:"Cronologia do amor e da paz",hTime:"Vestígios do amor e da paz por época",hPlace:"Onde estão os vestígios do amor e da paz",hExp:"Percorrer os vestígios do amor e da paz",namH:"Nomes nos vestígios do amor e da paz"},
+ar:{ftH:"ما راكمه شخص واحد من أجل الحب والسلام",nowH:"أخبار عن الحب والسلام، الآن",talH:"عدد آثار الحب والسلام",rainH:"مقالات ويكيبيديا عن الحب والسلام التي قُرئت أمس",quoH:"أقوال عن الحب والسلام",hImg:"صور عن الحب والسلام",hChr:"تسلسل زمني للحب والسلام",hTime:"آثار الحب والسلام حسب العصر",hPlace:"أين توجد آثار الحب والسلام",hExp:"تتبّع آثار الحب والسلام",namH:"أسماء في آثار الحب والسلام"}};
+Object.keys(HLP).forEach(k=>Object.assign(P[k],HLP[k]));
+// たか 2026-12-01: the numbers' footnote, short.
+(()=>{const F={ja:"数字は、それぞれの出典に依拠。",en:"Figures as given by their sources.",zh:"数字依据各自的出处。",ko:"숫자는 각 출처에 따름.",es:"Cifras según sus fuentes.",fr:"Chiffres selon leurs sources.",pt:"Números conforme as fontes.",ar:"الأرقام وفق مصادرها."};
+ Object.keys(F).forEach(k=>{if(P[k]){P[k].cntFoot=F[k];P[k].ftFoot=F[k]}})})();
+// たか 2026-12-01: 「人類と LOVE & PEACE の痕跡を集める」→「人類と LOVE & PEACE の痕跡」
+const CNTH={ja:"人類と LOVE & PEACE の痕跡",en:"Artifacts of humanity and LOVE & PEACE",zh:"人类与 LOVE & PEACE 的痕迹",ko:"인류와 LOVE & PEACE의 흔적",es:"Rastros de la humanidad y LOVE & PEACE",fr:"Traces de l’humanité et de LOVE & PEACE",pt:"Vestígios da humanidade e LOVE & PEACE",ar:"آثار البشرية و LOVE & PEACE"};
+Object.keys(CNTH).forEach(k=>{P[k].cntH=CNTH[k]});
+
+// たか 2026-12-01: 名言の下に「止める／再開」（下の名言だけ止まる。壁は流れ続ける）
+const QSTOP={ja:["止める","再開"],en:["Pause","Resume"],zh:["暂停","继续"],ko:["멈추기","다시 재생"],es:["Pausar","Reanudar"],fr:["Pause","Reprendre"],pt:["Pausar","Retomar"],ar:["إيقاف","استئناف"]};
+Object.keys(QSTOP).forEach(k=>{if(P[k]){P[k].quoStop=QSTOP[k][0];P[k].quoGo=QSTOP[k][1]}});

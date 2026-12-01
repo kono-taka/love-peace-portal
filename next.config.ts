@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/prototype", destination: "/prototype/index.html", permanent: false },
       { source: "/live", destination: "/live/index.html", permanent: false },
+      { source: "/ogp-lab", destination: "/ogp-lab/index.html", permanent: false },
+      { source: "/removal", destination: "/removal/index.html", permanent: false },
     ];
   },
 };

@@ -4,6 +4,16 @@ import { db, getJSON, sleep } from "../lib.mjs";
 
 const PROPS = { P50: "author", P86: "composer", P676: "lyricist", P175: "performer", P170: "creator", P57: "director", P112: "founder", P1346: "winner", P710: "participant" };
 
+// Wikidata rate-limits when other crawls run at the same time: wait and retry.
+async function wd(url) {
+  for (let i = 0; ; i++) {
+    try { return await getJSON(url); } catch (e) {
+      if (i >= 6 || !/^429/.test(e.message)) throw e;
+      await sleep(60000);
+    }
+  }
+}
+
 export async function crawl(run) {
   const rows = [];
   let after = "00000000-0000-0000-0000-000000000000";
@@ -21,7 +31,7 @@ export async function crawl(run) {
   let recordsWith = 0;
   for (let i = 0; i < rows.length; i += 50) {
     const batch = rows.slice(i, i + 50);
-    const j = await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=${batch.map((r) => r.wikidata_id).join("|")}`);
+    const j = await wd(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=${batch.map((r) => r.wikidata_id).join("|")}`);
     for (const r of batch) {
       run.fetched++;
       const c = j.entities?.[r.wikidata_id]?.claims ?? {};
@@ -32,15 +42,15 @@ export async function crawl(run) {
       }
       if (any) recordsWith++;
     }
-    await sleep(150);
+    await sleep(600);
   }
   // Which of the named items are humans (P31 Q5)? Sample up to 2,000 to estimate.
   const sample = [...all].slice(0, 2000);
   let humans = 0;
   for (let i = 0; i < sample.length; i += 50) {
-    const j = await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=${sample.slice(i, i + 50).join("|")}`);
+    const j = await wd(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=${sample.slice(i, i + 50).join("|")}`);
     for (const e of Object.values(j.entities ?? {})) if ((e.claims?.P31 ?? []).some((c) => c.mainsnak?.datavalue?.value?.id === "Q5")) humans++;
-    await sleep(150);
+    await sleep(600);
   }
   const { data: sp } = await db.from("entries").select("raw").like("source_key", "wikiquote:%").limit(5000);
   const speakers = new Set((sp ?? []).map((x) => x.raw?.speaker).filter(Boolean));

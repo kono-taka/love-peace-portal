@@ -10,13 +10,22 @@ import * as openalex from "./sources/openalex.mjs";
 import * as commons from "./sources/commons.mjs";
 import * as pageimages from "./sources/pageimages.mjs";
 import * as ogimage from "./sources/ogimage.mjs";
+import * as ogrefs from "./sources/ogrefs.mjs";
 import * as relations from "./sources/relations.mjs";
 import * as news from "./sources/news.mjs";
+import * as newsGdelt from "./sources/news-gdelt.mjs";
 import * as dates from "./sources/dates.mjs";
 import * as nativenames from "./sources/nativenames.mjs";
 import * as namematches from "./sources/namematches.mjs";
 import * as translate from "./sources/translate.mjs";
 import * as reportPeople from "./sources/report-people.mjs";
+import * as reportOg from "./sources/report-og.mjs";
+import * as categories from "./sources/categories.mjs";
+import * as reportDemo from "./sources/report-demo.mjs";
+import * as imagesHeritage from "./sources/images-heritage.mjs";
+import * as reportAsia from "./sources/report-asia.mjs";
+import * as reportGenres from "./sources/report-genres.mjs";
+import * as people from "./sources/people.mjs";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), [])
@@ -30,18 +39,27 @@ const SOURCES = [
   { key: "wikiquote:themes", description: "Quotations on Wikiquote theme pages (peace, love, nonviolence …) with speaker and source", run: wikiquote.crawl },
   { key: "wikidata:mottos", description: "Mottos (P1451) of organisations, universities, cities … that name peace or love", run: mottos.crawl },
   { key: "news:headlines", description: "News whose headline names peace or love (UN News, ReliefWeb): headline, date and link only", run: news.crawl },
+  { key: "news:gdelt-day", description: "Every news article GDELT lists for the last 24 hours that mentions peace or love: headline, language and link, as one file a day in Storage", run: newsGdelt.crawl },
   // Off by default until the database plan is decided (hundreds of thousands of rows).
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
   { key: "maintenance:name-matches", description: "Hide people collected only because their name contains a search word", run: namematches.crawl },
+  { key: "maintenance:categories", description: "Give a category to entries that have none, from their Wikidata item types", run: categories.crawl },
   { key: "maintenance:dates", description: "Clear impossible years; read dates again for undated Wikidata entries", run: dates.crawl },
+  { key: "images:heritage", description: "Images of freely reusable museum, library and archive objects found by peace/love (Europeana, Japan Search): a list in Storage, no rows", run: imagesHeritage.crawl },
   { key: "wikipedia:page-images", description: "Free lead image of the Wikipedia article, for items with no Wikidata image", run: pageimages.crawl },
   { key: "commons:image-rights", description: "Licence and credit for images named on Wikidata items", run: commons.crawl },
   // After the Commons check: only entries that still have no image at all.
   { key: "web:og-image", description: "Link-preview image (og:image) of the entry's official website, shown from the site itself with its source", run: ogimage.crawl },
+  { key: "web:og-refs", description: "Link-preview images of pages cited by records' Wikipedia articles, official sites and today's news (list in Storage, images not copied; own workflow)", run: ogrefs.crawl, enabled: false },
   { key: "wikidata:relations", description: "Links between entries stated on Wikidata (influence, participation, award, creator, place …)", run: relations.crawl },
   { key: "deepl:quotes", description: "Machine translation of quotations within the DeepL Free quota", run: translate.crawl },
   { key: "wikidata:native-names", description: "Names of people in their own language and script (P1559)", run: nativenames.crawl },
+  { key: "wikidata:people", description: "People (humans) named by records as author, composer, performer, director … (weekly)", run: people.crawl },
   { key: "report:people", description: "Read-only report of people named by records (run with --only)", run: reportPeople.crawl, enabled: false },
+  { key: "report:genres", description: "Read-only report: entries per category and the size of candidate new sources (run with --only)", run: reportGenres.crawl, enabled: false },
+  { key: "report:demo", description: "Read-only sample of large candidate sources (run with --only)", run: reportDemo.crawl, enabled: false },
+  { key: "report:asia", description: "Read-only probe of open-licence holdings in Asian cultural portals (run with --only)", run: reportAsia.crawl, enabled: false },
+  { key: "report:og", description: "Read-only report of source pages and their og:image (run with --only)", run: reportOg.crawl, enabled: false },
   // Last, so the site's own totals include today's collection.
   { key: "counts:daily", description: "Daily counts: outside sources and this site's own totals", run: counts.crawl },
 ];

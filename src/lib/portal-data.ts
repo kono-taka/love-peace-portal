@@ -64,41 +64,67 @@ export async function getPortalData() {
   "use cache";
   cacheLife("hours");
   cacheTag("entries");
+  return buildPortalData();
+}
+
+// The same read without the cache, for the snapshot the workflows store (see data.js route).
+export async function buildPortalData() {
   const db = publicClient();
   if (!db) return { raw: [], imgs: [], dates: {}, rels: [], news: [], metrics: { day: null, v: {} }, stats: { total: 0, plottable: 0, linked: 0, byCat: {}, byYearCat: {}, sample: 0, asof: null } };
 
-  // Paged read of a whole table/filter, 1000 rows at a time, keyed on a unique column.
-  async function pageAll<T extends Record<string, unknown>>(build: (after: string) => PromiseLike<{ data: T[] | null; error: unknown }>, key: keyof T) {
-    const out: T[] = [];
-    let after = "";
-    for (;;) {
-      const { data, error } = await build(after);
-      if (error) throw error;
-      out.push(...(data ?? []));
-      if (!data || data.length < 1000) return out;
-      after = String(data[data.length - 1][key]);
-    }
-  }
-  // Relations stated on Wikidata (crawler/sources/relations.mjs).
-  const rels: { from_id: string; to_id: string; kind: string }[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await db.from("relations").select("from_id, to_id, kind")
-      .order("from_id").order("to_id").order("kind").range(from, from + 999);
+  // Whole-table reads, 1000 rows a request (the API's limit). The row count is asked
+  // first so the pages can be fetched several at a time: one after another, the ~80
+  // requests made a cold load take over 10 s (after every deploy the CDN copy is gone).
+  async function readAll<T>(table: string, cols: string, order: string[], head: () => PromiseLike<{ count: number | null; error: unknown }>) {
+    const { count: n, error } = await head();
     if (error) throw error;
-    rels.push(...data);
-    if (data.length < 1000) break;
+    const pages = Math.ceil((n ?? 0) / 1000) + 1; // +1: rows added while reading
+    const out: T[][] = new Array(pages);
+    let next = 0;
+    await Promise.all(Array.from({ length: 8 }, async () => {
+      for (let p = next++; p < pages; p = next++) {
+        let q = db!.from(table).select(cols);
+        for (const o of order) q = q.order(o);
+        const { data, error } = await q.range(p * 1000, p * 1000 + 999);
+        if (error) throw error;
+        out[p] = (data ?? []) as T[];
+      }
+    }));
+    return out.flat();
   }
+  // Independent reads, all at once.
+  // Query builders only run when awaited; Promise.resolve starts them now.
+  const newsQ = Promise.resolve(db.from("entries")
+    .select("date_iso, first_seen_at, entry_texts(lang,title), sources(url,publisher)")
+    .eq("category", "observe").not("date_iso", "is", null)
+    .order("date_iso", { ascending: false }).order("first_seen_at", { ascending: false }).limit(40));
+  const lastQ = Promise.resolve(db.from("metrics_daily").select("day").order("day", { ascending: false }).limit(1));
+  const plottableQ = Promise.resolve(db.from("entries").select("id", { count: "exact", head: true })
+    .not("year_start", "is", null).not("category", "is", null));
+  const byCatP = (async () => {
+    const { data: cats } = await db.from("categories").select("key");
+    const out: Record<string, number> = {};
+    await Promise.all((cats ?? []).map(async ({ key }) => {
+      const { count: n } = await db.from("entries").select("id", { count: "exact", head: true }).eq("category", key);
+      out[key] = n ?? 0;
+    }));
+    return out;
+  })();
+  // Relations stated on Wikidata (crawler/sources/relations.mjs).
+  const relsP = readAll<{ from_id: string; to_id: string; kind: string }>("relations", "from_id, to_id, kind", ["from_id", "to_id", "kind"],
+    () => db.from("relations").select("from_id", { count: "exact", head: true }));
+  const allP = readAll<{ id: string; category: string | null; year_start: number | null }>("entries", "id, category, year_start", ["id"],
+    () => db.from("entries").select("id", { count: "exact", head: true }));
+  const [rels, allRaw] = await Promise.all([relsP, allP]);
+  // Pages read at the same time can overlap by a row or two if rows were added meanwhile.
+  const seenId = new Set<string>();
+  const all = allRaw.filter((e) => !seenId.has(e.id) && !!seenId.add(e.id));
   const linked = new Set<string>();
   for (const r of rels) { linked.add(r.from_id); linked.add(r.to_id); }
   // Sample: entries with a year and a category, in random-UUID order. Entries that have
   // at least one relation come first, so the network shows real links; the rest fill up.
   // One light pass over every entry: the sample is drawn from it, and the whole-database
   // counts per category and year (DBSTATS.byYearCat) come from it.
-  const all = await pageAll<{ id: string; category: string | null; year_start: number | null }>(
-    (after) => db.from("entries").select("id, category, year_start")
-      .gt("id", after || "00000000-0000-0000-0000-000000000000").order("id").limit(1000),
-    "id",
-  );
   // byYearCat: { category or "_" : { year or "?" : count } }
   const byYearCat: Record<string, Record<string, number>> = {};
   for (const e of all) {
@@ -112,8 +138,8 @@ export async function getPortalData() {
   const byId = new Map<string, Row>();
   const chunks: string[][] = [];
   for (let i = 0; i < chosen.length; i += 100) chunks.push(chosen.slice(i, i + 100));
-  for (let i = 0; i < chunks.length; i += 6) {
-    await Promise.all(chunks.slice(i, i + 6).map(async (ids) => {
+  for (let i = 0; i < chunks.length; i += 10) {
+    await Promise.all(chunks.slice(i, i + 10).map(async (ids) => {
       const { data, error } = await db
         .from("entries")
         .select("id, category, media, year_start, approx, lat, lon, date_iso, month_day, first_seen_at, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)")
@@ -123,17 +149,11 @@ export async function getPortalData() {
     }));
   }
   const rows = chosen.map((id) => byId.get(id)).filter((r): r is Row => !!r);
-  const { count } = await db.from("entries").select("id", { count: "exact", head: true });
   // Whole-database counts, so the page can state what the sample is drawn from.
   // byCat: entries per category (any year); plottable: entries with both a year and a category.
-  const { data: cats } = await db.from("categories").select("key");
-  const byCat: Record<string, number> = {};
-  await Promise.all((cats ?? []).map(async ({ key }) => {
-    const { count: n } = await db.from("entries").select("id", { count: "exact", head: true }).eq("category", key);
-    byCat[key] = n ?? 0;
-  }));
-  const { count: plottable } = await db.from("entries").select("id", { count: "exact", head: true })
-    .not("year_start", "is", null).not("category", "is", null);
+  const count = all.length;
+  const byCat = await byCatP;
+  const { count: plottable } = await plottableQ;
 
   const srcCount = new Map<string, number>();
   for (const r of rows) { const u = r.sources[0]?.url ?? ""; srcCount.set(u, (srcCount.get(u) ?? 0) + 1); }
@@ -169,10 +189,7 @@ export async function getPortalData() {
   }
   // NEWS: the 40 most recent news records (category "observe"), newest first:
   // [date, lang, headline, url, publisher]. Ordered by date only.
-  const { data: newsRows } = await db.from("entries")
-    .select("date_iso, first_seen_at, entry_texts(lang,title), sources(url,publisher)")
-    .eq("category", "observe").not("date_iso", "is", null)
-    .order("date_iso", { ascending: false }).order("first_seen_at", { ascending: false }).limit(40);
+  const { data: newsRows } = await newsQ;
   const news = (newsRows ?? []).map((n) => {
     const t = (n.entry_texts as { lang: string; title: string }[])[0];
     const src = (n.sources as { url: string; publisher: string | null }[])[0];
@@ -180,7 +197,7 @@ export async function getPortalData() {
   });
   // Latest daily counts: METRICS.v[metric][subject] = value, all taken on METRICS.day.
   const metrics: { day: string | null; v: Record<string, Record<string, number>> } = { day: null, v: {} };
-  const { data: last } = await db.from("metrics_daily").select("day").order("day", { ascending: false }).limit(1);
+  const { data: last } = await lastQ;
   if (last?.[0]) {
     metrics.day = last[0].day;
     const { data: ms } = await db.from("metrics_daily").select("metric, subject, value").eq("day", metrics.day).limit(5000);
