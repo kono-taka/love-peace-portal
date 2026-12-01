@@ -10,6 +10,7 @@ import * as openalex from "./sources/openalex.mjs";
 import * as commons from "./sources/commons.mjs";
 import * as pageimages from "./sources/pageimages.mjs";
 import * as ogimage from "./sources/ogimage.mjs";
+import * as ogrefs from "./sources/ogrefs.mjs";
 import * as relations from "./sources/relations.mjs";
 import * as news from "./sources/news.mjs";
 import * as newsGdelt from "./sources/news-gdelt.mjs";
@@ -42,6 +43,7 @@ const SOURCES = [
   { key: "commons:image-rights", description: "Licence and credit for images named on Wikidata items", run: commons.crawl },
   // After the Commons check: only entries that still have no image at all.
   { key: "web:og-image", description: "Link-preview image (og:image) of the entry's official website, shown from the site itself with its source", run: ogimage.crawl },
+  { key: "web:og-refs", description: "Link-preview images of pages cited by records' Wikipedia articles, official sites and today's news (list in Storage, images not copied; own workflow)", run: ogrefs.crawl, enabled: false },
   { key: "wikidata:relations", description: "Links between entries stated on Wikidata (influence, participation, award, creator, place …)", run: relations.crawl },
   { key: "deepl:quotes", description: "Machine translation of quotations within the DeepL Free quota", run: translate.crawl },
   { key: "wikidata:native-names", description: "Names of people in their own language and script (P1559)", run: nativenames.crawl },

@@ -1,0 +1,29 @@
+name: ogp
+# Daily: grow the list of link-preview images (web:og-refs). Writes JSON to Storage only.
+on:
+  schedule:
+    - cron: "40 19 * * *"   # 04:40 JST, after the daily crawl
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "records per slice, one slice only (optional, for a test)"
+        required: false
+concurrency:
+  group: ogp
+  cancel-in-progress: false
+jobs:
+  ogp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          SUPABASE_URL: https://jkdcaykjyxnstvkcqukb.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OGREFS_MINUTES: "110"
+        run: node crawler/run.mjs --only web:og-refs ${{ inputs.limit && format('--limit {0}', inputs.limit) || '' }}

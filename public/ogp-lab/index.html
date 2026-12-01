@@ -67,12 +67,19 @@ footer p{margin:0}
 (async()=>{
 const $=id=>document.getElementById(id);
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const items=await (await fetch("/ogp-lab/items.json")).json(); // [img, site, page, title, kind]
+// The list lives in Storage (written daily by the og-refs crawl); the bundled sample is the fallback.
+const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";
+let items=[],TOTAL=0;
+try{const ix=await (await fetch(SB+"index.json",{cache:"no-store"})).json();TOTAL=ix.total;
+ const pick=[...Array(ix.shards).keys()].sort(()=>Math.random()-.5).slice(0,3);
+ for(const s of await Promise.all(pick.map(n=>fetch(SB+"s/"+String(n).padStart(3,"0")+".json").then(r=>r.json()))))for(const [img,page,site,kind,title] of s)items.push([img,site,page,title,kind]);
+}catch(_){items=[]}
+if(!items.length){items=await (await fetch("/ogp-lab/items.json")).json();TOTAL=items.length} // [img, site, page, title, kind]
 for(let i=items.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[items[i],items[j]]=[items[j],items[i]]}
 const kinds={};items.forEach(r=>kinds[r[4]]=(kinds[r[4]]||0)+1);
-$("mix").textContent=`この試作の画像 ${items.length.toLocaleString()}枚（痕跡の公式サイト ${kinds.site||0}・痕跡のWikipedia記事が参照するページ ${kinds.ref||0}・きょうのニュース ${kinds.news||0}）`;
+$("mix").textContent=`いま読み込んだ ${items.length.toLocaleString()}枚の内訳：痕跡の公式サイト ${kinds.site||0}・痕跡のWikipedia記事が参照するページ ${kinds.ref||0}・ニュース ${kinds.news||0}`;
 // count up
-{const n=items.length,t0=performance.now(),el=$("total");const f=t=>{const p=RM?1:Math.min(1,(t-t0)/1600),v=Math.round(n*(1-Math.pow(1-p,3)));el.firstChild.nodeValue=v.toLocaleString();if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+{const n=TOTAL,t0=performance.now(),el=$("total");const f=t=>{const p=RM?1:Math.min(1,(t-t0)/1600),v=Math.round(n*(1-Math.pow(1-p,3)));el.firstChild.nodeValue=v.toLocaleString();if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return""}};
 // image loading: at most 10 at a time, from the sites themselves
 const BW=320,BH=168,IM=new Map(),bad=new Set();let active=0,loaded=0;const q=[];
