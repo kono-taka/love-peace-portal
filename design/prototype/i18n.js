@@ -799,6 +799,18 @@ pt:{mExp:"",tfLegend:"Cada ponto é um vestígio. As faixas são campos; da esqu
 ar:{mExp:"",tfLegend:"كل نقطة أثر واحد. الأشرطة مجالات، والمحور الأفقي هو الزمن، وعرضه بحسب العدد.",tfUnknown:"سنة غير معروفة",tfNoField:"بلا مجال",tfNamed:"آثار حُمّلت أسماؤها",tfWalked:"آثار تتبّعتها",tfMet:"آثار صادفتها",tfOpen:"اضغط للفتح",tfHere:"اعرض هذا المجال وهذه الفترة",tfRand:"5 عشوائيًا",tfAll:"كل المجالات",
  tfKind:{same_creator:"المؤلف نفسه",same_award:"الجائزة نفسها",same_place:"المكان نفسه",location:"الموقع",part_of:"جزء من",same_event:"الحدث نفسه"}}};
 Object.keys(TRACE).forEach(k=>Object.assign(P[k],TRACE[k]));
+// Dictionary order of the full list: sort buttons, writing systems, pages of one heading.
+const LISTDICT={
+ ja:{tfSortYear:"年の順",tfSortName:"名前の順",tfPages:k=>`${k}ページ`,tfScr:{latin:"ラテン文字",kana:"かな",han:"漢字",hangul:"ハングル",cyrillic:"キリル文字",greek:"ギリシャ文字",arabic:"アラビア文字",hebrew:"ヘブライ文字",devanagari:"デーヴァナーガリー",thai:"タイ文字",other:"その他の文字",num:"数字・記号"}},
+ en:{tfSortYear:"By year",tfSortName:"By name",tfPages:k=>`${k} page${k==="1"?"":"s"}`,tfScr:{latin:"Latin",kana:"Kana",han:"Han (kanji)",hangul:"Hangul",cyrillic:"Cyrillic",greek:"Greek",arabic:"Arabic",hebrew:"Hebrew",devanagari:"Devanagari",thai:"Thai",other:"Other scripts",num:"Digits & symbols"}},
+ zh:{tfSortYear:"按年份",tfSortName:"按名称",tfPages:k=>`${k}页`,tfScr:{latin:"拉丁字母",kana:"假名",han:"汉字",hangul:"韩文",cyrillic:"西里尔字母",greek:"希腊字母",arabic:"阿拉伯字母",hebrew:"希伯来字母",devanagari:"天城文",thai:"泰文",other:"其他文字",num:"数字与符号"}},
+ ko:{tfSortYear:"연도순",tfSortName:"이름순",tfPages:k=>`${k}페이지`,tfScr:{latin:"라틴 문자",kana:"가나",han:"한자",hangul:"한글",cyrillic:"키릴 문자",greek:"그리스 문자",arabic:"아랍 문자",hebrew:"히브리 문자",devanagari:"데바나가리",thai:"타이 문자",other:"기타 문자",num:"숫자·기호"}},
+ es:{tfSortYear:"Por año",tfSortName:"Por nombre",tfPages:k=>`${k} página${k==="1"?"":"s"}`,tfScr:{latin:"Latino",kana:"Kana",han:"Han (kanji)",hangul:"Hangul",cyrillic:"Cirílico",greek:"Griego",arabic:"Árabe",hebrew:"Hebreo",devanagari:"Devanagari",thai:"Tailandés",other:"Otras escrituras",num:"Números y símbolos"}},
+ fr:{tfSortYear:"Par année",tfSortName:"Par nom",tfPages:k=>`${k} page${k==="1"?"":"s"}`,tfScr:{latin:"Latin",kana:"Kana",han:"Han (kanji)",hangul:"Hangeul",cyrillic:"Cyrillique",greek:"Grec",arabic:"Arabe",hebrew:"Hébreu",devanagari:"Dévanagari",thai:"Thaï",other:"Autres écritures",num:"Chiffres et symboles"}},
+ pt:{tfSortYear:"Por ano",tfSortName:"Por nome",tfPages:k=>`${k} página${k==="1"?"":"s"}`,tfScr:{latin:"Latino",kana:"Kana",han:"Han (kanji)",hangul:"Hangul",cyrillic:"Cirílico",greek:"Grego",arabic:"Árabe",hebrew:"Hebraico",devanagari:"Devanágari",thai:"Tailandês",other:"Outras escritas",num:"Números e símbolos"}},
+ ar:{tfSortYear:"حسب السنة",tfSortName:"حسب الاسم",tfPages:k=>`${k} صفحة`,tfScr:{latin:"اللاتينية",kana:"الكانا",han:"الهان (كانجي)",hangul:"الهانغول",cyrillic:"السيريلية",greek:"اليونانية",arabic:"العربية",hebrew:"العبرية",devanagari:"الديفاناغارية",thai:"التايلاندية",other:"كتابات أخرى",num:"أرقام ورموز"}}
+};
+Object.keys(LISTDICT).forEach(k=>Object.assign(P[k],LISTDICT[k]));
 // たか 2026-12-01: no text that explains how the page works, how to operate it, or how it was made. Notes are dates and counts only.
 (()=>{const E=["massNote","pNoteS","geoNote"],S=["cntFoot","ftFoot","dayNote","imgFoot","chrHint2","mPlace","tfLegend","massTap"];
  const C={ja:[d=>`${d} 時点。`,n=>`${n}件`],en:[d=>`As of ${d}.`,n=>`${n} artifacts`],zh:[d=>`截至${d}。`,n=>`${n}件`],ko:[d=>`${d} 기준.`,n=>`${n}건`],
