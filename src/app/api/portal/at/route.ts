@@ -1,6 +1,7 @@
 import { connection, type NextRequest } from "next/server";
 import { publicClient } from "@/lib/supabase";
-import { commonsThumb } from "@/lib/portal-data";
+import { cached } from "@/lib/page-all";
+import { ENTRY_COLUMNS, entryRow, type EntryRecord } from "@/lib/entry-row";
 
 // One record for the dot field: the k-th record (0-based, by id ascending) among the
 // records whose year is y ("?" = no year). Same ordering and visibility as the counts
@@ -23,22 +24,10 @@ export async function GET(req: NextRequest) {
   if (e1) return Response.json({ error: "database", code: e1.code }, { status: 502 });
   const id = hit?.[0]?.id;
   const { data, error } = id
-    ? await db.from("entries")
-      .select("id, category, media, year_start, approx, lat, lon, first_seen_at, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)")
-      .eq("id", id)
+    ? await db.from("entries").select(ENTRY_COLUMNS).eq("id", id)
     : { data: [], error: null };
   if (error) return Response.json({ error: "database", code: error.code }, { status: 502 });
-  const r = data?.[0];
+  const r = data?.[0] as unknown as EntryRecord | undefined;
   if (!r) return Response.json({ row: null, img: null }, { status: 404, headers: { "cache-control": "public, s-maxage=600" } });
-  const texts = r.entry_texts as { lang: string; title: string; summary: string | null }[];
-  const ja = texts.find((x) => x.lang === "ja");
-  const en = texts.find((x) => x.lang === "en") ?? texts.find((x) => x.lang !== "ja") ?? ja;
-  const src = (r.sources as { url: string }[])[0]?.url ?? null;
-  const row = [r.category, r.year_start, r.approx ? 1 : 0, r.lat, r.lon, null, r.media, null, ja?.title ?? null, en?.title ?? null, ja?.summary ?? null, en?.summary ?? "", src, String(r.first_seen_at).slice(0, 10)];
-  const a = (r.assets as { file_url: string | null; original_url: string; license: string; author: string | null; width: number | null; height: number | null }[])[0];
-  const ratio = a?.width && a?.height ? +(a.height / a.width).toFixed(3) : a?.license === "og:image" ? 0.525 : null;
-  const img = a?.file_url && ratio
-    ? { src: a.license === "og:image" ? a.file_url : commonsThumb(a.file_url, a.width), by: a.author ?? "", lic: a.license, page: a.original_url, ratio }
-    : null;
-  return Response.json({ row, img }, { headers: { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
+  return Response.json(entryRow(r), { headers: cached });
 }

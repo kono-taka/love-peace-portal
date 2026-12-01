@@ -1,5 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "@/lib/supabase";
+import { commonsThumb, imageRatio } from "@/lib/entry-row";
+import { retry } from "@/lib/page-all";
 
 // Feeds the design prototype (template2.html) with live rows, in the prototype's own
 // data format, so design and data can move independently.
@@ -21,23 +23,6 @@ import { publicClient } from "@/lib/supabase";
 // is chosen by value). Entries that have a relation come first, then the rest; both
 // parts are random within themselves. Totals are counted over the whole database.
 export const SAMPLE = 3000;
-
-// Commons images are stored at up to 1600–1920 px; the page shows them small, and
-// ~600 full-size files made the top page ~10 MB. Send a 500 px standard thumbnail
-// (Wikimedia's standard widths: 250, 330, 500, 960, 1280 …). Replace "500px-" with
-// "960px-" in the URL where a larger one is needed.
-const THUMB = 500;
-export function commonsThumb(url: string, width: number | null) {
-  const t = url.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/.+\/)\d+px-([^/?]+)/);
-  if (t) return `${t[1]}${THUMB}px-${t[2]}`;
-  const o = url.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(\w\/\w\w)\/([^/?]+)/);
-  if (o && (width ?? 0) > THUMB && !/\.svg$/i.test(o[2])) {
-    const name = o[2];
-    const tif = /\.(tiff?|pdf|djvu)$/i.test(name) ? ".jpg" : "";
-    return `https://upload.wikimedia.org/wikipedia/commons/thumb/${o[1]}/${name}/${THUMB}px-${name}${tif}`;
-  }
-  return url;
-}
 
 // Same key as the template's wpKey().
 const wpKey = (u: string) => {
@@ -83,11 +68,13 @@ export async function buildPortalData() {
     let next = 0;
     await Promise.all(Array.from({ length: 8 }, async () => {
       for (let p = next++; p < pages; p = next++) {
-        let q = db!.from(table).select(cols);
-        for (const o of order) q = q.order(o);
-        const { data, error } = await q.range(p * 1000, p * 1000 + 999);
-        if (error) throw error;
-        out[p] = (data ?? []) as T[];
+        out[p] = await retry(async () => {
+          let q = db!.from(table).select(cols);
+          for (const o of order) q = q.order(o);
+          const { data, error } = await q.range(p * 1000, p * 1000 + 999);
+          if (error) throw error;
+          return (data ?? []) as T[];
+        });
       }
     }));
     return out.flat();
@@ -177,8 +164,7 @@ export async function buildPortalData() {
     const a = r.assets[0];
     const src = r.sources[0]?.url ?? "";
     const key = wpKey(src);
-    // og:image link previews often state no size; 1200×630 is the format's usual shape.
-    const ratio = a?.width && a?.height ? +(a.height / a.width).toFixed(3) : a?.license === "og:image" ? 0.525 : null;
+    const ratio = imageRatio(a);
     if (a?.file_url && ratio && key && srcCount.get(src) === 1 && fileCount.get(a.file_url) === 1) imgs.push([key, a.license === "og:image" ? a.file_url : commonsThumb(a.file_url, a.width), a.license, a.author ?? "", a.original_url, ratio]);
   }
   // RELS: [rowIndexA, rowIndexB, kind] for relations whose both ends are in the sample.

@@ -17,7 +17,7 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
       const t = Date.now();
       const r = await p.goto(base + path, { waitUntil: "load", timeout: 60000 });
       out = `${r?.status()} load ${Date.now() - t}ms`;
-      await p.waitForTimeout(5000);
+      await p.waitForTimeout(path === "/dictionary" ? 15000 : 5000);
       const mb = await p.evaluate(() => { const e = document.getElementById("mass"); if (!e || !e.offsetHeight) return null; e.scrollIntoView(); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
       if (mb) { await p.waitForTimeout(5000); for (let k = 0; k < 20; k++) { await p.mouse.move(mb.x + mb.w * (0.2 + 0.03 * k), mb.y + Math.min(mb.h, 600) * 0.5); await p.waitForTimeout(50); } out += " hovered"; }
       for (let y = 0; y < 30000; y += 1000) { await p.mouse.wheel(0, 1000); await p.waitForTimeout(80); }

@@ -21,7 +21,11 @@ jobs:
         run: bash scripts/snapshot-data.sh
       - run: |
           # A failed read (500) is not cached, so the next visitor would wait again: retry.
-          for p in /api/portal/data.js / /api/portal/names /api/portal/geo "/api/portal/list?sort=name&lang=ja" "/api/portal/list?sort=name&lang=en" "/api/portal/list?sort=year&lang=ja" /api/portal/images "/api/portal/titles?cat=all&dated=1&lang=ja" $(for c in research history thought person music art place org treaty day words symbol edu sport law everyday survey observe; do for l in ja en; do printf "/api/portal/titles?cat=%s&lang=%s " $c $l; done; done); do
+          # The exact URLs the pages ask for (the CDN keeps one copy per URL), in every site language.
+          L="ja en zh ko es fr pt ar"
+          for p in /api/portal/data.js / /api/portal/names /api/portal/geo /api/portal/images /api/portal/headlines /api/portal/heritage /api/portal/days \
+            $(for l in $L; do printf "/api/portal/titles?cat=all&dated=1&lang=%s /api/portal/quotes?lang=%s /api/portal/list?sort=name&lang=%s&page=1 /api/portal/list?cat=&bin=&sort=name&lang=%s&page=1 " $l $l $l $l; done) \
+            $(for c in research history thought person music art place org treaty day words symbol edu sport law everyday survey observe; do for l in $L; do printf "/api/portal/titles?cat=%s&lang=%s " $c $l; done; done); do
             for try in 1 2 3; do
               c=$(curl -s -o /dev/null -w "%{http_code} %{time_total}s" --max-time 120 "https://lovepeace.hinoharahiro.com$p" || echo 000)
               echo "$p try $try: $c"
