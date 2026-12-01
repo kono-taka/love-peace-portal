@@ -684,7 +684,7 @@ function renderStatic(){
  
  if($("asof"))$("asof").textContent=L().asof(ASOF);
  $("policy-list").innerHTML=L().pol.map((p,i)=>`<li style="--i:${i}"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join("");
- $("defs").innerHTML=L().defs.map(d=>`<div><b>${esc(({"エントリ":"痕跡","Entry":"Artifact","条目":"痕迹","항목":"흔적","Entrada":lang==="pt"?"Vestígio":"Rastro","Entrée":"Trace","المدخل":"الأثر"})[d[0]]||d[0])}</b>${esc(d[1])}</div>`).join("");
+ $("defs").innerHTML=L().defs.filter(d=>!/未確認|Unverified|未核实|미확인|Sin verificar|Non vérifié|Não verificado|غير متحقق/.test(d[1])).map(d=>`<div><b>${esc(({"エントリ":"痕跡","Entry":"Artifact","条目":"痕迹","항목":"흔적","Entrada":lang==="pt"?"Vestígio":"Rastro","Entrée":"Trace","المدخل":"الأثر"})[d[0]]||d[0])}</b>${esc(d[1])}</div>`).join("");
  document.title=L().brand;
 }
 // counter: each digit is a reel 0–9 repeated; it rolls to its digit, the lower places spinning more turns
@@ -916,7 +916,7 @@ function renderRegions(){return;
  const rows=a=>a.map(([k,v],i)=>`<div class="hbar"><span>${esc(k)}</span><span class="t"><i style="--i:${i};width:${v/mx*100}%"></i></span><span class="n">${v}</span></div>`).join("");
  $("regions").innerHTML=`<div class="label hbar-head">${L().regions}</div>${rows(rs)}<div class="label hbar-head">${L().countries}</div>${rows(cs)}`;
 }
-const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p><div class="tags"><span class="tag st">${L().unverified}</span>${isFallback(e)&&L().fallback?`<span class="tag st">${L().fallback}</span>`:""}</div></div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
+const entryRow=(e,i,sel)=>`<li class="entry${i<20?" in":""}${sel?" sel":""}" style="--i:${i}"><span class="yr">${esc(fmtYear(e))}</span><div><p class="nm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(nameOf(e))}</p><p class="sm"${isFallback(e)?' dir="ltr" lang="en"':""}>${esc(sumOf(e))}</p>${isFallback(e)&&L().fallback?`<div class="tags"><span class="tag st">${L().fallback}</span></div>`:""}</div><div class="meta">${e.img?`<img class="thumb" src="${esc(e.img.src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="--r:${(1/e.img.ratio).toFixed(3)}">`:""}${esc(catName(e.cat))} · ${esc(mediaName(e.media))}<br><a href="${esc(e.src)}" target="_blank" rel="noopener">${L().source}</a>${e.img?`<span class="credit">${credit(e.img)}</span>`:""}</div></li>`;
 // Fields, wandering and the list are one view ("たどる").
 // A field of every record: one dot per record, bands = fields, across = time (width in proportion to the
 // number of records, so every dot has the same area). Records with no year sit together at the right.
