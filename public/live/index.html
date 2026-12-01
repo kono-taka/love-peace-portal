@@ -519,18 +519,86 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 #songs .sr-ts li{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i)*18ms)}
 #songs .sr-ts li span{color:var(--ink-3);margin-left:.5em}
 @media (prefers-reduced-motion:reduce){#songs .sr-ts li{animation:none}}
+
+/* global nav: sticky bar. Links inline when they fit, otherwise a menu button opening a full-screen panel */
+:root{--gn-h:52px}
+html{scroll-padding-top:calc(var(--gn-h) + 8px)}
+.gn{position:sticky;top:0;z-index:60;background:var(--paper);border-bottom:var(--hairline) solid transparent;transition:border-color var(--dur-fast) var(--ease-out)}
+.gn.stuck{border-bottom-color:var(--rule)}
+.gn-in{max-width:var(--content-width);margin:0 auto;height:var(--gn-h);display:flex;align-items:center;gap:var(--space-6);padding-left:max(var(--space-8),env(safe-area-inset-left,0px));padding-right:max(var(--space-8),env(safe-area-inset-right,0px))}
+@media (max-width:640px){.gn-in{padding-left:max(var(--space-4),env(safe-area-inset-left,0px));padding-right:max(var(--space-4),env(safe-area-inset-right,0px))}}
+.gn-brand{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;letter-spacing:-.01em;white-space:nowrap;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)}
+.gn.past .gn-brand{opacity:1;transform:none;pointer-events:auto}
+.gn-links{flex:1 1 auto;min-width:0;display:flex;justify-content:flex-end;gap:var(--space-1) 20px;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:500}
+.gn-links a{flex:none;color:var(--ink-2);text-decoration:none;padding:4px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
+.gn-links a:hover{color:var(--ink);background-size:100% 1px}
+.gn-links a[aria-current="true"]{color:var(--ink);font-weight:700;background-size:100% 1px}
+.gn-links a[hidden]{display:none}
+.gn-sep{flex:none;width:1px;height:14px;align-self:center;background:var(--rule)}
+.gn-lw{position:relative;flex:none}
+.gn-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:36px;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.gn-btn:hover .gn-bl{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.gn-btn:focus-visible,.gn-x:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.gn-btn svg{display:block}
+.gn-pop{position:absolute;top:calc(100% + 6px);inset-inline-end:0;background:var(--paper);border:var(--hairline) solid var(--ink);padding:var(--space-2) 0;min-width:10em;animation:gnIn 160ms var(--ease-out) both}
+.gn-pop[hidden]{display:none}
+.gn-pop .langbar{display:grid;gap:0;padding:0;font-size:13px;justify-content:stretch}
+.gn-pop .langbar button{padding:7px var(--space-4);border:0}
+.gn-pop .langbar button:hover{background:var(--paper-hover)}
+.gn-pop .langbar button[aria-current="true"]{border:0}
+.gn-menu{display:none}
+.gn.compact .gn-links,.gn.compact .gn-sep,.gn.compact .gn-lw{display:none}
+.gn.compact .gn-menu{display:inline-flex;margin-inline-start:auto}
+@keyframes gnIn{from{opacity:0;transform:translateY(-4px)}}
+/* full-screen menu panel */
+.gn-panel{position:fixed;inset:0;z-index:70;background:var(--paper);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;animation:gnFade 220ms var(--ease-out) both}
+.gn-panel[hidden]{display:none}
+.gn-ph{height:var(--gn-h);flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:max(var(--space-4),env(safe-area-inset-left,0px));padding-right:max(var(--space-4),env(safe-area-inset-right,0px))}
+.gn-ph b{font-size:14px;letter-spacing:-.01em}
+.gn-x{all:unset;cursor:pointer;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;margin-inline-end:-8px}
+.gn-pl{list-style:none;margin:0;padding:var(--space-4) max(var(--space-4),env(safe-area-inset-right,0px)) var(--space-6) max(var(--space-4),env(safe-area-inset-left,0px));display:grid}
+.gn-pl a{display:block;padding:9px 0;color:var(--ink);text-decoration:none;font-size:clamp(22px,6.4vw,30px);font-weight:700;line-height:1.2;letter-spacing:-.01em;border-bottom:var(--hairline) solid var(--rule);animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(var(--i)*28ms)}
+.gn-pl a:hover{color:var(--ink-2)}
+.gn-pl a[aria-current="true"]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.gn-pl li[hidden]{display:none}
+.gn-pl li.sm a{font-size:15px;font-weight:500;color:var(--ink-2);padding:10px 0}
+.gn-plang{padding:var(--space-2) max(var(--space-4),env(safe-area-inset-right,0px)) max(var(--space-12),env(safe-area-inset-bottom,0px)) max(var(--space-4),env(safe-area-inset-left,0px))}
+.gn-plang .langbar{justify-content:flex-start;gap:var(--space-2) var(--space-6);font-size:14px}
+.gn-plang .langbar button{padding:6px 0}
+@keyframes gnFade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.gn-panel,.gn-pl a,.gn-pop{animation:none}.gn-brand{transition:none}}
+.chr-gh{top:var(--gn-h)!important}
+
+/* everything from the editorial policy down is not content: black ground */
+body{margin-bottom:0}
+.gn,.dk{margin-inline:calc(50% - 50vw)}
+.dk{--paper:#111111;--paper-hover:#1d1d1d;--ink:#ffffff;--ink-2:#c4c4c4;--ink-3:#9a9a9a;--rule:#333333;--rule-strong:#ffffff;--focus:#ffffff;background:var(--paper);color:var(--ink);color-scheme:dark}
+.dk .wrap{padding-bottom:var(--space-12)}
+.gn.ondk{--paper:#111111;--ink:#ffffff;--ink-2:#c4c4c4;--rule:#333333;--focus:#ffffff;color:var(--ink);transition:background-color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.gn.ondk .gn-pop{border-color:#555}
+.dk .foot{border-top-color:var(--rule)}
+.dk a{color:inherit}
 </style>
 
+<header class="gn" id="gn">
+  <div class="gn-in">
+    <a class="gn-brand" href="#top" id="gn-brand">LOVE &amp; PEACE PORTAL</a>
+    <nav class="gn-links" id="gn-links" aria-label="Sections"></nav>
+    <span class="gn-sep" aria-hidden="true"></span>
+    <div class="gn-lw"><button type="button" class="gn-btn" id="gn-lb" aria-haspopup="true" aria-expanded="false" aria-controls="gn-pop"><span class="gn-bl" id="gn-ln"></span><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <div class="gn-pop" id="gn-pop" hidden><nav class="langbar" id="langbar" aria-label="Language / 言語 / 语言 / Idioma / Langue / اللغة"></nav></div></div>
+    <button type="button" class="gn-btn gn-menu" id="gn-mb" aria-expanded="false" aria-controls="gn-panel"><span class="gn-bl" id="gn-ml"></span><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+</header>
+<div class="gn-panel" id="gn-panel" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="gn-ph"><b>LOVE &amp; PEACE PORTAL</b><button type="button" class="gn-x" id="gn-x"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="currentColor" stroke-width="2"/></svg></button></div>
+  <ul class="gn-pl" id="gn-pl"></ul>
+  <div class="gn-plang"><nav class="langbar" aria-label="Language"></nav></div>
+</div>
 <div class="wrap">
   <div class="cover" id="cover">
     <div class="cover-mid">
       <p class="tagline" id="tagline" data-i="lede"></p>
-      <div class="cover-side">
-        <nav class="langbar" id="langbar" aria-label="Language / 言語 / 语言 / Idioma / Langue / اللغة"></nav>
-        <nav class="lp-nav">
-          <a href="#images" data-i="navImg"></a><a href="#chrono" data-i="navChr"></a><a href="#time" data-i="navTime"></a><a href="#place" data-i="navPlace"></a><a href="#explore" data-i="navExplore"></a><a href="#policy" data-i="navPolicy"></a><a href="#method" data-i="navMethod"></a>
-        </nav>
-      </div>
     </div>
     <h1 class="masthead" dir="ltr"><a href="#top" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
     <p class="stance" data-i="stance"></p>
@@ -662,7 +730,8 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
     <div class="sh"><h2 id="h-nam" data-i="namH"></h2><span class="note" id="nam-note"></span></div>
     <canvas id="nam-cv" class="nam" role="img" aria-hidden="true"></canvas>
   </section>
-
+</div>
+<div class="dk" id="dk"><div class="wrap">
   <section class="sec" id="policy" aria-labelledby="h-pol">
     <div class="sh"><h2 id="h-pol" data-i="hPol"></h2></div>
     <ol class="policy" id="policy-list"></ol>
@@ -680,7 +749,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
   </section>
 
   <footer class="foot"><span data-i="foot"></span><nav class="foot-links"><a href="#statement" id="foot-stm"></a><a href="https://hinoharahiro.com/about" target="_blank" rel="noopener">HINOHARAHIRO</a></nav></footer>
-</div>
+</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
@@ -1542,6 +1611,9 @@ ar:{db:"أثرًا محفوظًا في هذا الموقع",songs:"أغنية ف
  Object.keys(C).forEach(k=>{const c=C[k];if(P[k])Object.assign(P[k],{colPart:{db:c.db,songs:c.songs,papers:c.papers,pax:c.pax},colFlowH:c.h,colYt:c.yt,colNews:c.news,colAbout:c.about})})})();
 // たか 2026-12-01: what counts as one, per source (shown under the total's parts).
 (()=>{const U={"ja": "1件の数え方は、それぞれの出典が1件と数える単位に従う。このサイトに収めた痕跡は項目1つ（世界中に広がった運動も1件）、歌はリリース1つ、論文は1本、和平合意は合意文書1つ。", "en": "Each source's own unit counts as one: a trace on this site is one entry (a movement that spread worldwide is one), a song is one release, a paper is one paper, a peace agreement is one agreement document.", "zh": "一件的计法依照各出处自己的单位：本站的痕迹是一个条目（遍及世界的运动也算一件），歌是一次发行，论文是一篇，和平协议是一份协议文件。", "ko": "1건을 세는 방식은 각 출처가 1건으로 세는 단위를 따른다. 이 사이트의 흔적은 항목 하나(세계로 퍼진 운동도 1건), 노래는 발매 하나, 논문은 한 편, 평화 협정은 협정 문서 하나.", "es": "Cada fuente cuenta con su propia unidad: un rastro de este sitio es una entrada (un movimiento extendido por todo el mundo cuenta como uno), una canción es un lanzamiento, un artículo es un artículo y un acuerdo de paz es un documento.", "fr": "Chaque source compte selon sa propre unité : une trace de ce site est une fiche (un mouvement répandu dans le monde entier compte pour un), une chanson est une parution, un article est un article, un accord de paix est un document.", "pt": "Cada fonte conta pela sua própria unidade: um vestígio deste site é uma entrada (um movimento espalhado pelo mundo conta como um), uma canção é um lançamento, um artigo é um artigo e um acordo de paz é um documento.", "ar": "تُعدّ كل وحدة كما يعدّها مصدرها: الأثر في هذا الموقع مدخل واحد (حركة انتشرت في العالم تُعدّ واحدًا)، والأغنية إصدار واحد، والبحث بحث واحد، واتفاق السلام وثيقة اتفاق واحدة."};Object.keys(U).forEach(k=>{if(P[k])P[k].colUnit=U[k]})})();
+// global nav labels
+const GNL={"ja": {"gnNum": "数字", "gnNow": "いま", "gnQuo": "名言", "gnImg": "画像", "gnChr": "年表", "gnTime": "時代", "gnPlace": "場所", "gnExp": "たどる", "gnNam": "名前", "gnPol": "編集方針", "gnMet": "数え方", "gnWhy": "なぜ作ったか", "gnMenu": "メニュー", "gnClose": "閉じる", "gnLang": "言語"}, "en": {"gnNum": "Numbers", "gnNow": "Now", "gnQuo": "Words", "gnImg": "Images", "gnChr": "Chronology", "gnTime": "Eras", "gnPlace": "Places", "gnExp": "Wander", "gnNam": "Names", "gnPol": "Policy", "gnMet": "Method", "gnWhy": "Why", "gnMenu": "Menu", "gnClose": "Close", "gnLang": "Language"}, "zh": {"gnNum": "数字", "gnNow": "此刻", "gnQuo": "名言", "gnImg": "图像", "gnChr": "年表", "gnTime": "时代", "gnPlace": "地方", "gnExp": "漫游", "gnNam": "名字", "gnPol": "编辑方针", "gnMet": "计数方法", "gnWhy": "为何制作", "gnMenu": "菜单", "gnClose": "关闭", "gnLang": "语言"}, "ko": {"gnNum": "숫자", "gnNow": "지금", "gnQuo": "명언", "gnImg": "이미지", "gnChr": "연표", "gnTime": "시대", "gnPlace": "장소", "gnExp": "둘러보기", "gnNam": "이름", "gnPol": "편집 방침", "gnMet": "집계 방법", "gnWhy": "만든 이유", "gnMenu": "메뉴", "gnClose": "닫기", "gnLang": "언어"}, "es": {"gnNum": "Cifras", "gnNow": "Ahora", "gnQuo": "Palabras", "gnImg": "Imágenes", "gnChr": "Cronología", "gnTime": "Épocas", "gnPlace": "Lugares", "gnExp": "Recorrer", "gnNam": "Nombres", "gnPol": "Política", "gnMet": "Método", "gnWhy": "Por qué", "gnMenu": "Menú", "gnClose": "Cerrar", "gnLang": "Idioma"}, "fr": {"gnNum": "Chiffres", "gnNow": "Maintenant", "gnQuo": "Paroles", "gnImg": "Images", "gnChr": "Chronologie", "gnTime": "Époques", "gnPlace": "Lieux", "gnExp": "Parcourir", "gnNam": "Noms", "gnPol": "Ligne éditoriale", "gnMet": "Méthode", "gnWhy": "Pourquoi", "gnMenu": "Menu", "gnClose": "Fermer", "gnLang": "Langue"}, "pt": {"gnNum": "Números", "gnNow": "Agora", "gnQuo": "Palavras", "gnImg": "Imagens", "gnChr": "Cronologia", "gnTime": "Épocas", "gnPlace": "Lugares", "gnExp": "Percorrer", "gnNam": "Nomes", "gnPol": "Política", "gnMet": "Método", "gnWhy": "Porquê", "gnMenu": "Menu", "gnClose": "Fechar", "gnLang": "Idioma"}, "ar": {"gnNum": "الأرقام", "gnNow": "الآن", "gnQuo": "أقوال", "gnImg": "صور", "gnChr": "التسلسل الزمني", "gnTime": "العصور", "gnPlace": "الأماكن", "gnExp": "تجوّل", "gnNam": "الأسماء", "gnPol": "السياسة التحريرية", "gnMet": "طريقة العدّ", "gnWhy": "لماذا", "gnMenu": "القائمة", "gnClose": "إغلاق", "gnLang": "اللغة"}};
+Object.keys(GNL).forEach(k=>{if(P[k])Object.assign(P[k],GNL[k])});
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
 const REL=[["The_Kingdom_of_God_Is_Within_You","Salt_March"],["Imagine_(John_Lennon_song)","Imagine_Peace_Tower"],["Give_Peace_a_Chance","Imagine_(John_Lennon_song)"],["War_and_Peace","The_Kingdom_of_God_Is_Within_You"]];
@@ -1817,7 +1889,7 @@ function once(el,cb){if(!el)return;if(RM||!("IntersectionObserver" in window)){c
 function countUp(el,to){if(RM){el.textContent=n(to);return}const t0=performance.now(),ease=t=>1-Math.pow(1-t,4);(function f(now){const t=Math.min(1,(now-t0)/1400);el.textContent=n(Math.round(to*ease(t)));if(t<1)requestAnimationFrame(f)})(t0)}
 function renderStatic(){
  document.documentElement.lang=lang;document.documentElement.dir=isX()&&X[lang].dir?X[lang].dir:"ltr";
- $("langbar").innerHTML=LANGS.map(([c,nm])=>`<button type="button" lang="${c}" data-lang="${c}" aria-current="${c===lang}">${nm}</button>`).join("");
+ const LB=LANGS.map(([c,nm])=>`<button type="button" lang="${c}" data-lang="${c}" aria-current="${c===lang}">${nm}</button>`).join("");document.querySelectorAll(".langbar").forEach(e=>e.innerHTML=LB);if(window.GN)GN.render();
  if(NET.caption)$("net-cap").textContent=NET.caption();
  document.querySelectorAll("[data-i]").forEach(el=>{const v=L()[el.dataset.i];if(typeof v==="string")el.textContent=v});
  
@@ -2318,7 +2390,45 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
 function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!window.__pg){window.__pg=1;const go=()=>(window.requestIdleCallback||setTimeout)(()=>renderPages(),{timeout:4000});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}else renderPages();renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
-$("langbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
+
+// global nav
+const GN=(()=>{
+ const LINKS=[["collected","gnNum"],["now","gnNow"],["quotes","gnQuo"],["images","gnImg"],["chrono","gnChr"],["time","gnTime"],["place","gnPlace"],["explore","gnExp"],["names","gnNam"],["policy","gnPol",1],["method","gnMet",1],["statement","gnWhy",1]];
+ const gn=$("gn"),links=$("gn-links"),pl=$("gn-pl"),panel=$("gn-panel"),mb=$("gn-mb"),lb=$("gn-lb"),pop=$("gn-pop");
+ let cur="";
+ const lab=k=>L()[k]||k;
+ function vis(){LINKS.forEach(([id])=>{const s=$(id),h=!s||s.hidden;document.querySelectorAll(`[data-gn="${id}"]`).forEach(a=>{a.hidden=h})});fit()}
+ function mark(){document.querySelectorAll("a[data-gt]").forEach(a=>a.setAttribute("aria-current",a.dataset.gt===cur))}
+ function fit(){gn.classList.remove("compact");const as=[...links.children].filter(a=>!a.hidden);let need=0;if(as.length){const r=as.map(a=>a.getBoundingClientRect());need=Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left))}if(innerWidth<=760||need>links.clientWidth+1)gn.classList.add("compact")}
+ function render(){
+  links.innerHTML=LINKS.map(([id,k])=>`<a href="#${id}" data-gn="${id}" data-gt="${id}">${esc(lab(k))}</a>`).join("");
+  pl.innerHTML=LINKS.map(([id,k,sm],i)=>`<li data-gn="${id}"${sm?' class="sm"':''}><a href="#${id}" data-gt="${id}" style="--i:${i}">${esc(lab(k))}</a></li>`).join("");
+  $("gn-ln").textContent=(LANGS.find(l=>l[0]===lang)||[,""])[1];$("gn-ml").textContent=lab("gnMenu");
+  mb.setAttribute("aria-label",lab("gnMenu"));$("gn-x").setAttribute("aria-label",lab("gnClose"));lb.setAttribute("aria-label",lab("gnLang"));
+  vis();mark();fit();
+ }
+ function closePop(){pop.hidden=true;lb.setAttribute("aria-expanded","false")}
+ lb.addEventListener("click",e=>{e.stopPropagation();const o=pop.hidden;pop.hidden=!o;lb.setAttribute("aria-expanded",String(o))});
+ document.addEventListener("click",e=>{if(!pop.hidden&&!e.target.closest(".gn-lw"))closePop();else if(e.target.closest(".gn-pop .langbar button"))closePop()});
+ let lastFocus=null;
+ function openP(){vis();mark();lastFocus=document.activeElement;panel.hidden=false;mb.setAttribute("aria-expanded","true");document.documentElement.style.overflow="hidden";$("gn-x").focus()}
+ function closeP(f){panel.hidden=true;mb.setAttribute("aria-expanded","false");document.documentElement.style.overflow="";if(f!==false&&lastFocus)lastFocus.focus()}
+ mb.addEventListener("click",openP);$("gn-x").addEventListener("click",()=>closeP());
+ panel.addEventListener("click",e=>{if(e.target.closest("a[data-gt]"))closeP(false)});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!panel.hidden)closeP();if(!pop.hidden){closePop();lb.focus()}}});
+ // brand shows once the big name has left the screen; hairline once the page has moved
+ if("IntersectionObserver" in window){
+  new IntersectionObserver(es=>es.forEach(e=>gn.classList.toggle("past",!e.isIntersecting&&e.boundingClientRect.top<0))).observe($("masthead"));
+  const seenS=new Map();const io=new IntersectionObserver(es=>{es.forEach(e=>seenS.set(e.target.id,e.isIntersecting));const hit=LINKS.map(l=>l[0]).filter(id=>seenS.get(id));cur=hit.length?hit[hit.length-1]:"";mark()},{rootMargin:"-45% 0px -54% 0px"});
+  LINKS.forEach(([id])=>{const s=$(id);if(s)io.observe(s)});
+ }
+ const dk=$("dk");function onS(){gn.classList.toggle("stuck",scrollY>4);if(dk)gn.classList.toggle("ondk",dk.getBoundingClientRect().top<=gn.offsetHeight)}addEventListener("scroll",onS,{passive:true});onS();
+ if("MutationObserver" in window){const mo=new MutationObserver(vis);LINKS.forEach(([id])=>{const s=$(id);if(s)mo.observe(s,{attributes:true,attributeFilter:["hidden"]})})}
+ onWidth(fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+ return {render};
+})();
+window.GN=GN;GN.render();
+document.addEventListener("click",ev=>{const b=ev.target.closest(".langbar button");if(!b)return;const v=b.dataset.lang;if(lang===v)return;lang=v;try{localStorage.setItem("lp-lang",lang)}catch(e){}if(map){try{map.destroy()}catch(e){}map=null}renderAll()});
 $("otd-prev").addEventListener("click",()=>{otd.setDate(otd.getDate()-1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-next").addEventListener("click",()=>{otd.setDate(otd.getDate()+1);if(otd.getFullYear()!==2000)otd=new Date(2000,otd.getMonth(),otd.getDate());renderOTD()});
 $("otd-today").addEventListener("click",()=>{otd=new Date(2000,now0.getMonth(),now0.getDate());renderOTD()});
