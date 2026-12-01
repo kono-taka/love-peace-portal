@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "@/lib/supabase";
 import { commonsThumb, imageRatio } from "@/lib/entry-row";
+import { retry } from "@/lib/page-all";
 
 // Feeds the design prototype (template2.html) with live rows, in the prototype's own
 // data format, so design and data can move independently.
@@ -67,11 +68,13 @@ export async function buildPortalData() {
     let next = 0;
     await Promise.all(Array.from({ length: 8 }, async () => {
       for (let p = next++; p < pages; p = next++) {
-        let q = db!.from(table).select(cols);
-        for (const o of order) q = q.order(o);
-        const { data, error } = await q.range(p * 1000, p * 1000 + 999);
-        if (error) throw error;
-        out[p] = (data ?? []) as T[];
+        out[p] = await retry(async () => {
+          let q = db!.from(table).select(cols);
+          for (const o of order) q = q.order(o);
+          const { data, error } = await q.range(p * 1000, p * 1000 + 999);
+          if (error) throw error;
+          return (data ?? []) as T[];
+        });
       }
     }));
     return out.flat();

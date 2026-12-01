@@ -9,6 +9,20 @@ type Select = ReturnType<ReturnType<SupabaseClient["from"]>["select"]>;
 // few round trips instead of one request after another (~70 for the whole database).
 // `filter` adds conditions to each page's query. Rows come back in id order.
 const HEX = "0123456789abcdef";
+
+// A database read that fails now and then under load (cold starts after a deploy, many
+// pages opened at once) is tried again twice before the request gives up with a 500;
+// 2026-12-01 the dictionary, quotes, treaties and chronology answered 500 that way.
+export async function retry<T>(read: () => Promise<T>, tries = 3): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await read();
+    } catch (e) {
+      if (i >= tries - 1) throw e;
+      await new Promise((r) => setTimeout(r, 400 * 3 ** i));
+    }
+  }
+}
 export async function pageEntries<T extends { id: string }>(
   db: SupabaseClient,
   columns: string,
@@ -23,9 +37,11 @@ export async function pageEntries<T extends { id: string }>(
       let q = filter(db.from("entries").select(columns));
       q = first ? q.gte("id", after) : q.gt("id", after);
       if (before) q = q.lt("id", before);
-      const { data, error } = await q.order("id").limit(1000);
-      if (error) throw error;
-      const rows = (data ?? []) as unknown as T[];
+      const rows = await retry(async () => {
+        const { data, error } = await q.order("id").limit(1000);
+        if (error) throw error;
+        return (data ?? []) as unknown as T[];
+      });
       out.push(...rows);
       if (rows.length < 1000) return out;
       after = rows[rows.length - 1].id;

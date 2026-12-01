@@ -11,6 +11,8 @@ const host = new URL(base).host;
 const PAGES = ["/", "/research", "/history", "/thought", "/people", "/music", "/art", "/places", "/organizations", "/treaties",
   "/observances", "/words", "/symbols", "/education", "/sports", "/law", "/everyday", "/surveys", "/observation",
   "/chronology", "/dictionary", "/images", "/web", "/names", "/removal/", "/prototype/"];
+// SWEEP_PATHS=/research,/research … : only these pages (repeat one to see whether a failure comes back).
+if (process.env.SWEEP_PATHS) PAGES.splice(0, PAGES.length, ...process.env.SWEEP_PATHS.split(","));
 const LANGS = ["ja", "en", "zh", "ko", "es", "fr", "pt", "ar"];
 const only = (process.env.SWEEP_ONLY ?? "").split(",").filter(Boolean);
 const links = new Map(); // href → first page it was seen on

@@ -13,6 +13,9 @@ on:
       sweep_only:
         description: "sweep parts (comma-separated: chromium, webkit, iphone, langs, links, api); empty = all"
         required: false
+      sweep_paths:
+        description: "sweep only these pages (comma-separated, e.g. /research,/research)"
+        required: false
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -50,6 +53,7 @@ jobs:
         timeout-minutes: 90
         env:
           SWEEP_ONLY: ${{ inputs.sweep_only }}
+          SWEEP_PATHS: ${{ inputs.sweep_paths }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

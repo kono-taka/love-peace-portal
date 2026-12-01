@@ -1,6 +1,6 @@
 import { connection, type NextRequest } from "next/server";
 import { publicClient } from "@/lib/supabase";
-import { cached } from "@/lib/page-all";
+import { cached, retry } from "@/lib/page-all";
 import { ENTRY_COLUMNS, entryRow, type EntryRecord } from "@/lib/entry-row";
 import { getListIndex, getCategoryIndex, binOf, type IndexRow } from "@/lib/list-index";
 import { headings, headOf, headRank, type Script } from "@/lib/initials";
@@ -50,9 +50,13 @@ export async function GET(req: NextRequest) {
     const hit = new Set<string>();
     const pat = `"*${q}*"`;
     for (let from = 0; from < 50000; from += 1000) {
-      const { data, error } = await db.from("entry_texts").select("entry_id")
-        .in("lang", ["ja", "en"]).or(`title.ilike.${pat},summary.ilike.${pat}`)
-        .order("entry_id").order("lang").range(from, from + 999);
+      const { data, error } = await retry(async () => {
+        const r = await db.from("entry_texts").select("entry_id")
+          .in("lang", ["ja", "en"]).or(`title.ilike.${pat},summary.ilike.${pat}`)
+          .order("entry_id").order("lang").range(from, from + 999);
+        if (r.error && !r.error.code?.startsWith("PGRST")) throw r.error; // transient: try again
+        return r;
+      }).catch((error) => ({ data: null, error }));
       if (error) return Response.json({ error: "database", code: error.code }, { status: 502 });
       for (const r of data ?? []) hit.add(r.entry_id as string);
       if (!data || data.length < 1000) break;
