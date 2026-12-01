@@ -452,6 +452,21 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .pgfall canvas{display:block;width:100%;height:100%;cursor:default;will-change:transform;transform:translateZ(0)}
 .pgfall canvas.hit{cursor:pointer}
 #pg-cap small{font-family:var(--font-mono);word-break:break-all}
+/* Three kinds of numbers, three shapes: humanity's efforts stay as large dated rows; one person's numbers sit four abreast;
+   the daily counts pair love and peace two abreast. */
+.cnt-y{font:500 11px var(--font-mono);color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cgrid{display:grid;gap:0 var(--space-8);border-top:var(--hairline) solid var(--rule-strong)}
+.cg2{grid-template-columns:repeat(2,minmax(0,1fr))}.cg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.counts .sh+.cgrid>.cnt:first-child{border-top:var(--hairline) solid var(--rule-strong)}
+.cgrid>.cnt{container-type:inline-size;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:var(--space-3);padding:var(--space-4) 0 var(--space-6)}
+.cgrid>.cnt:nth-child(-n+4){border-top:0}.cg2>.cnt:nth-child(n+3){border-top:var(--hairline) solid var(--rule-strong)}
+.cgrid .cnt-v{font-size:min(88px,calc(94cqi / (var(--glen,7) * .6)))}
+.cg4 .cnt-v{font-size:min(128px,calc(94cqi / (var(--glen,6) * .6)))}
+.cgrid .cnt-l{justify-items:start;text-align:start;padding-bottom:0}
+.cgrid .cnt-l b{font-size:14px;line-height:1.5}
+.cgrid .cnt-a{font-size:clamp(14px,7cqi,28px)}
+@media (max-width:900px){.cg4{grid-template-columns:repeat(2,minmax(0,1fr))}.cg4>.cnt:nth-child(n+3){border-top:var(--hairline) solid var(--rule-strong)}}
+@media (max-width:640px){.cgrid{gap:0 var(--space-4)}.cgrid .cnt-l b{font-size:13px}}
 </style>
 
 <div class="wrap">
@@ -485,7 +500,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
   <section class="sec counts" id="feats" aria-labelledby="ft-h">
     <div class="sh"><h2 id="ft-h" data-i="ftH"></h2></div>
-    <div id="ft-rows"></div>
+    <div id="ft-rows" class="cgrid cg4"></div>
     <p class="cnt-foot" data-i="ftFoot"></p>
   </section>
 
@@ -499,7 +514,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 
   <section class="sec counts" id="tally" aria-labelledby="tal-h">
     <div class="sh"><h2 id="tal-h" data-i="talH"></h2></div>
-    <div id="tal-rows"></div>
+    <div id="tal-rows" class="cgrid cg2"></div>
     <p class="cnt-foot" id="tal-foot"></p>
   </section>
 
@@ -758,10 +773,11 @@ HUM.sort((p,q)=>p.y-q.y);
 let ftDone=false;
 function renderFeats(anim){
  const t=L(),rows=$("ft-rows");if(!rows)return;
- rows.innerHTML=FEATS.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="f-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><b>${h.tag?`<span class="cnt-tag">${esc(t.ftTag[h.tag])}</span>`:""}${esc(t.ft[h.k][0])}</b><small>${esc(t.ft[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
+ rows.innerHTML=FEATS.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="f-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><span class="cnt-y">${h.y}–</span><b>${h.tag?`<span class="cnt-tag">${esc(t.ftTag[h.tag])}</span>`:""}${esc(t.ft[h.k][0])}</b><small>${esc(t.ft[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
+ rows.style.setProperty("--glen",Math.max(...FEATS.map(h=>n(h.v).length)));
  const els=[...rows.querySelectorAll(".cnt")];
  if(anim&&!RM&&!ftDone){els.forEach(r=>r.classList.add("pre"));FEATS.forEach(h=>setCount($("f-"+h.k),0));
-  once($("feats"),()=>{ftDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("f-"+FEATS[i].k),FEATS[i].v,true)},180+i*420))})}
+  once($("feats"),()=>{ftDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("f-"+FEATS[i].k),FEATS[i].v,true)},180+i*160))})}
  else{els.forEach(r=>r.classList.add("go"));FEATS.forEach(h=>setCount($("f-"+h.k),h.v))}
 }
 // Now: every news headline of the last 24 hours that touches on peace or love, in its own language,
@@ -806,9 +822,10 @@ function renderTally(anim){
  const t=L(),rows=$("tal-rows");if(!rows)return;
  const asof=(MET&&MET.day)||TALLY_ASOF;$("tal-foot").textContent=t.talFoot(String(asof).slice(0,10).replace(/-/g,"."));
  rows.innerHTML=TALLY.map((h,i)=>`<div class="cnt" style="--i:${i}">${h.approx?`<span class="cnt-ap"><span class="cnt-a">${esc(t.approx||"")}</span>`:""}<span class="cnt-v" id="t-${h.k}" style="--len:${n(h.v).length+(h.approx?2:0)}"></span>${h.approx?"</span>":""}<span class="cnt-l"><b>${esc(t.tal[h.k][0])}</b><small>${esc(t.tal[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
+ rows.style.setProperty("--glen",Math.max(...TALLY.map(h=>n(h.v).length+(h.approx?2:0))));
  const els=[...rows.querySelectorAll(".cnt")];
  if(anim&&!RM&&!talDone){els.forEach(r=>r.classList.add("pre"));TALLY.forEach(h=>setCount($("t-"+h.k),0));
-  once($("tally"),()=>{talDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("t-"+TALLY[i].k),TALLY[i].v,true)},180+i*420))})}
+  once($("tally"),()=>{talDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("t-"+TALLY[i].k),TALLY[i].v,true)},180+i*140))})}
  else{els.forEach(r=>r.classList.add("go"));TALLY.forEach(h=>setCount($("t-"+h.k),h.v))}
 }
 let cntDone=false;
@@ -886,7 +903,7 @@ function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setPro
 let colDone=false;
 function renderTotals(anim){renderCollected(anim);
  const t=L(),rows=$("cnt-rows");
- rows.innerHTML=HUM.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="c-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><b>${esc(t.hum[h.k][0])}</b><small>${esc(t.hum[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
+ rows.innerHTML=HUM.map((h,i)=>`<div class="cnt" style="--i:${i}"><span class="cnt-v" id="c-${h.k}" style="--len:${n(h.v).length}"></span><span class="cnt-l"><span class="cnt-y">${h.y}–</span><b>${esc(t.hum[h.k][0])}</b><small>${esc(t.hum[h.k][1])} <a href="${esc(h.src)}" target="_blank" rel="noopener">${esc(h.by)}</a></small></span></div>`).join("");
  const els=[...rows.querySelectorAll(".cnt")];
  if(anim&&!RM&&!cntDone){els.forEach(r=>r.classList.add("pre"));HUM.forEach(h=>setCount($("c-"+h.k),0));
   once($("counts"),()=>{cntDone=true;els.forEach((r,i)=>setTimeout(()=>{r.classList.remove("pre");r.classList.add("go");setCount($("c-"+HUM[i].k),HUM[i].v,true)},180+i*420))})}
