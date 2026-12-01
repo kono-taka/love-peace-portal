@@ -545,11 +545,11 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 html{scroll-padding-top:calc(var(--gn-h) + 8px)}
 .gn{position:sticky;top:0;z-index:60;background:var(--paper);border-bottom:var(--hairline) solid transparent;transition:border-color var(--dur-fast) var(--ease-out)}
 .gn.stuck{border-bottom-color:var(--rule)}
-.gn-in{max-width:var(--content-width);margin:0 auto;height:var(--gn-h);display:flex;align-items:center;gap:var(--space-6);padding-left:max(var(--space-8),env(safe-area-inset-left,0px));padding-right:max(var(--space-8),env(safe-area-inset-right,0px))}
+.gn-in{max-width:1600px;margin:0 auto;height:var(--gn-h);display:flex;align-items:center;gap:var(--space-6);padding-left:max(var(--space-8),env(safe-area-inset-left,0px));padding-right:max(var(--space-8),env(safe-area-inset-right,0px))}
 @media (max-width:640px){.gn-in{padding-left:max(var(--space-4),env(safe-area-inset-left,0px));padding-right:max(var(--space-4),env(safe-area-inset-right,0px))}}
 .gn-brand{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;letter-spacing:-.01em;white-space:nowrap;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)}
 .gn.past .gn-brand{opacity:1;transform:none;pointer-events:auto}
-.gn-links{flex:1 1 auto;min-width:0;display:flex;justify-content:flex-end;gap:var(--space-1) 20px;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:500}
+.gn-links{flex:1 1 auto;min-width:0;display:flex;justify-content:flex-end;gap:var(--space-1) 16px;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:500}
 .gn-links a{flex:none;color:var(--ink-2);text-decoration:none;padding:4px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
 .gn-links a:hover{color:var(--ink);background-size:100% 1px}
 .gn-links a[aria-current="true"]{color:var(--ink);font-weight:700;background-size:100% 1px}
@@ -1409,7 +1409,7 @@ function renderAll(first){setTimeout(()=>scramble($("tagline"),L().lede,900),fir
 
 // global nav
 const GN=(()=>{
- const LINKS=[["collected","gnNum"],["now","gnNow"],["quotes","gnQuo"],["images","gnImg"],["chrono","gnChr"],["time","gnTime"],["place","gnPlace"],["explore","gnExp"],["names","gnNam"],["policy","gnPol",1],["method","gnMet",1],["statement","gnWhy",1]];
+ const LINKS=[["collected","gnNum"],["now","gnNow"],["rain","gnWiki"],["quotes","gnQuo"],["images","gnImg"],["pages","gnPg"],["chrono","gnChr"],["songs","gnSong"],["treaties","gnTr"],["days","gnDay"],["time","gnTime"],["place","gnPlace"],["explore","gnExp"],["names","gnNam"],["policy","gnPol",1],["method","gnMet",1],["statement","gnWhy",1]];
  const gn=$("gn"),links=$("gn-links"),pl=$("gn-pl"),panel=$("gn-panel"),mb=$("gn-mb"),lb=$("gn-lb"),pop=$("gn-pop");
  let cur="";
  const lab=k=>L()[k]||k;
