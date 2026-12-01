@@ -20,6 +20,11 @@ import * as namematches from "./sources/namematches.mjs";
 import * as translate from "./sources/translate.mjs";
 import * as reportPeople from "./sources/report-people.mjs";
 import * as reportOg from "./sources/report-og.mjs";
+import * as categories from "./sources/categories.mjs";
+import * as reportDemo from "./sources/report-demo.mjs";
+import * as imagesHeritage from "./sources/images-heritage.mjs";
+import * as reportAsia from "./sources/report-asia.mjs";
+import * as reportGenres from "./sources/report-genres.mjs";
 import * as people from "./sources/people.mjs";
 
 const args = Object.fromEntries(
@@ -38,7 +43,9 @@ const SOURCES = [
   // Off by default until the database plan is decided (hundreds of thousands of rows).
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
   { key: "maintenance:name-matches", description: "Hide people collected only because their name contains a search word", run: namematches.crawl },
+  { key: "maintenance:categories", description: "Give a category to entries that have none, from their Wikidata item types", run: categories.crawl },
   { key: "maintenance:dates", description: "Clear impossible years; read dates again for undated Wikidata entries", run: dates.crawl },
+  { key: "images:heritage", description: "Images of freely reusable museum, library and archive objects found by peace/love (Europeana, Japan Search): a list in Storage, no rows", run: imagesHeritage.crawl },
   { key: "wikipedia:page-images", description: "Free lead image of the Wikipedia article, for items with no Wikidata image", run: pageimages.crawl },
   { key: "commons:image-rights", description: "Licence and credit for images named on Wikidata items", run: commons.crawl },
   // After the Commons check: only entries that still have no image at all.
@@ -49,6 +56,9 @@ const SOURCES = [
   { key: "wikidata:native-names", description: "Names of people in their own language and script (P1559)", run: nativenames.crawl },
   { key: "wikidata:people", description: "People (humans) named by records as author, composer, performer, director … (weekly)", run: people.crawl },
   { key: "report:people", description: "Read-only report of people named by records (run with --only)", run: reportPeople.crawl, enabled: false },
+  { key: "report:genres", description: "Read-only report: entries per category and the size of candidate new sources (run with --only)", run: reportGenres.crawl, enabled: false },
+  { key: "report:demo", description: "Read-only sample of large candidate sources (run with --only)", run: reportDemo.crawl, enabled: false },
+  { key: "report:asia", description: "Read-only probe of open-licence holdings in Asian cultural portals (run with --only)", run: reportAsia.crawl, enabled: false },
   { key: "report:og", description: "Read-only report of source pages and their og:image (run with --only)", run: reportOg.crawl, enabled: false },
   // Last, so the site's own totals include today's collection.
   { key: "counts:daily", description: "Daily counts: outside sources and this site's own totals", run: counts.crawl },

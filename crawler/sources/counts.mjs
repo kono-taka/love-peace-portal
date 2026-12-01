@@ -68,6 +68,37 @@ export async function crawl(run) {
     await new Promise((r) => setTimeout(r, 1100)); // MusicBrainz asks for ≤1 request/second
   }
 
+  // Libraries, archives and museums (added 2026-12-01, count only: the records are not
+  // stored, so very large collections cost no space). Words in the title / catalogue.
+  const text = async (u) => { const r = await fetch(u, { headers: { "User-Agent": UA } }); if (!r.ok) throw new Error(`${r.status} ${u}`); return r.text(); };
+  for (const [w, q] of [["peace", "平和"], ["love", "愛"]]) {
+    await tryPush("ndl:books_title", w, async () =>
+      Number((await text(`https://ndlsearch.ndl.go.jp/api/opensearch?title=${encodeURIComponent(q)}&cnt=1`)).match(/<openSearch:totalResults>(\d+)/)[1]));
+    await tryPush("japansearch:items", w, async () =>
+      (await getJSON(`https://jpsearch.go.jp/api/item/search/jps-cross?keyword=${encodeURIComponent(q)}&size=1`)).hit);
+  }
+  // Japan Search items that may be reused freely, commercial use included (rights facet "com").
+  for (const [w, q] of [["peace", "平和"], ["love", "愛"], ["peace_en", "peace"], ["love_en", "love"]]) {
+    await tryPush("japansearch:open_items", w, async () => {
+      const j = await getJSON(`https://jpsearch.go.jp/api/item/search/jps-cross?keyword=${encodeURIComponent(q)}&size=1`);
+      const f = (j.facets ?? []).find((x) => x.key === "rights");
+      if (!f) throw new Error("no rights facet");
+      return f.counts.com ?? 0;
+    });
+  }
+  // Wikidata: films whose genre is romance film.
+  await tryPush("wikidata:romance_films", "*", () => sparqlCount("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P136 wd:Q1054574 }"));
+  for (const w of ["peace", "love"]) {
+    await tryPush("openlibrary:books_title", w, async () => (await getJSON(`https://openlibrary.org/search.json?title=${w}&limit=0`)).numFound);
+    await tryPush("internetarchive:items_title", w, async () =>
+      (await getJSON(`https://archive.org/advancedsearch.php?q=title%3A${w}&rows=0&output=json`)).response.numFound);
+    await tryPush("europeana:open_items", w, async () =>
+      (await getJSON(`https://api.europeana.eu/record/v2/search.json?wskey=api2demo&query=${w}&reusability=open&rows=0`)).totalResults);
+    await tryPush("smithsonian:open_access", w, async () =>
+      (await getJSON(`https://api.si.edu/openaccess/api/v1.0/search?q=${w}&rows=0&api_key=DEMO_KEY`)).response.rowCount);
+    await tryPush("loc:items", w, async () => (await getJSON(`https://www.loc.gov/search/?q=${w}&fo=json&c=1`)).pagination.of);
+  }
+
   // GDELT: news articles worldwide (about 65 languages, searched in translation) published
   // in the last 24 hours that mention the word. Interest in the news, day by day.
   // "either" = one query for peace OR love, so an article naming both is counted once.
