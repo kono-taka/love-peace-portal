@@ -22,7 +22,7 @@ async function run(name, bt, ctxOpts, phone) {
       await p.click('#gn-pop .langbar button:has-text("English")');
       await p.waitForTimeout(800);
       out.push(`after English ${JSON.stringify(await state(p))} popup open=${await vis(p, "#gn-pop")}`);
-      const links = await p.$$("#gn-links a");
+      const links = await p.$$("#gn-links a:visible"); out.push(`visible links=${links.length}`);
       const l = links[Math.min(3, links.length - 1)];
       if (l) { const href = await l.getAttribute("href"); await l.click(); await p.waitForTimeout(1500); out.push(`clicked ${href} -> ${JSON.stringify(await state(p))}`); }
     } else {
@@ -33,7 +33,7 @@ async function run(name, bt, ctxOpts, phone) {
       const en = await p.$('#gn-panel button:has-text("English")');
       if (en) { await en.click(); await p.waitForTimeout(800); out.push(`after English ${JSON.stringify(await state(p))} panel open=${await vis(p, "#gn-panel")}`); }
       if (!(await vis(p, "#gn-panel"))) { await p.click("#gn-mb"); await p.waitForTimeout(400); }
-      const links = await p.$$("#gn-panel a");
+      const links = await p.$$("#gn-panel a:visible"); out.push(`visible links=${links.length}`);
       const l = links[Math.min(3, links.length - 1)];
       if (l) { const href = await l.getAttribute("href"); await l.click(); await p.waitForTimeout(1500); out.push(`clicked ${href} -> ${JSON.stringify(await state(p))} panel open=${await vis(p, "#gn-panel")}`); }
     }
