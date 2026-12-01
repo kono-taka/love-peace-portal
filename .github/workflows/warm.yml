@@ -10,6 +10,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
+          # A failed read (500) is not cached, so the next visitor would wait again: retry.
           for p in /api/portal/data.js / /api/portal/names /api/portal/geo; do
-            curl -s -o /dev/null -w "$p %{http_code} %{time_total}s\n" --max-time 120 "https://lovepeace.hinoharahiro.com$p"
+            for try in 1 2 3; do
+              c=$(curl -s -o /dev/null -w "%{http_code}" --max-time 120 "https://lovepeace.hinoharahiro.com$p" || echo 000)
+              echo "$p try $try: $c"
+              [ "$c" = 200 ] && break
+              sleep 5
+            done
           done
