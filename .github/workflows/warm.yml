@@ -21,7 +21,7 @@ jobs:
         run: bash scripts/snapshot-data.sh
       - run: |
           # A failed read (500) is not cached, so the next visitor would wait again: retry.
-          for p in /api/portal/data.js / /api/portal/names /api/portal/geo "/api/portal/list?sort=name&lang=ja" "/api/portal/list?sort=name&lang=en" "/api/portal/list?sort=year&lang=ja" /api/portal/images "/api/portal/titles?cat=all&dated=1&lang=ja" "/api/portal/titles?cat=art&lang=ja" "/api/portal/titles?cat=music&lang=ja" "/api/portal/titles?cat=person&lang=ja"; do
+          for p in /api/portal/data.js / /api/portal/names /api/portal/geo "/api/portal/list?sort=name&lang=ja" "/api/portal/list?sort=name&lang=en" "/api/portal/list?sort=year&lang=ja" /api/portal/images "/api/portal/titles?cat=all&dated=1&lang=ja" $(for c in research history thought person music art place org treaty day words symbol edu sport law everyday survey observe; do for l in ja en; do printf "/api/portal/titles?cat=%s&lang=%s " $c $l; done; done); do
             for try in 1 2 3; do
               c=$(curl -s -o /dev/null -w "%{http_code} %{time_total}s" --max-time 120 "https://lovepeace.hinoharahiro.com$p" || echo 000)
               echo "$p try $try: $c"
