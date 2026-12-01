@@ -105,6 +105,7 @@ a{color:var(--ink)}
 .place{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--space-12)}
 @media (max-width:760px){.place{grid-template-columns:minmax(0,1fr)}}
 #map{width:100%;aspect-ratio:2.2/1;max-width:100%;position:relative}
+#map.geo-on .jvm-markers-group,#map.geo-on .jvm-marker{display:none}
 #map svg{width:100%;height:100%;display:block}
 #map .jvm-region{fill:var(--data-track)!important;stroke:var(--data-track)!important;stroke-width:1}
 #map .jvm-marker{fill:var(--data-1)!important;stroke:var(--paper)!important;fill-opacity:.85}
@@ -1581,17 +1582,23 @@ async function renderNames(){const sec=$("names");if(!sec)return;
   if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f)})(performance.now())}
 // Map: every record with a place, lit in order of year; continents come out of the points themselves
 const GEO={pts:null,done:false};
-async function renderGeo(){if(GEO.done)return GEO.pts&&GEO.pts.length>E.length;GEO.done=true;const j=await API("/api/portal/geo");
- GEO.pts=Array.isArray(j)?j:(j&&j.points)||null;if(!GEO.pts||GEO.pts.length<=E.length)return false;
- const pts=GEO.pts.filter(p=>p[0]!=null&&p[1]!=null).sort((a,b)=>(a[2]==null?1e9:a[2])-(b[2]==null?1e9:b[2]));GEO.pts=pts;
- const box=$("map");box.innerHTML=`<canvas id="geo-cv" role="img" style="display:block;width:100%"></canvas><p class="mass-y" id="geo-y" aria-hidden="true" style="top:auto;bottom:0"></p>`;box.style.position="relative";box.style.height="auto";
- const cv=$("geo-cv");let ctx,W,H;const fit=()=>{const w=cv._w||cv.clientWidth;[ctx,W,H]=cvFit(cv,Math.round(w*.5))};
- const N=pts.length,PX=lo=>(lo+180)/360*W,PY=la=>(90-la)/180*H,fy=y=>y==null?"":isX()?X_(y):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
+async function renderGeo(){const again=GEO.done;if(!again){GEO.done=true;const j=await API("/api/portal/geo");const raw=Array.isArray(j)?j:(j&&j.points)||null;
+ GEO.pts=raw?raw.filter(p=>p[0]!=null&&p[1]!=null).sort((a,b)=>(a[2]==null?1e9:a[2])-(b[2]==null?1e9:b[2])):null}
+ // the map is rebuilt when the language changes; the points are drawn again from the loaded list, without the build-up
+ if(!GEO.pts||GEO.pts.length<=E.length)return false;const pts=GEO.pts;
+ const box=$("map"),onJ=mapMode==="jvm"&&map&&typeof map.coordsToPoint==="function";
+ // たか 2026-12-01: keep the light grey world map under the points. With the vector map loaded, its own
+ // markers (the sample) are hidden and every point is drawn on a canvas laid over it, placed by the map's projection.
+ if(onJ){box.classList.add("geo-on");box.insertAdjacentHTML("beforeend",`<canvas id="geo-cv" role="img" style="position:absolute;inset:0;width:100%;pointer-events:none;z-index:1"></canvas><p class="mass-y" id="geo-y" aria-hidden="true" style="top:auto;bottom:0"></p>`)}
+ else{box.innerHTML=`<canvas id="geo-cv" role="img" style="display:block;width:100%"></canvas><p class="mass-y" id="geo-y" aria-hidden="true" style="top:auto;bottom:0"></p>`;box.style.position="relative";box.style.height="auto"}
+ const cv=$("geo-cv");let ctx,W,H,XY=null;const fit=()=>{const w=cv._w||cv.clientWidth;[ctx,W,H]=cvFit(cv,onJ?box.clientHeight:Math.round(w*.5));XY=null};
+ const proj=()=>{if(XY)return XY;XY=new Float32Array(pts.length*2);pts.forEach((p,i)=>{let q=null;if(onJ){try{q=map.coordsToPoint(p[0],p[1])}catch(e){}}else q={x:(p[1]+180)/360*W,y:(90-p[0])/180*H};XY[i*2]=q?q.x:NaN;XY[i*2+1]=q?q.y:NaN});return XY};
+ const N=pts.length,fy=y=>y==null?"":isX()?X_(y):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
  function X_(y){return X[lang].year(y,false)}
- function draw(k){ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const r=Math.max(.8,W/900);for(let i=0;i<k;i++){const p=pts[i];ctx.globalAlpha=i>k-60?1:.55;ctx.fillRect(PX(p[1])-r,PY(p[0])-r,r*2,r*2)}ctx.globalAlpha=1;$("geo-y").textContent=k<N&&k>0?fy(pts[k-1][2]):""}
+ function draw(k){ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();const r=Math.max(.8,W/900),P=proj();for(let i=0;i<k;i++){const x=P[i*2],y=P[i*2+1];if(x!==x)continue;ctx.globalAlpha=i>k-60?1:.55;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.globalAlpha=1;$("geo-y").textContent=k<N&&k>0?fy(pts[k-1][2]):""}
  $("m-place").textContent=L().geoNote(n(N));
- cvReady(cv,()=>{fit();onWidth(()=>{fit();draw(N)});
- if(RM){draw(N);return}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)})});return true}
+ cvReady(cv,()=>{fit();onWidth(()=>{if(!cv.isConnected)return;if(onJ&&map&&map.updateSize)try{map.updateSize()}catch(e){}fit();draw(N)});
+ if(RM||again){draw(N);return}draw(0);once(box,()=>{const t0=performance.now(),DUR=Math.min(10000,Math.max(3000,N*.4));(function s(now){const p=Math.min(1,(now-t0)/DUR),k=Math.round(N*p);draw(k);if(p<1)requestAnimationFrame(s)})(t0)})});return true}
 
 tlInit();
 lazy("net",()=>{initNet();renderWander()});MASS.drive=false;lazy("mass",initMass,"c-total"); // the dot field alone drives the total, so it never counts twice
