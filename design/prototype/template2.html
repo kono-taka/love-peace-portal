@@ -112,6 +112,8 @@ a{color:var(--ink)}
 .sh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--hairline);background:var(--rule-strong);transform-origin:0 50%}
 .sh h2{margin:0;font-size:17px;line-height:1.6;font-weight:700}
 .sh .note{font-size:13px;color:var(--ink-3)}
+.sh h2 .sh-k{display:block;font-size:13px;line-height:1.5;font-weight:700;color:var(--ink-2)}
+.sh h2 .sh-m{display:block}
 
 /* charts */
 .chart{width:100%;overflow-x:auto}
@@ -1014,7 +1016,7 @@ const SHDOTS=(()=>{
   const oc=document.createElement("canvas");oc.width=w*S;oc.height=h*S;const o=oc.getContext("2d");
   o.scale(S,S);o.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;o.textBaseline="middle";o.fillStyle="#000";
   const tw=document.createTreeWalker(h2,NodeFilter.SHOW_TEXT),rg=document.createRange();let n;
-  while(n=tw.nextNode()){const t=n.data;for(let i=0;i<t.length;i++){if(/\s/.test(t[i]))continue;const j=i+(t.charCodeAt(i)>=0xD800&&t.charCodeAt(i)<0xDC00?2:1);rg.setStart(n,i);rg.setEnd(n,j);const b=rg.getClientRects()[0];
+  while(n=tw.nextNode()){const t=n.data,ps=getComputedStyle(n.parentElement);o.font=`${ps.fontWeight} ${ps.fontSize} ${ps.fontFamily}`;for(let i=0;i<t.length;i++){if(/\s/.test(t[i]))continue;const j=i+(t.charCodeAt(i)>=0xD800&&t.charCodeAt(i)<0xDC00?2:1);rg.setStart(n,i);rg.setEnd(n,j);const b=rg.getClientRects()[0];
    if(b)o.fillText(t.slice(i,j),b.left-R.left,b.top-R.top+b.height/2);i=j-1}}
   const d=o.getImageData(0,0,w*S,h*S).data;
   for(let y=0;y<h;y+=PITCH)for(let x=0;x<w;x+=PITCH)if(d[((y*S)*w*S+x*S)*4+3]>110)out.push(x,y,0)}
@@ -1160,7 +1162,7 @@ function renderStatic(){
  document.documentElement.lang=lang;document.documentElement.dir=isX()&&X[lang].dir?X[lang].dir:"ltr";
  const LB=LANGS.map(([c,nm])=>`<button type="button" lang="${c}" data-lang="${c}" aria-current="${c===lang}">${nm}</button>`).join("");document.querySelectorAll(".langbar").forEach(e=>e.innerHTML=LB);if(window.GN)GN.render();
  if(NET.caption)$("net-cap").textContent=NET.caption();
- document.querySelectorAll("[data-i]").forEach(el=>{const v=L()[el.dataset.i];if(typeof v==="string")el.textContent=v});
+ document.querySelectorAll("[data-i]").forEach(el=>{const v=L()[el.dataset.i];if(typeof v==="string")el.textContent=v});if(typeof splitHeads==="function")setTimeout(splitHeads,0);
  
  if($("asof"))$("asof").textContent=L().asof(ASOF);
  $("policy-list").innerHTML=L().pol.map((p,i)=>`<li style="--i:${i}"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join("");
@@ -1861,7 +1863,17 @@ function pageText(){const t=pageS(),tot=pageCatTot();
  document.querySelectorAll(".pg-more a").forEach(a=>{a.textContent=pageName(a.dataset.pg)+" →"});
  const tl=CATS.filter(c=>tot[c[0]]).map(c=>[PG_SLUG[c[0]],catName(c[0])]),cr=PG_CROSS.map(([s])=>[s,pageName(s)]);
  const ln=([s,l])=>`<a href="${pageHref(s)}"${s===PGK?' aria-current="page"':""}>${esc(l)}</a>`;
- $("pg-idx").innerHTML=`<p>${ln(["","LOVE & PEACE PORTAL"])}${tl.map(ln).join("")}</p><p>${cr.map(ln).join("")}${PGK?`<a href="${PG_LIVE?"/#policy":pageHref("")}">${esc(L().gnPol||"")}</a><a href="${PG_LIVE?"/#method":pageHref("")}">${esc(L().gnMet||"")}</a>`:""}</p>`}
+ $("pg-idx").innerHTML=`<p>${ln(["","LOVE & PEACE PORTAL"])}${tl.map(ln).join("")}</p><p>${cr.map(ln).join("")}${PGK?`<a href="${PG_LIVE?"/#policy":pageHref("")}">${esc(L().gnPol||"")}</a><a href="${PG_LIVE?"/#method":pageHref("")}">${esc(L().gnMet||"")}</a>`:""}</p>`;splitHeads()}
+// たか 2026-12-02: section headings in two lines — 「愛と平和に関する」 small above, what the section is at heading size.
+// The phrase stays on every heading, but the title reads at a glance. Applied to the headings that carry the phrase.
+const SH_IDS=["now-h","tal-h","rain-h","quo-h","h-net","h-img","h-chr","h-time","h-place","h-cats","h-exp","h-nam","imgall-h","namall-h","longchr-h","catall-h","dict-h"];
+const SH_CUT={ja:[/、?愛と平和に関する、?/],en:[/ (?:of|on) love and peace/],zh:[/(?:关于)?爱与和平的?/],ko:[/사랑과 평화(?:에 관한|의) ?/],
+ es:[/ (?:del|sobre el) amor y la paz| de amor y paz/],fr:[/ (?:de l’amour et de la paix|sur l’amour et la paix|d['’]amour et de paix)/],
+ pt:[/ (?:do amor e da paz|sobre o amor e a paz|de amor e paz)/],ar:[/ (?:عن |لل)?(?:الحب|حب) ?والسلام/]};
+function splitHeads(){const k=pageS().pgK,cut=SH_CUT[lang]||[];if(!k)return;
+ for(const id of SH_IDS){const h=$(id);if(!h||h.querySelector(".sh-k"))continue;const t=h.textContent;let m=t;for(const r of cut)m=m.replace(r,"");
+  m=m.replace(/^[、，,\s]+|[、，,\s]+$/g,"").replace(/^([a-zà-ÿ])/,c=>c.toUpperCase()).replace(/^A chronology$/,"Chronology").replace(/^지금, /,"지금 ").replace(/^此刻新闻$/,"此刻的新闻").replace(/(^| )آثار$/,"$1الآثار");
+  if(!m||m===t)continue;h.innerHTML=`<span class="sh-k">${esc(k)}</span><span class="sh-m">${esc(m)}</span>`;h.setAttribute("aria-label",t)}}
 // ---- Whole-collection views for the pages (たか 2026-12-01: 全件を壁のように／名前は縦長に全件／年のわかるものだけの長い年表／辞書)
 const pageCount=(id,v,u)=>{const el=$(id);if(el)el.innerHTML=`<b>${n(v)}</b>${u?`<span>${esc(u)}</span>`:""}`};
 function pageAddSection(id,after){if($(id))return $(id);const s=document.createElement("section");s.className="sec";s.id=id;s.innerHTML=`<div class="sh"><h2 id="${id}-h"></h2></div><p class="pa-cnt" id="${id}-n"></p><div id="${id}-b"></div>`;
