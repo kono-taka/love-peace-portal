@@ -263,6 +263,10 @@ body.geo-hit .jvm-tooltip{display:none!important}
 .st:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .pill{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;transform:translate(14px,14px)}
 .cover-mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-6) var(--space-12);align-items:end;padding-top:var(--space-8)}
+/* Until the hero opens (fonts for the cover text in place), the page keeps its layout but is not shown (the loading particles are):
+   a fallback font wraps differently, and each font file arriving would otherwise move everything below. */
+html:not(.hero-in) .wrap{visibility:hidden}
+.scr{position:relative;-webkit-text-fill-color:transparent}.scr::after{content:attr(data-c);position:absolute;left:50%;top:0;transform:translateX(-50%);-webkit-text-fill-color:currentcolor;white-space:pre}
 .tagline{margin:0;font-size:clamp(18px,2.2vw,26px);line-height:1.5;font-weight:700;max-width:22em;text-wrap:balance}
 .cover-side{display:grid;gap:var(--space-3);justify-items:end}
 .cover-side .lp-nav{justify-content:flex-end}
@@ -650,13 +654,13 @@ body{margin-bottom:0}
 .dk a{color:inherit}
 #weball>.sh,#namall>.sh{display:none}
 #weball,#namall{padding-top:var(--space-12)}
-html[data-pg="images"] .pg-head{display:none}
-html[data-pg="images"] #imgall{padding-top:0;position:relative}
-html[data-pg="images"] #imgall>.sh,html[data-pg="images"] #imgall>.pa-cnt{position:absolute;z-index:3;left:0;background:var(--paper);padding:var(--space-2) var(--space-4);margin:0;border:1px solid var(--ink)}
-html[data-pg="images"] #imgall>.sh{bottom:72px}
-html[data-pg="images"] #imgall>.sh h2{margin:0}
-html[data-pg="images"] #imgall>.pa-cnt{bottom:16px}
+html[data-pg="names"] #names>.sh,html[data-pg="names"] #nam-cv,#imgall>.sh{display:none}
+html[data-pg="names"] #names{padding:0;min-height:0}
+html[data-pg="web"] #pages{display:none}
+.pa-roll{margin-inline:calc(50% - 50vw + 16px)}
+.pa-roll canvas{display:block;width:100%}
 .pa-flow.pa-full{margin-bottom:0}
+.pa-flow.pa-long{overflow:hidden;contain:strict;margin-bottom:0}
 .pa-flow{position:relative;overflow:hidden;margin-inline:calc(50% - 50vw + 16px);margin-bottom:var(--space-12)}
 .pa-ft{position:absolute;top:0;display:block;overflow:hidden;background:var(--data-track);will-change:transform}
 .pa-ft img{display:block;width:100%;height:100%;object-fit:cover}
@@ -801,6 +805,8 @@ html[data-pg="images"] #imgall>.pa-cnt{bottom:16px}
  window.__lpBoot={done:done};
  size();addEventListener("resize",size);if(!window.__lpBootManual)addEventListener("load",function(){setTimeout(done,50)},{once:true});
  setTimeout(done,30000);
+ // safety net: the cover never stays hidden if the page script stopped
+ setTimeout(function(){document.documentElement.classList.add("hero-in")},8000);
  if(RM){for(var i=0;i<Math.min(cells.length,400);i++){x.globalAlpha=.4;x.fillStyle="#111";x.fillRect(cells[i][0],cells[i][1],DOT,DOT)}x.globalAlpha=1;run=false;return}
  requestAnimationFrame(frame);
 })();
@@ -2160,6 +2166,13 @@ if(!lang){for(const l of (navigator.languages||[navigator.language||"ja"])){cons
 if(!lang)lang="en";
 const st={cat:"",bin:"",region:"",q:"",sort:"year",page:1};
 const $=id=>document.getElementById(id);
+// たか 12/2: when the site's own API stalls, a section must not sit blank or at 0. Every /api/ call
+// gives up after 20 s and tries once more; if that fails too it rejects, and each section's own
+// fallback (hide the section, or show what is already on the page) takes over.
+{const F0=window.fetch.bind(window);window.fetch=function(u,o){const s=typeof u==="string"?u:u&&u.url||"";
+ if(!/^\/api\/|\/\/[^/]*\/api\//.test(s)||(o&&o.signal))return F0(u,o);
+ const one=()=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);return F0(u,Object.assign({},o,{signal:c.signal})).then(r=>{clearTimeout(tm);if(r.status>=500)throw new Error("api "+r.status);return r},e=>{clearTimeout(tm);throw e})};
+ return one().catch(()=>one())}}
 if(window.TRACEFIX){T.ja=TRACEFIX('ja',T.ja);T.en=TRACEFIX('en',T.en);for(const l in X)if(X[l].T)X[l].T=TRACEFIX(l,X[l].T)}
 if(window.JAFIX)['pol','defs','defLoc','defImg'].forEach(k=>{if(T.ja[k]!==undefined)T.ja[k]=JAFIX(T.ja[k]);if(P.ja[k]!==undefined)P.ja[k]=JAFIX(P.ja[k])});
 const L=()=>{const t=Object.assign({},T.en,lang==="ja"?T.ja:X[lang]?X[lang].T:{},P.en,P[lang]);t.navPlace=t.hPlace;if(window.POL2&&POL2[lang]&&t.pol)t.pol=t.pol.map((p,i)=>POL2[lang][i]?[p[0],POL2[lang][i]]:p);t.defs=t.defs.map((d,i)=>i===1?t.defLP:i===3?t.defLoc:d).concat(t.defImg?[t.defImg]:[]);return t};
@@ -2356,7 +2369,7 @@ function initMass(){
   if(split){rowsK=rows;gapR=0}
   // column-major filling needs rows×cols ≥ N with time running left to right
   else{cols=Math.ceil(N/rows);rowsK=rows;gapR=0}
-  dotD=cellD-Math.max(1,Math.round(cellD/3));Wd=Math.round(W*dpr);Hd=rows*cellD;yA=split?rowsK*cellD:Hd;
+  dotD=cellD-Math.max(1,Math.round(cellD/3));mkStamp();Wd=Math.round(W*dpr);Hd=rows*cellD;yA=split?rowsK*cellD:Hd;
   const AXd=split?0:Math.round(AX*dpr);cv.width=Wd;cv.height=Hd+AXd;cv.style.height=((Hd+AXd)/dpr)+"px";img=ctx.createImageData(Wd,Hd);buf=new Uint32Array(img.data.buffer);
   tx=new Uint16Array(N);ty=new Uint16Array(N);ox=Math.floor((Wd-cols*cellD)/2);
   if(split)for(let i=0;i<N;i++){tx[i]=ox+(i%cols)*cellD;ty[i]=Math.floor(i/cols)*cellD}
@@ -2385,17 +2398,24 @@ function initMass(){
   if(!ov){ov=document.createElement("canvas");ov.setAttribute("aria-hidden","true");ov.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60";document.body.appendChild(ov);octx=ov.getContext("2d")}
   Vw=w;Vh=h;ov.width=w;ov.height=h;oimg=octx.createImageData(w,h);obuf=new Uint32Array(oimg.data.buffer);
   od=Math.max(1,Math.round(dotD/dpr));kS=Math.max(1,Math.round(N/(w*h/(od*od*3))))}
+ // たか 2026-12-02: each dot is a true round dot, not a square. A small anti-aliased disc of the same
+ // ink as the old square (equal area) is stamped into the field; only on a very fine grid (under 3
+ // device pixels) does it stay a square, where a disc cannot be drawn.
+ let SP=null,sd=0;
+ function mkStamp(){if(dotD<3){SP=null;return}const D=dotD*1.128,c=dotD/2,r=D/2;sd=Math.min(cellD,Math.ceil(c+r));SP=new Uint8Array(sd*sd);
+  for(let a=0;a<sd;a++)for(let b=0;b<sd;b++){let k=0;for(let u=0;u<6;u++)for(let v=0;v<6;v++){const X=b+(v+.5)/6-c,Y=a+(u+.5)/6-c;if(X*X+Y*Y<=r*r)k++}SP[a*sd+b]=Math.round(k/36*255)}}
+ function dot(X,Y,c){if(!SP){put(buf,Wd,X,Y,dotD,c);return}const rgb=c&0xffffff;for(let a=0;a<sd;a++){const o=(Y+a)*Wd+X;for(let b=0;b<sd;b++){const v=SP[a*sd+b];if(v)buf[o+b]=(v<<24|rgb)>>>0}}}
  function put(B,W,x,y,d,c){for(let a=0;a<d;a++){const o=(y+a)*W+x;for(let b=0;b<d;b++)B[o+b]=c}}
  const col=i=>i<ys.length?(cellD<=1?0xff000000|0x6a6a6a:cU):PALE;
  function reset(){done=new Uint8Array(N);lo=0;nLand=0;buf.fill(0);ctx.putImageData(img,0,0)}
- function settle(){buf.fill(0);for(let i=0;i<N;i++)put(buf,Wd,tx[i],ty[i],dotD,col(i));done=new Uint8Array(N).fill(1);lo=nLand=N;ctx.putImageData(img,0,0)}
+ function settle(){buf.fill(0);for(let i=0;i<N;i++)dot(tx[i],ty[i],col(i));done=new Uint8Array(N).fill(1);lo=nLand=N;ctx.putImageData(img,0,0)}
  function frame(el){const fly=!!ov;let x0=1e9,x1=-1,y0=1e9,y1=-1,fx=0,fy0=0,pad=0;
   if(fly){obuf.fill(0);const r=cv.getBoundingClientRect();fx=r.left;fy0=r.top;pad=24}
   while(lo<N&&done[lo])lo++;const hi=Math.min(N,Math.ceil(el/LAUNCH*N)+1);
   for(let i=lo;i<hi;i++){if(done[i])continue;
    // release follows the year order with a little jitter, so the field fills left to right
    const r=rel[i],q=(r*4)|0,p=(el-(i/N)*LAUNCH-(r*4-q)*.5)/DUR1;if(p<=0)continue;
-   if(p>=1){done[i]=1;nLand++;const X=tx[i];put(buf,Wd,X,ty[i],dotD,col(i));if(X<x0)x0=X;if(X>x1)x1=X;const Y=ty[i];if(Y<y0)y0=Y;if(Y>y1)y1=Y;continue}
+   if(p>=1){done[i]=1;nLand++;const X=tx[i];dot(X,ty[i],col(i));if(X<x0)x0=X;if(X>x1)x1=X;const Y=ty[i];if(Y<y0)y0=Y;if(Y>y1)y1=Y;continue}
    if(!fly||i%kS)continue;
    // from just outside a corner of the screen to the dot's place in the field, wherever it is now
    // たか 12/1: not out of the corners but softly in from every side, "from all over the world":
@@ -2406,7 +2426,7 @@ function initMass(){
    const gx=fx+tx[i]/dpr,gy=fy0+ty[i]/dpr,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,dx=gx-sx,dy=gy-sy,w=Math.sin(Math.PI*e)*(h2-.5)*.5;
    const x=Math.round(sx+dx*e-dy*w),y=Math.round(sy+dy*e+dx*w);if(x<0||y<0||x>Vw-od||y>Vh-od)continue;
    put(obuf,Vw,x,y,od,col(i))}
-  if(x1>=0)ctx.putImageData(img,0,0,x0,y0,x1-x0+dotD,y1-y0+dotD);if(fly)octx.putImageData(oimg,0,0);return nLand}
+  if(x1>=0)ctx.putImageData(img,0,0,x0,y0,x1-x0+dotD+1,y1-y0+dotD+1);if(fly)octx.putImageData(oimg,0,0);return nLand}
 
  // たか 2026-12-01: with a mouse, a fisheye lens follows the cursor and swells the dots under it,
  // so each trace shows itself as one round dot. たか: about one size bigger than the cursor, no rim,
@@ -2415,29 +2435,29 @@ function initMass(){
  // edge breathes with a few slow waves and its middle trails the cursor a little.
  // Drawn on its own small canvas from the same grid; touch screens get none. Works once every dot
  // has landed.
- {const LR=36,A=4.2,S=Math.ceil(LR*2.6),C=S/2,inkC="#"+INK.toString(16).padStart(6,"0"),paper=cs.getPropertyValue("--paper").trim()||"#fff";
+ {const LR=36,A=4,S=Math.ceil(LR*2.6),C=S/2,inkC="#"+INK.toString(16).padStart(6,"0"),paper=cs.getPropertyValue("--paper").trim()||"#fff";
   let lx=0,ly=0,cx=0,cy=0,vx=0,vy=0,on=false,s=0,raf=0,last=0,T=0,ldpr=0,yr="",ld=null,lc=null;
   // Safari: a canvas added inside the field's section (a size container) on load crashed WebKit, so the
   // lens is made only on the first mouse hover, with a fixed size, and lives on <body> outside it.
   function make(){if(ld)return;ld=document.createElement("canvas");ld.className="mass-lens";ld.setAttribute("aria-hidden","true");ld.hidden=true;ldpr=dpr;ld.width=ld.height=Math.round(S*dpr);ld.style.width=ld.style.height=S+"px";document.body.appendChild(ld);lc=ld.getContext("2d")}
-  // f(t)=t+A·t·(1−t)⁴: 5.2× in the middle, back to 1 at the edge, never folding over
-  const F=t=>{const u=1-t;return t+A*t*u*u*u*u},dF=t=>{const u=1-t;return 1+A*u*u*u*(1-5*t)};
+  // たか 12/2: a perfect round lens. Fisheye (Sarkar–Brown): 1+A times in the middle, pressed
+  // together toward the rim, so the round edge shows by itself with no line drawn
+  const F=t=>(A+1)*t/(A*t+1),dF=t=>(A+1)/((A*t+1)*(A*t+1));
   function draw(){if(!ld)return;if(ldpr!==dpr){ldpr=dpr;ld.width=ld.height=Math.round(S*dpr);ld.style.width=ld.style.height=S+"px"}
    const ox0=Math.round((cx-C)*dpr)/dpr,oy0=Math.round((cy-C)*dpr)/dpr;
    lc.setTransform(dpr,0,0,dpr,0,0);lc.clearRect(0,0,S,S);ld.hidden=s<.01;if(s<.01)return;const br=cv.getBoundingClientRect();ld.style.transform=`translate(${ox0+br.left+scrollX}px,${oy0+br.top+scrollY}px)`;
-   const sp=Math.hypot(vx,vy),st=Math.min(.18,sp/2400),va=Math.atan2(vy,vx),R=LR*(.35+.65*s),RM=R*1.25,Rd=RM*1.1*dpr,mx=cx*dpr,my=cy*dpr,h=dotD/2,b=dotD/2/dpr;
-   const g=lc.createRadialGradient(C,C,0,C,C,R*1.2);g.addColorStop(0,paper);g.addColorStop(.55,paper);g.addColorStop(1,"rgba(255,255,255,0)");
-   lc.beginPath();lc.arc(C,C,R*1.2,0,6.2832);lc.fillStyle=g;lc.fill();
+   const R=LR*(.35+.65*s),Rd=R*1.05*dpr,mx=cx*dpr,my=cy*dpr,h=dotD/2,b=dotD/2/dpr;
+   // たか 12/2: the lens is a perfect circle: a clean round window, no line drawn around it
+   lc.save();lc.beginPath();lc.arc(C,C,R,0,6.2832);lc.fillStyle=paper;lc.fill();lc.clip();
    const c0=Math.max(0,Math.floor((mx-Rd-ox)/cellD)),c1=Math.min(cols-1,Math.floor((mx+Rd-ox)/cellD)),r0=Math.max(0,Math.floor((my-Rd)/cellD)),r1=Math.min(rows-1,Math.floor((my+Rd)/cellD));
    for(let pass=0;pass<2;pass++){lc.beginPath();
     for(let cc=c0;cc<=c1;cc++)for(let rr=r0;rr<=r1;rr++){const i=cellIdx(cc,rr);if(i<0)continue;if((i>=ys.length)!==(pass===1))continue;
-     const dx=(ox+cc*cellD+h-mx)/dpr,dy=(rr*cellD+h-my)/dpr,d=Math.hypot(dx,dy),th=Math.atan2(dy,dx);
-     // the edge wobbles: a few slow waves running round it in opposite directions
-     const Rw=R*(1+st*Math.cos(2*(th-va))+.06*Math.sin(3*th+T*2.3)+.035*Math.sin(2*th-T*1.7+1.3)+.02*Math.sin(5*th+T*3.1));
-     let x=dx,y=dy,m=1;if(d<Rw){const t=d/Rw,ft=F(t)*Rw,k=d?ft/d:1+A,rad=dF(t);x=dx*k;y=dy*k;m=Math.sqrt(Math.max(.05,rad*(d?ft/d:1+A)))}
+     const dx=(ox+cc*cellD+h-mx)/dpr,dy=(rr*cellD+h-my)/dpr,d=Math.hypot(dx,dy);
+     const Rw=R; // たか 12/2: a plain round lens, no wobble
+     if(d>=Rw)continue;let x=dx,y=dy,m=1;{const t=d/Rw,ft=F(t)*Rw,k=d?ft/d:1+A,rad=dF(t);x=dx*k;y=dy*k;m=Math.sqrt(Math.max(.05,rad*(d?ft/d:1+A)))}
      x+=cx-ox0;y+=cy-oy0; // into the lens canvas
      const r=Math.max(.3,b*m*1.12);lc.moveTo(x+r,y);lc.arc(x,y,r,0,6.2832)}
-    lc.fillStyle=pass?"#d8d8d8":inkC;lc.fill()}}
+    lc.fillStyle=pass?"#d8d8d8":inkC;lc.fill()}lc.restore()}
   function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;s=on?Math.min(1,s+dt/.22):Math.max(0,s-dt/.18);
    // たか 12/1: it chases the cursor on a spring and, catching up, overshoots a little and swings back
    for(let n=Math.ceil(dt*240),h=dt/n;n>0;n--){vx+=(484*(lx-cx)-24*vx)*h;vy+=(484*(ly-cy)-24*vy)*h;cx+=vx*h;cy+=vy*h}draw();raf=(on||s>0)?requestAnimationFrame(tick):0}
@@ -2459,7 +2479,8 @@ function initMass(){
    const j=Math.min(ys.length-1,Math.floor(Math.min(1,el/LAUNCH)*N));$("mass-y").textContent=j>=0&&el<LAUNCH?fy(ys[j]):"";requestAnimationFrame(step)})(start)};
  // たか 2026-12-01: on a short screen the field sits below the first view, so it starts only once
  // the field itself comes into view; the total counts up on its own when it is seen.
- inView(box,go,.5,.4)
+  // the field is laid out at once (its height never moves the page); it starts filling once the hero is open
+ HERO.then(()=>inView(box,go,.5,.4))
  onWidth(()=>{if(layout()){if(massDone&&!ov)show();else{reset();axis()}}})}
 function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setProperty("--len",n(ALL).length);
  {const t=L();$("col-parts").innerHTML=PARTS.map(p=>`<span><b class="mono">${n(p.v)}</b> ${esc(t.colPart[p.k])}${p.by?` <a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.by)}</a>`:""}</span>`).join("");
@@ -2766,9 +2787,16 @@ function stripTick(now){const dt=Math.min(.05,(now-(SP.last||now))/1000);SP.last
  if(!SP.drag){SP.v+=(target-SP.v)*Math.min(1,dt*(SP.hover?6:2.5));SP.off+=SP.v*dt}
  if(SP.w){let x=SP.off%SP.w;if(x<0)x+=SP.w;$("wall").style.transform=`translate3d(${-x}px,0,0)`}
  requestAnimationFrame(stripTick)}
-// Text that resolves from shuffled characters of itself (works in any script)
-function scramble(el,text,dur=900){if(RM||!text){el.textContent=text;return}const pool=[...text.replace(/\s/g,"")],chars=[...text],t0=performance.now();
- (function f(now){const k=Math.min(1,(now-t0)/dur),done=Math.floor(chars.length*k);el.textContent=chars.map((c,i)=>i<done||/\s/.test(c)?c:pool[(Math.random()*pool.length)|0]).join("");if(k<1)requestAnimationFrame(f)})(t0)}
+// Text that resolves from shuffled characters of itself (works in any script).
+// Layout is the final text from the first frame: each character keeps its own box and the shuffled glyph is drawn
+// over it (.scr::after), so line breaks never change while it resolves and nothing below it moves.
+// A slot only takes characters of its own width class (full-width CJK/kana/hangul or not), so glyphs never pile on each other.
+function scramble(el,text,dur=900){if(RM||!text){el.textContent=text;return}const pool=[...text.replace(/\s/g,"")],chars=[...text],t0=performance.now(),tk=el.__scr=(el.__scr||0)+1;
+ const wd=c=>c.codePointAt(0)>=0x2E80,pw=pool.filter(wd),pn=pool.filter(c=>!wd(c)),pk=c=>{const a=wd(c)?pw:pn,b=a.length?a:pool;return b[(Math.random()*b.length)|0]};
+ el.textContent="";const sp=chars.map(c=>{const s=document.createElement("span");s.textContent=c;if(!/\s/.test(c))s.className="scr";el.appendChild(s);return s});
+ (function f(now){if(el.__scr!==tk)return;const k=Math.min(1,(now-t0)/dur),done=Math.floor(chars.length*k);
+  for(let i=0;i<sp.length;i++){const s=sp[i];if(!s.className)continue;if(i<done)s.className="";else s.dataset.c=pk(chars[i])}
+  if(k<1)requestAnimationFrame(f);else el.textContent=text})(t0)}
 // Depth field: every image is a card in 3D space drifting toward the viewer. No order; each new card picks a random image.
 const DF={cards:[],ok:[],sm:new Map(),imgs:new Map(),pool:[],speed:0,boost:0,hover:null,mx:0,my:0,cx:0,cy:0,run:false,W:0,H:0,last:0};
 function renderDepth(){const xs=E.filter(e=>e.img);if(!xs.length){$("images").hidden=true;return}
@@ -2820,7 +2848,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){if(typeof pageText==="function")setTimeout(pageText,0);if(typeof renderPageViews==="function")setTimeout(()=>{if(!first){DICT.heads=null;DICT.local=null;DICT.head=null}if(!first)["imgall-b","weball-b","namall-b","longchr-b","catall-b"].forEach(id=>{const b=$(id);if(b)b.closest("section").remove()});renderPageViews()},first?0:50);setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0);renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!window.__pg){window.__pg=1;const go=()=>(window.requestIdleCallback||setTimeout)(()=>renderPages(),{timeout:4000});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}else renderPages();renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){if(typeof pageText==="function")setTimeout(pageText,0);if(typeof renderPageViews==="function")setTimeout(()=>{if(!first){DICT.heads=null;DICT.local=null;DICT.head=null}if(!first)["imgall-b","weball-b","namall-b","longchr-b","catall-b"].forEach(id=>{const b=$(id);if(b)b.closest("section").remove()});renderPageViews()},first?0:50);(first?HERO:Promise.resolve()).then(()=>setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0));renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!window.__pg){window.__pg=1;const go=()=>(window.requestIdleCallback||setTimeout)(()=>renderPages(),{timeout:4000});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}else renderPages();renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
 
 // ---- Pages (たか 2026-12-01: トップ＋分野ごとのページ＋年表・画像・ウェブページ・名前) ----
 // One template serves every page. Production: the path (/music, /chronology …) picks the page.
@@ -2905,6 +2933,26 @@ function pageFlow(box,items,tile){if(!items.length)return;box.className="pa-flow
  layout();for(const c of cols)for(const tt of c.t)tt.el.style.transform=`translateY(${tt.y}px)`;
  if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!run&&!RM){run=true;last=0;requestAnimationFrame(tick)}}).observe(box);else if(!RM){run=true;requestAnimationFrame(tick)}
  let rw=W;onWidth(()=>{if(box.clientWidth!==rw){rw=box.clientWidth;layout()}})}
+// たか 2026-12-02: every image in one wall that runs on and on as you scroll, and every column of it
+// slowly moving up or down. Only the tiles near the screen exist; they are reused as the wall moves.
+function pageLongWall(box,items,tile){if(!items.length)return;box.className="pa-flow pa-long";let W=0,BH=0,cols=[],last=0,vis=true,run=false;
+ const live=new Map(),pool=[];
+ const mkEl=()=>{const el=pool.pop()||document.createElement("a");if(!el.parentNode){el.className="pa-ft";el.target="_blank";el.rel="noopener";el.innerHTML=`<img decoding="async" referrerpolicy="no-referrer" alt="">`;const im=el.firstChild;im.onerror=()=>{el.style.visibility="hidden"};box.appendChild(el)}el.style.display="";el.style.visibility="";return el};
+ const layout=()=>{W=box.clientWidth;live.forEach(el=>{el.style.display="none";pool.push(el)});live.clear();const sm=innerWidth<640,n=Math.max(4,Math.round(W/(sm?90:125))),cw=W/n;
+  cols=[...Array(n)].map((_,i)=>({x:Math.round(i*cw),w:Math.round(cw),d:i%2?1:-1,v:(sm?10:14)+((i*37)%7)*2,o:Math.random()*400,it:[],pos:[],h:[],L:0}));
+  items.forEach((x,k)=>{let c=cols[0];for(const q of cols)if(q.L<c.L)c=q;const r=Math.max(.55,Math.min(1.5,x.r||.75)),h=Math.round(c.w*r);c.it.push(k);c.pos.push(c.L);c.h.push(h);c.L+=h});
+  BH=Math.max(...cols.map(c=>c.L));box.style.height=BH+"px";draw()};
+ const draw=()=>{const b=box.getBoundingClientRect(),a=Math.max(0,-b.top-300),z=Math.min(BH,-b.top+innerHeight+300),seen=new Set();
+  if(z>a)cols.forEach((c,ci)=>{const n=c.it.length,L=c.L;if(!n)return;const o=((c.o%L)+L)%L;let u0=a-o,k=Math.floor(u0/L),u=u0-k*L,lo=0,hi=n-1;
+   while(lo<hi){const m=(lo+hi)>>1;if(c.pos[m]+c.h[m]<=u)lo=m+1;else hi=m}let i=lo,g=0;
+   while(g++<400){const y=k*L+o+c.pos[i];if(y>z)break;const key=ci+":"+i+":"+k;seen.add(key);let el=live.get(key);
+    if(!el){el=mkEl();const x=items[c.it[i]];el.href=x.page||"#";el.firstChild.src=x.src;const cap=el.querySelector(".pa-cap");if(cap)cap.remove();el.insertAdjacentHTML("beforeend",tile(x));el.style.left=c.x+"px";el.style.width=(c.w-4)+"px";el.style.height=(c.h[i]-4)+"px";live.set(key,el)}
+    el.style.transform=`translateY(${y}px)`;if(++i>=n){i=0;k++}}});
+  live.forEach((el,key)=>{if(!seen.has(key)){el.style.display="none";live.delete(key);if(pool.length<200)pool.push(el);else el.remove()}})};
+ const tick=now=>{const dt=Math.min(.1,(now-(last||now))/1000);last=now;for(const c of cols)c.o+=c.d*c.v*dt;draw();if(vis&&!RM)requestAnimationFrame(tick);else run=false};
+ layout();if(RM)addEventListener("scroll",()=>requestAnimationFrame(draw),{passive:true});
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!run&&!RM){run=true;last=0;requestAnimationFrame(tick)}}).observe(box);else if(!RM){run=true;requestAnimationFrame(tick)}
+ let rw=W;onWidth(()=>{if(box.clientWidth!==rw){rw=box.clientWidth;layout()}})}
 async function renderImgAll(){if($("imgall-b")&&$("imgall-b").childElementCount)return;const sec=$("imgall")||pageAddSection("imgall","pg-head");
  const [a,h]=await GATHER.wait($("imgall-b"),600,Promise.all([API("/api/portal/images"),API("/api/portal/heritage")]));let it=[];
  if(a&&a.items)a.items.forEach(([src,r,y,tj,te,page,by,lic])=>it.push({src,r,y,t:lang==="ja"?tj||te:te||tj,page,by,lic}));
@@ -2912,7 +2960,7 @@ async function renderImgAll(){if($("imgall-b")&&$("imgall-b").childElementCount)
  if(!it.length)it=E.filter(e=>e.img).map(e=>({src:e.img.src,r:e.img.ratio,y:e.year,t:nameOf(e),page:e.img.page,by:e.img.by,lic:e.img.lic}));
  for(let i=it.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[it[i],it[j]]=[it[j],it[i]]}
  $("imgall-h").textContent=L().hImg||"";pageCount("imgall-n",it.length,pageS().uImg);
- if(!$("imgall-f")){const f=document.createElement("div");f.id="imgall-f";$("imgall-b").before(f)}$("imgall-f").dataset.full="1";pageFlow($("imgall-f"),it,x=>`<span class="pa-cap"><b>${esc(x.t||"")}</b>${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span>`);
+ if(!$("imgall-f")){const f=document.createElement("div");f.id="imgall-f";$("imgall-b").before(f)}pageLongWall($("imgall-f"),it,x=>`<span class="pa-cap"><b>${esc(x.t||"")}</b>${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span>`);
  if(false)pageWall($("imgall-b"),it,x=>`<a class="pa-t pa-img" href="${esc(x.page)}" target="_blank" rel="noopener"${x.r?` style="--w:${Math.round(150/x.r)}px"`:""}><img loading="lazy" decoding="async" src="${esc(x.src)}" alt=""><span class="pa-cap"><b>${esc(x.t||"")}</b>${x.y!=null?esc(fmtYear({year:x.y,approx:false}))+" · ":""}${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span></a>`)}
 async function renderWebAll(){if($("weball-b"))return;const sec=pageAddSection("weball","pages");
  const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";let it=[];
@@ -2921,12 +2969,26 @@ async function renderWebAll(){if($("weball-b"))return;const sec=pageAddSection("
  if(!it.length){sec.hidden=true;return}
  for(let i=it.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[it[i],it[j]]=[it[j],it[i]]}
  $("weball-h").textContent=(PGT[lang]||PGT.en).h;pageCount("weball-n",it.length,pageS().uAll);
- pageWall($("weball-b"),it,x=>`<a class="pa-t pa-web" href="${esc(x.page)}" target="_blank" rel="noopener"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(x.img)}" alt=""><span class="pa-cap"><b>${esc(x.title||"")}</b>${esc(x.site||"")}</span></a>`)}
+ pageLongWall($("weball-b"),it.map(x=>({src:x.img,page:x.page,r:.525,title:x.title,site:x.site})),x=>`<span class="pa-cap"><b>${esc(x.title||"")}</b>${esc(x.site||"")}</span>`)}
+// たか 2026-12-02: the names page is one end roll, the full height of the screen, every name rolling up in turn
 async function renderNamesAll(){if($("namall-b"))return;pageAddSection("namall","names");
  const j=await GATHER.wait($("namall-b"),600,API("/api/portal/names"));let ns=j&&j.names?j.names.map(x=>String(Array.isArray(x)?x[0]:x||"").trim()).filter(Boolean):E.filter(e=>e.cat==="person").map(nameOf);
  const coll=new Intl.Collator(lang);ns.sort((a,b)=>coll.compare(a,b));
  $("namall-h").textContent=L().namH||"";pageCount("namall-n",ns.length,pageS().uName);
- $("namall-b").className="pa-names";$("namall-b").innerHTML=ns.map(s=>`<span>${esc(s)}</span>`).join("")}
+ const box=$("namall-b");box.className="pa-roll";box.innerHTML=`<canvas aria-hidden="true"></canvas>`;if(!ns.length)return;
+ const cv=box.querySelector("canvas"),N=ns.length,fam=getComputedStyle(document.body).fontFamily;let ctx,W,H,cols,cw,LH,rows,off=0,last=0,vis=true,wake=null,sk=false;const fitC=new Map();
+ const fit=()=>{const g=$("gn");H=Math.max(320,Math.round(innerHeight-(g?g.offsetHeight:0)));[ctx,W]=cvFit(cv,H);const sm=W<640;LH=sm?17:20;cols=Math.max(2,Math.floor(W/(sm?110:190)));cw=W/cols;rows=Math.ceil(N/cols);fitC.clear();ctx.font=`700 ${sm?11:13}px ${fam}`};
+ cvReady(cv,()=>{fit();onWidth(fit)});
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&wake){const w=wake;wake=null;last=0;w()}}).observe(cv);
+ const fitT=s=>{let t=fitC.get(s);if(t!==undefined)return t;t=s;if(ctx.measureText(t).width>cw-12){while(t.length>2&&ctx.measureText(t+"…").width>cw-12)t=t.slice(0,-1);t+="…"}fitC.set(s,t);return t};
+ // the screen is full from the start; after the last name a short gap, then the first again
+ (function f(now){if(!cv.isConnected)return;const nx=()=>{if(vis)requestAnimationFrame(f);else wake=()=>requestAnimationFrame(f)};
+  if(innerWidth<640&&(sk=!sk)){nx();return}const dt=Math.min(.1,(now-(last||now))/1000);last=now;
+  if(ctx){if(!RM)off+=dt*(W<640?26:32);const R=rows+3,span=R*LH;if(off>span)off-=span;
+   ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();ctx.textAlign="center";ctx.textBaseline="middle";
+   const r0=Math.floor(off/LH);
+   for(let r=r0;r<=r0+Math.ceil(H/LH)+1;r++){const rr=r%R;if(rr>=rows)continue;const y=r*LH-off+LH/2;for(let c=0;c<cols;c++){const k=rr*cols+c;if(k>=N)break;ctx.fillText(fitT(ns[k]),c*cw+cw/2,y)}}}
+  nx()})(performance.now())}
 // every artifact of a list in one long page: a row per year (oldest first), every name in it; no year at the end
 function pageYearRows(box,rows){const by=new Map(),un=[];rows.forEach(([y,tt])=>{if(!tt)return;if(y==null){un.push(tt);return}(by.get(y)||by.set(y,[]).get(y)).push(tt)});
  const ys=[...by.keys()].sort((a,b)=>a-b);if(un.length)ys.push(null);box.className="pa-lc";box.innerHTML="";let i=0;
@@ -3039,7 +3101,12 @@ $("wall")&&$("wall").addEventListener("click",ev=>{if(SP.moved>6){SP.moved=0;ret
 function fitMast(){const h=$("masthead").parentElement,a=$("masthead");h.style.fontSize="100px";const w=a.getBoundingClientRect().width;if(w)h.style.fontSize=(100*h.clientWidth/w*0.995)+"px"}
 fitMast();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitMast);
 let mastW=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==mastW){mastW=w;fitMast()}}).observe(document.querySelector(".wrap"));
-document.documentElement.classList.add("hero-in");
+// The hero opens once the fonts for the text on the first screen have arrived (at most 2.5s), so it is laid out once, in its own font.
+let heroOpen;const HERO=new Promise(r=>heroOpen=r);
+function heroGo(){const D=document.documentElement,open=()=>{fitMast();D.classList.add("hero-in");heroOpen()};
+ if(RM||!document.fonts||!document.fonts.load){open();return}
+ const ls=[$("tagline"),document.querySelector(".cover .stance"),$("masthead"),$("col-h")].filter(e=>e&&e.textContent).map(e=>{const s=getComputedStyle(e);return document.fonts.load(s.fontWeight+" "+s.fontSize+" "+s.fontFamily,e.textContent).catch(()=>0)});
+ Promise.race([Promise.all(ls).then(()=>document.fonts.ready),new Promise(r=>setTimeout(r,2500))]).then(open,open)}
 // Chronology: one dot per record, all the way through.
 // Top: an overview band on a time axis that widens toward the present (x ~ log of years before now), so the crowded
 // modern decades open up and the whole span fits one screen without zooming. Pressing or dragging on it moves the column below.
@@ -3245,7 +3312,7 @@ function quShow(k){const q=QU.list&&QU.list[k];if(!q)return;const t=L(),box=$("q
  box.classList.add("in")}
 // Credits roll: every name, drifting upward in columns, without end
 const NM={list:null,off:0,run:false,hold:false};
-async function renderNames(){const sec=$("names");if(!sec)return;
+async function renderNames(){const sec=$("names");if(!sec||PGK==="names")return;
  if(!NM.list){const j=await API("/api/portal/names");if(j&&j.names&&j.names.length){NM.list=j.names.map(x=>String(Array.isArray(x)?x[0]:x||"").trim().replace(/^["“「『]+|["”」』]+$/g,"")).filter(s=>s&&!/[.。!?！？]$/.test(s)&&!/\d+:\d+/.test(s)&&s.split(/\s+/).length<=6);NM.total=j.pages>1?(j.total||NM.list.length):NM.list.length;
   for(let i=NM.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[NM.list[i],NM.list[k]]=[NM.list[k],NM.list[i]]}}
   else{NM.list=E.filter(e=>e.cat==="person").map(nameOf);NM.total=NM.list.length}}
@@ -3494,7 +3561,7 @@ function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C
  inView(box,()=>{DY.seen=true;if(!DY.counted){DY.counted=true;cu($("dy-n"),366);cu($("dy-all"),DY.total)}go()});
  if(RM)draw(performance.now())})}
 {const ra=renderAll;renderAll=function(first){ra(first);lazy("days",renderDays)}}
-renderAll(true);if(window.__lpBoot)__lpBoot.done();
+renderAll(true);heroGo();if(window.__lpBoot)__lpBoot.done();
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>document.querySelectorAll(".sec .sh").forEach(SHDOTS.watch));
