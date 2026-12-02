@@ -17,7 +17,8 @@ export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const page = pathname.replace(/\/+$/, "").slice(1);
   if (pathname === "/" || (pages as readonly string[]).includes(page)) {
-    req.nextUrl.pathname = "/live/index.html";
+    // The live design with this page's share tags (src/app/api/page/[[...p]]/route.ts).
+    req.nextUrl.pathname = page ? `/api/page/${page}` : "/api/page";
     return NextResponse.rewrite(req.nextUrl);
   }
   if (locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) {

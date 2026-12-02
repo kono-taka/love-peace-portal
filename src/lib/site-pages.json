@@ -1,0 +1,28 @@
+{
+  "_": "Page paths of the live site, their category (field pages) and English name for the share card. Keep in step with src/proxy.ts and PG_CAT in the live page.",
+  "pages": {
+    "research": { "cat": "research", "en": "Research" },
+    "history": { "cat": "history", "en": "History" },
+    "thought": { "cat": "thought", "en": "Thought, religion & myth" },
+    "people": { "cat": "person", "en": "People" },
+    "music": { "cat": "music", "en": "Music" },
+    "art": { "cat": "art", "en": "Art & culture" },
+    "places": { "cat": "place", "en": "Places" },
+    "organizations": { "cat": "org", "en": "Movements & organisations" },
+    "treaties": { "cat": "treaty", "en": "Treaties & declarations" },
+    "observances": { "cat": "day", "en": "Days & ceremonies" },
+    "words": { "cat": "words", "en": "Words & greetings" },
+    "symbols": { "cat": "symbol", "en": "Symbols" },
+    "education": { "cat": "edu", "en": "Education & children" },
+    "sports": { "cat": "sport", "en": "Sport" },
+    "law": { "cat": "law", "en": "Law & policy" },
+    "everyday": { "cat": "everyday", "en": "Everyday peace" },
+    "surveys": { "cat": "survey", "en": "Surveys" },
+    "observation": { "cat": "observe", "en": "Daily observation" },
+    "chronology": { "en": "Chronology" },
+    "dictionary": { "en": "Dictionary" },
+    "images": { "en": "Images" },
+    "web": { "en": "Web pages" },
+    "names": { "en": "Names" }
+  }
+}

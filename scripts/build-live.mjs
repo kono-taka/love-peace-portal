@@ -25,9 +25,11 @@ html = html.replace("DF.pool=xs;xs.forEach(", "if(!xs.length)return;DF.pool=xs;x
 // The "as of" date is the data's own timestamp.
 html = html.replace(/const ASOF="[^"]*"/, 'const ASOF=(typeof DBSTATS!=="undefined"&&DBSTATS.asof||"").slice(0,10)');
 
-// Description / OGP (the template has only a <title>). Same catch as the site dictionaries.
+// Description / share tags (the template has only a <title>). src/app/api/page swaps the share
+// tags per page; these are the top page's. One share card for every language, in English.
 const DESC = "世界中から集めた、人類と LOVE & PEACE の痕跡";
-const meta = `<meta name="description" content="${DESC}"><meta property="og:title" content="LOVE &amp; PEACE PORTAL"><meta property="og:description" content="${DESC}"><meta property="og:type" content="website"><meta property="og:url" content="https://lovepeace.hinoharahiro.com/"><meta name="twitter:card" content="summary">`;
+const OG_DESC = "Artifacts of humanity and LOVE &amp; PEACE, gathered from around the world";
+const meta = `<meta name="description" content="${DESC}"><meta property="og:title" content="LOVE &amp; PEACE PORTAL"><meta property="og:description" content="${OG_DESC}"><meta property="og:type" content="website"><meta property="og:url" content="https://lovepeace.hinoharahiro.com/"><meta property="og:image" content="https://lovepeace.hinoharahiro.com/og/top.png"><meta name="twitter:card" content="summary_large_image">`;
 // Standards mode and UTF-8 (the design template starts at <title>, which puts browsers in quirks mode).
 if (!/^\s*<!doctype/i.test(html)) html = '<!doctype html><html lang="ja"><meta charset="utf-8">' + html;
 // Phones lay the page out at their own width (without this, iPhone renders at 980px and scales down).

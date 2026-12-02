@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // src/app/api/page reads the live design from disk.
+  outputFileTracingIncludes: { "/api/page/[[...p]]": ["./public/live/index.html"] },
   // Static prototype from the design thread, served as-is for review.
   async redirects() {
     return [
