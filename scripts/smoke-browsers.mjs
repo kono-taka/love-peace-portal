@@ -57,12 +57,15 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
     // Numbers that count up when their section comes into view must not stay at 0 (たか's iPhone 2026-12-02:
     // the 366 days section showed 0 / 0 and no dots). Also: does the days canvas hold any ink?
     if (path === "/") {
+      // The days canvas is drawn while the section is on screen: bring it into view before reading its ink.
+      await p.evaluate(() => document.getElementById("days")?.scrollIntoView({ block: "center" }));
+      await p.waitForTimeout(4000);
       const nums = await p.evaluate(() => {
         const t = (s) => document.querySelector(s)?.textContent?.trim().slice(0, 20) ?? null;
         const cv = document.getElementById("dy-cv");
         let ink = null;
         try { if (cv && cv.width) { const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; ink = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) ink++; } } catch { ink = "?"; }
-        const pre = [...document.querySelectorAll("section.sec")].filter((e) => e.offsetHeight > 0 && /\bpre\b/.test(e.className)).map((e) => e.id);
+        const pre = [...document.querySelectorAll("section.sec")].filter((e) => e.offsetHeight > 0 && /\bpre\b/.test(e.className) && !/\bgo\b/.test(e.className)).map((e) => e.id);
         const len = (s) => document.querySelector(s)?.innerText?.trim().length ?? null;
         return { cTotal: t("#c-total"), colParts: len("#col-parts"), colFlow: len("#col-flow"), colNote: len("#col-note"), colN: [...document.querySelectorAll(".col-n")].map((e) => e.textContent.trim().slice(0, 16)), dyN: t("#dy-n"), dyAll: t("#dy-all"), dyH: t("#h-dy"), dyInk: ink, pre };
       });
