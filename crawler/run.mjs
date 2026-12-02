@@ -80,15 +80,22 @@ let failed = 0;
 for (const s of SOURCES) {
   const only = args.only ? args.only.split(",").map((x) => x.trim()).filter(Boolean) : null;
   if (only ? !only.some((o) => s.key === o || s.key.startsWith(o)) : s.enabled === false) continue;
-  const run = await startRun(s.key, mode, s.description);
+  // The run log is written to the database too; when the database is slow (2026-12-02 a
+  // timeout here ended the whole crawl), wait and try again, then go on to the next source.
+  let run = null;
+  for (let t = 0; t < 3 && !run; t++) {
+    try { run = await startRun(s.key, mode, s.description); }
+    catch (e) { console.error(`run log for ${s.key} failed (try ${t + 1})`, e?.message ?? e); await new Promise((r) => setTimeout(r, 30000 * (t + 1))); }
+  }
+  if (!run) { failed++; console.error(`fail ${s.key}  (could not start its run log)`); continue; }
   try {
     const cursor = await s.run(run, s.key, { limit, mode });
-    await finishRun(run, null, cursor);
+    await finishRun(run, null, cursor).catch((e2) => console.error(`run log for ${s.key} not closed`, e2?.message ?? e2));
     console.log(`ok   ${s.key}  fetched=${run.fetched} inserted=${run.inserted} updated=${run.updated}`);
   } catch (e) {
     failed++;
-    await finishRun(run, e);
     console.error(`fail ${s.key}`, e);
+    await finishRun(run, e).catch((e2) => console.error(`run log for ${s.key} not closed`, e2?.message ?? e2));
   }
 }
 process.exit(failed ? 1 : 0);
