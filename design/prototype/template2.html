@@ -1127,9 +1127,13 @@ const seen=new Set();
 // たか 2026-12-01: on phones an entrance had often finished before the section was reached.
 // An entrance starts only once enough of it is on screen: k of its height, or v of the screen
 // when it is taller than that.
-function inView(el,cb,k=.75,v=.5){if(!el)return;if(RM||!("IntersectionObserver" in window)){cb();return}const T=[];for(let i=0;i<=20;i++)T.push(i/20);
- const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const vh=(e.rootBounds&&e.rootBounds.height)||innerHeight,h=e.boundingClientRect.height;
-  if(e.intersectionRect.height>=Math.min(h*k,vh*v)-1){io.disconnect();cb();return}}},{threshold:T});io.observe(el)}
+// たか 12/2: a tall section (many screens on a phone) never crossed the 5% steps of a threshold
+// list, so it stayed hidden at 0. Now the observer only says "on screen" and the amount shown is
+// measured on scroll while it is.
+function inView(el,cb,k=.75,v=.5){if(!el)return;if(RM||!("IntersectionObserver" in window)){cb();return}let on=false,done=false;
+ const chk=()=>{if(done||!on)return;const r=el.getBoundingClientRect(),vh=innerHeight,vis=Math.min(r.bottom,vh)-Math.max(r.top,0);
+  if(vis>=Math.min(r.height*k,vh*v)-1){done=true;io.disconnect();removeEventListener("scroll",chk);removeEventListener("resize",chk);cb()}};
+ const io=new IntersectionObserver(es=>{on=es[es.length-1].isIntersecting;chk()});io.observe(el);addEventListener("scroll",chk,{passive:true});addEventListener("resize",chk)}
 function once(el,cb){inView(el,cb)}
 // an entrance's clock runs only while it is drawn, so scrolling away and back does not skip it
 function clk(S,t){const d=S.lt?(t-S.lt)/1000:0;S.lt=t;S.el=(S.el||0)+(d>0&&d<.1?d:d>0?1/60:0);return S.el}

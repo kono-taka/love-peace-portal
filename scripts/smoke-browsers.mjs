@@ -54,6 +54,20 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
     await p.waitForTimeout(3000);
     const sh = await p.evaluate(() => { const hs = [...document.querySelectorAll(".sec .sh")].filter((e) => e.offsetHeight > 0); return { n: hs.length, hidden: hs.filter((e) => /\bsd-[tl]\b/.test(e.className) || getComputedStyle(e).opacity === "0").length, canvas: !!document.getElementById("lp-shdots") }; });
     out += ` headings=${sh.n} stillHidden=${sh.hidden} canvas=${sh.canvas}`;
+    // Numbers that count up when their section comes into view must not stay at 0 (たか's iPhone 2026-12-02:
+    // the 366 days section showed 0 / 0 and no dots). Also: does the days canvas hold any ink?
+    if (path === "/") {
+      const nums = await p.evaluate(() => {
+        const t = (s) => document.querySelector(s)?.textContent?.trim().slice(0, 20) ?? null;
+        const cv = document.getElementById("dy-cv");
+        let ink = null;
+        try { if (cv && cv.width) { const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; ink = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) ink++; } } catch { ink = "?"; }
+        const pre = [...document.querySelectorAll("section.sec")].filter((e) => e.offsetHeight > 0 && /\bpre\b/.test(e.className)).map((e) => e.id);
+        return { colN: [...document.querySelectorAll(".col-n")].map((e) => e.textContent.trim().slice(0, 16)), dyN: t("#dy-n"), dyAll: t("#dy-all"), dyH: t("#h-dy"), dyInk: ink, pre };
+      });
+      out += ` counts=${JSON.stringify(nums)}`;
+      if (nums.dyN === "0" || nums.dyAll === "0" || nums.dyInk === 0 || nums.pre.length) { out += " STUCK"; bad++; }
+    }
   } catch (e) { out += ` FAIL ${e.message.split("\n")[0]}`; bad++; }
   if (crashed) bad++;
   console.log(`webkit-iphone ${path}: ${crashed ? "CRASH " : ""}${out}`);
