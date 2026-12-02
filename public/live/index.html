@@ -2890,7 +2890,7 @@ function pageCatTot(){const by=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.by
  if(by)Object.entries(by).forEach(([c,v])=>{t[c]=Object.values(v).reduce((a,k)=>a+k,0)});else E.forEach(e=>{t[e.cat]=(t[e.cat]||0)+1});return t}
 const pageName=s=>{if(!s)return "LOVE & PEACE PORTAL";if(PG_CAT[s])return catName(PG_CAT[s]);if(s==="dictionary")return pageS().dict;const x=PG_CROSS.find(p=>p[0]===s);return x?(L()[x[1]]||s):s};
 // header links: pages, not sections
-window.PG_NAV=()=>PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]).concat([["",pageS().nav,PGK?(PG_LIVE?"/#cats":pageHref("")):"#cats"]]);
+window.PG_NAV=()=>PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]).concat([["",pageS().nav,PGK?(PG_LIVE?"/#cats":pageHref("")):"#cats"],["why","Why","#statement"]]); // たか 2026-12-02: 「Why」 in every language opens the statement
 (function(){
  const root=document.documentElement;
  if(PGK){root.classList.add("pgm");root.dataset.pg=PGK;const br=$("gn-brand");if(br)br.href=pageHref("");
@@ -3713,7 +3713,8 @@ const STMT={"ja": "私は現代の日本に暮らす、一人の中年である�
 const STMH={ja:"なぜ作ったか",en:"Why I made this",zh:"为什么做这个",ko:"왜 만들었나",es:"Por qué lo hice",fr:"Pourquoi je l'ai fait",pt:"Por que fiz isto",ar:"لماذا صنعته"};
 function renderStmt(){const h=STMH[lang]||STMH.en,t=STMT[lang]||STMT.ja,b=$("stm-body");$("h-stm").textContent=h;$("foot-stm").textContent=h;b.lang=STMT[lang]?lang:"ja";b.dir=STMT[lang]?"":"ltr";b.innerHTML=t.split(/\n\s*\n/).map(s=>`<p${/^[「“"«]/.test(s)?' class="q"':""}>${esc(s)}</p>`).join("")}
 {const _rs=renderStatic;renderStatic=function(){_rs.apply(this,arguments);renderStmt()};renderStmt();
- const open=()=>{const s=$("statement");s.hidden=false;s.scrollIntoView({behavior:RM?"auto":"smooth"})};
- $("foot-stm").addEventListener("click",e=>{e.preventDefault();open();history.replaceState(null,"","#statement")});
+ // sections above grow as they come into view, so jump and re-check until the statement stays at the top
+ const open=()=>{const s=$("statement");s.hidden=false;const go=k=>{s.scrollIntoView({behavior:"auto"});if(k)setTimeout(()=>{if(Math.abs(s.getBoundingClientRect().top-(($("gn")||{}).offsetHeight||0))>40)go(k-1)},300)};go(8)};
+ document.addEventListener("click",e=>{if(!e.target.closest('a[href="#statement"]'))return;e.preventDefault();open();history.replaceState(null,"",location.pathname+location.search+"#statement")});
  if(location.hash==="#statement")requestAnimationFrame(open)}
 </script>
