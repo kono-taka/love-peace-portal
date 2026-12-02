@@ -8,11 +8,14 @@ import { pageEntries, cached } from "@/lib/page-all";
 export const maxDuration = 120;
 export async function GET(req: NextRequest) {
   await connection();
-  const lang = (req.nextUrl.searchParams.get("lang") ?? "").slice(0, 5);
+  const raw = req.nextUrl.searchParams.get("lang") ?? "";
+  const lang = /^[a-z]{2,3}$/.test(raw) ? raw : "";
   const db = publicClient();
   if (!db) return Response.json([], { status: 503 });
   const rows = await pageEntries<{ id: string; year_start: number | null; speaker: string | null; entry_texts: { lang: string; title: string; is_original: boolean; translated_by: string | null }[]; sources: { url: string }[] }>(
-    db, "id, year_start, speaker:raw->>speaker, entry_texts(lang,title,is_original,translated_by), sources(url)", (q) => q.like("source_key", "wikiquote:%"));
+    db, "id, year_start, speaker:raw->>speaker, entry_texts(lang,title,is_original,translated_by), sources(url)", (q) => q.like("source_key", "wikiquote:%")
+      // Only the original and the asked language (all 8+ languages made lang=pt take over 2 minutes).
+      .or(lang ? `is_original.is.true,lang.eq.${lang}` : "is_original.is.true", { referencedTable: "entry_texts" }));
   const out = rows.flatMap((r) => {
     const o = r.entry_texts.find((t) => t.is_original) ?? r.entry_texts[0];
     if (!o) return [];

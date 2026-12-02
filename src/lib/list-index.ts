@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "@/lib/supabase";
-import { pageEntries } from "@/lib/page-all";
+import { pageEntries, titleLangs, titlePair } from "@/lib/page-all";
 
 // A light index of every visible entry, for the "List by field and period" list
 // (/api/portal/list). The page itself only holds a 3,000-record sample, so the list is
@@ -29,13 +29,10 @@ async function readIndex(cat: string | null): Promise<IndexRow[]> {
   if (!db) return [];
   const rows = await pageEntries<{ id: string; category: string | null; year_start: number | null; entry_texts: { lang: string; title: string }[] }>(
     db, "id, category, year_start, entry_texts(lang,title)", (q) => {
-      const r = q.in("entry_texts.lang", ["ja", "en"]);
+      const r = titleLangs(q);
       return cat === null ? r : r.eq("category", cat);
     });
-  return rows.map((r) => {
-    const t = (l: string) => r.entry_texts.find((x) => x.lang === l)?.title ?? null;
-    return [r.id, r.category, r.year_start, t("ja"), t("en")];
-  });
+  return rows.map((r) => [r.id, r.category, r.year_start, ...titlePair(r.entry_texts)]);
 }
 
 // Same periods as BINS in public/live/index.html. Years before 1 go to the first,

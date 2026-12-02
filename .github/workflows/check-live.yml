@@ -16,6 +16,9 @@ on:
       sweep_paths:
         description: "sweep only these pages (comma-separated, e.g. /research,/research)"
         required: false
+      sweep_wait:
+        description: "ms to wait after load before scrolling (default 4000)"
+        required: false
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -54,6 +57,7 @@ jobs:
         env:
           SWEEP_ONLY: ${{ inputs.sweep_only }}
           SWEEP_PATHS: ${{ inputs.sweep_paths }}
+          SWEEP_WAIT: ${{ inputs.sweep_wait }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

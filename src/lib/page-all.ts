@@ -76,3 +76,14 @@ export function dbFailed(e: unknown) {
   console.error("database read failed", x?.code, x?.message);
   return Response.json({ error: "database", code: x?.code ?? null, message: String(x?.message ?? e).slice(0, 200) }, { status: 503 });
 }
+
+// Titles the lists read: Japanese and English, and the original-language text when a trace
+// has neither (たか 2026-12-02: a trace named only in Arabic is shown in Arabic, on every
+// site language). Use as the filter on an `entry_texts(lang,title)` embed.
+export const titleLangs = (q: Select) => q.or("lang.in.(ja,en),is_original.is.true", { referencedTable: "entry_texts" });
+
+// [ja title | null, English title, else the title in another language | null]
+export function titlePair(texts: { lang: string; title: string }[] | undefined): [string | null, string | null] {
+  const t = (l: string) => texts?.find((x) => x.lang === l)?.title ?? null;
+  return [t("ja"), t("en") ?? texts?.find((x) => x.lang !== "ja")?.title ?? null];
+}
