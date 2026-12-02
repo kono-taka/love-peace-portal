@@ -17,6 +17,14 @@ export async function GET(req: NextRequest) {
   const lang = p.get("lang") ?? "en";
   const dated = p.get("dated") === "1";
   if (!/^[a-z]{1,30}$/.test(cat)) return Response.json({ error: "bad request" }, { status: 400 });
+  // The answer has only two forms (Japanese titles, or English ones), so every other site
+  // language is sent to lang=en: the CDN then keeps 2 copies instead of 8, and the six other
+  // languages never meet a cold read of the whole index (2026-12-02: lang=pt took 60 s and 504).
+  if (lang !== "ja" && lang !== "en") {
+    const u = req.nextUrl.clone();
+    u.searchParams.set("lang", "en");
+    return new Response(null, { status: 308, headers: { location: u.toString(), ...cached } });
+  }
   const all = cat === "all";
   let index;
   try {
