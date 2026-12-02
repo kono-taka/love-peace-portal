@@ -32,6 +32,7 @@ import * as reportCats from "./sources/report-cats.mjs";
 import * as reportGenres from "./sources/report-genres.mjs";
 import * as reportDupes from "./sources/report-dupes.mjs";
 import * as people from "./sources/people.mjs";
+import * as peopleOpenalex from "./sources/people-openalex.mjs";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), [])
@@ -62,6 +63,7 @@ const SOURCES = [
   { key: "deepl:quotes", description: "Machine translation of quotations within the DeepL Free quota", run: translate.crawl },
   { key: "wikidata:native-names", description: "Names of people in their own language and script (P1559)", run: nativenames.crawl },
   { key: "wikidata:people", description: "People (humans) named by records as author, composer, performer, director … (weekly)", run: people.crawl },
+  { key: "openalex:authors", description: "Authors of the counted peace-titled scholarly works, for the names roll: a list in Storage, no rows (weekly)", run: peopleOpenalex.crawl },
   { key: "report:people", description: "Read-only report of people named by records (run with --only)", run: reportPeople.crawl, enabled: false },
   { key: "report:catdump", description: "Read-only dump of one category (CAT env; run with --only)", run: reportCatdump.crawl, enabled: false },
   { key: "report:days", description: "Read-only probe of peace/love days in the calendar (run with --only)", run: reportDays.crawl, enabled: false },

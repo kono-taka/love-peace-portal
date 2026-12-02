@@ -1,11 +1,17 @@
-// People named by collected records, for the names roll (たか 2026-11-30: 人だけ加える).
+// People named by collected records, for the names roll (たか 2026-11-30: 人だけ加える; 2026-12-02 more roles).
 // Reads every visible Wikidata record's creator-type statements, keeps the named items
 // that are humans (P31 Q5), and stores one row per person in `people`:
 // name in their own language (P1559) when Wikidata has it, else English, else any label.
 // A full scan is ~1,000 Wikidata requests, so incremental runs repeat it weekly.
 import { db, getJSON, sleep } from "../lib.mjs";
 
-const ROLES = { P50: "author", P86: "composer", P676: "lyricist", P175: "performer", P170: "creator", P57: "director", P112: "founder", P1346: "winner", P710: "participant" };
+const ROLES = {
+  P50: "author", P86: "composer", P676: "lyricist", P175: "performer", P170: "creator", P57: "director", P112: "founder", P1346: "winner", P710: "participant",
+  // 2026-12-02 (たか: エンドロールをもっと長く): everyone else a record names as a person.
+  P58: "screenwriter", P161: "cast", P162: "producer", P87: "librettist", P110: "illustrator", P98: "editor", P655: "translator",
+  P84: "architect", P88: "commissioner", P1891: "signatory", P488: "chair", P1037: "director", P3342: "significant",
+  P138: "named-after", P547: "commemorates", P921: "subject", P180: "depicts",
+};
 
 async function wd(url) {
   for (let i = 0; ; i++) {
