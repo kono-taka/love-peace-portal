@@ -46,7 +46,7 @@ jobs:
     # to skip the crash check); skip only when warm itself was skipped (not a production deploy).
     if: ${{ always() && needs.warm.result != 'skipped' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
