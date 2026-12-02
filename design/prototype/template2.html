@@ -75,6 +75,10 @@ a{color:var(--ink)}
 .nc-d{font-size:11px;font-weight:500;color:var(--ink-3);display:grid;gap:2px}.nc-d a{color:var(--ink)}.nc-c{font-size:11px;overflow-wrap:anywhere}
 .net-card .nc-w{height:28px;font-size:12px;font-weight:700;justify-self:start}
 .net-cap{font-size:13px;color:var(--ink-3);margin:0 0 var(--space-16)}
+/* たか 2026-12-02: heading and a short note on what the rings and lines are; the older long caption is retired */
+.net-about{font-size:13px;line-height:1.9;color:var(--ink-2);max-width:var(--measure);margin:0 0 var(--space-6)}
+#net-cap{font-size:0;margin:0 0 var(--space-16)}
+.go .net-about{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:120ms}
 .lede{margin-bottom:var(--space-8)!important}
 .lang-select{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--paper);border:0;border-bottom:var(--hairline) solid var(--ink);border-radius:0;padding:2px 4px;cursor:pointer}
 :lang(ko){--font-sans:"IBM Plex Sans KR","IBM Plex Sans JP",system-ui,sans-serif}
@@ -862,6 +866,8 @@ html[data-pg="web"] #pages{display:none}
       <ol class="otd-list" id="otd-list" aria-live="polite"></ol>
       <p class="otd-note" id="otd-note"></p>
     </aside>
+    <div class="sh"><h2 id="h-net" data-i="netH"></h2></div>
+    <p class="net-about" data-i="netAbout"></p>
     <div class="net" id="net"><canvas role="img" aria-label="network"></canvas><div class="net-tip" id="net-tip" hidden></div></div>
     <p class="net-cap" id="net-cap"></p>
   </section>
