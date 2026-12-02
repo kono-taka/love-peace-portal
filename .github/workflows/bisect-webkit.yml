@@ -15,10 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps webkit
-      - env:
-          SHAS: ${{ inputs.shas }}
-        run: |
-          [[ "$SHAS" =~ ^[0-9a-z./\ -]+$ ]] || { echo "bad shas"; exit 1; }
-          node scripts/bisect-webkit.mjs $SHAS
-        timeout-minutes: 20
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node scripts/probe-quotes.mjs
+        timeout-minutes: 10
