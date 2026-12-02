@@ -660,6 +660,8 @@ html[data-pg="web"] #pages{display:none}
 .pa-roll{margin-inline:calc(50% - 50vw + 16px)}
 .pa-roll canvas{display:block;width:100%}
 .pa-flow.pa-full{margin-bottom:0}
+.pa-mz{position:relative;margin-inline:calc(50% - 50vw + 16px)}
+.pa-mz canvas{position:sticky;display:block;width:100%}
 .pa-flow.pa-long{overflow:hidden;contain:strict;margin-bottom:0}
 .pa-flow{position:relative;overflow:hidden;margin-inline:calc(50% - 50vw + 16px);margin-bottom:var(--space-12)}
 .pa-ft{position:absolute;top:0;display:block;overflow:hidden;background:var(--data-track);will-change:transform}
@@ -3065,6 +3067,51 @@ function pageLongWall(box,items,tile){if(!items.length)return;box.className="pa-
  layout();if(RM)addEventListener("scroll",()=>requestAnimationFrame(draw),{passive:true});
  if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!run&&!RM){run=true;last=0;requestAnimationFrame(tick)}}).observe(box);else if(!RM){run=true;requestAnimationFrame(tick)}
  let rw=W;onWidth(()=>{if(box.clientWidth!==rw){rw=box.clientWidth;layout()}})}
+// たか 2026-12-02 (案1＋3): every image first as one dot in its own grey, all of them on one screen.
+// Scrolling, the dots fly into a wall of tiles and each one opens into its image; the wall then runs on
+// through every image. Drawn on one canvas; only the tiles on screen load an image.
+const toneKey=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+function pageMosaic(box,items,cap){const N=items.length;if(!N)return;box.className="pa-mz";box.innerHTML=`<canvas aria-hidden="true"></canvas>`;const cv=box.firstChild;
+ const pill=$("mz-pill")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"mz-pill",className:"pill",hidden:true}));
+ const sm=()=>innerWidth<640,col=new Array(N),st=new Float32Array(N);
+ const setTones=t=>{for(let i=0;i<N;i++){const k=toneKey(items[i].src);let v=t&&t[k];if(v==null){const h=parseInt(k.slice(-3),36)%70;v=150+h}col[i]=`rgb(${v},${v},${v})`}};setTones(null);
+ for(let i=0;i<N;i++)st[i]=((i*7919)%1009)/1009;
+ let ctx,W,H,G,s0,C0,oy0,C1,cw,T,wallH,vis=true,run=false,fr=0,hot=-1;
+ const imgs=new Map();const getImg=i=>{let o=imgs.get(i);if(o){imgs.delete(i);imgs.set(i,o);return o}
+  o={im:new Image(),at:0};o.im.decoding="async";o.im.referrerPolicy="no-referrer";o.im.onload=()=>{o.at=performance.now();kick()};o.im.onerror=()=>{o.bad=1};
+  const s=items[i].src;o.im.src=/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(s)?s.replace(/\/500px-/,"/250px-"):s;imgs.set(i,o);
+  if(imgs.size>420){for(const [k,v] of imgs){if(imgs.size<=360)break;if(!v.keep){v.im.src="";imgs.delete(k)}}}return o};
+ const layout=()=>{const g=$("gn");G=g?g.offsetHeight:0;H=Math.max(320,innerHeight-G);cv.style.top=G+"px";W=box.clientWidth;[ctx]=cvFit(cv,H);
+  C0=Math.max(1,Math.ceil(Math.sqrt(N*W/H)));while(Math.ceil(N/C0)*(W/C0)>H*.96)C0++;s0=W/C0;oy0=(H-Math.ceil(N/C0)*s0)/2;
+  C1=Math.max(4,Math.round(W/(sm()?90:140)));cw=W/C1;T=Math.round(H*1.4);wallH=Math.ceil(N/C1)*cw;box.style.height=(T+Math.max(wallH,H))+"px";kick()};
+ const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+ const pos=()=>{const t=Math.max(0,G-box.getBoundingClientRect().top);return [Math.min(1,t/T),Math.max(0,t-T)]};
+ const drawTile=(i,x,y,now)=>{const o=getImg(i);o.keep=1;const cx=x+cw/2,cy=y+cw/2;
+  const k=o.at&&!o.bad?ease((now-o.at)/600):0;const d=s0*.7+(cw-2-s0*.7)*k;ctx.fillStyle=col[i];ctx.fillRect(cx-d/2,cy-d/2,d,d);
+  if(k>0){const im=o.im,iw=im.naturalWidth,ih=im.naturalHeight;if(iw&&ih){const sc=Math.min(iw,ih),sx=(iw-sc)/2,sy=(ih-sc)/2;ctx.globalAlpha=k;ctx.drawImage(im,sx,sy,sc,sc,cx-d/2,cy-d/2,d,d);ctx.globalAlpha=1}}return k<1&&o.at>0};
+ const draw=now=>{if(!ctx)return false;const [m,wo]=pos();let busy=false;ctx.clearRect(0,0,W,H);for(const v of imgs.values())v.keep=0;
+  const r0=Math.floor(wo/cw),r1=Math.ceil((wo+H)/cw);
+  if(m<1){const tw=now/1000;for(let i=0;i<N;i++){const e=ease((m-st[i]*.45)/.55);const c0=i%C0,q0=(i/C0)|0,c1=i%C1,q1=(i/C1)|0;
+    const x1=c1*cw,y1=q1*cw-wo;if(e>=1&&y1<H&&y1+cw>0){if(drawTile(i,x1,y1,now))busy=true;continue}
+    const x0=c0*s0,y0=oy0+q0*s0,x=x0+(x1-x0)*e,y=y0+(y1-y0)*e,z=(s0*.72)*(1-e)+(cw-2)*e;if(y>H||y+z<0)continue;
+    // a slow wave of light runs through the dots before they move
+    const a=e>0?1:.8+.2*Math.sin(tw*1.3-(c0*.21+q0*.13));ctx.globalAlpha=a;ctx.fillStyle=col[i];ctx.fillRect(x+(s0-z)*(1-e)/2,y+(s0-z)*(1-e)/2,z,z)}
+   ctx.globalAlpha=1;busy=true}
+  else for(let r=r0;r<r1;r++)for(let c=0;c<C1;c++){const i=r*C1+c;if(i>=N)break;if(drawTile(i,c*cw,r*cw-wo,now))busy=true}
+  if(m>=1)for(let r=r1;r<r1+2;r++)for(let c=0;c<C1;c++){const i=r*C1+c;if(i<N)getImg(i).keep=1}
+  if(hot>=0&&m>=1){const r=(hot/C1)|0,c=hot%C1;ctx.strokeStyle=INK();ctx.lineWidth=2;ctx.strokeRect(c*cw+1,r*cw-wo+1,cw-4,cw-4)}
+  return busy};
+ const loop=now=>{if(!cv.isConnected){run=false;return}if(sm()&&(fr=1-fr)){requestAnimationFrame(loop);return}const busy=draw(now);if(vis&&busy&&!RM)requestAnimationFrame(loop);else run=false};
+ function kick(){if(!run&&vis){run=true;requestAnimationFrame(loop)}}
+ addEventListener("scroll",()=>{if(cv.isConnected){if(RM)requestAnimationFrame(t=>draw(t));else kick()}},{passive:true});
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)kick()}).observe(box);
+ const at=ev=>{const [m,wo]=pos();if(m<1)return -1;const b=cv.getBoundingClientRect(),c=Math.floor((ev.clientX-b.left)/cw),r=Math.floor((ev.clientY-b.top+wo)/cw),i=r*C1+c;return c>=0&&c<C1&&i>=0&&i<N?i:-1};
+ cv.addEventListener("pointermove",ev=>{if(ev.pointerType==="touch")return;const i=at(ev);if(i!==hot){hot=i;cv.style.cursor=i>=0?"pointer":"";kick();if(RM)draw(performance.now())}
+  if(i>=0){pill.textContent=cap(items[i]);pill.style.left=ev.clientX+"px";pill.style.top=ev.clientY+"px";pill.hidden=false}else pill.hidden=true});
+ cv.addEventListener("pointerleave",()=>{hot=-1;pill.hidden=true;kick()});
+ cv.addEventListener("click",ev=>{const i=at(ev);if(i>=0&&items[i].page)window.open(items[i].page,"_blank","noopener")});
+ cvReady(cv,()=>{layout();onWidth(layout)});
+ fetch("https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/images/tones.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.t){setTones(j.t);kick();if(RM)draw(performance.now())}}).catch(()=>{})}
 async function renderImgAll(){if($("imgall-b")&&$("imgall-b").childElementCount)return;const sec=$("imgall")||pageAddSection("imgall","pg-head");
  const [a,h]=await GATHER.wait($("imgall-b"),600,Promise.all([API("/api/portal/images"),API("/api/portal/heritage")]));let it=[];
  if(a&&a.items)a.items.forEach(([src,r,y,tj,te,page,by,lic])=>it.push({src,r,y,t:lang==="ja"?tj||te:te||tj,page,by,lic}));
@@ -3072,7 +3119,7 @@ async function renderImgAll(){if($("imgall-b")&&$("imgall-b").childElementCount)
  if(!it.length)it=E.filter(e=>e.img).map(e=>({src:e.img.src,r:e.img.ratio,y:e.year,t:nameOf(e),page:e.img.page,by:e.img.by,lic:e.img.lic}));
  for(let i=it.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[it[i],it[j]]=[it[j],it[i]]}
  $("imgall-h").textContent=L().hImg||"";pageCount("imgall-n",it.length,pageS().uImg);
- if(!$("imgall-f")){const f=document.createElement("div");f.id="imgall-f";$("imgall-b").before(f)}pageLongWall($("imgall-f"),it,x=>`<span class="pa-cap"><b>${esc(x.t||"")}</b>${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span>`);
+ if(!$("imgall-f")){const f=document.createElement("div");f.id="imgall-f";$("imgall-b").before(f)}pageMosaic($("imgall-f"),it,x=>[x.t,x.by,x.lic].filter(Boolean).join(" / "));
  if(false)pageWall($("imgall-b"),it,x=>`<a class="pa-t pa-img" href="${esc(x.page)}" target="_blank" rel="noopener"${x.r?` style="--w:${Math.round(150/x.r)}px"`:""}><img loading="lazy" decoding="async" src="${esc(x.src)}" alt=""><span class="pa-cap"><b>${esc(x.t||"")}</b>${x.y!=null?esc(fmtYear({year:x.y,approx:false}))+" · ":""}${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span></a>`)}
 async function renderWebAll(){if($("weball-b"))return;const sec=pageAddSection("weball","pages");
  const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";let it=[];
