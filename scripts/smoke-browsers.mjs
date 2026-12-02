@@ -57,6 +57,8 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
     // Numbers that count up when their section comes into view must not stay at 0 (たか's iPhone 2026-12-02:
     // the 366 days section showed 0 / 0 and no dots). Also: does the days canvas hold any ink?
     if (path === "/") {
+      // Sections the scroll passed must have come in ('go'). Read this at the bottom, before jumping back up.
+      const preAtEnd = await p.evaluate(() => [...document.querySelectorAll("section.sec")].filter((e) => e.offsetHeight > 0 && /\bpre\b/.test(e.className) && !/\bgo\b/.test(e.className)).map((e) => e.id));
       // The days canvas is drawn while the section is on screen: bring it into view before reading its ink.
       await p.evaluate(() => document.getElementById("days")?.scrollIntoView({ block: "center" }));
       await p.waitForTimeout(4000);
@@ -69,6 +71,7 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
         const len = (s) => document.querySelector(s)?.innerText?.trim().length ?? null;
         return { cTotal: t("#c-total"), colParts: len("#col-parts"), colFlow: len("#col-flow"), colNote: len("#col-note"), colN: [...document.querySelectorAll(".col-n")].map((e) => e.textContent.trim().slice(0, 16)), dyN: t("#dy-n"), dyAll: t("#dy-all"), dyH: t("#h-dy"), dyInk: ink, pre };
       });
+      nums.pre = preAtEnd;
       out += ` counts=${JSON.stringify(nums)}`;
       const river = await p.evaluate(async () => { try { const j = await (await fetch("/data/song-river.json", { cache: "no-store" })).json(); const ys = Object.values(j.years ?? {}); return { all: j.total?.all ?? null, fetched: j.fetched_at, years: ys.length, withTitles: ys.filter((y) => y?.titles?.length).length }; } catch (e) { return { error: String(e).slice(0, 80) }; } });
       out += ` songRiver=${JSON.stringify(river)}`;
