@@ -57,8 +57,11 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
     // Numbers that count up when their section comes into view must not stay at 0 (たか's iPhone 2026-12-02:
     // the 366 days section showed 0 / 0 and no dots). Also: does the days canvas hold any ink?
     if (path === "/") {
-      // Sections the scroll passed must have come in ('go'). Read this at the bottom, before jumping back up.
-      const preAtEnd = await p.evaluate(() => [...document.querySelectorAll("section.sec")].filter((e) => e.offsetHeight > 0 && /\bpre\b/.test(e.className) && !/\bgo\b/.test(e.className)).map((e) => e.id));
+      // Every section must come in ('go') once it is on screen.
+      // A fast scroll can pass a section while it is still empty; look at each one that has not come in yet.
+      const preIds = () => p.evaluate(() => [...document.querySelectorAll("section.sec")].filter((e) => e.offsetHeight > 0 && /\bpre\b/.test(e.className) && !/\bgo\b/.test(e.className)).map((e) => e.id));
+      for (const id of await preIds()) { await p.evaluate((i) => document.getElementById(i)?.scrollIntoView({ block: "start" }), id); await p.waitForTimeout(1500); }
+      const preAtEnd = await preIds();
       // The days canvas is drawn while the section is on screen: bring it into view before reading its ink.
       await p.evaluate(() => document.getElementById("days")?.scrollIntoView({ block: "center" }));
       await p.waitForTimeout(4000);
