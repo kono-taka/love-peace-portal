@@ -65,10 +65,12 @@ async function read(q, tries = 5) {
 async function buildList() {
   const assets = [];
   for (let after = "00000000-0000-0000-0000-000000000000"; ;) {
-    const rs = await read(() => db.from("assets").select("id, entry_id, file_url, original_url, license, author, width, height")
-      .eq("kind", "image").neq("license", "og:image").not("file_url", "is", null).gt("id", after).order("id").limit(500));
-    assets.push(...rs);
-    if (rs.length < 500) break;
+    // Walk the primary key in plain pages and filter here: a filtered, ordered query has to skip the many
+    // og:image rows inside the database and ran past the 100 s gateway limit (522) on 2026-12-02.
+    const rs = await read(() => db.from("assets").select("id, entry_id, file_url, original_url, license, author, width, height, kind")
+      .gt("id", after).order("id").limit(1000));
+    for (const a of rs) if (a.kind === "image" && a.license !== "og:image" && a.file_url) { delete a.kind; assets.push(a); }
+    if (rs.length < 1000) break;
     after = rs[rs.length - 1].id;
   }
   const ids = [...new Set(assets.map((a) => a.entry_id))], year = new Map(), title = new Map();
