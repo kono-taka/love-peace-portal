@@ -99,12 +99,6 @@ async function heritage() {
 }
 
 // 2. The grey of each image.
-if (process.env.PROBE) {
-  for (const [name, q] of [["entries 1", () => db.from("entries").select("id").limit(1)], ["assets 1", () => db.from("assets").select("id").limit(1)], ["assets 1000", () => db.from("assets").select("id, kind, license").order("id").limit(1000)]]) {
-    const t = Date.now(); const { data, error } = await q(); console.log(`probe ${name}: ${Date.now() - t}ms rows=${data?.length ?? 0} ${error ? String(error.message).slice(0, 80) : "ok"}`);
-  }
-  process.exit(0);
-}
 const [im, he] = await Promise.all([buildList(), heritage()]);
 const urls = [...new Set([...im.map((x) => x[0]), ...he.map((x) => x.img)].filter(Boolean))];
 let out = { t: {}, f: {} };
