@@ -733,7 +733,7 @@ html[data-pg="web"] #pages{display:none}
 
 <header class="gn" id="gn">
   <div class="gn-in">
-    <a class="gn-brand" href="#top" id="gn-brand">LOVE &amp; PEACE PORTAL</a>
+    <a class="gn-brand" href="#" id="gn-brand">LOVE &amp; PEACE PORTAL</a>
     <nav class="gn-links" id="gn-links" aria-label="Sections"></nav>
     <span class="gn-sep" aria-hidden="true"></span>
     <div class="gn-lw"><button type="button" class="gn-btn" id="gn-lb" aria-haspopup="true" aria-expanded="false" aria-controls="gn-pop"><span class="gn-bl" id="gn-ln"></span><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
@@ -751,7 +751,7 @@ html[data-pg="web"] #pages{display:none}
     <div class="cover-mid">
       <p class="tagline" id="tagline" data-i="lede"></p>
     </div>
-    <h1 class="masthead" dir="ltr"><a href="#top" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
+    <h1 class="masthead" dir="ltr"><a href="#" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
     <p class="stance" data-i="stance"></p>
   </div>
 
@@ -3167,6 +3167,8 @@ $("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump
  if("IntersectionObserver" in window)new IntersectionObserver(es=>{DF.vis=es[0].isIntersecting;if(DF.vis&&DF.wake){const w=DF.wake;DF.wake=null;w()}}).observe(cv);
 })();
 $("wall")&&$("wall").addEventListener("click",ev=>{if(SP.moved>6){SP.moved=0;return}const b=ev.target.closest(".st");if(!b)return;wGo(E[+b.dataset.id]);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+// The name goes to the very top of the page (#top is the network section's id, so the links point to "#", not "#top")
+["masthead","gn-brand"].forEach(id=>{const a=$(id);if(a)a.addEventListener("click",e=>{if(a.getAttribute("href")!=="#")return;e.preventDefault();scrollTo({top:0,behavior:RM?"auto":"smooth"});if(location.hash)history.replaceState(null,"",location.pathname+location.search)})});
 function fitMast(){const h=$("masthead").parentElement,a=$("masthead");h.style.fontSize="100px";const w=a.getBoundingClientRect().width;if(w)h.style.fontSize=(100*h.clientWidth/w*0.995)+"px"}
 fitMast();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitMast);
 let mastW=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==mastW){mastW=w;fitMast()}}).observe(document.querySelector(".wrap"));
