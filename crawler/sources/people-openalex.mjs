@@ -18,9 +18,8 @@ export async function crawl(run, key, { mode, limit } = {}) {
     if (last?.[0] && Date.now() - new Date(last[0].started_at).getTime() < 7 * 864e5) { console.log("openalex authors: read within 7 days, skipping"); return; }
   }
   const authors = new Map(); // OpenAlex author id -> display name
-  let cursor = "*", works = 0;
-  while (cursor) {
-    const r = await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent(FILTER)}&per-page=200&cursor=${encodeURIComponent(cursor)}&select=id,authorships`);
+  let works = 0;
+  const take = (r) => {
     for (const w of r.results ?? []) {
       works++;
       for (const a of w.authorships ?? []) {
@@ -29,10 +28,30 @@ export async function crawl(run, key, { mode, limit } = {}) {
       }
     }
     run.fetched += r.results?.length ?? 0;
-    cursor = r.results?.length ? r.meta?.next_cursor : null;
+    return r.results?.length ?? 0;
+  };
+  const url = (filter, extra) => `https://api.openalex.org/works?filter=${encodeURIComponent(filter)}&per-page=200&select=id,authorships&${extra}`;
+  // OpenAlex answers 401 to cursor paging without an API key (2026-12-02), and plain pages stop
+  // at 10,000 results: read year by year (a month at a time for a year above 10,000).
+  const pages = async (filter, count) => {
+    for (let p = 1; p <= Math.ceil(Math.min(count, 10000) / 200); p++) {
+      if (!take(await getJSON(url(filter, `page=${p}`)))) break;
+      await sleep(120);
+    }
+  };
+  const years = (await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent(FILTER)}&group_by=publication_year`)).group_by ?? [];
+  for (const g of years) {
+    const y = String(g.key);
+    if (!/^-?\d+$/.test(y)) continue;
+    if (g.count <= 10000) await pages(`${FILTER},publication_year:${y}`, g.count);
+    else for (let m = 1; m <= 12; m++) {
+      const mm = String(m).padStart(2, "0"), last = new Date(Date.UTC(+y, m, 0)).getUTCDate();
+      await pages(`${FILTER},from_publication_date:${y}-${mm}-01,to_publication_date:${y}-${mm}-${last}`, 10000);
+    }
     if (limit && works >= limit) break;
-    await sleep(120);
   }
+  const sum = years.reduce((a, g) => a + g.count, 0);
+  console.log(`openalex authors: ${works} of ${sum} works read`);
   if (works < 1000 && !limit) throw new Error(`only ${works} works read; the previous file is kept`);
   const ids = [...authors.keys()].sort();
   const data = { at: new Date().toISOString(), works, names: ids.map((id) => authors.get(id)) };
