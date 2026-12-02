@@ -3128,13 +3128,20 @@ function pageSpread(it,key){const g=new Map();it.forEach(x=>{const k=key(x)||"";
  for(const a of g.values()){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}const o=Math.random();a.forEach((x,k)=>out.push([(k+o+(Math.random()-.5)*.6)/a.length,x]))}
  return out.sort((p,q)=>p[0]-q[0]).map(p=>p[1])}
 async function renderImgAll(){if($("imgall-b")&&$("imgall-b").childElementCount)return;const sec=$("imgall")||pageAddSection("imgall","pg-head");
- const [a,h]=await GATHER.wait($("imgall-b"),600,Promise.all([API("/api/portal/images"),API("/api/portal/heritage")]));let it=[];
- if(a&&a.items)a.items.forEach(([src,r,y,tj,te,page,by,lic])=>it.push({src,r,y,t:lang==="ja"?tj||te:te||tj,page,by,lic}));
- if(h&&h.items)h.items.forEach(x=>it.push({src:x.img,r:null,y:x.y??null,t:x.t,page:x.url,by:x.by,lic:x.lic}));
- if(!it.length)it=E.filter(e=>e.img).map(e=>({src:e.img.src,r:e.img.ratio,y:e.year,t:nameOf(e),page:e.img.page,by:e.img.by,lic:e.img.lic}));
- it=pageSpread(it,x=>x.by||pageHost(x.page));
- $("imgall-h").textContent=L().hImg||"";pageCount("imgall-n",it.length,pageS().uImg);
- if(!$("imgall-f")){const f=document.createElement("div");f.id="imgall-f";$("imgall-b").before(f)}pageMosaic($("imgall-f"),it,x=>[x.t,x.by,x.lic].filter(Boolean).join(" / "));
+ // 2026-12-02: the two lists arrive separately. The wall is built from whichever comes first and built again,
+ // with every image, when the other arrives (only while the viewer is still at the top of it), so a slow
+ // list never leaves the page on the loading dots.
+ let A=null,Hh=null;const pa=API("/api/portal/images").then(j=>(A=j)),ph=API("/api/portal/heritage").then(j=>(Hh=j)),both=Promise.all([pa,ph]);
+ const build=()=>{let it=[];
+  if(A&&A.items)A.items.forEach(([src,r,y,tj,te,page,by,lic])=>it.push({src,r,y,t:lang==="ja"?tj||te:te||tj,page,by,lic}));
+  if(Hh&&Hh.items)Hh.items.forEach(x=>it.push({src:x.img,r:null,y:x.y??null,t:x.t,page:x.url,by:x.by,lic:x.lic}));
+  if(!it.length)it=E.filter(e=>e.img).map(e=>({src:e.img.src,r:e.img.ratio,y:e.year,t:nameOf(e),page:e.img.page,by:e.img.by,lic:e.img.lic}));
+  it=pageSpread(it,x=>x.by||pageHost(x.page));
+  $("imgall-h").textContent=L().hImg||"";pageCount("imgall-n",it.length,pageS().uImg);
+  if(!$("imgall-f")){const f=document.createElement("div");f.id="imgall-f";$("imgall-b").before(f)}pageMosaic($("imgall-f"),it,x=>[x.t,x.by,x.lic].filter(Boolean).join(" / "))};
+ await GATHER.wait($("imgall-b"),600,Promise.race([pa,ph]));
+ await Promise.race([both,new Promise(r=>setTimeout(r,1200))]);const had=[!!A,!!Hh];build();
+ both.then(()=>{const f=$("imgall-f"),g=$("gn");if(((A&&!had[0])||(Hh&&!had[1]))&&f&&f.getBoundingClientRect().top>=(g?g.offsetHeight:0)-4)build()});
  if(false)pageWall($("imgall-b"),it,x=>`<a class="pa-t pa-img" href="${esc(x.page)}" target="_blank" rel="noopener"${x.r?` style="--w:${Math.round(150/x.r)}px"`:""}><img loading="lazy" decoding="async" src="${esc(x.src)}" alt=""><span class="pa-cap"><b>${esc(x.t||"")}</b>${x.y!=null?esc(fmtYear({year:x.y,approx:false}))+" · ":""}${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span></a>`)}
 async function renderWebAll(){if($("weball-b"))return;const sec=pageAddSection("weball","pages");
  const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";let it=[];
