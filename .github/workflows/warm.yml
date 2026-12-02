@@ -4,6 +4,13 @@ name: warm
 on:
   status:
   workflow_dispatch:
+# One run at a time: a new deploy replaces the run for the deploy before it (several runs at
+# once each fetched ~100 API URLs, 6 at a time, and loaded the database; 2026-12-02).
+# Status events that are not a finished production deploy get their own group, so they
+# never cancel a real run.
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.state == 'success' && github.event.context == 'Vercel')) && 'warm' || format('warm-skip-{0}', github.run_id) }}
+  cancel-in-progress: true
 jobs:
   warm:
     if: github.event_name == 'workflow_dispatch' || (github.event.state == 'success' && github.event.context == 'Vercel' && contains(github.event.branches.*.name, 'main'))
