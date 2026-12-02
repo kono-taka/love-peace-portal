@@ -2,6 +2,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>
+// Public Storage files (tones, link-preview lists) come through the site's own cache on the live site,
+// so each visit does not download them from Supabase (free plan egress). Elsewhere (previews) straight from Storage.
+window.SBP=/(^|\.)hinoharahiro\.com$|\.vercel\.app$/.test(location.hostname)?"/api/storage/":"https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/";
 // Reload (pull-to-refresh too) opens at the top, not where the page was left: sections grow after the data
 // arrives, so a restored position lands somewhere arbitrary. A #link still opens at its section.
 (function(){
@@ -1984,7 +1987,7 @@ function pageMosaic(box,items,cap){const N=items.length;if(!N)return;box.classNa
  cv.addEventListener("pointerleave",()=>{hot=-1;pill.hidden=true;kick()});
  cv.addEventListener("click",ev=>{const i=at(ev);if(i>=0&&items[i].page)window.open(items[i].page,"_blank","noopener")});
  cvReady(cv,()=>{layout();onWidth(layout)});
- fetch("https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/images/tones.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.t){setTones(j.t);kick();if(RM)draw(performance.now())}}).catch(()=>{})}
+ fetch(SBP+"images/tones.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.t){setTones(j.t);kick();if(RM)draw(performance.now())}}).catch(()=>{})}
 // たか 2026-12-02: similar images came in runs (one holder's many fashion drawings). Each holder's
 // images are spread evenly through the whole order instead of a plain shuffle, so no holder bunches up.
 const pageHost=u=>{try{return new URL(u).hostname}catch(_){return ""}};
@@ -2008,7 +2011,7 @@ async function renderImgAll(){if($("imgall-b")&&$("imgall-b").childElementCount)
  both.then(()=>{const f=$("imgall-f"),g=$("gn");if(((A&&!had[0])||(Hh&&!had[1]))&&f&&f.getBoundingClientRect().top>=(g?g.offsetHeight:0)-4)build()});
  if(false)pageWall($("imgall-b"),it,x=>`<a class="pa-t pa-img" href="${esc(x.page)}" target="_blank" rel="noopener"${x.r?` style="--w:${Math.round(150/x.r)}px"`:""}><img loading="lazy" decoding="async" src="${esc(x.src)}" alt=""><span class="pa-cap"><b>${esc(x.t||"")}</b>${x.y!=null?esc(fmtYear({year:x.y,approx:false}))+" · ":""}${esc(x.by||"")}${x.lic?" / "+esc(x.lic):""}</span></a>`)}
 async function renderWebAll(){if($("weball-b"))return;const sec=pageAddSection("weball","pages");
- const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";let it=[];
+ const SB=SBP+"ogp/";let it=[];
  try{const ix=await GATHER.wait($("weball-b"),600,fetch(SB+"index.json").then(r=>r.json()));const all=await GATHER.wait($("weball-b"),ix.total||600,Promise.all([...Array(ix.shards).keys()].map(k=>fetch(SB+"s/"+String(k).padStart(3,"0")+".json").then(r=>r.json()).catch(()=>[]))));
   all.forEach(s=>s.forEach(([img,page,site,,title])=>it.push({img,page,site,title})))}catch(_){}
  if(!it.length){sec.hidden=true;return}
@@ -2579,7 +2582,7 @@ const PGT={ja:{h:"愛と平和について触れているWebページ",m:"{n}枚
 const PG={items:[],total:0,started:false,cols:[],on:false,boost:0,hover:null};
 function pgText(){const t=PGT[lang]||PGT.en;$("h-pg").textContent=t.h;$("m-pg").textContent=PG.total?t.m.replace("{n}",n(PG.total)):"";$("pg-foot").textContent=t.f;$("pg-rm").textContent=t.r;$("pg-cv").setAttribute("aria-label",t.h)}
 async function renderPages(){pgText();if(PG.started)return;PG.started=true;
- const SB="https://jkdcaykjyxnstvkcqukb.supabase.co/storage/v1/object/public/ogp/";
+ const SB=SBP+"ogp/";
  try{const ix=await (await fetch(SB+"index.json")).json();PG.total=ix.total;
   const pick=[...Array(ix.shards).keys()].sort(()=>Math.random()-.5).slice(0,matchMedia("(pointer:coarse)").matches||innerWidth<640?1:2);
   for(const s of await Promise.all(pick.map(k=>fetch(SB+"s/"+String(k).padStart(3,"0")+".json").then(r=>r.json()))))for(const [img,page,site,,title] of s)PG.items.push([img,site,page,title]);
