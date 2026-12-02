@@ -1,14 +1,15 @@
-// Tone of every image on the images page (たか 2026-12-02: 全件の粒のモザイク → 寄ると画像).
+// The images page's list and the tone of every image on it (たか 2026-12-02: 全件の粒のモザイク → 寄ると画像).
 // The page first shows all ~12,000 images as dots; each dot is drawn in the grey of its image,
-// so the mosaic is made of the images themselves. This job fetches each image once (small size),
+// so the mosaic is made of the images themselves. This job first writes the list of database images to Storage (images/commons/latest.json.gz,
+// served by /api/portal/images), then fetches each image once (small size),
 // reduces it to one pixel of grey with ImageMagick, and keeps the result in Storage
 // (bucket "images", tones.json): {at, n, t: {key: 0–255}, f: {key: failures}}.
 // key = FNV-1a 32-bit of the image URL as the site's APIs give it, in base 36 (same function on the page).
 // Only new images are fetched on each run; images that left the collection are dropped.
 import { execFile } from "node:child_process";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { db, UA, sleep } from "../crawler/lib.mjs";
 
-const SITE = process.env.SITE_URL ?? "https://lovepeace.hinoharahiro.com";
 const BUCKET = "images", FILE = "tones.json";
 const MINUTES = Number(process.env.TONES_MINUTES || 100), LIMIT = Number(process.env.TONES_LIMIT || 1e9);
 const CONC = 6, deadline = Date.now() + MINUTES * 60000;
@@ -38,16 +39,66 @@ async function tone(url) {
   }
   return null;
 }
-async function api(path) {
-  for (let i = 0; i < 4; i++) {
-    try { const r = await fetch(SITE + path, { signal: AbortSignal.timeout(120000) }); if (r.ok) return await r.json(); } catch {}
-    await sleep(10000);
+
+// 1. The list of Commons and other database images for the images page, written to Storage
+//    (images/commons/latest.json.gz) in the shape /api/portal/images returns; the API serves this
+//    file, because reading it from the database inside a request took over a minute (2026-12-02).
+const THUMB = 500;
+function commonsThumb(url, width) { // same as src/lib/entry-row.ts
+  const t = url.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/.+\/)\d+px-([^/?]+)/);
+  if (t) return `${t[1]}${THUMB}px-${t[2]}`;
+  const o = url.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(\w\/\w\w)\/([^/?]+)/);
+  if (o && (width ?? 0) > THUMB && !/\.svg$/i.test(o[2])) {
+    const name = o[2], tif = /\.(tiff?|pdf|djvu)$/i.test(name) ? ".jpg" : "";
+    return `https://upload.wikimedia.org/wikipedia/commons/thumb/${o[1]}/${name}/${THUMB}px-${name}${tif}`;
   }
-  throw new Error("could not read " + path);
+  return url;
+}
+async function read(q, tries = 5) {
+  for (let i = 0; ; i++) {
+    const { data, error } = await q();
+    if (!error) return data ?? [];
+    if (i >= tries - 1) throw error;
+    console.log("retry", error.message); await sleep(2000 * (i + 1));
+  }
+}
+async function buildList() {
+  const assets = [];
+  for (let after = "00000000-0000-0000-0000-000000000000"; ;) {
+    const rs = await read(() => db.from("assets").select("id, entry_id, file_url, original_url, license, author, width, height")
+      .eq("kind", "image").neq("license", "og:image").not("file_url", "is", null).gt("id", after).order("id").limit(500));
+    assets.push(...rs);
+    if (rs.length < 500) break;
+    after = rs[rs.length - 1].id;
+  }
+  const ids = [...new Set(assets.map((a) => a.entry_id))], year = new Map(), title = new Map();
+  for (let i = 0; i < ids.length; i += 200) {
+    const part = ids.slice(i, i + 200);
+    for (const e of await read(() => db.from("entries").select("id, year_start").in("id", part))) year.set(e.id, e.year_start);
+    for (const t of await read(() => db.from("entry_texts").select("entry_id, lang, title").in("entry_id", part).in("lang", ["ja", "en"]))) title.set(t.entry_id + t.lang, t.title);
+  }
+  const seen = new Set(), items = [];
+  for (const a of assets) {
+    if (!a.file_url || seen.has(a.file_url) || !a.width || !a.height) continue;
+    seen.add(a.file_url);
+    items.push([commonsThumb(a.file_url, a.width), +(a.height / a.width).toFixed(3), year.get(a.entry_id) ?? null, title.get(a.entry_id + "ja") ?? null, title.get(a.entry_id + "en") ?? null, a.original_url, a.author ?? "", a.license]);
+  }
+  const body = gzipSync(JSON.stringify({ at: new Date().toISOString(), total: items.length, items }));
+  const { error } = await db.storage.from(BUCKET).upload("commons/latest.json.gz", body, { upsert: true, contentType: "application/gzip", cacheControl: "3600" });
+  if (error) throw error;
+  console.log(`list: ${assets.length} assets, ${items.length} images`);
+  return items;
+}
+async function heritage() {
+  const { data } = await db.storage.from(BUCKET).download("heritage/latest.json.gz");
+  if (!data) return [];
+  const buf = Buffer.from(await data.arrayBuffer());
+  try { return JSON.parse((buf[0] === 0x1f && buf[1] === 0x8b ? gunzipSync(buf) : buf).toString("utf8")).items ?? []; } catch { return []; }
 }
 
-const [im, he] = await Promise.all([api("/api/portal/images"), api("/api/portal/heritage")]);
-const urls = [...new Set([...(im.items ?? []).map((x) => x[0]), ...(he.items ?? []).map((x) => x.img)].filter(Boolean))];
+// 2. The grey of each image.
+const [im, he] = await Promise.all([buildList(), heritage()]);
+const urls = [...new Set([...im.map((x) => x[0]), ...he.map((x) => x.img)].filter(Boolean))];
 let out = { t: {}, f: {} };
 { const { data } = await db.storage.from(BUCKET).download(FILE); if (data) try { out = JSON.parse(await data.text()); } catch {} }
 const keep = new Set(urls.map(toneKey));

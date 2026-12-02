@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { publicClient } from "@/lib/supabase";
-import { cached, retry, dbFailed } from "@/lib/page-all";
+import { cached, retry, dbFailed, storageText } from "@/lib/page-all";
 import { commonsThumb } from "@/lib/entry-row";
 
 // Every openly licensed image in the collection, for the images page wall:
@@ -21,6 +21,10 @@ const HEX = "0123456789abcdef";
 
 export async function GET() {
   await connection();
+  // The daily image-tones job (scripts/image-tones.mjs) writes this same list to Storage;
+  // reading the database here still took over a minute on 2026-12-02, so the file comes first.
+  const file = await storageText("images/commons/latest.json.gz");
+  if (file) return new Response(file, { headers: { "content-type": "application/json; charset=utf-8", ...cached } });
   const db = publicClient();
   if (!db) return Response.json({ total: 0, items: [] }, { status: 503 });
   let rows: Row[];
