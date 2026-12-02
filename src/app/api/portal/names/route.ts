@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
     return out;
   })();
   const authorsP = storageText("people/openalex/latest.json.gz").then((t) => {
-    try { return t ? ((JSON.parse(t).names ?? []) as string[]) : []; } catch { return []; }
+    try { return t ? ((JSON.parse(t).authors ?? []) as [string, string][]).map((a) => a[1]) : []; } catch { return []; }
   });
   const [people, speakers, named, authors] = await Promise.all([peopleP, speakersP, namedP, authorsP]);
   const seen = new Set<string>();
