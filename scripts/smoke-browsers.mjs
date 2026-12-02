@@ -39,7 +39,7 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
   const p = await ctx.newPage();
   let crashed = false;
   p.on("crash", () => { crashed = true; });
-  for (const path of ["/", "/dictionary", "/places"]) {
+  for (const path of ["/", "/images", "/dictionary", "/places"]) {
   let out = "";
   crashed = false;
   try {
@@ -77,24 +77,26 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
   }
   await b.close().catch(() => {});
 }
-// A slow list (30 s) on /dictionary at iPhone width: the loading animation runs the whole time
-// and must not crash Safari (a crash was seen 2026-12-01 while the list was cold).
-{
+// A slow list (30 s) at iPhone width on the top page, /images and /dictionary: the loading dots run the whole
+// time and must not crash Safari (a crash was seen 2026-12-01 while the list was cold).
+for (const path of ["/", "/images", "/dictionary"]) {
   const { devices } = await import("playwright");
   const b = await webkit.launch();
   const ctx = await b.newContext({ ...devices["iPhone 13"], locale: "ja-JP" });
   const p = await ctx.newPage();
   let crashed = false;
   p.on("crash", () => { crashed = true; });
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(e.message));
   await p.route("**/api/portal/list**", async (r) => { await new Promise((ok) => setTimeout(ok, 30000)); await r.continue().catch(() => {}); });
   let out = "";
   try {
-    await p.goto(base + "/dictionary", { waitUntil: "load", timeout: 60000 });
-    for (let s = 0; s < 4; s++) { await p.waitForTimeout(10000); out += ` +${(s + 1) * 10}s nodes=${await p.evaluate(() => document.getElementsByTagName("*").length)}`; }
+    await p.goto(base + path, { waitUntil: "load", timeout: 60000 });
+    for (let s = 0; s < 4; s++) { await p.waitForTimeout(10000); out += ` +${(s + 1) * 10}s nodes=${await p.evaluate(() => document.getElementsByTagName("*").length)} boot=${await p.evaluate(() => !!document.getElementById("lp-boot"))}`; }
     out += ` h=${await p.evaluate(() => document.body.scrollHeight)}`;
   } catch (e) { out += ` FAIL ${e.message.split("\n")[0]}`; bad++; }
   if (crashed) bad++;
-  console.log(`webkit-iphone /dictionary slow list: ${crashed ? "CRASH " : ""}${out}`);
+  console.log(`webkit-iphone ${path} slow list: ${crashed ? "CRASH " : ""}${out} errors=${[...new Set(errs)].join(" | ").slice(0, 200) || "none"}`);
   await b.close().catch(() => {});
 }
 process.exit(bad ? 1 : 0);
