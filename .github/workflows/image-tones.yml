@@ -27,5 +27,6 @@ jobs:
           SUPABASE_URL: https://jkdcaykjyxnstvkcqukb.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TONES_MINUTES: "100"
+          PROBE: "1"
           TONES_LIMIT: ${{ inputs.limit }}
         run: node scripts/image-tones.mjs
