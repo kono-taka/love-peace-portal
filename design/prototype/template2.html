@@ -697,6 +697,27 @@ html[data-pg="web"] #pages{display:none}
 @media (max-width:640px){.pa-t{height:96px}.pa-web{width:150px;height:79px}.pa-img{width:calc(var(--w,150px)*.64)}}
 .pa-names{display:flex;flex-wrap:wrap;gap:0 10px;font-size:11px;font-weight:700;line-height:1.45;letter-spacing:-.01em;content-visibility:auto;contain-intrinsic-size:auto 20000px}
 .pa-lc{border-top:1px solid var(--rule-strong)}
+/* top page = a preview; the detail page has the rest (たか 2026-12-02) */
+html:not(.pgm) #songs .sr-out,html:not(.pgm) #quo-box,html:not(.pgm) #quotes .quo-ctl,#treaties.tr-top .tr-out,#treaties.tr-top .tr-tip,#days.dy-top .dy-f,#days.dy-top .dy-ax{display:none}
+html:not(.pgm) #qw-in span{cursor:default}
+#days.dy-top .dy-out{margin-top:var(--space-4)}
+.pa-bars .pa-y{grid-template-columns:9em 1fr}
+.pa-bs{display:grid;gap:3px;align-content:center}
+.pa-b{display:grid;grid-template-columns:4.5em 1fr 5.5em;align-items:center;gap:var(--space-2);font-size:11px;font-weight:700;color:var(--ink-2)}
+.pa-b.pa-b1{grid-template-columns:1fr 5.5em}
+.pa-b s{display:block;height:9px;width:var(--w);min-width:1px;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*25ms)}
+[dir="rtl"] .pa-b s{transform-origin:100% 50%}
+.pa-bars.go .pa-b s{transform:none}
+.pa-b em{font-style:normal;font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.pa-lh{margin:var(--space-8) 0 0;padding:var(--space-2) 0;border-bottom:1px solid var(--rule-strong);font-size:17px;font-weight:700;display:flex;align-items:baseline;gap:var(--space-2)}
+.pa-lh:first-child{margin-top:0}
+.pa-lh i{font-style:normal;font-family:var(--font-mono);font-size:13px;color:var(--ink-3)}
+.pa-q .pa-y{grid-template-columns:11em 1fr}
+.pa-q .pa-y p{display:block}
+.pa-q .pa-y p span{display:block;margin-bottom:var(--space-1)}
+@media (max-width:640px){.pa-q .pa-y{grid-template-columns:1fr;gap:var(--space-1)}.pa-bars .pa-y{grid-template-columns:7.5em 1fr;gap:var(--space-2)}.pa-bars .pa-yl b{font-size:11px}.pa-b{grid-template-columns:3.6em 1fr 3.6em;gap:var(--space-1)}.pa-b.pa-b1{grid-template-columns:1fr 3.6em}}
+@media (prefers-reduced-motion:reduce){.pa-b s{transition:none;transform:none}}
+
 .pa-y{display:grid;grid-template-columns:7.5em 1fr;gap:var(--space-4);padding:var(--space-2) 0;border-bottom:1px solid var(--rule);content-visibility:auto;contain-intrinsic-size:auto 60px}
 .pa-yl b{display:block;font-family:var(--font-mono);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .pa-yl i{display:block;font-style:normal;font-family:var(--font-mono);font-size:11px;color:var(--ink-3)}
@@ -1804,7 +1825,7 @@ function renderOTD(){const t=L(),loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"e
 // Heavy sections start only when they come near the screen, so the first screen appears quickly.
 const LZ={};function lazy(id,fn,at){if(LZ[id]===true){fn();return}const el=$(at||id);if(!el||!("IntersectionObserver" in window)){LZ[id]=true;fn();return}
  const q=LZ[id]||(LZ[id]=[]);q.length=0;q.push(fn);if(q.io)return;q.io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;q.io.disconnect();const f=q.slice();LZ[id]=true;f.forEach(g=>g())},{rootMargin:"600px 0px"});q.io.observe(el)}
-function renderAll(first){if(typeof pageText==="function")setTimeout(pageText,0);if(typeof renderPageViews==="function")setTimeout(()=>{if(!first){DICT.heads=null;DICT.local=null;DICT.head=null}if(!first)["imgall-b","weball-b","namall-b","longchr-b","catall-b"].forEach(id=>{const b=$(id);if(b)b.closest("section").remove()});renderPageViews()},first?0:50);(first?HERO:Promise.resolve()).then(()=>setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0));renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!window.__pg){window.__pg=1;const go=()=>(window.requestIdleCallback||setTimeout)(()=>renderPages(),{timeout:4000});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}else renderPages();renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
+function renderAll(first){if(typeof pageText==="function")setTimeout(pageText,0);if(typeof renderPageViews==="function")setTimeout(()=>{if(!first){DICT.heads=null;DICT.local=null;DICT.head=null}if(!first)["imgall-b","weball-b","namall-b","longchr-b","catall-b","sdec-b","stit-b","trc-b","dyall-b","qall-b"].forEach(id=>{const b=$(id);if(b)b.closest("section").remove()});renderPageViews()},first?0:50);(first?HERO:Promise.resolve()).then(()=>setTimeout(()=>scramble($("tagline"),L().lede,900),first?400:0));renderStatic();renderOTD();renderWall();lazy("images",renderDepth);if(!window.__pg){window.__pg=1;const go=()=>(window.requestIdleCallback||setTimeout)(()=>renderPages(),{timeout:4000});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}else renderPages();renderTotals(first);renderFeats(first);lazy("now",renderNow,"feats");renderTally(first);renderTimeline();lazy("place",()=>{renderMap();renderGeo()});renderRain();lazy("quotes",renderQuotes,"tally");lazy("names",renderNames,"policy");renderRegions();renderCats();lazy("explore",renderExplore);renderWander();lazy("chrono",()=>renderChrono(first))}
 
 // ---- Pages (たか 2026-12-01: トップ＋分野ごとのページ＋年表・画像・ウェブページ・名前) ----
 // One template serves every page. Production: the path (/music, /chronology …) picks the page.
@@ -1814,7 +1835,7 @@ const PG_CAT={research:"research",history:"history",thought:"thought",people:"pe
 const PG_SLUG=Object.fromEntries(Object.entries(PG_CAT).map(([s,c])=>[c,s]));
 // sections each page shows, besides its own head
 const PG_SHOW={music:["songs","catall"],treaties:["treaties","catall"],observances:["days","catall"],words:["quotes","catall"],places:["place"],
- chronology:["time","longchr"],dictionary:["explore"],images:["imgall"],web:["pages"],names:["names"]};
+ chronology:["longchr"],dictionary:["explore"],images:["imgall"],web:["pages"],names:["names"]};
 const PG_CROSS=[["chronology","gnChr"],["dictionary","dict"],["images","gnImg"],["web","gnPg"],["names","gnNam"]];
 const PGK=(()=>{let s="";if(PG_LIVE)s=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,"").split("/")[0];else if(/^#p-/.test(location.hash))s=location.hash.slice(3);
  return PG_CAT[s]||PG_SHOW[s]?s:""})();
@@ -1867,7 +1888,7 @@ function pageText(){const t=pageS(),tot=pageCatTot();
  $("pg-idx").innerHTML=`<p>${ln(["","LOVE & PEACE PORTAL"])}${tl.map(ln).join("")}</p><p>${cr.map(ln).join("")}${PGK?`<a href="${PG_LIVE?"/#policy":pageHref("")}">${esc(L().gnPol||"")}</a><a href="${PG_LIVE?"/#method":pageHref("")}">${esc(L().gnMet||"")}</a>`:""}</p>`;splitHeads()}
 // たか 2026-12-02: section headings in two lines — 「愛と平和に関する」 small above, what the section is at heading size.
 // The phrase stays on every heading, but the title reads at a glance. Applied to the headings that carry the phrase.
-const SH_IDS=["now-h","tal-h","rain-h","quo-h","h-net","h-img","h-chr","h-time","h-place","h-cats","h-exp","h-nam","imgall-h","namall-h","longchr-h","catall-h","dict-h"];
+const SH_IDS=["now-h","tal-h","rain-h","quo-h","h-net","h-img","h-chr","h-time","h-place","h-cats","h-exp","h-nam","imgall-h","namall-h","longchr-h","catall-h","dict-h","sdec-h","stit-h","trc-h","dyall-h","qall-h"];
 const SH_CUT={ja:[/、?愛と平和に関する、?/],en:[/ (?:of|on) love and peace/],zh:[/(?:关于)?爱与和平的?/],ko:[/사랑과 평화(?:에 관한|의) ?/],
  es:[/ (?:del|sobre el) amor y la paz| de amor y paz/],fr:[/ (?:de l’amour et de la paix|sur l’amour et la paix|d['’]amour et de paix)/],
  pt:[/ (?:do amor e da paz|sobre o amor e a paz|de amor e paz)/],ar:[/ (?:عن |لل)?(?:الحب|حب) ?والسلام/]};
@@ -1996,7 +2017,7 @@ async function renderWebAll(){if($("weball-b"))return;const sec=pageAddSection("
  pageLongWall($("weball-b"),it.map(x=>({src:x.img,page:x.page,r:.525,title:x.title,site:x.site})),x=>`<span class="pa-cap"><b>${esc(x.title||"")}</b>${esc(x.site||"")}</span>`)}
 // たか 2026-12-02: the names page is one end roll, the full height of the screen, every name rolling up in turn
 async function renderNamesAll(){if($("namall-b"))return;pageAddSection("namall","names");
- const j=await GATHER.wait($("namall-b"),600,API("/api/portal/names"));let ns=j&&j.names?j.names.map(x=>String(Array.isArray(x)?x[0]:x||"").trim()).filter(Boolean):E.filter(e=>e.cat==="person").map(nameOf);
+ const j=await GATHER.wait($("namall-b"),600,API("/api/portal/names").then(async j=>{if(j&&j.pages>1&&j.names){const more=await Promise.all(Array.from({length:j.pages-1},(_,i)=>API(`/api/portal/names?page=${i+2}`)));more.forEach(m=>{if(m&&m.names)j.names=j.names.concat(m.names)})}return j}));let ns=j&&j.names?j.names.map(x=>String(Array.isArray(x)?x[0]:x||"").trim()).filter(Boolean):E.filter(e=>e.cat==="person").map(nameOf);
  const coll=new Intl.Collator(lang);ns.sort((a,b)=>coll.compare(a,b));
  $("namall-h").textContent=L().namH||"";pageCount("namall-n",ns.length,pageS().uName);
  const box=$("namall-b");box.className="pa-roll";box.innerHTML=`<canvas aria-hidden="true"></canvas>`;if(!ns.length)return;
@@ -2028,6 +2049,58 @@ async function renderCatAll(){const cat=PG_CAT[PGK];if(!cat||($("catall-b")&&$("
  const j=await GATHER.wait($("catall-b"),typeof DBSTATS!=="undefined"&&DBSTATS.byCat&&DBSTATS.byCat[cat]||600,API(`/api/portal/titles?cat=${cat}&lang=${lang}`));
  const rows=j&&j.rows?j.rows:E.filter(e=>e.cat===cat).map(e=>[e.year,nameOf(e)]).sort((a,b)=>(a[0]??1e9)-(b[0]??1e9));
  $("catall-h").textContent=pageS().catH(pageName(PGK));pageCount("catall-n",rows.length,pageS().uAll);pageYearRows($("catall-b"),rows)}
+// ---- Detail pages show the whole of what the top only previews (たか 2026-12-02: トップと詳細ページの中身が同じだと意味がない)
+// music: songs by decade + every title by year; treaties: by century; observances: all 366 days with every name; words: every quotation by language and person.
+const PGX={
+ ja:{sdec:"愛と平和に関する年代ごとの歌",stit:"愛と平和に関する歌の題名",trc:"愛と平和に関する世紀ごとの条約",dyall:"愛と平和に関する366日",qall:"愛と平和に関する言語ごとの名言",uSong:"曲",uQ:"件",dec:d=>`${d}年代`,anon:"人物不明"},
+ en:{sdec:"Songs of love and peace by decade",stit:"Song titles of love and peace",trc:"Treaties of love and peace by century",dyall:"366 days of love and peace",qall:"Quotations of love and peace by language",uSong:"songs",uQ:"quotations",dec:d=>`${d}s`,anon:"Unknown"},
+ zh:{sdec:"关于爱与和平的各年代歌曲",stit:"关于爱与和平的歌名",trc:"关于爱与和平的各世纪条约",dyall:"关于爱与和平的366天",qall:"关于爱与和平的各语言名言",uSong:"首",uQ:"条",dec:d=>`${d}年代`,anon:"不详"},
+ ko:{sdec:"사랑과 평화에 관한 연대별 노래",stit:"사랑과 평화에 관한 노래 제목",trc:"사랑과 평화에 관한 세기별 조약",dyall:"사랑과 평화에 관한 366일",qall:"사랑과 평화에 관한 언어별 명언",uSong:"곡",uQ:"건",dec:d=>`${d}년대`,anon:"미상"},
+ es:{sdec:"Canciones sobre el amor y la paz por década",stit:"Títulos de canciones sobre el amor y la paz",trc:"Tratados sobre el amor y la paz por siglo",dyall:"366 días del amor y la paz",qall:"Citas sobre el amor y la paz por idioma",uSong:"canciones",uQ:"citas",dec:d=>`${d}s`,anon:"Desconocido"},
+ fr:{sdec:"Chansons sur l’amour et la paix par décennie",stit:"Titres de chansons sur l’amour et la paix",trc:"Traités sur l’amour et la paix par siècle",dyall:"366 jours de l’amour et de la paix",qall:"Citations sur l’amour et la paix par langue",uSong:"chansons",uQ:"citations",dec:d=>`années ${d}`,anon:"Inconnu"},
+ pt:{sdec:"Canções sobre o amor e a paz por década",stit:"Títulos de canções sobre o amor e a paz",trc:"Tratados sobre o amor e a paz por século",dyall:"366 dias do amor e da paz",qall:"Citações sobre o amor e a paz por idioma",uSong:"canções",uQ:"citações",dec:d=>`anos ${d}`,anon:"Desconhecido"},
+ ar:{sdec:"أغاني الحب والسلام حسب العقد",stit:"عناوين أغاني الحب والسلام",trc:"معاهدات الحب والسلام حسب القرن",dyall:"366 يومًا للحب والسلام",qall:"أقوال عن الحب والسلام حسب اللغة",uSong:"أغنية",uQ:"قولًا",dec:d=>`${d}s`,anon:"غير معروف"}};
+const pgx=()=>PGX[lang]||PGX.en;
+const PG_EXTRA={music:["sdec","stit"],treaties:["trc"],observances:["dyall"],words:["qall"]};
+// rows of a label and its count, then bars (one per part); the bars grow when they come into view
+function pageBars(box,rows){const mx=Math.max(1,...rows.flatMap(r=>r[1].map(p=>p[1])));box.className="pa-lc pa-bars";
+ box.innerHTML=rows.map(([l,parts],i)=>`<div class="pa-y" style="--i:${Math.min(i,40)}"><span class="pa-yl"><b>${esc(l)}</b>${parts.length>1?`<i>${n(parts.reduce((a,p)=>a+p[1],0))}</i>`:""}</span><div class="pa-bs">${parts.map(([k,v])=>`<div class="pa-b${k?"":" pa-b1"}">${k?`<span>${esc(k)}</span>`:""}<s style="--w:${(v/mx*100).toFixed(3)}%"></s><em>${n(v)}</em></div>`).join("")}</div></div>`).join("");
+ inView(box,()=>box.classList.add("go"),.2,.1)}
+// rows of a label and every item under it (like the year rows); items are plain strings
+function pageRows(box,groups,cls){box.className="pa-lc"+(cls?" "+cls:"");box.innerHTML="";let i=0;
+ const row=([l,a,h])=>h?`<h3 class="pa-lh">${esc(l)}<i>${n(a)}</i></h3>`:`<div class="pa-y"><span class="pa-yl"><b>${esc(l)}</b><i>${n(a.length)}</i></span><p>${a.map(s=>`<span>${esc(s)}</span>`).join("")}</p></div>`;
+ const step=()=>{box.insertAdjacentHTML("beforeend",groups.slice(i,i+80).map(row).join(""));i+=80;if(i<groups.length)(window.requestIdleCallback||setTimeout)(step,{timeout:300})};step()}
+function pageExtraHead(id,u,v){$(id+"-h").textContent=pgx()[id];pageCount(id+"-n",v,u);splitHeads()}
+async function renderSongDec(){const D=await srLoad();if(!D){$("sdec").hidden=true;return}const by=new Map();
+ for(const[y,r]of Object.entries(D.years)){const d=Math.floor(+y/10)*10,o=by.get(d)||by.set(d,[0,0]).get(d);o[0]+=r.love||0;o[1]+=r.peace||0}
+ const ds=[...by.keys()].sort((a,b)=>a-b);pageExtraHead("sdec",pgx().uSong,D.total&&D.total.all||ds.reduce((a,d)=>a+by.get(d)[0]+by.get(d)[1],0));
+ pageBars($("sdec-b"),ds.map(d=>[pgx().dec(d),[["LOVE",by.get(d)[0]],["PEACE",by.get(d)[1]]]]))}
+async function renderSongTitles(){const D=await srLoad();if(!D){$("stit").hidden=true;return}const rows=[];
+ for(const[y,r]of Object.entries(D.years))for(const t of r.titles||[])rows.push([+y,t[0]]);
+ pageExtraHead("stit",pgx().uSong,rows.length);pageYearRows($("stit-b"),rows)}
+async function renderTrCent(){const D=await trLoad();if(!D||!D.total){$("trc").hidden=true;return}const by=new Map();let un=0;
+ for(const r of D.rows){if(r[0]==null){un++;continue}const c=Math.floor(r[0]/100)*100;by.set(c,(by.get(c)||0)+1)}
+ const cs=[...by.keys()].sort((a,b)=>a-b),lab=c=>c<0?`${trYear(c)} – ${trYear(c+99)}`:`${c} – ${c+99}`;
+ pageExtraHead("trc",pageS().uAll,D.total);
+ pageBars($("trc-b"),cs.map(c=>[lab(c),[["",by.get(c)]]]).concat(un?[[(TRT[lang]||TRT.en)[3],[["",un]]]]:[]))}
+async function renderDayAll(){const L2=lang==="ja"?"ja":"en",b=$("dyall-b");
+ const j=await GATHER.wait(b,DY.total||600,API("/api/portal/days?all=1&lang="+L2));if(!j||!Array.isArray(j.rows)){$("dyall").hidden=true;return}
+ const loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US",df=new Intl.DateTimeFormat(loc,{month:"long",day:"numeric",timeZone:"UTC"});
+ const yl=y=>y<0?(lang==="ja"?`前${-y}`:`${-y} BCE`):String(y),by=new Map(DYMD.map(k=>[k,[]]));
+ for(const[md,y,t]of j.rows){const a=by.get(md);if(a&&t)a.push(`${yl(y)} ${t}`)}
+ pageExtraHead("dyall",pageS().uAll,j.rows.length);
+ pageRows(b,DYMD.map(k=>{const[m,d]=k.split("-").map(Number);return [df.format(Date.UTC(2024,m-1,d)),by.get(k)]}))}
+async function renderQuoAll(){const b=$("qall-b"),j=await GATHER.wait(b,600,quFetch());const xs=(j&&(j.quotes||j))||[];if(!xs.length){$("qall").hidden=true;return}
+ let dn=null;try{dn=new Intl.DisplayNames([isX()?X[lang].locale:lang],{type:"language"})}catch(_){}
+ const ln=c=>{if(!c)return "—";try{return dn&&dn.of(c)||c}catch(_){return c}},by=new Map();
+ for(const q of xs){const l=(q.olang||"").split("-")[0],m=by.get(l)||by.set(l,new Map()).get(l),p=q.by||"",a=m.get(p)||m.set(p,[]).get(p);a.push(`“${q.text}”`)}
+ const coll=new Intl.Collator(lang),G=[];
+ [...by.entries()].map(([l,m])=>[l,m,[...m.values()].reduce((s,a)=>s+a.length,0)]).sort((a,b)=>b[2]-a[2]).forEach(([l,m,c])=>{G.push([ln(l),c,1]);
+  [...m.entries()].sort((a,b)=>b[1].length-a[1].length||coll.compare(a[0],b[0])).forEach(([p,a])=>G.push([p||pgx().anon,a]))});
+ pageExtraHead("qall",pgx().uQ,xs.length);pageRows(b,G,"pa-q")}
+function renderExtras(){const ids=PG_EXTRA[PGK];if(!ids)return;let after=(PG_SHOW[PGK]||[]).filter(x=>x!=="catall").pop()||"pg-head";
+ const fn={sdec:renderSongDec,stit:renderSongTitles,trc:renderTrCent,dyall:renderDayAll,qall:renderQuoAll};
+ for(const id of ids){pageAddSection(id,after);after=id;lazy(id,fn[id])}}
 // dictionary: every artifact by name, with the index of initials (A–Z, あかさたな…) from /api/portal/list?sort=name
 const DICT={heads:null,total:0,head:null,page:1,seq:0};
 async function dictRange(o,cnt){const per=50,p0=Math.floor(o/per)+1,p1=Math.floor((o+cnt-1)/per)+1,out=[];
@@ -2052,7 +2125,7 @@ async function dictList(jump){const seq=++DICT.seq,t=L(),per=50,hs=DICT.heads||[
  $("dict-l").innerHTML=rows.length?`<ol class="entries">${rows.map((e,i)=>entryRow(e,i)).join("")}</ol><nav class="pager"><span class="range">${t.range(n(a+1),n(a+rows.length),n(total))}</span><span class="pages">${b}</span></nav>`:`<p class="empty-state">${esc(t.none)}</p>`;
  if(jump)$("dict-n").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})}
 function renderPageViews(){if(!PGK)return;const go=f=>(window.requestIdleCallback||setTimeout)(f,{timeout:1500});
- if(PGK==="images")go(renderImgAll);if(PGK==="web")go(renderWebAll);if(PGK==="names")go(renderNamesAll);if(PGK==="chronology")go(renderLongChr);if(PG_CAT[PGK]&&PGK!=="places")go(renderCatAll);}
+ if(PGK==="images")go(renderImgAll);if(PGK==="web")go(renderWebAll);if(PGK==="names")go(renderNamesAll);if(PGK==="chronology")go(renderLongChr);if(PG_CAT[PGK]&&PGK!=="places")go(renderCatAll);if(PG_EXTRA[PGK])go(renderExtras);}
 // global nav
 const GN=(()=>{
  const LINKS=[["collected","gnNum"],["now","gnNow"],["rain","gnWiki"],["quotes","gnQuo"],["images","gnImg"],["pages","gnPg"],["chrono","gnChr"],["songs","gnSong"],["treaties","gnTr"],["days","gnDay"],["time","gnTime"],["place","gnPlace"],["explore","gnExp"],["names","gnNam"],["policy","gnPol",1],["method","gnMet",1],["statement","gnWhy",1]];
@@ -2160,8 +2233,9 @@ function renderRain(){const sec=$("rain");if(!sec)return;const a=metVal("wikiped
 // seconds one in view turns black and is read below in full: the original, and the translation in the
 // reader's language when one exists. A tap lights that one instead; nothing on the wall stops.
 const QU={list:null,loading:false,on:null,next:0,run:false,vis:true,items:[],lanes:[]};
+const QUF={};const quFetch=()=>QUF[lang]||(QUF[lang]=API("/api/portal/quotes?lang="+lang).then(j=>{if(!j)delete QUF[lang];return j}));
 async function renderQuotes(){const sec=$("quotes");if(!sec)return;
- if(!QU.list&&!QU.loading){QU.loading=true;const j=await API("/api/portal/quotes?lang="+lang);QU.loading=false;QU.list=(j&&(j.quotes||j))||[];QU.lang=lang;
+ if(!QU.list&&!QU.loading){QU.loading=true;const j=await quFetch();QU.loading=false;QU.list=((j&&(j.quotes||j))||[]).slice();QU.lang=lang;
   for(let i=QU.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[QU.list[i],QU.list[k]]=[QU.list[k],QU.list[i]]}QU.built=false}
  else if(QU.list&&QU.lang!==lang){QU.list=null;return renderQuotes()}
  if(!QU.list||!QU.list.length){sec.hidden=true;return}sec.hidden=false;$("quo-note").textContent=L().quoNote(n(QU.list.length));
@@ -2175,14 +2249,14 @@ const quRtl=l=>/^(ar|he|fa|ur)/.test(l||"")?' dir="rtl"':"";
 function quBuild(){const inn=$("qw-in");QU.built=true;inn.textContent="";QU.items=[];QU.k=0;QU.on=null;QU.next=performance.now()+1500;quLanes();
  if(!QU.run){QU.run=true;const wall=$("qwall");
   if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!QU.vis){QU.vis=true;QU.last=performance.now();requestAnimationFrame(quTick)}else QU.vis=v}).observe(wall);
-  inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp){const d=quMark(sp);QU.next=performance.now()+Math.max(20000,d*2)}});
+  inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp&&PGK){const d=quMark(sp);QU.next=performance.now()+Math.max(20000,d*2)}});
   $("quo-stop").addEventListener("click",()=>{QU.paused=!QU.paused;if(!QU.paused)QU.next=Math.max(QU.next,performance.now()+2000);quBtn()});
   const box=$("quo-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")QU.hold=true});box.addEventListener("pointerleave",()=>{QU.hold=false;QU.next=Math.max(QU.next,performance.now()+3000)});
   let rw=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>40){rw=innerWidth;quBuild()}});
   QU.last=performance.now();requestAnimationFrame(quTick)}
  // already flowing on arrival: each lane starts part-way across
  for(const ln of QU.lanes){let x=Math.random()*QU.W*.6;while(x<QU.W){const it=quSpawn(ln,x);x+=it.w+ln.gap}}
- quPick()}
+ if(PGK)quPick()}
 function quLanes(){const wall=$("qwall"),fs=parseFloat(getComputedStyle($("qw-in")).fontSize)||15,lh=Math.round(fs*1.9),H=wall.clientHeight,n=Math.max(4,Math.floor(H/lh)-1);
  QU.W=wall.clientWidth;QU.lh=lh;QU.top=(H-n*lh)/2;QU.lanes=Array.from({length:n},(_,i)=>({i,last:null,gap:0}))}
 function quSpawn(ln,x){const xs=QU.list,k=QU.k++%xs.length,q=xs[k],a=[...String(q.text)],el=document.createElement("span");
@@ -2195,7 +2269,7 @@ function quTick(now){if(!QU.vis)return;const dt=Math.min(.05,(now-QU.last)/1000)
  if(!RM){for(const it of QU.items){it.x-=it.v*dt;it.el.style.transform=`translate3d(${it.x}px,0,0)`}
   QU.items=QU.items.filter(it=>{if(it.x+it.w>0)return true;it.el.remove();return false});
   for(const ln of QU.lanes){const p=ln.last;if(!p||!p.el.isConnected||p.x+p.w+ln.gap<QU.W)quSpawn(ln,QU.W)}}
- if(now>QU.next&&!QU.hold&&!QU.paused){QU.next=now+7000;quPick()}
+ if(PGK&&now>QU.next&&!QU.hold&&!QU.paused){QU.next=now+7000;quPick()}
  requestAnimationFrame(quTick)}
 // Prefer one that fits on screen; on a narrow screen most lines are wider than it, so then take one whose start is in view.
 function quPick(){const W=QU.W,ok=it=>it.el!==QU.on;let c=QU.items.filter(it=>ok(it)&&it.x>W*.05&&it.x+it.w<W*.95);
@@ -2341,6 +2415,7 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
  const dated=D.rows.filter(r=>r[0]!=null),undated=D.rows.filter(r=>r[0]==null);TR.D=D;TR.dated=dated;TR.undated=undated;
  $("tr-old").textContent=dated.length?trYear(dated[0][0]):"";
  const ST=[[-1300,.1],[1000,.28],[1500,.42],[2030,1]],tx=y=>{for(let i=1;i<ST.length;i++){const[a,pa]=ST[i-1],[b,pb]=ST[i];if(y<=b)return pa+(Math.max(y,-1300)-a)/(b-a)*(pb-pa)}return 1};
+ if(!PGK){trBand(dated,undated,tx,t,D);return}
  const cv=$("tr-cv"),box=$("tr-f"),ctx=cv.getContext("2d"),tip=$("tr-tip"),RH=17;
  const fam=getComputedStyle(document.body).fontFamily,F="500 12px "+fam,FB="700 12px "+fam;
  const cent=y=>{const c=Math.floor(y/100)*100;return c<0?`${trYear(c)} – ${trYear(c+99)}`:`${c} – ${c+99}`};
@@ -2398,6 +2473,30 @@ function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D
  const io=new IntersectionObserver(es=>{TR.vis=es[0].isIntersecting;if(TR.vis)go()},{threshold:.1});io.observe(box);
  inView(box,()=>{TR.seen=true;if(!TR.counted){TR.counted=true;cu($("tr-all"),D.total)}go()});
  if(RM)draw(performance.now())})}
+// Top page (たか 2026-12-02): only the band of how many there are, year by year; every name is on /treaties.
+// Each treaty is a small square stacked in its year's column (time compressed before 1500 as in the names field);
+// the columns rise from the left, oldest first, then a slow wave runs through them.
+function trBand(dated,undated,tx,t,D){const cv=$("tr-cv"),box=$("tr-f"),ctx=cv.getContext("2d"),sec=$("treaties");sec.classList.add("tr-top");
+ if(!$("tr-src2")){const p=document.createElement("p");p.className="wall-foot";p.id="tr-src2";$("tr-ax").after(p)}$("tr-src2").textContent=t[6];
+ const B=TR.band||(TR.band={t0:null,run:false,vis:false});
+ const layout=()=>{const dpr=Math.min(2,devicePixelRatio||1),W=box.clientWidth;if(!W)return;const cw=W<640?3:4,ux0=.085*W,nc=Math.ceil(W/cw),C=new Array(nc).fill(0);
+  for(const r of dated)C[Math.min(nc-1,Math.floor(tx(r[0])*W/cw))]++;let seed=9;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<undated.length;i++)C[Math.floor(rnd()*ux0/cw)]++;
+  const mx=Math.max(1,...C),H0=W<640?150:220,step=Math.min(cw,(H0-4)/mx),H=Math.ceil(mx*step+4);Object.assign(B,{dpr,W,H,cw,C,step,sz:Math.max(1,Math.min(cw-1,step>1.5?step-.5:step))});
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
+  const ax=$("tr-ax");ax.innerHTML="";for(const y of W<640?[-1000,0,1000,1500,1800]:[-1000,0,500,1000,1200,1400,1500,1600,1700,1800,1900,2000]){const s=document.createElement("span");s.textContent=y<0?trYear(y).replace(/年$|년$/,""):y;s.style.left=(tx(y)*W)+"px";ax.appendChild(s)}
+  if(undated.length){const s=document.createElement("span");s.textContent=t[3];s.style.left=(ux0/2)+"px";ax.appendChild(s)}};
+ const draw=now=>{const el=clk(B,now),{W,H,cw,C,step,sz,dpr}=B;if(!C)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle=INK();
+  for(let i=0;i<C.length;i++){const c=C[i];if(!c)continue;const x=i*cw,p=RM?1:Math.min(1,Math.max(0,(el-x/W*1.6)/.9));if(p<=0)continue;
+   const e=1-Math.pow(1-p,3),k=Math.max(1,Math.round(c*e)),wv=p===1&&!RM?Math.sin(el*1.1-x*.012)*1.2:0;
+   if(step<1.2){const h=k*step;ctx.fillRect(x,H-h+wv,cw-1,h-wv)}else for(let j=0;j<k;j++)ctx.fillRect(x,H-(j+1)*step+wv,cw-1,sz)}
+  if(B.vis&&!RM)requestAnimationFrame(draw);else B.run=false};
+ const go=()=>{if(B.seen&&!B.run){B.run=true;requestAnimationFrame(draw)}};
+ const cu=(el,to)=>{if(RM){el.textContent=n(to);return}const t0=performance.now();(function f(q){const k=Math.min(1,(q-t0)/1400);el.textContent=n(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)};
+ $("tr-all").textContent=n(D.total);layout();if(RM)draw(performance.now());
+ if(B.ready)return;B.ready=true;onWidth(()=>{layout();if(RM)draw(performance.now())});
+ new IntersectionObserver(es=>{B.vis=es[0].isIntersecting;if(B.vis)go()},{threshold:.1}).observe(box);
+ inView(box,()=>{B.seen=true;if(!B.counted){B.counted=true;cu($("tr-all"),D.total)}go()})}
 {const ra=renderAll;renderAll=function(first){ra(first);lazy("treaties",renderTreaties)}}
 {const pf=()=>(window.requestIdleCallback||setTimeout)(()=>{if($("treaties"))trLoad()},{timeout:1500});document.readyState==="complete"?pf():addEventListener("load",pf,{once:true})}
 // ---- days (愛と平和に関する日) -------------------------------------------------------------
@@ -2428,7 +2527,7 @@ function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C
  const dfmt=new Intl.DateTimeFormat(loc,{month:"long",day:"numeric",timeZone:"UTC"}),mfmt=new Intl.DateTimeFormat(loc,{month:"short",timeZone:"UTC"});
  const dl=i=>{const[m,d]=DYMD[i].split("-").map(Number);return dfmt.format(Date.UTC(2024,m-1,d))};
  const yl=y=>y<0?(lang==="ja"?`前${-y}`:`${-y} BCE`):String(y);
- const cv=$("dy-cv"),box=$("dy-f"),ctx=cv.getContext("2d"),FAM=getComputedStyle(document.body).fontFamily;
+ const cv=$("dy-cv"),box=$("dy-f"),ctx=cv.getContext("2d"),FAM=getComputedStyle(document.body).fontFamily,TOP=!PGK;if(TOP)sec.classList.add("dy-top");
  const td=new Date(),today=DYMD.indexOf(String(td.getMonth()+1).padStart(2,"0")+"-"+String(td.getDate()).padStart(2,"0"));if(DY.cur<0)DY.cur=today;
  let seq=0;const show=i=>{const k=DYMD[i],my=++seq;$("dy-dt").textContent=dl(i);$("dy-cnt").textContent=n(C[i])+(t[3]?" "+t[3]:"");
   dyList(k).then(list=>{if(my!==seq)return;const ul=$("dy-ts");ul.innerHTML="";const named=list.filter(r=>r[1]),cap=DY.W<640?24:90;
@@ -2450,7 +2549,9 @@ function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C
    ctx.fillStyle=ink3;ctx.fillText(lab,bx,top0-56);ctx.fillStyle=ink;ctx.font=NF;ctx.fillText(num,bx,top0-14);if(t[3]){ctx.font=SF;ctx.fillText(" "+t[3],bx+nw,top0-14)}}
   if(DY.vis&&!RM)requestAnimationFrame(draw);else DY.run=false};
  const go=()=>{if(DY.seen&&!DY.run){DY.run=true;requestAnimationFrame(draw)}};
- DY.W=box.clientWidth;DY.show=show;show(DY.hover>=0?DY.hover:Math.max(0,DY.cur));
+ DY.W=TOP?sec.clientWidth:box.clientWidth;DY.show=show;show(TOP?Math.max(0,today):DY.hover>=0?DY.hover:Math.max(0,DY.cur));
+ // top page (たか 2026-12-02): today only; the 366 days are on /observances
+ if(TOP){$("dy-n").textContent=n(366);$("dy-all").textContent=n(DY.total);return}
  if(DY.ready){layout();if(RM)draw(performance.now());else go();return}DY.ready=true;layout();
  const pick=ev=>{const b=box.getBoundingClientRect(),i=Math.max(0,Math.min(365,Math.floor((ev.clientX-b.left)/DY.cw)));if(i!==DY.hover){DY.hover=i;DY.show(i);if(RM)draw(performance.now())}};
  box.addEventListener("pointermove",pick);box.addEventListener("pointerdown",pick);box.addEventListener("pointerleave",()=>{if(DY.hover>=0)DY.cur=DY.hover;DY.hover=-1;if(RM)draw(performance.now())});
