@@ -63,9 +63,12 @@ for (const [bn, bt] of [["webkit", webkit], ["chromium", chromium]]) {
         let ink = null;
         try { if (cv && cv.width) { const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; ink = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) ink++; } } catch { ink = "?"; }
         const pre = [...document.querySelectorAll("section.sec")].filter((e) => e.offsetHeight > 0 && /\bpre\b/.test(e.className)).map((e) => e.id);
-        return { colN: [...document.querySelectorAll(".col-n")].map((e) => e.textContent.trim().slice(0, 16)), dyN: t("#dy-n"), dyAll: t("#dy-all"), dyH: t("#h-dy"), dyInk: ink, pre };
+        const len = (s) => document.querySelector(s)?.innerText?.trim().length ?? null;
+        return { cTotal: t("#c-total"), colParts: len("#col-parts"), colFlow: len("#col-flow"), colNote: len("#col-note"), colN: [...document.querySelectorAll(".col-n")].map((e) => e.textContent.trim().slice(0, 16)), dyN: t("#dy-n"), dyAll: t("#dy-all"), dyH: t("#h-dy"), dyInk: ink, pre };
       });
       out += ` counts=${JSON.stringify(nums)}`;
+      const river = await p.evaluate(async () => { try { const j = await (await fetch("/data/song-river.json", { cache: "no-store" })).json(); const ys = Object.values(j.years ?? {}); return { all: j.total?.all ?? null, fetched: j.fetched_at, years: ys.length, withTitles: ys.filter((y) => y?.titles?.length).length }; } catch (e) { return { error: String(e).slice(0, 80) }; } });
+      out += ` songRiver=${JSON.stringify(river)}`;
       if (nums.dyN === "0" || nums.dyAll === "0" || nums.dyInk === 0 || nums.pre.length) { out += " STUCK"; bad++; }
     }
   } catch (e) { out += ` FAIL ${e.message.split("\n")[0]}`; bad++; }
