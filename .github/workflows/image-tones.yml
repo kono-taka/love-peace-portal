@@ -1,0 +1,31 @@
+name: image-tones
+# Daily: the grey of every image on the images page (its dot in the mosaic). Writes Storage only.
+on:
+  schedule:
+    - cron: "30 21 * * *"   # 06:30 JST, after the daily crawl and ogp
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "images to fetch at most (optional, for a test)"
+        required: false
+concurrency:
+  group: image-tones
+  cancel-in-progress: false
+jobs:
+  tones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: which convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+      - env:
+          SUPABASE_URL: https://jkdcaykjyxnstvkcqukb.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TONES_MINUTES: "100"
+          TONES_LIMIT: ${{ inputs.limit }}
+        run: node scripts/image-tones.mjs
