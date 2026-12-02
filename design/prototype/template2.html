@@ -703,6 +703,7 @@ html[data-pg="web"] #pages{display:none}
 .pg-off{display:none!important}
 .pgm .gn-brand{opacity:1;transform:none;pointer-events:auto}
 .pg-head{padding-top:var(--space-16)}
+.pg-k{margin:0 0 var(--space-2);font-size:15px;font-weight:700;line-height:1.4;color:var(--ink-2)}
 .pg-h{font-size:40px;line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 .pg-cat #tf-cats{display:none}
 .pg-dict #tf-sort,.pg-dict .tf-rand,.pg-dict #tf-chips{display:none}
@@ -782,7 +783,10 @@ html[data-pg="web"] #pages{display:none}
  var RM=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  var x=cv.getContext("2d"),D=Math.min(2,window.devicePixelRatio||1),W=0,H=0,P=[],cells=[],used=0,t0=performance.now(),last=t0,acc=0,run=true,out=0;
  var PITCH=5,DOT=2,MAXN=6000;
- function box(){var c=document.getElementById("collected"),wr=document.querySelector(".wrap"),r=c&&c.getBoundingClientRect(),w=wr?wr.getBoundingClientRect():{left:16,right:innerWidth-16};
+ function box(){var c=document.getElementById("collected"),wr=document.querySelector(".wrap"),r=c&&c.getBoundingClientRect(),w={left:16,right:innerWidth-16};
+  // pages without the dot field (/images, /music …): the text column, from about a third of the screen down
+  if(r&&!(r.width>0&&r.height>0&&getComputedStyle(c).display!=="none"))r=null;
+  if(wr){var wb=wr.getBoundingClientRect(),ws=getComputedStyle(wr);w={left:wb.left+(parseFloat(ws.paddingLeft)||0),right:wb.right-(parseFloat(ws.paddingRight)||0)}}
   var L=Math.max(16,r?r.left:w.left),R=Math.min(innerWidth-16,r?r.right:w.right),T,B;
   if(r&&r.top+140<innerHeight){T=Math.max(r.top+40,innerHeight*.35);B=Math.min(innerHeight-32,T+240)}else{T=innerHeight*.62;B=innerHeight-32}
   return {L:L,R:R,T:T,B:Math.max(T+40,B)}}
@@ -1821,14 +1825,14 @@ const PGK=(()=>{let s="";if(PG_LIVE)s=decodeURIComponent(location.pathname).repl
 const pageHref=s=>PG_LIVE?"/"+(s||""):"#p-"+(s||"");
 if(!PG_LIVE)addEventListener("hashchange",()=>{if(/^#p-/.test(location.hash))location.reload()});
 const PGS={
- ja:{nav:"分野",catsH:"愛と平和に関する痕跡の分野",catH:c=>`愛と平和に関する${c}`,dict:"辞書",dictH:"愛と平和に関する辞書",lcH:"愛と平和に関する年表",uImg:"枚",uAll:"件",uName:"",uYear:"年"},
- en:{nav:"Fields",catsH:"Fields of the artifacts of love and peace",catH:c=>`Love and peace in ${c}`,dict:"Dictionary",dictH:"A dictionary of love and peace",lcH:"A chronology of love and peace",uImg:"images",uAll:"artifacts",uName:"names",uYear:"years"},
- zh:{nav:"领域",catsH:"爱与和平痕迹的领域",catH:c=>`关于爱与和平的${c}`,dict:"辞典",dictH:"关于爱与和平的辞典",lcH:"关于爱与和平的年表",uImg:"张",uAll:"条",uName:"",uYear:"个年份"},
- ko:{nav:"분야",catsH:"사랑과 평화에 관한 흔적의 분야",catH:c=>`사랑과 평화에 관한 ${c}`,dict:"사전",dictH:"사랑과 평화에 관한 사전",lcH:"사랑과 평화에 관한 연표",uImg:"장",uAll:"건",uName:"",uYear:"개 연도"},
- es:{nav:"Campos",catsH:"Campos de los rastros de amor y paz",catH:c=>`Amor y paz: ${c}`,dict:"Diccionario",dictH:"Diccionario del amor y la paz",lcH:"Cronología del amor y la paz",uImg:"imágenes",uAll:"rastros",uName:"nombres",uYear:"años"},
- fr:{nav:"Domaines",catsH:"Domaines des traces d'amour et de paix",catH:c=>`Amour et paix : ${c}`,dict:"Dictionnaire",dictH:"Dictionnaire de l'amour et de la paix",lcH:"Chronologie de l'amour et de la paix",uImg:"images",uAll:"traces",uName:"noms",uYear:"années"},
- pt:{nav:"Campos",catsH:"Campos dos vestígios de amor e paz",catH:c=>`Amor e paz: ${c}`,dict:"Dicionário",dictH:"Dicionário do amor e da paz",lcH:"Cronologia do amor e da paz",uImg:"imagens",uAll:"vestígios",uName:"nomes",uYear:"anos"},
- ar:{nav:"المجالات",catsH:"مجالات آثار الحب والسلام",catH:c=>`الحب والسلام: ${c}`,dict:"القاموس",dictH:"قاموس الحب والسلام",lcH:"تسلسل زمني للحب والسلام",uImg:"صورة",uAll:"أثر",uName:"اسم",uYear:"سنة"}};
+ ja:{nav:"分野",catsH:"愛と平和に関する痕跡の分野",pgK:"愛と平和に関する",catH:c=>`愛と平和に関する${c}`,dict:"辞書",dictH:"愛と平和に関する辞書",lcH:"愛と平和に関する年表",uImg:"枚",uAll:"件",uName:"",uYear:"年"},
+ en:{nav:"Fields",catsH:"Fields of the artifacts of love and peace",pgK:"On love and peace",catH:c=>`Love and peace in ${c}`,dict:"Dictionary",dictH:"A dictionary of love and peace",lcH:"A chronology of love and peace",uImg:"images",uAll:"artifacts",uName:"names",uYear:"years"},
+ zh:{nav:"领域",catsH:"爱与和平痕迹的领域",pgK:"关于爱与和平的",catH:c=>`关于爱与和平的${c}`,dict:"辞典",dictH:"关于爱与和平的辞典",lcH:"关于爱与和平的年表",uImg:"张",uAll:"条",uName:"",uYear:"个年份"},
+ ko:{nav:"분야",catsH:"사랑과 평화에 관한 흔적의 분야",pgK:"사랑과 평화에 관한",catH:c=>`사랑과 평화에 관한 ${c}`,dict:"사전",dictH:"사랑과 평화에 관한 사전",lcH:"사랑과 평화에 관한 연표",uImg:"장",uAll:"건",uName:"",uYear:"개 연도"},
+ es:{nav:"Campos",catsH:"Campos de los rastros de amor y paz",pgK:"Sobre el amor y la paz",catH:c=>`Amor y paz: ${c}`,dict:"Diccionario",dictH:"Diccionario del amor y la paz",lcH:"Cronología del amor y la paz",uImg:"imágenes",uAll:"rastros",uName:"nombres",uYear:"años"},
+ fr:{nav:"Domaines",catsH:"Domaines des traces d'amour et de paix",pgK:"Sur l’amour et la paix",catH:c=>`Amour et paix : ${c}`,dict:"Dictionnaire",dictH:"Dictionnaire de l'amour et de la paix",lcH:"Chronologie de l'amour et de la paix",uImg:"images",uAll:"traces",uName:"noms",uYear:"années"},
+ pt:{nav:"Campos",catsH:"Campos dos vestígios de amor e paz",pgK:"Sobre o amor e a paz",catH:c=>`Amor e paz: ${c}`,dict:"Dicionário",dictH:"Dicionário do amor e da paz",lcH:"Cronologia do amor e da paz",uImg:"imagens",uAll:"vestígios",uName:"nomes",uYear:"anos"},
+ ar:{nav:"المجالات",catsH:"مجالات آثار الحب والسلام",pgK:"عن الحب والسلام",catH:c=>`الحب والسلام: ${c}`,dict:"القاموس",dictH:"قاموس الحب والسلام",lcH:"تسلسل زمني للحب والسلام",uImg:"صورة",uAll:"أثر",uName:"اسم",uYear:"سنة"}};
 const pageS=()=>PGS[lang]||PGS.en;
 // whole-database count per field (DBSTATS on production, the page's own records in the prototype)
 function pageCatTot(){const by=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat,t={};
@@ -1845,7 +1849,7 @@ window.PG_NAV=()=>PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]).concat([["",p
   const cat=PG_CAT[PGK];if(cat){TF.cat=cat;root.classList.add("pg-cat")}
   setTimeout(()=>{if(PGK==="chronology")pageAddSection("longchr","time");if(PGK==="images")pageAddSection("imgall","pg-head");if(PG_CAT[PGK]&&PGK!=="places")pageAddSection("catall",(PG_SHOW[PGK]||[]).filter(x=>x!=="catall").pop()||"pg-head");},0);
   if(PGK==="dictionary"){TF.sort="name";root.classList.add("pg-dict")}
-  const h=document.createElement("section");h.className="pg-head";h.id="pg-head";h.innerHTML=`<h1 class="pg-h" id="pg-h"></h1>`;
+  const h=document.createElement("section");h.className="pg-head";h.id="pg-head";h.innerHTML=`<p class="pg-k" id="pg-k"></p><h1 class="pg-h" id="pg-h"></h1>`;
   const w=document.querySelector(".wrap > .cover");w.parentNode.insertBefore(h,w)}
  else{["now","explore"].forEach(id=>{const s=$(id);if(s)s.classList.add("pg-off")});
   const s=document.createElement("section");s.className="sec";s.id="cats";s.setAttribute("aria-labelledby","h-cats");
@@ -1857,7 +1861,7 @@ window.PG_NAV=()=>PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]).concat([["",p
 })();
 function pageText(){const t=pageS(),tot=pageCatTot();
  document.title=PGK?`${PG_CAT[PGK]?t.catH(pageName(PGK)):pageName(PGK)} | LOVE & PEACE PORTAL`:"LOVE & PEACE PORTAL";
- if(PGK){$("pg-h").textContent=pageName(PGK);if(PG_CAT[PGK]&&$("h-exp"))$("h-exp").textContent=t.catH(pageName(PGK));if(PGK==="dictionary"&&$("h-exp"))$("h-exp").textContent=t.dictH}
+ if(PGK){$("pg-h").textContent=pageName(PGK);if($("pg-k"))$("pg-k").textContent=t.pgK||"";if(PG_CAT[PGK]&&$("h-exp"))$("h-exp").textContent=t.catH(pageName(PGK));if(PGK==="dictionary"&&$("h-exp"))$("h-exp").textContent=t.dictH}
  if($("pg-cats")){$("h-cats").textContent=t.catsH;
   const mx=Math.max(1,...CATS.map(c=>tot[c[0]]||0));
   $("pg-cats").innerHTML=CATS.map(c=>{const k=tot[c[0]]||0;return `<a href="${pageHref(PG_SLUG[c[0]])}"${k?"":' aria-disabled="true" tabindex="-1"'}><b>${esc(catName(c[0]))}</b><span>${n(k)}</span><i aria-hidden="true">→</i><s style="--w:${(Math.sqrt(k/mx)*100).toFixed(1)}%"></s></a>`}).join("")}

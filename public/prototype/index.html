@@ -703,6 +703,7 @@ html[data-pg="web"] #pages{display:none}
 .pg-off{display:none!important}
 .pgm .gn-brand{opacity:1;transform:none;pointer-events:auto}
 .pg-head{padding-top:var(--space-16)}
+.pg-k{margin:0 0 var(--space-2);font-size:15px;font-weight:700;line-height:1.4;color:var(--ink-2)}
 .pg-h{font-size:40px;line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 .pg-cat #tf-cats{display:none}
 .pg-dict #tf-sort,.pg-dict .tf-rand,.pg-dict #tf-chips{display:none}
@@ -733,7 +734,7 @@ html[data-pg="web"] #pages{display:none}
 
 <header class="gn" id="gn">
   <div class="gn-in">
-    <a class="gn-brand" href="#top" id="gn-brand">LOVE &amp; PEACE PORTAL</a>
+    <a class="gn-brand" href="#" id="gn-brand">LOVE &amp; PEACE PORTAL</a>
     <nav class="gn-links" id="gn-links" aria-label="Sections"></nav>
     <span class="gn-sep" aria-hidden="true"></span>
     <div class="gn-lw"><button type="button" class="gn-btn" id="gn-lb" aria-haspopup="true" aria-expanded="false" aria-controls="gn-pop"><span class="gn-bl" id="gn-ln"></span><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
@@ -751,7 +752,7 @@ html[data-pg="web"] #pages{display:none}
     <div class="cover-mid">
       <p class="tagline" id="tagline" data-i="lede"></p>
     </div>
-    <h1 class="masthead" dir="ltr"><a href="#top" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
+    <h1 class="masthead" dir="ltr"><a href="#" id="masthead" aria-label="LOVE &amp; PEACE PORTAL"><span class="mw" style="--i:0">LOVE</span> <span class="mw" style="--i:1">&amp;</span> <span class="mw" style="--i:2">PEACE</span> <span class="mw" style="--i:3">PORTAL</span></a></h1>
     <p class="stance" data-i="stance"></p>
   </div>
 
@@ -782,7 +783,10 @@ html[data-pg="web"] #pages{display:none}
  var RM=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  var x=cv.getContext("2d"),D=Math.min(2,window.devicePixelRatio||1),W=0,H=0,P=[],cells=[],used=0,t0=performance.now(),last=t0,acc=0,run=true,out=0;
  var PITCH=5,DOT=2,MAXN=6000;
- function box(){var c=document.getElementById("collected"),wr=document.querySelector(".wrap"),r=c&&c.getBoundingClientRect(),w=wr?wr.getBoundingClientRect():{left:16,right:innerWidth-16};
+ function box(){var c=document.getElementById("collected"),wr=document.querySelector(".wrap"),r=c&&c.getBoundingClientRect(),w={left:16,right:innerWidth-16};
+  // pages without the dot field (/images, /music …): the text column, from about a third of the screen down
+  if(r&&!(r.width>0&&r.height>0&&getComputedStyle(c).display!=="none"))r=null;
+  if(wr){var wb=wr.getBoundingClientRect(),ws=getComputedStyle(wr);w={left:wb.left+(parseFloat(ws.paddingLeft)||0),right:wb.right-(parseFloat(ws.paddingRight)||0)}}
   var L=Math.max(16,r?r.left:w.left),R=Math.min(innerWidth-16,r?r.right:w.right),T,B;
   if(r&&r.top+140<innerHeight){T=Math.max(r.top+40,innerHeight*.35);B=Math.min(innerHeight-32,T+240)}else{T=innerHeight*.62;B=innerHeight-32}
   return {L:L,R:R,T:T,B:Math.max(T+40,B)}}
@@ -1952,7 +1956,7 @@ Object.keys(GNL).forEach(k=>{if(P[k])Object.assign(P[k],GNL[k])});
 const GNL2={"ja": {"gnNum": "集めた痕跡", "gnNow": "ニュース", "gnWiki": "Wikipedia", "gnQuo": "名言", "gnImg": "画像", "gnPg": "Webページ", "gnChr": "年表", "gnSong": "歌", "gnTr": "条約", "gnDay": "日", "gnTime": "時代", "gnPlace": "場所", "gnExp": "一覧"}, "en": {"gnNum": "Collected", "gnNow": "News", "gnWiki": "Wikipedia", "gnQuo": "Words", "gnImg": "Images", "gnPg": "Web pages", "gnChr": "Chronology", "gnSong": "Songs", "gnTr": "Treaties", "gnDay": "Days", "gnTime": "Eras", "gnPlace": "Places", "gnExp": "All"}, "zh": {"gnNum": "收集的痕迹", "gnNow": "新闻", "gnWiki": "Wikipedia", "gnQuo": "名言", "gnImg": "图像", "gnPg": "网页", "gnChr": "年表", "gnSong": "歌曲", "gnTr": "条约", "gnDay": "日子", "gnTime": "时代", "gnPlace": "地方", "gnExp": "一览"}, "ko": {"gnNum": "모은 흔적", "gnNow": "뉴스", "gnWiki": "Wikipedia", "gnQuo": "명언", "gnImg": "이미지", "gnPg": "웹페이지", "gnChr": "연표", "gnSong": "노래", "gnTr": "조약", "gnDay": "날", "gnTime": "시대", "gnPlace": "장소", "gnExp": "목록"}, "es": {"gnNum": "Recogidos", "gnNow": "Noticias", "gnWiki": "Wikipedia", "gnQuo": "Palabras", "gnImg": "Imágenes", "gnPg": "Páginas web", "gnChr": "Cronología", "gnSong": "Canciones", "gnTr": "Tratados", "gnDay": "Días", "gnTime": "Épocas", "gnPlace": "Lugares", "gnExp": "Todo"}, "fr": {"gnNum": "Collectés", "gnNow": "Actualités", "gnWiki": "Wikipédia", "gnQuo": "Paroles", "gnImg": "Images", "gnPg": "Pages web", "gnChr": "Chronologie", "gnSong": "Chansons", "gnTr": "Traités", "gnDay": "Jours", "gnTime": "Époques", "gnPlace": "Lieux", "gnExp": "Tout"}, "pt": {"gnNum": "Recolhidos", "gnNow": "Notícias", "gnWiki": "Wikipédia", "gnQuo": "Palavras", "gnImg": "Imagens", "gnPg": "Páginas web", "gnChr": "Cronologia", "gnSong": "Canções", "gnTr": "Tratados", "gnDay": "Dias", "gnTime": "Épocas", "gnPlace": "Lugares", "gnExp": "Tudo"}, "ar": {"gnNum": "الآثار المجموعة", "gnNow": "الأخبار", "gnWiki": "ويكيبيديا", "gnQuo": "أقوال", "gnImg": "صور", "gnPg": "صفحات الويب", "gnChr": "التسلسل الزمني", "gnSong": "أغانٍ", "gnTr": "معاهدات", "gnDay": "أيام", "gnTime": "العصور", "gnPlace": "الأماكن", "gnExp": "الكل"}};
 Object.keys(GNL2).forEach(k=>{if(P[k])Object.assign(P[k],GNL2[k])});
 // network heading and note (たか 2026-12-02)
-const NETH={"ja": {"netH": "愛と平和に関する痕跡のつながり", "netAbout": "中心ほど古く、外側ほど新しい痕跡です。扇のひとつひとつが分野です。線は、影響を受けた、同じ人が手がけた、同じ賞を受けた、同じ場所や出来事にかかわったなど、Wikidata に記された実際の関係がある痕跡どうしだけを結んでいます。"}, "en": {"netH": "Connections between artifacts of love and peace", "netAbout": "The oldest artifacts sit at the centre and the newest at the edge. Each fan is a field. Lines join only artifacts with an actual relation recorded on Wikidata, such as an influence, the same creator, the same award, or the same place or event."}, "zh": {"netH": "关于爱与和平的痕迹之间的联系", "netAbout": "越靠中心的痕迹越早，越靠外缘越新。每一个扇形是一个领域。线只连接在 Wikidata 上记有实际关系的痕迹，例如受到影响、出自同一人、获得同一奖项、与同一地点或事件相关。"}, "ko": {"netH": "사랑과 평화에 관한 흔적의 연결", "netAbout": "중심일수록 오래되고 바깥일수록 새로운 흔적입니다. 부채꼴 하나하나가 분야입니다. 선은 영향을 받음, 같은 사람의 작품, 같은 상의 수상, 같은 장소나 사건과의 관련 등 Wikidata에 기록된 실제 관계가 있는 흔적끼리만 잇습니다."}, "es": {"netH": "Conexiones entre rastros del amor y la paz", "netAbout": "Los rastros más antiguos están en el centro y los más recientes en el borde. Cada abanico es un campo. Las líneas solo unen rastros con una relación real registrada en Wikidata, como una influencia, el mismo autor, el mismo premio o el mismo lugar o acontecimiento."}, "fr": {"netH": "Liens entre les traces de l’amour et de la paix", "netAbout": "Les traces les plus anciennes sont au centre, les plus récentes au bord. Chaque éventail est un domaine. Les lignes ne relient que des traces ayant une relation réelle inscrite dans Wikidata : une influence, le même auteur, le même prix, le même lieu ou événement."}, "pt": {"netH": "Ligações entre vestígios do amor e da paz", "netAbout": "Os vestígios mais antigos ficam no centro e os mais recentes na borda. Cada leque é um campo. As linhas só ligam vestígios com uma relação real registrada no Wikidata, como uma influência, o mesmo autor, o mesmo prêmio ou o mesmo lugar ou acontecimento."}, "ar": {"netH": "الصلات بين آثار الحب والسلام", "netAbout": "الآثار الأقدم في المركز والأحدث عند الحافة. كل مروحة مجال. ولا تصل الخطوط إلا بين آثار تجمعها صلة فعلية مسجلة في ويكي بيانات، مثل التأثر، أو الصانع نفسه، أو الجائزة نفسها، أو المكان أو الحدث نفسه."}};
+const NETH={"ja": {"netH": "愛と平和に関する痕跡のつながり", "netAbout": "中心ほど古く、外側ほど新しい痕跡。扇のひとつひとつが分野。線は、影響を受けた、同じ人が手がけた、同じ賞を受けた、同じ場所や出来事にかかわったなど、Wikidata に記された実際の関係がある痕跡どうしだけを結ぶ。"}, "en": {"netH": "Connections between artifacts of love and peace", "netAbout": "The oldest artifacts sit at the centre and the newest at the edge. Each fan is a field. Lines join only artifacts with an actual relation recorded on Wikidata, such as an influence, the same creator, the same award, or the same place or event."}, "zh": {"netH": "关于爱与和平的痕迹之间的联系", "netAbout": "越靠中心的痕迹越早，越靠外缘越新。每一个扇形是一个领域。线只连接在 Wikidata 上记有实际关系的痕迹，例如受到影响、出自同一人、获得同一奖项、与同一地点或事件相关。"}, "ko": {"netH": "사랑과 평화에 관한 흔적의 연결", "netAbout": "중심일수록 오래되고 바깥일수록 새로운 흔적. 부채꼴 하나하나가 분야. 선은 영향을 받음, 같은 사람의 작품, 같은 상의 수상, 같은 장소나 사건과의 관련 등 Wikidata에 기록된 실제 관계가 있는 흔적끼리만 잇는다."}, "es": {"netH": "Conexiones entre rastros del amor y la paz", "netAbout": "Los rastros más antiguos están en el centro y los más recientes en el borde. Cada abanico es un campo. Las líneas solo unen rastros con una relación real registrada en Wikidata, como una influencia, el mismo autor, el mismo premio o el mismo lugar o acontecimiento."}, "fr": {"netH": "Liens entre les traces de l’amour et de la paix", "netAbout": "Les traces les plus anciennes sont au centre, les plus récentes au bord. Chaque éventail est un domaine. Les lignes ne relient que des traces ayant une relation réelle inscrite dans Wikidata : une influence, le même auteur, le même prix, le même lieu ou événement."}, "pt": {"netH": "Ligações entre vestígios do amor e da paz", "netAbout": "Os vestígios mais antigos ficam no centro e os mais recentes na borda. Cada leque é um campo. As linhas só ligam vestígios com uma relação real registrada no Wikidata, como uma influência, o mesmo autor, o mesmo prêmio ou o mesmo lugar ou acontecimento."}, "ar": {"netH": "الصلات بين آثار الحب والسلام", "netAbout": "الآثار الأقدم في المركز والأحدث عند الحافة. كل مروحة مجال. ولا تصل الخطوط إلا بين آثار تجمعها صلة فعلية مسجلة في ويكي بيانات، مثل التأثر، أو الصانع نفسه، أو الجائزة نفسها، أو المكان أو الحدث نفسه."}};
 Object.keys(NETH).forEach(k=>{if(P[k])Object.assign(P[k],NETH[k])});
 
 // Network of everything: built from the data each time (categories, shared places, shared sources, Nobel Peace Prize, stated influences).
@@ -2988,14 +2992,14 @@ const PGK=(()=>{let s="";if(PG_LIVE)s=decodeURIComponent(location.pathname).repl
 const pageHref=s=>PG_LIVE?"/"+(s||""):"#p-"+(s||"");
 if(!PG_LIVE)addEventListener("hashchange",()=>{if(/^#p-/.test(location.hash))location.reload()});
 const PGS={
- ja:{nav:"分野",catsH:"愛と平和に関する痕跡の分野",catH:c=>`愛と平和に関する${c}`,dict:"辞書",dictH:"愛と平和に関する辞書",lcH:"愛と平和に関する年表",uImg:"枚",uAll:"件",uName:"",uYear:"年"},
- en:{nav:"Fields",catsH:"Fields of the artifacts of love and peace",catH:c=>`Love and peace in ${c}`,dict:"Dictionary",dictH:"A dictionary of love and peace",lcH:"A chronology of love and peace",uImg:"images",uAll:"artifacts",uName:"names",uYear:"years"},
- zh:{nav:"领域",catsH:"爱与和平痕迹的领域",catH:c=>`关于爱与和平的${c}`,dict:"辞典",dictH:"关于爱与和平的辞典",lcH:"关于爱与和平的年表",uImg:"张",uAll:"条",uName:"",uYear:"个年份"},
- ko:{nav:"분야",catsH:"사랑과 평화에 관한 흔적의 분야",catH:c=>`사랑과 평화에 관한 ${c}`,dict:"사전",dictH:"사랑과 평화에 관한 사전",lcH:"사랑과 평화에 관한 연표",uImg:"장",uAll:"건",uName:"",uYear:"개 연도"},
- es:{nav:"Campos",catsH:"Campos de los rastros de amor y paz",catH:c=>`Amor y paz: ${c}`,dict:"Diccionario",dictH:"Diccionario del amor y la paz",lcH:"Cronología del amor y la paz",uImg:"imágenes",uAll:"rastros",uName:"nombres",uYear:"años"},
- fr:{nav:"Domaines",catsH:"Domaines des traces d'amour et de paix",catH:c=>`Amour et paix : ${c}`,dict:"Dictionnaire",dictH:"Dictionnaire de l'amour et de la paix",lcH:"Chronologie de l'amour et de la paix",uImg:"images",uAll:"traces",uName:"noms",uYear:"années"},
- pt:{nav:"Campos",catsH:"Campos dos vestígios de amor e paz",catH:c=>`Amor e paz: ${c}`,dict:"Dicionário",dictH:"Dicionário do amor e da paz",lcH:"Cronologia do amor e da paz",uImg:"imagens",uAll:"vestígios",uName:"nomes",uYear:"anos"},
- ar:{nav:"المجالات",catsH:"مجالات آثار الحب والسلام",catH:c=>`الحب والسلام: ${c}`,dict:"القاموس",dictH:"قاموس الحب والسلام",lcH:"تسلسل زمني للحب والسلام",uImg:"صورة",uAll:"أثر",uName:"اسم",uYear:"سنة"}};
+ ja:{nav:"分野",catsH:"愛と平和に関する痕跡の分野",pgK:"愛と平和に関する",catH:c=>`愛と平和に関する${c}`,dict:"辞書",dictH:"愛と平和に関する辞書",lcH:"愛と平和に関する年表",uImg:"枚",uAll:"件",uName:"",uYear:"年"},
+ en:{nav:"Fields",catsH:"Fields of the artifacts of love and peace",pgK:"On love and peace",catH:c=>`Love and peace in ${c}`,dict:"Dictionary",dictH:"A dictionary of love and peace",lcH:"A chronology of love and peace",uImg:"images",uAll:"artifacts",uName:"names",uYear:"years"},
+ zh:{nav:"领域",catsH:"爱与和平痕迹的领域",pgK:"关于爱与和平的",catH:c=>`关于爱与和平的${c}`,dict:"辞典",dictH:"关于爱与和平的辞典",lcH:"关于爱与和平的年表",uImg:"张",uAll:"条",uName:"",uYear:"个年份"},
+ ko:{nav:"분야",catsH:"사랑과 평화에 관한 흔적의 분야",pgK:"사랑과 평화에 관한",catH:c=>`사랑과 평화에 관한 ${c}`,dict:"사전",dictH:"사랑과 평화에 관한 사전",lcH:"사랑과 평화에 관한 연표",uImg:"장",uAll:"건",uName:"",uYear:"개 연도"},
+ es:{nav:"Campos",catsH:"Campos de los rastros de amor y paz",pgK:"Sobre el amor y la paz",catH:c=>`Amor y paz: ${c}`,dict:"Diccionario",dictH:"Diccionario del amor y la paz",lcH:"Cronología del amor y la paz",uImg:"imágenes",uAll:"rastros",uName:"nombres",uYear:"años"},
+ fr:{nav:"Domaines",catsH:"Domaines des traces d'amour et de paix",pgK:"Sur l’amour et la paix",catH:c=>`Amour et paix : ${c}`,dict:"Dictionnaire",dictH:"Dictionnaire de l'amour et de la paix",lcH:"Chronologie de l'amour et de la paix",uImg:"images",uAll:"traces",uName:"noms",uYear:"années"},
+ pt:{nav:"Campos",catsH:"Campos dos vestígios de amor e paz",pgK:"Sobre o amor e a paz",catH:c=>`Amor e paz: ${c}`,dict:"Dicionário",dictH:"Dicionário do amor e da paz",lcH:"Cronologia do amor e da paz",uImg:"imagens",uAll:"vestígios",uName:"nomes",uYear:"anos"},
+ ar:{nav:"المجالات",catsH:"مجالات آثار الحب والسلام",pgK:"عن الحب والسلام",catH:c=>`الحب والسلام: ${c}`,dict:"القاموس",dictH:"قاموس الحب والسلام",lcH:"تسلسل زمني للحب والسلام",uImg:"صورة",uAll:"أثر",uName:"اسم",uYear:"سنة"}};
 const pageS=()=>PGS[lang]||PGS.en;
 // whole-database count per field (DBSTATS on production, the page's own records in the prototype)
 function pageCatTot(){const by=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat,t={};
@@ -3012,7 +3016,7 @@ window.PG_NAV=()=>PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]).concat([["",p
   const cat=PG_CAT[PGK];if(cat){TF.cat=cat;root.classList.add("pg-cat")}
   setTimeout(()=>{if(PGK==="chronology")pageAddSection("longchr","time");if(PGK==="images")pageAddSection("imgall","pg-head");if(PG_CAT[PGK]&&PGK!=="places")pageAddSection("catall",(PG_SHOW[PGK]||[]).filter(x=>x!=="catall").pop()||"pg-head");},0);
   if(PGK==="dictionary"){TF.sort="name";root.classList.add("pg-dict")}
-  const h=document.createElement("section");h.className="pg-head";h.id="pg-head";h.innerHTML=`<h1 class="pg-h" id="pg-h"></h1>`;
+  const h=document.createElement("section");h.className="pg-head";h.id="pg-head";h.innerHTML=`<p class="pg-k" id="pg-k"></p><h1 class="pg-h" id="pg-h"></h1>`;
   const w=document.querySelector(".wrap > .cover");w.parentNode.insertBefore(h,w)}
  else{["now","explore"].forEach(id=>{const s=$(id);if(s)s.classList.add("pg-off")});
   const s=document.createElement("section");s.className="sec";s.id="cats";s.setAttribute("aria-labelledby","h-cats");
@@ -3024,7 +3028,7 @@ window.PG_NAV=()=>PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]).concat([["",p
 })();
 function pageText(){const t=pageS(),tot=pageCatTot();
  document.title=PGK?`${PG_CAT[PGK]?t.catH(pageName(PGK)):pageName(PGK)} | LOVE & PEACE PORTAL`:"LOVE & PEACE PORTAL";
- if(PGK){$("pg-h").textContent=pageName(PGK);if(PG_CAT[PGK]&&$("h-exp"))$("h-exp").textContent=t.catH(pageName(PGK));if(PGK==="dictionary"&&$("h-exp"))$("h-exp").textContent=t.dictH}
+ if(PGK){$("pg-h").textContent=pageName(PGK);if($("pg-k"))$("pg-k").textContent=t.pgK||"";if(PG_CAT[PGK]&&$("h-exp"))$("h-exp").textContent=t.catH(pageName(PGK));if(PGK==="dictionary"&&$("h-exp"))$("h-exp").textContent=t.dictH}
  if($("pg-cats")){$("h-cats").textContent=t.catsH;
   const mx=Math.max(1,...CATS.map(c=>tot[c[0]]||0));
   $("pg-cats").innerHTML=CATS.map(c=>{const k=tot[c[0]]||0;return `<a href="${pageHref(PG_SLUG[c[0]])}"${k?"":' aria-disabled="true" tabindex="-1"'}><b>${esc(catName(c[0]))}</b><span>${n(k)}</span><i aria-hidden="true">→</i><s style="--w:${(Math.sqrt(k/mx)*100).toFixed(1)}%"></s></a>`}).join("")}
@@ -3279,6 +3283,8 @@ $("otd-list").addEventListener("click",ev=>{const b=ev.target.closest("#otd-jump
  if("IntersectionObserver" in window)new IntersectionObserver(es=>{DF.vis=es[0].isIntersecting;if(DF.vis&&DF.wake){const w=DF.wake;DF.wake=null;w()}}).observe(cv);
 })();
 $("wall")&&$("wall").addEventListener("click",ev=>{if(SP.moved>6){SP.moved=0;return}const b=ev.target.closest(".st");if(!b)return;wGo(E[+b.dataset.id]);$("explore").scrollIntoView({behavior:RM?"auto":"smooth"})});
+// The name goes to the very top of the page (#top is the network section's id, so the links point to "#", not "#top")
+["masthead","gn-brand"].forEach(id=>{const a=$(id);if(a)a.addEventListener("click",e=>{if(a.getAttribute("href")!=="#")return;e.preventDefault();scrollTo({top:0,behavior:RM?"auto":"smooth"});if(location.hash)history.replaceState(null,"",location.pathname+location.search)})});
 function fitMast(){const h=$("masthead").parentElement,a=$("masthead");h.style.fontSize="100px";const w=a.getBoundingClientRect().width;if(w)h.style.fontSize=(100*h.clientWidth/w*0.995)+"px"}
 fitMast();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitMast);
 let mastW=0;if("ResizeObserver" in window)new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==mastW){mastW=w;fitMast()}}).observe(document.querySelector(".wrap"));
