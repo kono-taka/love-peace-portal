@@ -8,7 +8,7 @@ jobs:
   warm:
     if: github.event_name == 'workflow_dispatch' || (github.event.state == 'success' && github.event.context == 'Vercel' && contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       # The deploy may have changed what the data holds: rebuild the stored copy first.
@@ -22,22 +22,21 @@ jobs:
         run: bash scripts/snapshot-data.sh
       - run: |
           # A failed read (500) is not cached, so the next visitor would wait again: retry.
-          # The exact URLs the pages ask for (the CDN keeps one copy per URL), in every site language.
+          # The exact URLs the pages ask for (the CDN keeps one copy per URL), in every site language,
+          # 6 at a time (one after another took over 15 minutes when some languages were slow).
           L="ja en zh ko es fr pt ar"
           for p in /api/portal/data.js / /api/portal/names /api/portal/geo /api/portal/images /api/portal/headlines /api/portal/heritage /api/portal/days \
             $(for l in $L; do printf "/api/portal/titles?cat=all&dated=1&lang=%s /api/portal/quotes?lang=%s /api/portal/list?sort=name&lang=%s&page=1 /api/portal/list?cat=&bin=&sort=name&lang=%s&page=1 " $l $l $l $l; done) \
             $(for c in research history thought person music art place org treaty day words symbol edu sport law everyday survey observe; do for l in $L; do printf "/api/portal/titles?cat=%s&lang=%s " $c $l; done; done); do
-            for try in 1 2 3; do
-              c=$(curl -s -o /dev/null -w "%{http_code} %{time_total}s" --max-time 120 "https://lovepeace.hinoharahiro.com$p" || echo 000)
-              echo "$p try $try: $c"
-              [ "${c%% *}" = 200 ] && break
-              sleep 5
-            done
-          done
+            echo "$p"
+          done | xargs -P 6 -I{} sh -c 'for try in 1 2 3; do c=$(curl -s -o /dev/null -w "%{http_code} %{time_total}s" --max-time 90 "https://lovepeace.hinoharahiro.com{}" || echo 000); echo "{} try $try: $c"; [ "${c%% *}" = 200 ] && break; sleep 5; done'
   # たか 2026-12-01: a Safari-only crash went unnoticed for an hour. Open the pages in WebKit and
   # Chromium after every deploy; a crash fails this job (GitHub mails the failure).
   browsers:
     needs: warm
+    # Run the browsers even when warming failed or ran out of time (a slow API is not a reason
+    # to skip the crash check); skip only when warm itself was skipped (not a production deploy).
+    if: ${{ always() && needs.warm.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
