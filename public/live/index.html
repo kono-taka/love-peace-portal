@@ -2030,13 +2030,13 @@ function initNet(){
 
 const ASOF=(typeof DBSTATS!=="undefined"&&DBSTATS.asof||"").slice(0,10), PAGE=50;
 // LOADING:GATHER — any element marked aria-busy="true" for more than a moment gets particles that fly in from around it
-// and swirl in its upper part until it is ready (more for a bigger list: data-n, 80–240).
+// and swirl at its horizontal centre, near its top, until it is ready (more for a bigger list: data-n, 80–240).
 // All busy elements share one canvas fixed on <body>; it follows each element, draws nothing off screen, and is removed when nothing is busy.
 const GATHER=(()=>{const DOT=2,WAIT=180,RAD=34,on=new Map(),RMg=matchMedia("(prefers-reduced-motion: reduce)").matches;let cv=null,cx=null,raf=0,W=0,H=0,DPR=1;
  function canvas(){if(cv)return;cv=document.createElement("canvas");cv.id="lp-gather";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);cx=cv.getContext("2d");size();addEventListener("resize",size);if(RMg)addEventListener("scroll",()=>{if(cv&&!raf)raf=requestAnimationFrame(frame)},{passive:true})}
  function size(){if(!cv)return;DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;cx.setTransform(DPR,0,0,DPR,0,0)}
  function frame(now){raf=0;if(!cv)return;cx.clearRect(0,0,W,H);cx.fillStyle="#111";
-  for(const [el,g] of on){if(!el.isConnected)continue;const r=el.getBoundingClientRect(),ox=r.left+Math.min(r.width/2,RAD*4),oy=r.top+RAD*2;if(oy<-200||oy>H+200)continue;
+  for(const [el,g] of on){if(!el.isConnected)continue;const r=el.getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+RAD*2;if(oy<-200||oy>H+200)continue;
    const t=now-g.t0,s=t/1000,P=g.P;
    for(let i=0;i<P.length;i+=8){let k=RMg?1:(t-P[i+2])/1100;if(k<=0)continue;k=Math.min(1,k);const e=1-Math.pow(1-k,3),
     rr=RAD*P[i+3]*(1+.08*Math.sin(s*1.3+P[i+6])),th=P[i+4]+(RMg?0:P[i+5]*s),qx=ox+rr*Math.cos(th),qy=oy+rr*Math.sin(th)*.9,sx=ox+P[i],sy=oy+P[i+1];
