@@ -1412,7 +1412,7 @@ function renderCollected(anim){MASS.note();const el=$("c-total");el.style.setPro
   [["LOVE",nl],["PEACE",np]].forEach(([w,v])=>{if(v)rows.push(`<span><b class="mono">${n(v)}</b> ${esc(t.colNews(w))} <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT</a></span>`)});
   $("col-flow").hidden=!rows.length;$("col-flow-l").textContent=t.colFlowH;$("col-flow-v").innerHTML=rows.join("")}
  const asof=(typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.asof)||ASOF;const ad=new Date(asof),ds=isNaN(ad)||!/T/.test(asof)?asof.slice(0,10).replace(/-/g,"."):`${ad.getFullYear()}.${String(ad.getMonth()+1).padStart(2,"0")}.${String(ad.getDate()).padStart(2,"0")}`;$("col-note").textContent=L().colNote(ds);
- if(MASS.drive){if(!massDone)setCount(el,0)}else if(anim&&!RM&&!colDone){setCount(el,0);once($("collected"),()=>{colDone=true;setCount(el,ALL,true)})}else setCount(el,ALL)}
+ if(MASS.drive){if(!massDone)setCount(el,0)}else if(anim&&!RM&&!colDone){setCount(el,0);/* たか 12/2: the section is tall on a phone (the dot field), so the count starts as soon as the number itself is on screen, not half the section */inView(el.parentElement,()=>{colDone=true;setCount(el,ALL,true)},.9,.1)}else setCount(el,ALL)}
 let colDone=false;
 function renderTotals(anim){renderCollected(anim);
  const t=L(),rows=$("cnt-rows");
