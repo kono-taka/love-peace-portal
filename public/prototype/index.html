@@ -751,9 +751,13 @@ html:not(.pgm) #songs .sr-out,html:not(.pgm) #quo-box,html:not(.pgm) #quotes .qu
 .pg-h{font-size:40px;line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 .pg-cat #tf-cats{display:none}
 .pg-dict #tf-sort,.pg-dict .tf-rand,.pg-dict #tf-chips{display:none}
-.pg-more{margin:var(--space-6) 0 0;font-size:15px;font-weight:700}
-.pg-more a{color:var(--ink);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:2px;transition:background-size var(--dur-fast) var(--ease-out)}
-.pg-more a:hover{background-size:0 1px}
+/* たか 2026-12-03: every link from a top section to its page is one button, 「詳細」 (DS Button, normal) */
+.pg-more{margin:var(--space-6) 0 0}
+.pg-more a{box-sizing:border-box;display:inline-flex;align-items:center;gap:var(--space-2);min-height:40px;padding:0 var(--space-6);font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--ink);background:var(--paper);border:1px solid var(--ink);text-decoration:none}
+.pg-more a i{font-style:normal;display:inline-block;transition:transform var(--dur-fast) var(--ease-out)}
+.pg-more a:hover i,.pg-more a:focus-visible i{transform:translateX(4px)}
+[dir="rtl"] .pg-more a i{transform:scaleX(-1)}
+[dir="rtl"] .pg-more a:hover i,[dir="rtl"] .pg-more a:focus-visible i{transform:scaleX(-1) translateX(4px)}
 .pg-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:var(--space-8)}
 .pg-cats a{display:grid;grid-template-columns:1fr auto 1.2em;align-items:baseline;column-gap:var(--space-3);padding:var(--space-2) var(--space-1) 6px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;min-width:0;transition:background-color var(--dur-fast) var(--ease-out)}
 .pg-cats a:hover{background:var(--paper-hover)}
@@ -3124,7 +3128,8 @@ function pageText(){const t=pageS(),tot=pageCatTot();
  if($("pg-cats")){$("h-cats").textContent=t.catsH;
   const mx=Math.max(1,...CATS.map(c=>tot[c[0]]||0));
   $("pg-cats").innerHTML=CATS.map(c=>{const k=tot[c[0]]||0;return `<a href="${pageHref(PG_SLUG[c[0]])}"${k?"":' aria-disabled="true" tabindex="-1"'}><b>${esc(catName(c[0]))}</b><span>${n(k)}</span><i aria-hidden="true">→</i><s style="--w:${(Math.sqrt(k/mx)*100).toFixed(1)}%"></s></a>`}).join("")}
- document.querySelectorAll(".pg-more a").forEach(a=>{a.textContent=(a.dataset.sec==="quotes"&&L().quoMore?L().quoMore:pageName(a.dataset.pg))+" →"});
+ {const dt={ja:"詳細",en:"Details",zh:"详细",ko:"자세히",es:"Detalles",fr:"Détails",pt:"Detalhes",ar:"التفاصيل"}[lang]||"Details";
+  document.querySelectorAll(".pg-more a").forEach(a=>{a.innerHTML=`${esc(dt)}<i aria-hidden="true">→</i>`;a.setAttribute("aria-label",`${dt}: ${pageName(a.dataset.pg)}`)})}
  const tl=CATS.filter(c=>tot[c[0]]).map(c=>[PG_SLUG[c[0]],catName(c[0])]),cr=PG_CROSS.map(([s])=>[s,pageName(s)]);
  const ln=([s,l])=>`<a href="${pageHref(s)}"${s===PGK?' aria-current="page"':""}>${esc(l)}</a>`;
  $("pg-idx").innerHTML=`<p>${ln(["","LOVE & PEACE PORTAL"])}${tl.map(ln).join("")}</p><p>${cr.map(ln).join("")}${PGK?`<a href="${PG_LIVE?"/#policy":pageHref("")}">${esc(L().gnPol||"")}</a><a href="${PG_LIVE?"/#method":pageHref("")}">${esc(L().gnMet||"")}</a>`:""}</p>`;splitHeads()}
