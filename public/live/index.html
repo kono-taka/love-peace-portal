@@ -490,7 +490,7 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 @media (max-width:640px){.w-cur{grid-template-columns:1fr}.w-cur figure{order:-1}}
 .mass{position:relative;margin-top:var(--space-6)}
 /* たか 2026-12-03: over the dot field the cursor is a black round dot (white rim so it shows on the dots): it can be clicked */
-.mass canvas{display:block;width:100%;touch-action:manipulation;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9.5' fill='%23fff'/%3E%3Ccircle cx='11' cy='11' r='7' fill='%23111'/%3E%3C/svg%3E") 11 11,pointer}
+.mass canvas{display:block;width:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9.5' fill='%23fff'/%3E%3Ccircle cx='11' cy='11' r='7' fill='%23111'/%3E%3C/svg%3E") 11 11,pointer}
 .mass-hov{position:absolute;left:0;top:0;pointer-events:none;z-index:2}.mass-hov[hidden]{display:none}
 .mass-hov i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--ink);border-radius:50%;background:var(--paper,#fff);box-sizing:border-box}
 .mass-hov i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
@@ -2568,7 +2568,21 @@ function initMass(){
   RP.raf=requestAnimationFrame(rpLoop)}
  const rpKick=()=>{if(!RP.raf&&ready&&!RM&&RP.vis)RP.raf=requestAnimationFrame(rpLoop)};
  if(!RM&&"IntersectionObserver" in window){new IntersectionObserver(es=>{RP.vis=es[0].isIntersecting;rpKick()}).observe(box);document.addEventListener("visibilitychange",rpKick);
-  box.addEventListener("pointerdown",ev=>{if(!ready)return;const r=cv.getBoundingClientRect(),k=Wd/r.width,y=(ev.clientY-r.top)*k;if(y<0||y>=Hd)return;rpSpawn((ev.clientX-r.left)*k,y,performance.now()/1000,true);rpKick()})}
+  // たか 2026-12-03: the press itself is shown, so the ripple reads as made by the touch: the black dot
+  // (the cursor's own, or one that falls onto the finger's place) drops onto the field, is pressed small
+  // and sinks in, and the ring leaves from there. One small element on <body>, only while it plays.
+  let dropT=0;
+  function drop(ev){if(!document.body.animate)return;const touch=ev.pointerType==="touch",d=document.createElement("i");d.setAttribute("aria-hidden","true");
+   d.style.cssText=`position:absolute;left:${ev.pageX-11}px;top:${ev.pageY-11}px;width:22px;height:22px;border-radius:50%;box-sizing:border-box;background:#111;border:2.5px solid #fff;pointer-events:none;z-index:60;will-change:transform,opacity`;
+   document.body.appendChild(d);
+   const kf=touch?[{transform:"scale(2.4)",opacity:0},{transform:"scale(1)",opacity:1,offset:.3,easing:"cubic-bezier(.3,0,.7,1)"},{transform:"scale(.45)",opacity:1,offset:.52},{transform:"scale(.45)",opacity:1,offset:.62},{transform:"scale(0)",opacity:0}]
+    :[{transform:"scale(1)",opacity:1,easing:"cubic-bezier(.4,0,.8,.4)"},{transform:"scale(.42)",opacity:1,offset:.3},{transform:"scale(.5)",opacity:1,offset:.42},{transform:"scale(0)",opacity:0}];
+   d.animate(kf,{duration:touch?620:520,fill:"forwards"}).onfinish=()=>d.remove();
+   // the real cursor steps aside while its dot is being pressed in
+   if(!touch){cv.style.cursor="none";clearTimeout(dropT);dropT=setTimeout(()=>{cv.style.cursor=""},520)}}
+  box.addEventListener("pointerdown",ev=>{if(!ready)return;const r=cv.getBoundingClientRect(),k=Wd/r.width,y=(ev.clientY-r.top)*k;if(y<0||y>=Hd)return;drop(ev);
+   // the ring starts as the dot touches down
+   rpSpawn((ev.clientX-r.left)*k,y,performance.now()/1000+(ev.pointerType==="touch"?.18:.12),true);rpKick()})}
  if(!layout())return;
  MASS.note();
  const show=()=>{settle();axis();ready=true;rpKick()};
