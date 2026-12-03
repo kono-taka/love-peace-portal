@@ -11,6 +11,9 @@ on:
 jobs:
   report:
     runs-on: ubuntu-latest
+    # たか 2026-12-03: no failure mails. A failed job still shows as failed in the jobs list and is
+    # reported in the project thread when it repeats, but the run itself ends green.
+    continue-on-error: true
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
