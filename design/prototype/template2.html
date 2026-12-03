@@ -1338,7 +1338,7 @@ function initMass(){
  const INK=hex(cs.getPropertyValue("--ink")),MUTE=cs.getPropertyValue("--ink-3").trim();
  const fy=y=>y==null?"?":isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
  let dpr=1,Wd=0,Hd=0,cellD=1,rows=1,cols=1,dotD=1,AX=26,split=false,rowsK=0,gapR=0,yA=0,img=null,buf=null,tx=null,ty=null,marks=[],rel=null,ox=0,ready=false;
- function layout(){dpr=Math.min(2,window.devicePixelRatio||1);const W=box.clientWidth;if(!W)return false;const mob=W<640;
+ function layout(){dpr=Math.min(2,window.devicePixelRatio||1);const W=box.clientWidth;if(!W)return false;const mob=W<640;rpReset();
   // たか 2026-12-01: each dot must read as a dot. A fixed cell of whole device pixels (no moiré):
   // about 2.5 px on a computer, 2 px on a phone, with a gap. The field grows as tall as the
   // traces need, so its height is the volume itself.
@@ -1391,7 +1391,7 @@ function initMass(){
  function dot(X,Y,c){if(!SP){put(buf,Wd,X,Y,dotD,c);return}const rgb=c&0xffffff;for(let a=0;a<sd;a++){const o=(Y+a)*Wd+X;for(let b=0;b<sd;b++){const v=SP[a*sd+b];if(v)buf[o+b]=(v<<24|rgb)>>>0}}}
  function put(B,W,x,y,d,c){for(let a=0;a<d;a++){const o=(y+a)*W+x;for(let b=0;b<d;b++)B[o+b]=c}}
  const col=i=>i<ys.length?(cellD<=1?0xff000000|0x6a6a6a:cU):PALE;
- function reset(){done=new Uint8Array(N);lo=0;nLand=0;buf.fill(0);ctx.putImageData(img,0,0)}
+ function reset(){ready=false;rpReset();done=new Uint8Array(N);lo=0;nLand=0;buf.fill(0);ctx.putImageData(img,0,0)}
  function settle(){buf.fill(0);for(let i=0;i<N;i++)dot(tx[i],ty[i],col(i));done=new Uint8Array(N).fill(1);lo=nLand=N;ctx.putImageData(img,0,0)}
  function frame(el){const fly=!!ov;let x0=1e9,x1=-1,y0=1e9,y1=-1,fx=0,fy0=0,pad=0;
   if(fly){obuf.fill(0);const r=cv.getBoundingClientRect();fx=r.left;fy0=r.top;pad=24}
@@ -1453,13 +1453,91 @@ function initMass(){
     const c=Math.floor((lx*dpr-ox)/cellD),w=Math.floor(ly*dpr/cellD),i=cellIdx(c,w),t=on&&i>=0?(i<ys.length?fy(ys[i]):"?"):"";if(t!==yr){yr=t;$("mass-y").textContent=t}
     kick()})});
   box.addEventListener("pointerleave",()=>{on=false;if(yr){yr="";$("mass-y").textContent=""}kick()})}
+ // たか 2026-12-03: once the dots have gathered, slow ripples run through the field, and a tap or click
+ // starts one. Every dot drawn is one of the real dots, seen through the water: a ring moves each dot
+ // along its radius and swells it where the surface bulges, shrinks it in the trough. The four edges of
+ // the field are mirrors, as in a pool: a reflected ring comes back from each, and no dot crosses an edge.
+ // Drawn into the field's own canvas (nothing lies on top, so no seam on a phone and nothing to slip when
+ // the page is pulled past its end): the field is cut into tiles, only the tiles a wave is passing are
+ // redrawn, and a tile the wave has left gets its own pixels back. A still dot is drawn exactly as the
+ // field draws it, so a ring fades out with no jump.
+ const RP={list:[],next:0,quiet:0,prev:new Set(),ST:null,img:null,U:null,gw:0,gh:0,lam:0,raf:0,vis:false,TD:96},SMUL0=.2,SMS=.05,SNR=77;
+ function rpReset(){RP.list=[];RP.prev=new Set();RP.ST=null;RP.gw=0;RP.lam=0}
+ // stamps of one dot at sizes ×0.2…×4 and quarter-pixel places, as grey over white for ink and for pale
+ function rpStamps(){const S=[],R0=dotD*1.128/2,sdA=SP?sd:dotD,inkG=(INK>>16)&255;
+  for(let ri=0;ri<SNR;ri++){const m=SMUL0+ri*SMS,rr=R0*m,lo=-dotD/2*m,hi=(sdA-dotD/2)*m,o=Math.ceil(Math.max(rr,hi))+1,n=2*o+1;
+   for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){const cx=o+sx/4,cy=o+sy/4,gi=new Uint8Array(n*n).fill(255),gp=new Uint8Array(n*n).fill(255);let x0=n,x1=0,y0=n,y1=0;
+    for(let a=0;a<n;a++)for(let b=0;b<n;b++){let k=0;for(let u=0;u<6;u++)for(let v=0;v<6;v++){const X=b+(v+.5)/6-cx,Y=a+(u+.5)/6-cy;if(X>=lo&&X<hi&&Y>=lo&&Y<hi&&(!SP||X*X+Y*Y<=rr*rr))k++}
+     if(!k)continue;const cv8=Math.round(k/36*255);gi[a*n+b]=255-Math.round(cv8*(255-inkG)/255);gp[a*n+b]=255-Math.round(cv8*39/255);if(b<x0)x0=b;if(b+1>x1)x1=b+1;if(a<y0)y0=a;if(a+1>y1)y1=a+1}
+    S.push({n,o,gi,gp,x0,x1,y0,y1})}}RP.ST=S}
+ function rpRestore(keep){if(!img){RP.prev=new Set();return}for(const id of RP.prev){if(keep&&keep.has(id))continue;const TD=RP.TD,nx=Math.ceil(Wd/TD),x=(id%nx)*TD,y=Math.floor(id/nx)*TD;
+   ctx.putImageData(img,0,0,x,y,Math.min(TD,Wd-x),Math.min(TD,Hd-y))}RP.prev=keep||new Set()}
+ // rings start on their own while fewer than 3 are out; a tap always makes one. Past 6 the oldest dies
+ // down quickly (never cut off), so tapping again and again keeps working
+ function rpSpawn(fx,fy,t,tap){const on=RP.list.filter(b=>!b.out);if(!tap&&on.length>=3)return false;RP.list.push({fx,fy,t0:t,tap:!!tap});if(on.length+1>6)on[0].out=t;return true}
+ // all lengths here are device pixels of the field's canvas
+ function rpFrame(r,t){const k=Wd/r.width,lam=(split?62:78)*k,kw=6.2832/lam,amp0=(split?14:17)*k,sp=(split?42:54)*k,Y0=Math.max(0,-r.top)*k,Y1=Math.min(Hd,(innerHeight-r.top)*k);
+  if(Y1-Y0<20*k){rpRestore();return}
+  // a new ring now and then, somewhere on the part of the field in view; if no ring is passing the part
+  // in view (the page was scrolled on), one starts there soon
+  if(t>RP.next||t-RP.quiet>1.2){if(rpSpawn(Wd*(.2+.6*Math.random()),Y0+(Y1-Y0)*(.15+.4*Math.random()),t)){RP.next=t+(split?9:8);RP.quiet=t}}
+  const src=[];
+  for(const b of RP.list){const q=t-b.t0;if(q<=0)continue;const rho=q*sp,a=amp0*Math.min(1,q/(b.tap?.25:2.5))*Math.exp(-q/3.5)*(b.out?Math.pow(Math.max(0,1-(t-b.out)/.8),2):1);
+   // a ring is over only once it has faded, never while it is still rising
+   if(a<.15*k){if(q>3)b.dead=1;continue}
+   src.push([b.fx,b.fy,rho,a],[-b.fx,b.fy,rho,a*.8],[2*Wd-b.fx,b.fy,rho,a*.8],[b.fx,-b.fy,rho,a*.8],[b.fx,2*Hd-b.fy,rho,a*.8])}
+  RP.list=RP.list.filter(b=>!b.dead);
+  if(!src.length){rpRestore();return}
+  if(!RP.ST)rpStamps();
+  const TD=RP.TD=Math.round(48*dpr),ty0=Math.floor(Y0/TD),oyD=ty0*TD,gw=Wd,gh=Math.min(Hd-oyD,(Math.ceil(Y1/TD)-ty0)*TD);if(gh<=0){rpRestore();return}
+  if(gw!==RP.gw||gh!==RP.gh){RP.gw=gw;RP.gh=gh;RP.img=ctx.createImageData(gw,gh);RP.U=new Uint32Array(RP.img.data.buffer)}
+  const U=RP.U,pad=amp0+4*k,ST=RP.ST,lo=-2.6*lam,hi=.8*lam,hD=dotD/2;
+  // only the rings (and reflections) that reach the part in view
+  const live=src.filter(([cx,cy,rho])=>{const nx=cx<0?0:cx>Wd?Wd:cx,ny=cy<Y0?Y0:cy>Y1?Y1:cy,dn=Math.hypot(nx-cx,ny-cy),df=Math.hypot(Math.max(Math.abs(cx),Math.abs(Wd-cx)),Math.max(Math.abs(Y0-cy),Math.abs(Y1-cy)));return dn<=rho+hi&&df>=rho+lo});
+  if(live.length)RP.quiet=t;else{rpRestore();return}
+  const L=live.length,SX=new Float32Array(L),SY=new Float32Array(L),SRh=new Float32Array(L),SA=new Float32Array(L);live.forEach((s,j)=>{SX[j]=s[0];SY[j]=s[1];SRh[j]=s[2];SA[j]=s[3]});
+  const nTx=Math.ceil(gw/TD),nTy=Math.ceil(gh/TD),act=new Uint8Array(nTx*nTy),dil=new Uint8Array(nTx*nTy);let nAct=0;
+  for(let ty=0;ty<nTy;ty++)for(let tx2=0;tx2<nTx;tx2++){const ax=tx2*TD,bx2=ax+TD,ay=oyD+ty*TD,by2=ay+TD;
+   for(let j=0;j<L;j++){const cx=SX[j],cy=SY[j],R=SRh[j],nx=cx<ax?ax:cx>bx2?bx2:cx,ny=cy<ay?ay:cy>by2?by2:cy,dn=Math.hypot(nx-cx,ny-cy),df=Math.hypot(Math.max(cx-ax,bx2-cx),Math.max(cy-ay,by2-cy));
+    if(dn<=R+hi+pad&&df>=R+lo-pad){act[ty*nTx+tx2]=1;nAct++;break}}}
+  if(!nAct){rpRestore();return}
+  for(let ty=0;ty<nTy;ty++)for(let tx2=0;tx2<nTx;tx2++)if(act[ty*nTx+tx2])for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const X=tx2+u,Y=ty+v;if(X>=0&&Y>=0&&X<nTx&&Y<nTy)dil[Y*nTx+X]=1}
+  // the wave's shape across the ring, looked up instead of worked out for every dot (¼ px steps)
+  if(RP.lam!==lam){RP.lam=lam;const n=Math.ceil((hi-lo)*4)+1;RP.TS=new Float32Array(n);RP.TC=new Float32Array(n);for(let q=0;q<n;q++){const x=lo+q/4,e=(x+lam)/(lam*.85),en=Math.exp(-e*e);RP.TS[q]=en*Math.sin(kw*x);RP.TC[q]=en*kw*Math.cos(kw*x)}}
+  const TS=RP.TS,TC=RP.TC,nT=TS.length,nD=ys.length;
+  // clear every tile that will be worked first: a dot may be carried by the wave into the next tile
+  for(let ty=0;ty<nTy;ty++)for(let tx2=0;tx2<nTx;tx2++){if(!dil[ty*nTx+tx2])continue;const px0=tx2*TD,py0=ty*TD,px1=Math.min(gw,px0+TD),py1=Math.min(gh,py0+TD);for(let y=py0;y<py1;y++)U.fill(0xffffffff,y*gw+px0,y*gw+px1)}
+  for(let ty=0;ty<nTy;ty++)for(let tx2=0;tx2<nTx;tx2++){if(!dil[ty*nTx+tx2])continue;
+   const px0=tx2*TD,py0=oyD+ty*TD,px1=Math.min(gw,px0+TD),py1=Math.min(Hd,py0+TD);
+   // the dots whose still place lies in this tile
+   const c0=Math.max(0,Math.ceil((px0-ox-hD)/cellD)),c1=Math.min(cols-1,Math.ceil((px1-ox-hD)/cellD)-1),r0=Math.max(0,Math.ceil((py0-hD)/cellD)),r1=Math.min(rows-1,Math.ceil((py1-hD)/cellD)-1);
+   // a tile no wave reaches only lends the edges of its still dots to the worked tiles next to it
+   const still=!act[ty*nTx+tx2],ec=Math.ceil(8/cellD)+1;
+   for(let rw=r0;rw<=r1;rw++){const py=rw*cellD+hD,edgeR=rw-r0<ec||r1-rw<ec;
+    for(let c=c0;c<=c1;c++){if(still&&!edgeR&&c-c0>=ec&&c1-c>=ec){c=c1-ec;continue}const i=split?rw*cols+c:c*rows+rw;if(i>=N)continue;const px=ox+c*cellD+hD;let dx=0,dy=0,M=1;
+     if(!still)for(let j=0;j<L;j++){const ex=px-SX[j],ey=py-SY[j],d2=ex*ex+ey*ey,R=SRh[j],a0=R+lo,a1=R+hi;if(d2>a1*a1||(a0>0&&d2<a0*a0))continue;
+      const d=Math.sqrt(d2)||1e-3,q=((d-R-lo)*4)|0;if(q<0||q>=nT)continue;const Aj=SA[j]*TS[q]/d;dx+=Aj*ex;dy+=Aj*ey;M+=SA[j]*TC[q]}
+     let X=px+dx,Y=py+dy;if(X<0)X=0;else if(X>Wd)X=Wd;if(Y<0)Y=0;else if(Y>Hd)Y=Hd;
+     const gy=Y-oyD;let ri=Math.round(((M<.2?.2:M)-SMUL0)/SMS);if(ri>=SNR)ri=SNR-1;
+     const ix=Math.floor(X),iy=Math.floor(gy),st=ST[ri*16+(((gy-iy)*4)|0)*4+(((X-ix)*4)|0)],gv=i<nD?st.gi:st.gp,n=st.n,bx=ix-st.o,by=iy-st.o;
+     const a0=Math.max(st.y0,-by),a1=Math.min(st.y1,gh-by),b0=Math.max(st.x0,-bx),b1=Math.min(st.x1,gw-bx);
+     for(let a=a0;a<a1;a++){const o=(by+a)*gw+bx,so=a*n;for(let b2=b0;b2<b1;b2++){const g=gv[so+b2];if(g<255&&g<(U[o+b2]&255))U[o+b2]=0xff000000|g*0x010101}}}}}
+  // send only the worked tiles; tiles the wave has just left get their own pixels back
+  const now=new Set();
+  for(let ty=0;ty<nTy;ty++){let tx2=0;while(tx2<nTx){if(!act[ty*nTx+tx2]){tx2++;continue}let e=tx2;while(e<nTx&&act[ty*nTx+e]){now.add((ty0+ty)*nTx+e);e++}
+   const x0=tx2*TD,y0=ty*TD;ctx.putImageData(RP.img,0,oyD,x0,y0,Math.min(gw,e*TD)-x0,Math.min(gh,y0+TD)-y0);tx2=e}}
+  rpRestore(now)}
+ function rpLoop(now){RP.raf=0;if(!ready||!RP.vis||document.hidden){if(ready)rpRestore();return}rpFrame(cv.getBoundingClientRect(),now/1000);RP.raf=requestAnimationFrame(rpLoop)}
+ const rpKick=()=>{if(!RP.raf&&ready&&!RM&&RP.vis)RP.raf=requestAnimationFrame(rpLoop)};
+ if(!RM&&"IntersectionObserver" in window){new IntersectionObserver(es=>{RP.vis=es[0].isIntersecting;rpKick()}).observe(box);document.addEventListener("visibilitychange",rpKick);
+  box.addEventListener("pointerdown",ev=>{if(!ready)return;const r=cv.getBoundingClientRect(),k=Wd/r.width,y=(ev.clientY-r.top)*k;if(y<0||y>=Hd)return;rpSpawn((ev.clientX-r.left)*k,y,performance.now()/1000,true);rpKick()})}
  if(!layout())return;
  MASS.note();
- const show=()=>{settle();axis();ready=true};
+ const show=()=>{settle();axis();ready=true;rpKick()};
  if(RM){show();massDone=true;return}
  reset();axis();
  const go=()=>{if(massDone)return;massDone=true;overlay();const start=performance.now();
-  (function step(now){overlay();const el=(now-start)/1000,k=frame(el);if(k>=N){$("mass-y").textContent="";if(ov){ov.remove();ov=null}ready=true;return}
+  (function step(now){overlay();const el=(now-start)/1000,k=frame(el);if(k>=N){$("mass-y").textContent="";if(ov){ov.remove();ov=null}ready=true;rpKick();return}
    const j=Math.min(ys.length-1,Math.floor(Math.min(1,el/LAUNCH)*N));$("mass-y").textContent=j>=0&&el<LAUNCH?fy(ys[j]):"";requestAnimationFrame(step)})(start)};
  // たか 2026-12-01: on a short screen the field sits below the first view, so it starts only once
  // the field itself comes into view; the total counts up on its own when it is seen.

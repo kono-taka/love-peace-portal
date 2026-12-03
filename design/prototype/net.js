@@ -38,7 +38,7 @@ function initNet(){
  xl.forEach(l=>{if(l.a.year>l.b.year||(l.a.year===l.b.year&&l.a.e.id>l.b.e.id)){const t=l.a;l.a=l.b;l.b=t}}); // a = older, b = newer
  NET.xl=xl;
  const adj=new Map(ents.map(d=>[d,[]]));xl.forEach(l=>{adj.get(l.a).push(l);adj.get(l.b).push(l)});
- let W=0,H=0,CX=0,CY=0,R=0,R0=0,small=false;const dpr=Math.min(innerWidth<640?1.5:2,window.devicePixelRatio||1);const NV={v:true,wake:null};if("IntersectionObserver" in window)new IntersectionObserver(es=>{NV.v=es[0].isIntersecting;if(NV.v&&NV.wake){const w=NV.wake;NV.wake=null;w()}}).observe(box);
+ let W=0,H=0,CX=0,CY=0,R=0,R0=0,K=1,small=false;const dpr=Math.min(innerWidth<640?1.5:2,window.devicePixelRatio||1);const NV={v:true,wake:null};if("IntersectionObserver" in window)new IntersectionObserver(es=>{NV.v=es[0].isIntersecting;if(NV.v&&NV.wake){const w=NV.wake;NV.wake=null;w()}}).observe(box);
  // Dust: every record the site holds (DBSTATS.byYearCat), one grain each. Radius = its year; it gathers around its field.
  // The sampled records above it carry the lines and the motion. Without byYearCat there is no dust.
  const mix=(i,y,c)=>{let h=Math.imul(i^0x9e3779b9,0x85ebca6b)^Math.imul(y+40000,0xc2b2ae35);for(let k=0;k<c.length;k++)h=Math.imul(h^c.charCodeAt(k),0x27d4eb2d);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return (h>>>0)/4294967296};
@@ -62,29 +62,29 @@ function initNet(){
  function paintDust(upto,fade){ // offscreen, repainted every few frames: grains sit at their year's radius, spread over an arc around their field
   dustCv.width=cv.width;dustCv.height=cv.height;dctx.setTransform(dpr,0,0,dpr,0,0);dctx.fillStyle=INK;
   const ang=new Map();fieldOf.forEach((f,c)=>{if(f.n)ang.set(c,Math.atan2(f.cy,f.cx))});
-  const s=small?.9:1.1;const stp=small&&DUST.length>12000?2:1;dctx.globalAlpha=Math.min(.6,Math.max(.18,8000/DUST.length*.6*stp))*fade;
+  const s=small?.9:1.1*Math.sqrt(K);const stp=small&&DUST.length>12000?2:1;dctx.globalAlpha=Math.min(.6,Math.max(.18,8000/DUST.length*.6*stp))*fade;
   for(let di=0;di<DUST.length;di+=stp){const d=DUST[di];if(d.year>upto)continue;let a=ang.get(d.cat);if(a===undefined)a=d.h*7;const w=Math.PI*2*(share.get(d.cat)||.02)*.9;
    const h2=(d.h*7919)%1,th=a+(d.h-.5)*w,r=RAD(d.year)+(h2-.5)*4;dctx.fillRect(CX+Math.cos(th)*r-s/2,CY+Math.sin(th)*r-s/2,s,s)}}
  function layout(){
-  W=box.clientWidth;small=W<640;H=Math.round(small?W*1.02:Math.min(860,Math.max(560,W*.74)));
+  W=box.clientWidth;small=W<640;H=Math.round(small?W*1.02:Math.max(560,Math.min(W*.8,Math.max(860,innerHeight*1.12),1320))); // PC: as tall as the screen allows (wide screens get a bigger web)
   cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
-  CX=W/2;CY=H/2;R=Math.min(W,H)/2-(small?34:64);R0=small?10:16;ents.forEach(d=>{d.r=RAD(d.year)})}
+  CX=W/2;CY=H/2;R=Math.min(W,H)/2-(small?34:64);R0=small?10:16;K=small?1:Math.max(1,R/366);ents.forEach(d=>{d.r=RAD(d.year)})}
  layout();
  function place(d){ // a new record starts beside the older record it links to; otherwise at a deterministic angle
   const p=adj.get(d).map(l=>l.a===d?l.b:l.a).filter(o=>o.alive).sort((p,q)=>q.year-p.year)[0];
   const a=p?Math.atan2(p.y-CY,p.x-CX)+(hash(d.id)-.5)*.3:hash(d.id+"a")*Math.PI*2;
   d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r;d.vx=0;d.vy=0;d.from=p||null}
  // grid for neighbour repulsion
- let cell=30,grid=new Map();
+ let grid=new Map();
  function tick(alpha){
-  const live=order.filter(d=>d.alive);if(!live.length)return;
+  const live=order.filter(d=>d.alive);if(!live.length)return;const cell=30*K; // spacing grows with the web, so a bigger web spreads instead of leaving the outside empty
   fieldOf.forEach(f=>{f.cx=0;f.cy=0;f.n=0});
   for(const d of live){const f=fieldOf.get(d.e.cat);if(f){f.cx+=d.x-CX;f.cy+=d.y-CY;f.n++}}
   grid.clear();for(const d of live){const k=((d.x/cell)|0)+":"+((d.y/cell)|0);(grid.get(k)||grid.set(k,[]).get(k)).push(d)}
   for(const d of live){const gx=(d.x/cell)|0,gy=(d.y/cell)|0;
    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=grid.get((gx+i)+":"+(gy+j));if(!c)continue;
     for(const o of c){if(o===d)continue;const dx=d.x-o.x,dy=d.y-o.y,q=dx*dx+dy*dy;if(q>cell*cell||q===0)continue;const f=(cell*cell-q)/(cell*cell)*1.2*alpha;const s=Math.sqrt(q);d.vx+=dx/s*f;d.vy+=dy/s*f}}}
-  for(const l of xl){if(!l.a.alive||!l.b.alive)continue;const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,s=Math.hypot(dx,dy)||1,f=(s-14)/s*.02*alpha;l.a.vx+=dx*f;l.a.vy+=dy*f;l.b.vx-=dx*f;l.b.vy-=dy*f}
+  for(const l of xl){if(!l.a.alive||!l.b.alive)continue;const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,s=Math.hypot(dx,dy)||1,f=(s-14*K)/s*.02*alpha;l.a.vx+=dx*f;l.a.vy+=dy*f;l.b.vx-=dx*f;l.b.vy-=dy*f}
   // keep the whole web balanced around the centre: the mass as a whole is pushed back from the side it leans to
   let gx=0,gy=0;for(const d of live){gx+=d.x-CX;gy+=d.y-CY}gx/=live.length;gy/=live.length;
   // fields push one another apart around the circle, so a field's place comes from the others, not from a fixed sector
@@ -138,7 +138,7 @@ function initNet(){
     else{ctx.globalAlpha=(hl.has(l)?1:.08)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(gx,gy,gr,0,Math.PI*2);ctx.fill()}}}
   if(bl){ctx.globalAlpha=LA*fade;ctx.strokeStyle=INK;ctx.stroke(bl);ctx.globalAlpha=GA*fade;ctx.fillStyle=INK;ctx.fill(bg)}
   // records
-  const bd=hover?null:new Path2D(),r0=(small?1.1:1.3)+(small?.5:.8)*DENSE;
+  const bd=hover?null:new Path2D(),r0=((small?1.1:1.3)+(small?.5:.8)*DENSE)*Math.sqrt(K);
   for(const d of order){if(!d.alive)continue;const age=now-d.born,pulse=RM2?0:Math.max(0,1-age/900);
    const on=hover===d||(hl&&adj.get(d).some(l=>hl.has(l)));const rr=r0+(on?1.4:0);
    if(bd){bd.moveTo(d.x+rr,d.y);bd.arc(d.x,d.y,rr,0,Math.PI*2)}else{ctx.globalAlpha=(hover&&!on?.25:1)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(d.x,d.y,rr,0,Math.PI*2);ctx.fill()}
