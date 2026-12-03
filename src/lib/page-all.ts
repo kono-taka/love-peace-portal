@@ -10,6 +10,27 @@ type Select = ReturnType<ReturnType<SupabaseClient["from"]>["select"]>;
 // `filter` adds conditions to each page's query. Rows come back in id order.
 const HEX = "0123456789abcdef";
 
+// At most this many page reads run at once in one server instance, across every index being
+// built. After a deploy all the caches are cold and each index used to start 16 reads side by
+// side (names, quotes per language, days, list, geo, images: well over 100 at once); on the
+// Free (NANO) database that queued past the statement timeout, nothing got cached, and the next
+// visitor started the same reads again. 2026-12-03 01:00-02:00 UTC the site's lists stopped
+// that way even after a restart.
+const MAX_READS = 4;
+let active = 0;
+const waiting: (() => void)[] = [];
+async function slot<T>(read: () => Promise<T>): Promise<T> {
+  if (active >= MAX_READS) await new Promise<void>((r) => waiting.push(r));
+  else active++;
+  try {
+    return await read();
+  } finally {
+    const next = waiting.shift();
+    if (next) next();
+    else active--;
+  }
+}
+
 // A database read that fails now and then under load (cold starts after a deploy, many
 // pages opened at once) is tried again twice before the request gives up with a 500;
 // 2026-12-01 the dictionary, quotes, treaties and chronology answered 500 that way.
@@ -37,11 +58,11 @@ export async function pageEntries<T extends { id: string }>(
       let q = filter(db.from("entries").select(columns));
       q = first ? q.gte("id", after) : q.gt("id", after);
       if (before) q = q.lt("id", before);
-      const rows = await retry(async () => {
+      const rows = await retry(() => slot(async () => {
         const { data, error } = await q.order("id").limit(1000);
         if (error) throw error;
         return (data ?? []) as unknown as T[];
-      });
+      }));
       out.push(...rows);
       if (rows.length < 1000) return out;
       after = rows[rows.length - 1].id;
