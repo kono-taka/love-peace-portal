@@ -42,10 +42,10 @@ async function dataverse(run) {
 
 async function zenodo(run) {
   const rows = [];
-  // Zenodo rejects the grouped query (400), so each word pair is searched on its own.
+  // Zenodo answers 400 to anonymous pages over 25 rows; each word pair is searched on its own.
   for (const q of ["peace survey", "love survey", "peace questionnaire", "love questionnaire", "peace poll", "peace attitudes"])
-  for (let page = 1; page * 100 <= MAX; page++) {
-    const j = await getJSON(`https://zenodo.org/api/records?q=${encodeURIComponent(q)}&type=dataset&size=100&page=${page}`);
+  for (let page = 1; page * 25 <= MAX; page++) {
+    const j = await getJSON(`https://zenodo.org/api/records?q=${encodeURIComponent(q)}&type=dataset&size=25&page=${page}`);
     const hits = j.hits?.hits ?? [];
     for (const it of hits) {
       run.fetched++;
@@ -53,7 +53,7 @@ async function zenodo(run) {
       if (!m.title) continue;
       rows.push(record({ key: `zenodo:${it.id}`, title: m.title, year: m.publication_date, url: it.links?.html ?? `https://zenodo.org/records/${it.id}`, publisher: "Zenodo", summary: m.description }));
     }
-    if (hits.length < 100) break;
+    if (hits.length < 25) break;
     await sleep(1000);
   }
   return rows;
