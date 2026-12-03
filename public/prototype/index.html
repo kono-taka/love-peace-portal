@@ -2631,9 +2631,9 @@ function initMass(){
  const RP={list:[],next:0,quiet:0,prev:new Set(),ST:null,img:null,U:null,gw:0,gh:0,lam:0,raf:0,vis:false,TD:96},SMUL0=.2,SMS=.05,SNR=77;
  function rpReset(){RP.list=[];RP.prev=new Set();RP.ST=null;RP.gw=0;RP.lam=0}
  // stamps of one dot at sizes ×0.2…×4 and quarter-pixel places, as grey over white for ink and for pale
- function rpStamps(){const S=[],R0=dotD*1.128/2,sdA=SP?sd:dotD,inkG=(INK>>16)&255;
+ function rpStamps(){const S=[],R0=dotD*1.128/2,sdA=SP?sd:dotD,inkG=(INK>>16)&255,SB=RP.SB=dpr<2?8:4; // finer places on a coarse screen, where a quarter pixel shows as steps
   for(let ri=0;ri<SNR;ri++){const m=SMUL0+ri*SMS,rr=R0*m,lo=-dotD/2*m,hi=(sdA-dotD/2)*m,o=Math.ceil(Math.max(rr,hi))+1,n=2*o+1;
-   for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){const cx=o+sx/4,cy=o+sy/4,gi=new Uint8Array(n*n).fill(255),gp=new Uint8Array(n*n).fill(255);let x0=n,x1=0,y0=n,y1=0;
+   for(let sy=0;sy<SB;sy++)for(let sx=0;sx<SB;sx++){const cx=o+sx/SB,cy=o+sy/SB,gi=new Uint8Array(n*n).fill(255),gp=new Uint8Array(n*n).fill(255);let x0=n,x1=0,y0=n,y1=0;
     for(let a=0;a<n;a++)for(let b=0;b<n;b++){let k=0;for(let u=0;u<6;u++)for(let v=0;v<6;v++){const X=b+(v+.5)/6-cx,Y=a+(u+.5)/6-cy;if(X>=lo&&X<hi&&Y>=lo&&Y<hi&&(!SP||X*X+Y*Y<=rr*rr))k++}
      if(!k)continue;const cv8=Math.round(k/36*255);gi[a*n+b]=255-Math.round(cv8*(255-inkG)/255);gp[a*n+b]=255-Math.round(cv8*39/255);if(b<x0)x0=b;if(b+1>x1)x1=b+1;if(a<y0)y0=a;if(a+1>y1)y1=a+1}
     S.push({n,o,gi,gp,x0,x1,y0,y1})}}RP.ST=S}
@@ -2641,7 +2641,7 @@ function initMass(){
    ctx.putImageData(img,0,0,x,y,Math.min(TD,Wd-x),Math.min(TD,Hd-y))}RP.prev=keep||new Set()}
  // rings start on their own while fewer than 3 are out; a tap always makes one. Past 6 the oldest dies
  // down quickly (never cut off), so tapping again and again keeps working
- function rpSpawn(fx,fy,t,tap){const on=RP.list.filter(b=>!b.out);if(!tap&&on.length>=3)return false;RP.list.push({fx,fy,t0:t,tap:!!tap});if(on.length+1>6)on[0].out=t;return true}
+ function rpSpawn(fx,fy,t,tap){const on=RP.list.filter(b=>!b.out);if(!tap&&on.length>=(RP.ms>18?1:3))return false;RP.list.push({fx,fy,t0:t,tap:!!tap});if(on.length+1>6)on[0].out=t;return true}
  // all lengths here are device pixels of the field's canvas
  function rpFrame(r,t){const k=Wd/r.width,lam=(split?62:78)*k,kw=6.2832/lam,amp0=(split?14:17)*k,sp=(split?42:54)*k,Y0=Math.max(0,-r.top)*k,Y1=Math.min(Hd,(innerHeight-r.top)*k);
   if(Y1-Y0<20*k){rpRestore();return}
@@ -2658,7 +2658,7 @@ function initMass(){
   if(!RP.ST)rpStamps();
   const TD=RP.TD=Math.round(48*dpr),ty0=Math.floor(Y0/TD),oyD=ty0*TD,gw=Wd,gh=Math.min(Hd-oyD,(Math.ceil(Y1/TD)-ty0)*TD);if(gh<=0){rpRestore();return}
   if(gw!==RP.gw||gh!==RP.gh){RP.gw=gw;RP.gh=gh;RP.img=ctx.createImageData(gw,gh);RP.U=new Uint32Array(RP.img.data.buffer)}
-  const U=RP.U,pad=amp0+4*k,ST=RP.ST,lo=-2.6*lam,hi=.8*lam,hD=dotD/2;
+  const U=RP.U,pad=amp0+4*k,ST=RP.ST,SB=RP.SB,SB2=SB*SB,lo=-2.6*lam,hi=.8*lam,hD=dotD/2;
   // only the rings (and reflections) that reach the part in view
   const live=src.filter(([cx,cy,rho])=>{const nx=cx<0?0:cx>Wd?Wd:cx,ny=cy<Y0?Y0:cy>Y1?Y1:cy,dn=Math.hypot(nx-cx,ny-cy),df=Math.hypot(Math.max(Math.abs(cx),Math.abs(Wd-cx)),Math.max(Math.abs(Y0-cy),Math.abs(Y1-cy)));return dn<=rho+hi&&df>=rho+lo});
   if(live.length)RP.quiet=t;else{rpRestore();return}
@@ -2686,7 +2686,7 @@ function initMass(){
       const d=Math.sqrt(d2)||1e-3,q=((d-R-lo)*4)|0;if(q<0||q>=nT)continue;const Aj=SA[j]*TS[q]/d;dx+=Aj*ex;dy+=Aj*ey;M+=SA[j]*TC[q]}
      let X=px+dx,Y=py+dy;if(X<0)X=0;else if(X>Wd)X=Wd;if(Y<0)Y=0;else if(Y>Hd)Y=Hd;
      const gy=Y-oyD;let ri=Math.round(((M<.2?.2:M)-SMUL0)/SMS);if(ri>=SNR)ri=SNR-1;
-     const ix=Math.floor(X),iy=Math.floor(gy),st=ST[ri*16+(((gy-iy)*4)|0)*4+(((X-ix)*4)|0)],gv=i<nD?st.gi:st.gp,n=st.n,bx=ix-st.o,by=iy-st.o;
+     const ix=Math.floor(X),iy=Math.floor(gy),st=ST[ri*SB2+(((gy-iy)*SB)|0)*SB+(((X-ix)*SB)|0)],gv=i<nD?st.gi:st.gp,n=st.n,bx=ix-st.o,by=iy-st.o;
      const a0=Math.max(st.y0,-by),a1=Math.min(st.y1,gh-by),b0=Math.max(st.x0,-bx),b1=Math.min(st.x1,gw-bx);
      for(let a=a0;a<a1;a++){const o=(by+a)*gw+bx,so=a*n;for(let b2=b0;b2<b1;b2++){const g=gv[so+b2];if(g<255&&g<(U[o+b2]&255))U[o+b2]=0xff000000|g*0x010101}}}}}
   // send only the worked tiles; tiles the wave has just left get their own pixels back
@@ -2694,7 +2694,11 @@ function initMass(){
   for(let ty=0;ty<nTy;ty++){let tx2=0;while(tx2<nTx){if(!act[ty*nTx+tx2]){tx2++;continue}let e=tx2;while(e<nTx&&act[ty*nTx+e]){now.add((ty0+ty)*nTx+e);e++}
    const x0=tx2*TD,y0=ty*TD;ctx.putImageData(RP.img,0,oyD,x0,y0,Math.min(gw,e*TD)-x0,Math.min(gh,y0+TD)-y0);tx2=e}}
   rpRestore(now)}
- function rpLoop(now){RP.raf=0;if(!ready||!RP.vis||document.hidden){if(ready)rpRestore();return}rpFrame(cv.getBoundingClientRect(),now/1000);RP.raf=requestAnimationFrame(rpLoop)}
+ // a slow device is spared: the time a frame takes is watched; when it runs long only one ring starts on
+ // its own at a time, and when it runs very long every other frame is skipped (what is drawn stays put)
+ function rpLoop(now){RP.raf=0;if(!ready||!RP.vis||document.hidden){if(ready)rpRestore();return}
+  if(!(RP.ms>30&&(RP.fr=!RP.fr))){const t0=performance.now();rpFrame(cv.getBoundingClientRect(),now/1000);RP.ms=(RP.ms||0)*.9+(performance.now()-t0)*.1}
+  RP.raf=requestAnimationFrame(rpLoop)}
  const rpKick=()=>{if(!RP.raf&&ready&&!RM&&RP.vis)RP.raf=requestAnimationFrame(rpLoop)};
  if(!RM&&"IntersectionObserver" in window){new IntersectionObserver(es=>{RP.vis=es[0].isIntersecting;rpKick()}).observe(box);document.addEventListener("visibilitychange",rpKick);
   box.addEventListener("pointerdown",ev=>{if(!ready)return;const r=cv.getBoundingClientRect(),k=Wd/r.width,y=(ev.clientY-r.top)*k;if(y<0||y>=Hd)return;rpSpawn((ev.clientX-r.left)*k,y,performance.now()/1000,true);rpKick()})}
