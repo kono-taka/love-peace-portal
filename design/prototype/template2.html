@@ -121,6 +121,9 @@ a{color:var(--ink)}
 /* charts */
 .chart{width:100%;overflow-x:auto}
 .chart svg{display:block;width:100%;height:auto;min-width:560px}
+.chart svg.rows{min-width:0}
+.chart svg.rows .bar{transform-origin:0 50%;animation-name:growX}
+@keyframes growX{from{transform:scaleX(0)}}
 .chart .axis{font-family:var(--font-mono);font-size:11px;fill:var(--ink-3)}
 .chart .value{font-family:var(--font-mono);font-size:11px;fill:var(--ink)}
 .chart .grid{stroke:var(--rule);stroke-width:1}
@@ -444,8 +447,9 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 /* SHDOTS (たか 2026-12-02, option B): each section heading's text is drawn by dots; the line just stands, with no animation (たか 12/02). Was: text and line are drawn by dots gathering from the screen edge, then the real ones take over.
    While a heading is under SHDOTS its own grow/rise animation is off; sd-t / sd-l hide the text / line while the dots fly. */
 .sh.sd-on h2,.sh.sd-on::after{animation:none}
-.sh.sd-t h2{opacity:0}.sh.sd-l::after{opacity:0}
-.sh.sd-in h2,.sh.sd-in::after{transition:opacity 260ms var(--ease-out)}
+/* たか 12/3: the text must not be waited for. While the dots fly the real text already shows faintly (sd-t = 0.14), so it can be read at once; the dots land on it and it turns solid. */
+.sh.sd-t h2{opacity:.14}.sh.sd-l::after{opacity:0}
+.sh.sd-in h2,.sh.sd-in::after{transition:opacity 200ms var(--ease-out)}
 #lp-shdots{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:4}
 .hero.go .lede{animation:rise var(--dur-slow) var(--ease-out) both}
 .hero.go .fig{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(200ms + var(--i,0)*60ms)}
@@ -878,7 +882,7 @@ html:not(.pgm) #qw-in span{cursor:default}
     <p class="cnt-foot" id="rain-note"></p>
   </section>
 
-  <section class="sec viz" id="quotes" aria-labelledby="quo-h" hidden>
+  <section class="sec viz" id="quotes" aria-labelledby="quo-h">
     <div class="sh"><h2 id="quo-h" data-i="quoH"></h2></div>
     <div class="qwall qflow" id="qwall"><div class="qf" id="qw-in"></div></div>
     <div class="quo" id="quo-box" aria-live="polite"></div>
@@ -1032,7 +1036,7 @@ const GATHER=(()=>{const DOT=2,WAIT=180,RAD=34,on=new Map(),RMg=matchMedia("(pre
 // Prototype: /mnt/project-files/heading-dots/demo.html. One shared canvas fixed on <body>, made when a heading starts and removed when none is flying
 // (WebKit: never put a canvas inside the container-type boxes). Reduced motion or no IntersectionObserver: the headings simply stay as they are.
 const SHDOTS=(()=>{
- const RMs=matchMedia("(prefers-reduced-motion: reduce)").matches,OK=!RMs&&"IntersectionObserver" in window,PITCH=2,FLY=1500,SPREAD=380,JIT=180;
+ const RMs=matchMedia("(prefers-reduced-motion: reduce)").matches,OK=!RMs&&"IntersectionObserver" in window,PITCH=2,FLY=800,SPREAD=200,JIT=90;
  let cv=null,cx=null,raf=0,W=0,H=0,DPR=1;const runs=new Map();
  function canvas(){if(cv)return;cv=document.createElement("canvas");cv.id="lp-shdots";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);cx=cv.getContext("2d");size();addEventListener("resize",size)}
  function size(){if(!cv)return;DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;cx.setTransform(DPR,0,0,DPR,0,0)}
@@ -1055,20 +1059,20 @@ const SHDOTS=(()=>{
    P.set([tx,ty,sx,sy,tx/wid*SPREAD+Math.random()*JIT,pts[i*3+2]],i*6)}
   sh.classList.remove("sd-in");sh.classList.add("sd-t");runs.set(sh,{P,t0:performance.now(),done:false});canvas();if(!raf)raf=requestAnimationFrame(frame)}
  function frame(now){raf=0;if(!cv)return;cx.clearRect(0,0,W,H);cx.fillStyle="#111";
-  for(const [sh,s] of runs){const R=sh.getBoundingClientRect(),P=s.P,t=now-s.t0,end=SPREAD+JIT+FLY*0.55;
-   // with the ease-out every dot is within a few px of its place by ~55% of its flight: the real text/line takes over from there
+  for(const [sh,s] of runs){const R=sh.getBoundingClientRect(),P=s.P,t=now-s.t0,end=SPREAD+JIT+FLY*0.5;
+   // with the ease-out every dot is within a few px of its place by ~50% of its flight: the real text/line takes over from there (≈0.7 s after the start, たか 12/3)
    if(t>end&&!s.done){s.done=true;sh.classList.add("sd-in");clear(sh)}
-   const fade=t>end?Math.max(0,1-(t-end)/260):1;if(fade<=0||!sh.isConnected){runs.delete(sh);continue}
+   const fade=t>end?Math.max(0,1-(t-end)/200):1;if(fade<=0||!sh.isConnected){runs.delete(sh);continue}
    if(R.bottom<-200||R.top>H+200)continue;
    for(let i=0;i<P.length;i+=6){const k=Math.min(1,Math.max(0,(t-P[i+4])/FLY));if(k<=0)continue;const e=1-Math.pow(1-k,3);
     const x=P[i+2]+(R.left+P[i]-P[i+2])*e,y=P[i+3]+(R.top+P[i+1]-P[i+3])*e;
     cx.globalAlpha=(0.25+0.75*e)*fade;if(P[i+5]&&k>=1)cx.fillRect(x,y,PITCH,1);else cx.fillRect(x,y,1.6,1.6)}}
   cx.globalAlpha=1;
   if(runs.size)raf=requestAnimationFrame(frame);else{removeEventListener("resize",size);cv.remove();cv=cx=null}}
- // hide a heading shortly before it comes on screen; start once it is well inside
+ // たか 12/3: start just before the heading reaches the screen (was: once 18% inside), so the dots are already arriving as it appears
  function watch(sh){if(!OK||sh.dataset.sd)return;sh.dataset.sd="1";sh.classList.add("sd-on");
   const pre=new IntersectionObserver(es=>{if(es[0].isIntersecting){pre.disconnect();if(sh.dataset.sd==="1")sh.classList.add("sd-t")}},{rootMargin:"0px 0px 240px 0px"});
-  const go=new IntersectionObserver(es=>{if(es[0].isIntersecting){go.disconnect();pre.disconnect();sh.dataset.sd="2";start(sh)}},{rootMargin:"0px 0px -18% 0px"});
+  const go=new IntersectionObserver(es=>{if(es[0].isIntersecting){go.disconnect();pre.disconnect();sh.dataset.sd="2";start(sh)}},{rootMargin:"0px 0px 60px 0px"});
   pre.observe(sh);go.observe(sh)}
  return {watch};
 })();
@@ -1480,6 +1484,8 @@ function renderTotals(anim){renderCollected(anim);
  else{els.forEach(r=>r.classList.add("go"));HUM.forEach(h=>setCount($("c-"+h.k),h.v))}
 }
 function renderTimeline(){
+ const tlw=$("timeline").clientWidth||Math.min(innerWidth,1100)-48;if(tlw<560){renderTimelineRows(tlw);if(!renderTimeline.w){renderTimeline.w=1;onWidth(renderTimeline)}return}
+ if(!renderTimeline.w){renderTimeline.w=1;onWidth(renderTimeline)}
  const W=1040,H=240,pl=64,pt=20,pb=36,nb=BINS.length,bw=(W-pl)/nb;
  const DS=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat?DBSTATS:null;let counts,unk=0;
  if(DS){counts=BINS.map(()=>0);for(const c in DS.byYearCat){const m=DS.byYearCat[c];for(const y in m){if(y==="?"){unk+=m[y];continue}const i=BINS.findIndex(b=>+y>=b[1]&&+y<=b[2]);if(i>=0)counts[i]+=m[y];else unk+=m[y]}}}
@@ -1492,6 +1498,15 @@ function renderTimeline(){
  s+=`<line class="base" x1="${pl}" x2="${W}" y1="${y(0)+.5}" y2="${y(0)+.5}"/>`;
  $("timeline").innerHTML=s+"</svg>";
 }
+// たか 2026-12-03: on a phone the 9 columns ran off the right edge (only 5 showed). Narrow screens get one row per period.
+function tlCounts(){const DS=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat?DBSTATS:null;let counts,unk=0;
+ if(DS){counts=BINS.map(()=>0);for(const c in DS.byYearCat){const m=DS.byYearCat[c];for(const y in m){if(y==="?"){unk+=m[y];continue}const i=BINS.findIndex(b=>+y>=b[1]&&+y<=b[2]);if(i>=0)counts[i]+=m[y];else unk+=m[y]}}}
+ else counts=BINS.map(b=>E.filter(e=>e.bin===b[0]).length);return [counts,unk]}
+function renderTimelineRows(W){const [counts,unk]=tlCounts();$("m-time").textContent=L().tNote(n(counts.reduce((a,b)=>a+b,0)),n(unk));
+ const rh=30,pl=84,pr=52,H=counts.length*rh,max=Math.max(1,...counts),bw=v=>(W-pl-pr)*v/max;
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="rows" role="img" aria-label="${esc(L().hTime)}">`;
+ counts.forEach((c,i)=>{const y=i*rh;s+=`<text class="axis" x="0" y="${y+rh/2+4}">${binName(BINS[i][0])}</text><rect class="bar" style="--i:${i}" x="${pl}" y="${y+7}" width="${Math.max(c?1:0,bw(c))}" height="${rh-14}"><title>${binName(BINS[i][0])}: ${c}</title></rect><text class="value" style="--i:${i}" x="${pl+bw(c)+6}" y="${y+rh/2+4}">${n(c)}</text>`});
+ s+=`<line class="base" x1="${pl-.5}" x2="${pl-.5}" y1="0" y2="${H}"/>`;$("timeline").innerHTML=s+"</svg>"}
 let map=null,mapMode="";
 function renderMap(){
  const pts=E.map(e=>({name:fmtYear(e)+" "+nameOf(e),coords:[e.lat,e.lon]}));
@@ -2236,9 +2251,16 @@ function renderRain(){const sec=$("rain");if(!sec)return;const a=metVal("wikiped
 // seconds one in view turns black and is read below in full: the original, and the translation in the
 // reader's language when one exists. A tap lights that one instead; nothing on the wall stops.
 const QU={list:null,loading:false,on:null,next:0,run:false,vis:true,items:[],lanes:[]};
-const QUF={};const quFetch=()=>QUF[lang]||(QUF[lang]=API("/api/portal/quotes?lang="+lang).then(j=>{if(!j)delete QUF[lang];return j}));
+// たか 2026-12-03: the section must never vanish. Heading and gathering dots show while the list loads;
+// a cold list can take over 20 s, so this fetch waits up to 60 s and tries three times (5 s, 15 s apart).
+const QUF={};const quFetch=()=>QUF[lang]||(QUF[lang]=(async()=>{const u="/api/portal/quotes?lang="+lang;
+ for(let i=0;i<3;i++){const c=new AbortController(),tm=setTimeout(()=>c.abort(),60000);
+  try{const r=await fetch(u,{signal:c.signal});clearTimeout(tm);if(r.ok){const j=await r.json();if(j&&(j.length||j.quotes&&j.quotes.length))return j}}catch(_){clearTimeout(tm)}
+  await new Promise(f=>setTimeout(f,i?15000:5000))}
+ delete QUF[lang];return null})());
+{const pf=()=>(window.requestIdleCallback||setTimeout)(()=>{if($("quotes"))quFetch()},{timeout:1500});document.readyState==="complete"?pf():addEventListener("load",pf,{once:true})}
 async function renderQuotes(){const sec=$("quotes");if(!sec)return;
- if(!QU.list&&!QU.loading){QU.loading=true;const j=await quFetch();QU.loading=false;QU.list=((j&&(j.quotes||j))||[]).slice();QU.lang=lang;
+ if(!QU.list&&!QU.loading){QU.loading=true;const j=await GATHER.wait($("qwall"),600,quFetch());QU.loading=false;QU.list=((j&&(j.quotes||j))||[]).slice();QU.lang=lang;
   for(let i=QU.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[QU.list[i],QU.list[k]]=[QU.list[k],QU.list[i]]}QU.built=false}
  else if(QU.list&&QU.lang!==lang){QU.list=null;return renderQuotes()}
  if(!QU.list||!QU.list.length){sec.hidden=true;return}sec.hidden=false;$("quo-note").textContent=L().quoNote(n(QU.list.length));
@@ -2306,7 +2328,10 @@ async function renderNames(){const sec=$("names");if(!sec||PGK==="names")return;
 // Map: every record with a place, lit in order of year; continents come out of the points themselves
 const GEO={pts:null,done:false,lang:null};
 async function renderGeo(){const NM=PGK==="places";if(NM&&GEO.done&&GEO.lang!==lang){GEO.done=false;GEO.pts=null}const again=GEO.done;if(!again){GEO.done=true;GEO.lang=lang;const j=await API(NM?`/api/portal/geo?names=1&lang=${lang}`:"/api/portal/geo");const raw=Array.isArray(j)?j:(j&&j.points)||null;
- GEO.pts=raw?raw.filter(p=>p[0]!=null&&p[1]!=null).sort((a,b)=>(a[2]==null?1e9:a[2])-(b[2]==null?1e9:b[2])):null}
+ GEO.pts=raw?raw.filter(p=>p[0]!=null&&p[1]!=null).sort((a,b)=>(a[2]==null?1e9:a[2])-(b[2]==null?1e9:b[2])):null;
+  // 2026-12-03: when the full list could not be read (the database stalled), the map kept only the sample points.
+  // Try again later (30 s, 1 min, 2 min, 4 min, 8 min) instead of leaving it that way.
+  if(!GEO.pts||GEO.pts.length<=E.length){GEO.done=false;GEO.tries=(GEO.tries||0)+1;if(GEO.tries<=5)setTimeout(renderGeo,15000*2**GEO.tries);return false}}
  // the map is rebuilt when the language changes; the points are drawn again from the loaded list, without the build-up
  if(!GEO.pts||GEO.pts.length<=E.length)return false;const pts=GEO.pts;
  const box=$("map"),onJ=mapMode==="jvm"&&map&&typeof map.coordsToPoint==="function";
