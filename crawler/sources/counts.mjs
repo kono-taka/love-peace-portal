@@ -111,6 +111,37 @@ export async function crawl(run) {
     await tryPush("loc:items", w, async () => (await getJSON(`https://www.loc.gov/search/?q=${w}&fo=json&c=1`)).pagination.of);
   }
 
+  // Added 2026-12-03 (たか: 数字は網羅的に). Count only, no rows.
+  // OpenStreetMap: map features (streets, squares, buildings …) with these exact names.
+  const OSM_NAMES = ["улица Мира", "проспект Мира", "переулок Мира", "площадь Мира", "вулиця Миру", "Friedensstraße", "Friedenstraße", "Straße des Friedens", "Friedensplatz",
+    "Rue de la Paix", "Avenue de la Paix", "Place de la Paix", "Rua da Paz", "Calle de la Paz", "Calle La Paz", "Via della Pace", "Piazza della Pace",
+    "Peace Street", "Peace Avenue", "Peace Park", "Peace Garden", "Vredestraat", "Vredelaan", "Aleja Pokoju", "Barış Caddesi", "Barış Sokak",
+    "和平路", "和平街", "和平大道", "平和通り", "平和通", "平和公園", "평화로", "شارع السلام", "Love Lane", "Lovers Lane"];
+  let osmSum = 0, osmOk = 0;
+  for (const name of OSM_NAMES) {
+    try {
+      const j = await getJSON(`https://taginfo.openstreetmap.org/api/4/tag/stats?key=name&value=${encodeURIComponent(name)}`);
+      const n = (j.data ?? []).find((d) => d.type === "all")?.count ?? 0;
+      rows.push({ metric: "osm:features_named", subject: name, day: TODAY, value: n });
+      osmSum += n; osmOk++;
+    } catch (e) { console.warn(`skip osm ${name}: ${e.message}`); }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  if (osmOk === OSM_NAMES.length) rows.push({ metric: "osm:features_named", subject: "*", day: TODAY, value: osmSum });
+  // Wikimedia Commons: files depicting symbols of peace and love (P180).
+  for (const [subject, q] of [["peace_symbol", "Q65243774"], ["dove", "Q1367208"], ["olive_branch", "Q138550"], ["v_sign", "Q534644"], ["heart", "Q826930"], ["orizuru", "Q3118171"], ["peace_flag", "Q8042899"], ["peace_pole", "Q1456883"]]) {
+    await tryPush("commons:files_depicting", subject, async () =>
+      (await getJSON(`https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=1&srinfo=totalhits&srprop=&srsearch=haswbstatement%3AP180%3D${q}`)).query.searchinfo.totalhits);
+  }
+  // Wikidata: items whose English name contains the word (the full total, beyond what is stored).
+  for (const w of ["peace", "love"]) {
+    await tryPush("wikidata:items_label_en", w, async () =>
+      (await getJSON(`https://www.wikidata.org/w/api.php?action=query&format=json&list=search&srnamespace=0&srlimit=1&srinfo=totalhits&srprop=&srsearch=inlabel:${w}@en`)).query.searchinfo.totalhits);
+  }
+  // Survey datasets that name peace or love (the records themselves come from surveys.mjs).
+  await tryPush("dataverse:survey_datasets", "*", async () =>
+    (await getJSON(`https://dataverse.harvard.edu/api/search?q=${encodeURIComponent("(peace OR love) AND (survey OR poll OR questionnaire OR attitudes OR opinion)")}&type=dataset&per_page=1`)).data.total_count);
+
   // GDELT: news articles worldwide (about 65 languages, searched in translation) published
   // in the last 24 hours that mention the word. Interest in the news, day by day.
   // "either" = one query for peace OR love, so an article naming both is counted once.
