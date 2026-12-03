@@ -121,6 +121,9 @@ a{color:var(--ink)}
 /* charts */
 .chart{width:100%;overflow-x:auto}
 .chart svg{display:block;width:100%;height:auto;min-width:560px}
+.chart svg.rows{min-width:0}
+.chart svg.rows .bar{transform-origin:0 50%;animation-name:growX}
+@keyframes growX{from{transform:scaleX(0)}}
 .chart .axis{font-family:var(--font-mono);font-size:11px;fill:var(--ink-3)}
 .chart .value{font-family:var(--font-mono);font-size:11px;fill:var(--ink)}
 .chart .grid{stroke:var(--rule);stroke-width:1}
@@ -444,8 +447,9 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 /* SHDOTS (たか 2026-12-02, option B): each section heading's text is drawn by dots; the line just stands, with no animation (たか 12/02). Was: text and line are drawn by dots gathering from the screen edge, then the real ones take over.
    While a heading is under SHDOTS its own grow/rise animation is off; sd-t / sd-l hide the text / line while the dots fly. */
 .sh.sd-on h2,.sh.sd-on::after{animation:none}
-.sh.sd-t h2{opacity:0}.sh.sd-l::after{opacity:0}
-.sh.sd-in h2,.sh.sd-in::after{transition:opacity 260ms var(--ease-out)}
+/* たか 12/3: the text must not be waited for. While the dots fly the real text already shows faintly (sd-t = 0.14), so it can be read at once; the dots land on it and it turns solid. */
+.sh.sd-t h2{opacity:.14}.sh.sd-l::after{opacity:0}
+.sh.sd-in h2,.sh.sd-in::after{transition:opacity 200ms var(--ease-out)}
 #lp-shdots{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:4}
 .hero.go .lede{animation:rise var(--dur-slow) var(--ease-out) both}
 .hero.go .fig{animation:rise var(--dur-base) var(--ease-out) both;animation-delay:calc(200ms + var(--i,0)*60ms)}
@@ -878,7 +882,7 @@ html:not(.pgm) #qw-in span{cursor:default}
     <p class="cnt-foot" id="rain-note"></p>
   </section>
 
-  <section class="sec viz" id="quotes" aria-labelledby="quo-h" hidden>
+  <section class="sec viz" id="quotes" aria-labelledby="quo-h">
     <div class="sh"><h2 id="quo-h" data-i="quoH"></h2></div>
     <div class="qwall qflow" id="qwall"><div class="qf" id="qw-in"></div></div>
     <div class="quo" id="quo-box" aria-live="polite"></div>
@@ -1912,7 +1916,7 @@ function initNet(){
  xl.forEach(l=>{if(l.a.year>l.b.year||(l.a.year===l.b.year&&l.a.e.id>l.b.e.id)){const t=l.a;l.a=l.b;l.b=t}}); // a = older, b = newer
  NET.xl=xl;
  const adj=new Map(ents.map(d=>[d,[]]));xl.forEach(l=>{adj.get(l.a).push(l);adj.get(l.b).push(l)});
- let W=0,H=0,CX=0,CY=0,R=0,R0=0,small=false;const dpr=Math.min(innerWidth<640?1.5:2,window.devicePixelRatio||1);const NV={v:true,wake:null};if("IntersectionObserver" in window)new IntersectionObserver(es=>{NV.v=es[0].isIntersecting;if(NV.v&&NV.wake){const w=NV.wake;NV.wake=null;w()}}).observe(box);
+ let W=0,H=0,CX=0,CY=0,R=0,R0=0,K=1,small=false;const dpr=Math.min(innerWidth<640?1.5:2,window.devicePixelRatio||1);const NV={v:true,wake:null};if("IntersectionObserver" in window)new IntersectionObserver(es=>{NV.v=es[0].isIntersecting;if(NV.v&&NV.wake){const w=NV.wake;NV.wake=null;w()}}).observe(box);
  // Dust: every record the site holds (DBSTATS.byYearCat), one grain each. Radius = its year; it gathers around its field.
  // The sampled records above it carry the lines and the motion. Without byYearCat there is no dust.
  const mix=(i,y,c)=>{let h=Math.imul(i^0x9e3779b9,0x85ebca6b)^Math.imul(y+40000,0xc2b2ae35);for(let k=0;k<c.length;k++)h=Math.imul(h^c.charCodeAt(k),0x27d4eb2d);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return (h>>>0)/4294967296};
@@ -1936,29 +1940,29 @@ function initNet(){
  function paintDust(upto,fade){ // offscreen, repainted every few frames: grains sit at their year's radius, spread over an arc around their field
   dustCv.width=cv.width;dustCv.height=cv.height;dctx.setTransform(dpr,0,0,dpr,0,0);dctx.fillStyle=INK;
   const ang=new Map();fieldOf.forEach((f,c)=>{if(f.n)ang.set(c,Math.atan2(f.cy,f.cx))});
-  const s=small?.9:1.1;const stp=small&&DUST.length>12000?2:1;dctx.globalAlpha=Math.min(.6,Math.max(.18,8000/DUST.length*.6*stp))*fade;
+  const s=small?.9:1.1*Math.sqrt(K);const stp=small&&DUST.length>12000?2:1;dctx.globalAlpha=Math.min(.6,Math.max(.18,8000/DUST.length*.6*stp))*fade;
   for(let di=0;di<DUST.length;di+=stp){const d=DUST[di];if(d.year>upto)continue;let a=ang.get(d.cat);if(a===undefined)a=d.h*7;const w=Math.PI*2*(share.get(d.cat)||.02)*.9;
    const h2=(d.h*7919)%1,th=a+(d.h-.5)*w,r=RAD(d.year)+(h2-.5)*4;dctx.fillRect(CX+Math.cos(th)*r-s/2,CY+Math.sin(th)*r-s/2,s,s)}}
  function layout(){
-  W=box.clientWidth;small=W<640;H=Math.round(small?W*1.02:Math.min(860,Math.max(560,W*.74)));
+  W=box.clientWidth;small=W<640;H=Math.round(small?W*1.02:Math.max(560,Math.min(W*.8,Math.max(860,innerHeight*1.12),1320))); // PC: as tall as the screen allows (wide screens get a bigger web)
   cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
-  CX=W/2;CY=H/2;R=Math.min(W,H)/2-(small?34:64);R0=small?10:16;ents.forEach(d=>{d.r=RAD(d.year)})}
+  CX=W/2;CY=H/2;R=Math.min(W,H)/2-(small?34:64);R0=small?10:16;K=small?1:Math.max(1,R/366);ents.forEach(d=>{d.r=RAD(d.year)})}
  layout();
  function place(d){ // a new record starts beside the older record it links to; otherwise at a deterministic angle
   const p=adj.get(d).map(l=>l.a===d?l.b:l.a).filter(o=>o.alive).sort((p,q)=>q.year-p.year)[0];
   const a=p?Math.atan2(p.y-CY,p.x-CX)+(hash(d.id)-.5)*.3:hash(d.id+"a")*Math.PI*2;
   d.x=CX+Math.cos(a)*d.r;d.y=CY+Math.sin(a)*d.r;d.vx=0;d.vy=0;d.from=p||null}
  // grid for neighbour repulsion
- let cell=30,grid=new Map();
+ let grid=new Map();
  function tick(alpha){
-  const live=order.filter(d=>d.alive);if(!live.length)return;
+  const live=order.filter(d=>d.alive);if(!live.length)return;const cell=30*K; // spacing grows with the web, so a bigger web spreads instead of leaving the outside empty
   fieldOf.forEach(f=>{f.cx=0;f.cy=0;f.n=0});
   for(const d of live){const f=fieldOf.get(d.e.cat);if(f){f.cx+=d.x-CX;f.cy+=d.y-CY;f.n++}}
   grid.clear();for(const d of live){const k=((d.x/cell)|0)+":"+((d.y/cell)|0);(grid.get(k)||grid.set(k,[]).get(k)).push(d)}
   for(const d of live){const gx=(d.x/cell)|0,gy=(d.y/cell)|0;
    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=grid.get((gx+i)+":"+(gy+j));if(!c)continue;
     for(const o of c){if(o===d)continue;const dx=d.x-o.x,dy=d.y-o.y,q=dx*dx+dy*dy;if(q>cell*cell||q===0)continue;const f=(cell*cell-q)/(cell*cell)*1.2*alpha;const s=Math.sqrt(q);d.vx+=dx/s*f;d.vy+=dy/s*f}}}
-  for(const l of xl){if(!l.a.alive||!l.b.alive)continue;const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,s=Math.hypot(dx,dy)||1,f=(s-14)/s*.02*alpha;l.a.vx+=dx*f;l.a.vy+=dy*f;l.b.vx-=dx*f;l.b.vy-=dy*f}
+  for(const l of xl){if(!l.a.alive||!l.b.alive)continue;const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,s=Math.hypot(dx,dy)||1,f=(s-14*K)/s*.02*alpha;l.a.vx+=dx*f;l.a.vy+=dy*f;l.b.vx-=dx*f;l.b.vy-=dy*f}
   // keep the whole web balanced around the centre: the mass as a whole is pushed back from the side it leans to
   let gx=0,gy=0;for(const d of live){gx+=d.x-CX;gy+=d.y-CY}gx/=live.length;gy/=live.length;
   // fields push one another apart around the circle, so a field's place comes from the others, not from a fixed sector
@@ -2012,7 +2016,7 @@ function initNet(){
     else{ctx.globalAlpha=(hl.has(l)?1:.08)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(gx,gy,gr,0,Math.PI*2);ctx.fill()}}}
   if(bl){ctx.globalAlpha=LA*fade;ctx.strokeStyle=INK;ctx.stroke(bl);ctx.globalAlpha=GA*fade;ctx.fillStyle=INK;ctx.fill(bg)}
   // records
-  const bd=hover?null:new Path2D(),r0=(small?1.1:1.3)+(small?.5:.8)*DENSE;
+  const bd=hover?null:new Path2D(),r0=((small?1.1:1.3)+(small?.5:.8)*DENSE)*Math.sqrt(K);
   for(const d of order){if(!d.alive)continue;const age=now-d.born,pulse=RM2?0:Math.max(0,1-age/900);
    const on=hover===d||(hl&&adj.get(d).some(l=>hl.has(l)));const rr=r0+(on?1.4:0);
    if(bd){bd.moveTo(d.x+rr,d.y);bd.arc(d.x,d.y,rr,0,Math.PI*2)}else{ctx.globalAlpha=(hover&&!on?.25:1)*fade;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(d.x,d.y,rr,0,Math.PI*2);ctx.fill()}
@@ -2087,7 +2091,7 @@ const GATHER=(()=>{const DOT=2,WAIT=180,RAD=34,on=new Map(),RMg=matchMedia("(pre
 // Prototype: /mnt/project-files/heading-dots/demo.html. One shared canvas fixed on <body>, made when a heading starts and removed when none is flying
 // (WebKit: never put a canvas inside the container-type boxes). Reduced motion or no IntersectionObserver: the headings simply stay as they are.
 const SHDOTS=(()=>{
- const RMs=matchMedia("(prefers-reduced-motion: reduce)").matches,OK=!RMs&&"IntersectionObserver" in window,PITCH=2,FLY=1500,SPREAD=380,JIT=180;
+ const RMs=matchMedia("(prefers-reduced-motion: reduce)").matches,OK=!RMs&&"IntersectionObserver" in window,PITCH=2,FLY=800,SPREAD=200,JIT=90;
  let cv=null,cx=null,raf=0,W=0,H=0,DPR=1;const runs=new Map();
  function canvas(){if(cv)return;cv=document.createElement("canvas");cv.id="lp-shdots";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);cx=cv.getContext("2d");size();addEventListener("resize",size)}
  function size(){if(!cv)return;DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR|0;cv.height=H*DPR|0;cx.setTransform(DPR,0,0,DPR,0,0)}
@@ -2110,20 +2114,20 @@ const SHDOTS=(()=>{
    P.set([tx,ty,sx,sy,tx/wid*SPREAD+Math.random()*JIT,pts[i*3+2]],i*6)}
   sh.classList.remove("sd-in");sh.classList.add("sd-t");runs.set(sh,{P,t0:performance.now(),done:false});canvas();if(!raf)raf=requestAnimationFrame(frame)}
  function frame(now){raf=0;if(!cv)return;cx.clearRect(0,0,W,H);cx.fillStyle="#111";
-  for(const [sh,s] of runs){const R=sh.getBoundingClientRect(),P=s.P,t=now-s.t0,end=SPREAD+JIT+FLY*0.55;
-   // with the ease-out every dot is within a few px of its place by ~55% of its flight: the real text/line takes over from there
+  for(const [sh,s] of runs){const R=sh.getBoundingClientRect(),P=s.P,t=now-s.t0,end=SPREAD+JIT+FLY*0.5;
+   // with the ease-out every dot is within a few px of its place by ~50% of its flight: the real text/line takes over from there (≈0.7 s after the start, たか 12/3)
    if(t>end&&!s.done){s.done=true;sh.classList.add("sd-in");clear(sh)}
-   const fade=t>end?Math.max(0,1-(t-end)/260):1;if(fade<=0||!sh.isConnected){runs.delete(sh);continue}
+   const fade=t>end?Math.max(0,1-(t-end)/200):1;if(fade<=0||!sh.isConnected){runs.delete(sh);continue}
    if(R.bottom<-200||R.top>H+200)continue;
    for(let i=0;i<P.length;i+=6){const k=Math.min(1,Math.max(0,(t-P[i+4])/FLY));if(k<=0)continue;const e=1-Math.pow(1-k,3);
     const x=P[i+2]+(R.left+P[i]-P[i+2])*e,y=P[i+3]+(R.top+P[i+1]-P[i+3])*e;
     cx.globalAlpha=(0.25+0.75*e)*fade;if(P[i+5]&&k>=1)cx.fillRect(x,y,PITCH,1);else cx.fillRect(x,y,1.6,1.6)}}
   cx.globalAlpha=1;
   if(runs.size)raf=requestAnimationFrame(frame);else{removeEventListener("resize",size);cv.remove();cv=cx=null}}
- // hide a heading shortly before it comes on screen; start once it is well inside
+ // たか 12/3: start just before the heading reaches the screen (was: once 18% inside), so the dots are already arriving as it appears
  function watch(sh){if(!OK||sh.dataset.sd)return;sh.dataset.sd="1";sh.classList.add("sd-on");
   const pre=new IntersectionObserver(es=>{if(es[0].isIntersecting){pre.disconnect();if(sh.dataset.sd==="1")sh.classList.add("sd-t")}},{rootMargin:"0px 0px 240px 0px"});
-  const go=new IntersectionObserver(es=>{if(es[0].isIntersecting){go.disconnect();pre.disconnect();sh.dataset.sd="2";start(sh)}},{rootMargin:"0px 0px -18% 0px"});
+  const go=new IntersectionObserver(es=>{if(es[0].isIntersecting){go.disconnect();pre.disconnect();sh.dataset.sd="2";start(sh)}},{rootMargin:"0px 0px 60px 0px"});
   pre.observe(sh);go.observe(sh)}
  return {watch};
 })();
@@ -2389,7 +2393,7 @@ function initMass(){
  const INK=hex(cs.getPropertyValue("--ink")),MUTE=cs.getPropertyValue("--ink-3").trim();
  const fy=y=>y==null?"?":isX()?X[lang].year(y,false):lang==="ja"?(y<0?`前${-y}年`:`${y}年`):(y<0?`${-y} BCE`:String(y));
  let dpr=1,Wd=0,Hd=0,cellD=1,rows=1,cols=1,dotD=1,AX=26,split=false,rowsK=0,gapR=0,yA=0,img=null,buf=null,tx=null,ty=null,marks=[],rel=null,ox=0,ready=false;
- function layout(){dpr=Math.min(2,window.devicePixelRatio||1);const W=box.clientWidth;if(!W)return false;const mob=W<640;
+ function layout(){dpr=Math.min(2,window.devicePixelRatio||1);const W=box.clientWidth;if(!W)return false;const mob=W<640;rpReset();
   // たか 2026-12-01: each dot must read as a dot. A fixed cell of whole device pixels (no moiré):
   // about 2.5 px on a computer, 2 px on a phone, with a gap. The field grows as tall as the
   // traces need, so its height is the volume itself.
@@ -2442,7 +2446,7 @@ function initMass(){
  function dot(X,Y,c){if(!SP){put(buf,Wd,X,Y,dotD,c);return}const rgb=c&0xffffff;for(let a=0;a<sd;a++){const o=(Y+a)*Wd+X;for(let b=0;b<sd;b++){const v=SP[a*sd+b];if(v)buf[o+b]=(v<<24|rgb)>>>0}}}
  function put(B,W,x,y,d,c){for(let a=0;a<d;a++){const o=(y+a)*W+x;for(let b=0;b<d;b++)B[o+b]=c}}
  const col=i=>i<ys.length?(cellD<=1?0xff000000|0x6a6a6a:cU):PALE;
- function reset(){done=new Uint8Array(N);lo=0;nLand=0;buf.fill(0);ctx.putImageData(img,0,0)}
+ function reset(){ready=false;rpReset();done=new Uint8Array(N);lo=0;nLand=0;buf.fill(0);ctx.putImageData(img,0,0)}
  function settle(){buf.fill(0);for(let i=0;i<N;i++)dot(tx[i],ty[i],col(i));done=new Uint8Array(N).fill(1);lo=nLand=N;ctx.putImageData(img,0,0)}
  function frame(el){const fly=!!ov;let x0=1e9,x1=-1,y0=1e9,y1=-1,fx=0,fy0=0,pad=0;
   if(fly){obuf.fill(0);const r=cv.getBoundingClientRect();fx=r.left;fy0=r.top;pad=24}
@@ -2504,13 +2508,95 @@ function initMass(){
     const c=Math.floor((lx*dpr-ox)/cellD),w=Math.floor(ly*dpr/cellD),i=cellIdx(c,w),t=on&&i>=0?(i<ys.length?fy(ys[i]):"?"):"";if(t!==yr){yr=t;$("mass-y").textContent=t}
     kick()})});
   box.addEventListener("pointerleave",()=>{on=false;if(yr){yr="";$("mass-y").textContent=""}kick()})}
+ // たか 2026-12-03: once the dots have gathered, slow ripples run through the field, and a tap or click
+ // starts one. Every dot drawn is one of the real dots, seen through the water: a ring moves each dot
+ // along its radius and swells it where the surface bulges, shrinks it in the trough. The four edges of
+ // the field are mirrors, as in a pool: a reflected ring comes back from each, and no dot crosses an edge.
+ // Drawn into the field's own canvas (nothing lies on top, so no seam on a phone and nothing to slip when
+ // the page is pulled past its end): the field is cut into tiles, only the tiles a wave is passing are
+ // redrawn, and a tile the wave has left gets its own pixels back. A still dot is drawn exactly as the
+ // field draws it, so a ring fades out with no jump.
+ const RP={list:[],next:0,quiet:0,prev:new Set(),ST:null,img:null,U:null,gw:0,gh:0,lam:0,raf:0,vis:false,TD:96},SMUL0=.2,SMS=.05,SNR=77;
+ function rpReset(){RP.list=[];RP.prev=new Set();RP.ST=null;RP.gw=0;RP.lam=0}
+ // stamps of one dot at sizes ×0.2…×4 and quarter-pixel places, as grey over white for ink and for pale
+ function rpStamps(){const S=[],R0=dotD*1.128/2,sdA=SP?sd:dotD,inkG=(INK>>16)&255,SB=RP.SB=dpr<2?8:4; // finer places on a coarse screen, where a quarter pixel shows as steps
+  for(let ri=0;ri<SNR;ri++){const m=SMUL0+ri*SMS,rr=R0*m,lo=-dotD/2*m,hi=(sdA-dotD/2)*m,o=Math.ceil(Math.max(rr,hi))+1,n=2*o+1;
+   for(let sy=0;sy<SB;sy++)for(let sx=0;sx<SB;sx++){const cx=o+sx/SB,cy=o+sy/SB,gi=new Uint8Array(n*n).fill(255),gp=new Uint8Array(n*n).fill(255);let x0=n,x1=0,y0=n,y1=0;
+    for(let a=0;a<n;a++)for(let b=0;b<n;b++){let k=0;for(let u=0;u<6;u++)for(let v=0;v<6;v++){const X=b+(v+.5)/6-cx,Y=a+(u+.5)/6-cy;if(X>=lo&&X<hi&&Y>=lo&&Y<hi&&(!SP||X*X+Y*Y<=rr*rr))k++}
+     if(!k)continue;const cv8=Math.round(k/36*255);gi[a*n+b]=255-Math.round(cv8*(255-inkG)/255);gp[a*n+b]=255-Math.round(cv8*39/255);if(b<x0)x0=b;if(b+1>x1)x1=b+1;if(a<y0)y0=a;if(a+1>y1)y1=a+1}
+    S.push({n,o,gi,gp,x0,x1,y0,y1})}}RP.ST=S}
+ function rpRestore(keep){if(!img){RP.prev=new Set();return}for(const id of RP.prev){if(keep&&keep.has(id))continue;const TD=RP.TD,nx=Math.ceil(Wd/TD),x=(id%nx)*TD,y=Math.floor(id/nx)*TD;
+   ctx.putImageData(img,0,0,x,y,Math.min(TD,Wd-x),Math.min(TD,Hd-y))}RP.prev=keep||new Set()}
+ // rings start on their own while fewer than 3 are out; a tap always makes one. Past 6 the oldest dies
+ // down quickly (never cut off), so tapping again and again keeps working
+ function rpSpawn(fx,fy,t,tap){const on=RP.list.filter(b=>!b.out);if(!tap&&on.length>=(RP.ms>18?1:3))return false;RP.list.push({fx,fy,t0:t,tap:!!tap});if(on.length+1>6)on[0].out=t;return true}
+ // all lengths here are device pixels of the field's canvas
+ function rpFrame(r,t){const k=Wd/r.width,lam=(split?62:78)*k,kw=6.2832/lam,amp0=(split?14:17)*k,sp=(split?42:54)*k,Y0=Math.max(0,-r.top)*k,Y1=Math.min(Hd,(innerHeight-r.top)*k);
+  if(Y1-Y0<20*k){rpRestore();return}
+  // a new ring now and then, somewhere on the part of the field in view; if no ring is passing the part
+  // in view (the page was scrolled on), one starts there soon
+  if(t>RP.next||t-RP.quiet>1.2){if(rpSpawn(Wd*(.2+.6*Math.random()),Y0+(Y1-Y0)*(.15+.4*Math.random()),t)){RP.next=t+(split?9:8);RP.quiet=t}}
+  const src=[];
+  for(const b of RP.list){const q=t-b.t0;if(q<=0)continue;const rho=q*sp,a=amp0*Math.min(1,q/(b.tap?.25:2.5))*Math.exp(-q/3.5)*(b.out?Math.pow(Math.max(0,1-(t-b.out)/.8),2):1);
+   // a ring is over only once it has faded, never while it is still rising
+   if(a<.15*k){if(q>3)b.dead=1;continue}
+   src.push([b.fx,b.fy,rho,a],[-b.fx,b.fy,rho,a*.8],[2*Wd-b.fx,b.fy,rho,a*.8],[b.fx,-b.fy,rho,a*.8],[b.fx,2*Hd-b.fy,rho,a*.8])}
+  RP.list=RP.list.filter(b=>!b.dead);
+  if(!src.length){rpRestore();return}
+  if(!RP.ST)rpStamps();
+  const TD=RP.TD=Math.round(48*dpr),ty0=Math.floor(Y0/TD),oyD=ty0*TD,gw=Wd,gh=Math.min(Hd-oyD,(Math.ceil(Y1/TD)-ty0)*TD);if(gh<=0){rpRestore();return}
+  if(gw!==RP.gw||gh!==RP.gh){RP.gw=gw;RP.gh=gh;RP.img=ctx.createImageData(gw,gh);RP.U=new Uint32Array(RP.img.data.buffer)}
+  const U=RP.U,pad=amp0+4*k,ST=RP.ST,SB=RP.SB,SB2=SB*SB,lo=-2.6*lam,hi=.8*lam,hD=dotD/2;
+  // only the rings (and reflections) that reach the part in view
+  const live=src.filter(([cx,cy,rho])=>{const nx=cx<0?0:cx>Wd?Wd:cx,ny=cy<Y0?Y0:cy>Y1?Y1:cy,dn=Math.hypot(nx-cx,ny-cy),df=Math.hypot(Math.max(Math.abs(cx),Math.abs(Wd-cx)),Math.max(Math.abs(Y0-cy),Math.abs(Y1-cy)));return dn<=rho+hi&&df>=rho+lo});
+  if(live.length)RP.quiet=t;else{rpRestore();return}
+  const L=live.length,SX=new Float32Array(L),SY=new Float32Array(L),SRh=new Float32Array(L),SA=new Float32Array(L);live.forEach((s,j)=>{SX[j]=s[0];SY[j]=s[1];SRh[j]=s[2];SA[j]=s[3]});
+  const nTx=Math.ceil(gw/TD),nTy=Math.ceil(gh/TD),act=new Uint8Array(nTx*nTy),dil=new Uint8Array(nTx*nTy);let nAct=0;
+  for(let ty=0;ty<nTy;ty++)for(let tx2=0;tx2<nTx;tx2++){const ax=tx2*TD,bx2=ax+TD,ay=oyD+ty*TD,by2=ay+TD;
+   for(let j=0;j<L;j++){const cx=SX[j],cy=SY[j],R=SRh[j],nx=cx<ax?ax:cx>bx2?bx2:cx,ny=cy<ay?ay:cy>by2?by2:cy,dn=Math.hypot(nx-cx,ny-cy),df=Math.hypot(Math.max(cx-ax,bx2-cx),Math.max(cy-ay,by2-cy));
+    if(dn<=R+hi+pad&&df>=R+lo-pad){act[ty*nTx+tx2]=1;nAct++;break}}}
+  if(!nAct){rpRestore();return}
+  for(let ty=0;ty<nTy;ty++)for(let tx2=0;tx2<nTx;tx2++)if(act[ty*nTx+tx2])for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const X=tx2+u,Y=ty+v;if(X>=0&&Y>=0&&X<nTx&&Y<nTy)dil[Y*nTx+X]=1}
+  // the wave's shape across the ring, looked up instead of worked out for every dot (¼ px steps)
+  if(RP.lam!==lam){RP.lam=lam;const n=Math.ceil((hi-lo)*4)+1;RP.TS=new Float32Array(n);RP.TC=new Float32Array(n);for(let q=0;q<n;q++){const x=lo+q/4,e=(x+lam)/(lam*.85),en=Math.exp(-e*e);RP.TS[q]=en*Math.sin(kw*x);RP.TC[q]=en*kw*Math.cos(kw*x)}}
+  const TS=RP.TS,TC=RP.TC,nT=TS.length,nD=ys.length;
+  // clear every tile that will be worked first: a dot may be carried by the wave into the next tile
+  for(let ty=0;ty<nTy;ty++)for(let tx2=0;tx2<nTx;tx2++){if(!dil[ty*nTx+tx2])continue;const px0=tx2*TD,py0=ty*TD,px1=Math.min(gw,px0+TD),py1=Math.min(gh,py0+TD);for(let y=py0;y<py1;y++)U.fill(0xffffffff,y*gw+px0,y*gw+px1)}
+  for(let ty=0;ty<nTy;ty++)for(let tx2=0;tx2<nTx;tx2++){if(!dil[ty*nTx+tx2])continue;
+   const px0=tx2*TD,py0=oyD+ty*TD,px1=Math.min(gw,px0+TD),py1=Math.min(Hd,py0+TD);
+   // the dots whose still place lies in this tile
+   const c0=Math.max(0,Math.ceil((px0-ox-hD)/cellD)),c1=Math.min(cols-1,Math.ceil((px1-ox-hD)/cellD)-1),r0=Math.max(0,Math.ceil((py0-hD)/cellD)),r1=Math.min(rows-1,Math.ceil((py1-hD)/cellD)-1);
+   // a tile no wave reaches only lends the edges of its still dots to the worked tiles next to it
+   const still=!act[ty*nTx+tx2],ec=Math.ceil(8/cellD)+1;
+   for(let rw=r0;rw<=r1;rw++){const py=rw*cellD+hD,edgeR=rw-r0<ec||r1-rw<ec;
+    for(let c=c0;c<=c1;c++){if(still&&!edgeR&&c-c0>=ec&&c1-c>=ec){c=c1-ec;continue}const i=split?rw*cols+c:c*rows+rw;if(i>=N)continue;const px=ox+c*cellD+hD;let dx=0,dy=0,M=1;
+     if(!still)for(let j=0;j<L;j++){const ex=px-SX[j],ey=py-SY[j],d2=ex*ex+ey*ey,R=SRh[j],a0=R+lo,a1=R+hi;if(d2>a1*a1||(a0>0&&d2<a0*a0))continue;
+      const d=Math.sqrt(d2)||1e-3,q=((d-R-lo)*4)|0;if(q<0||q>=nT)continue;const Aj=SA[j]*TS[q]/d;dx+=Aj*ex;dy+=Aj*ey;M+=SA[j]*TC[q]}
+     let X=px+dx,Y=py+dy;if(X<0)X=0;else if(X>Wd)X=Wd;if(Y<0)Y=0;else if(Y>Hd)Y=Hd;
+     const gy=Y-oyD;let ri=Math.round(((M<.2?.2:M)-SMUL0)/SMS);if(ri>=SNR)ri=SNR-1;
+     const ix=Math.floor(X),iy=Math.floor(gy),st=ST[ri*SB2+(((gy-iy)*SB)|0)*SB+(((X-ix)*SB)|0)],gv=i<nD?st.gi:st.gp,n=st.n,bx=ix-st.o,by=iy-st.o;
+     const a0=Math.max(st.y0,-by),a1=Math.min(st.y1,gh-by),b0=Math.max(st.x0,-bx),b1=Math.min(st.x1,gw-bx);
+     for(let a=a0;a<a1;a++){const o=(by+a)*gw+bx,so=a*n;for(let b2=b0;b2<b1;b2++){const g=gv[so+b2];if(g<255&&g<(U[o+b2]&255))U[o+b2]=0xff000000|g*0x010101}}}}}
+  // send only the worked tiles; tiles the wave has just left get their own pixels back
+  const now=new Set();
+  for(let ty=0;ty<nTy;ty++){let tx2=0;while(tx2<nTx){if(!act[ty*nTx+tx2]){tx2++;continue}let e=tx2;while(e<nTx&&act[ty*nTx+e]){now.add((ty0+ty)*nTx+e);e++}
+   const x0=tx2*TD,y0=ty*TD;ctx.putImageData(RP.img,0,oyD,x0,y0,Math.min(gw,e*TD)-x0,Math.min(gh,y0+TD)-y0);tx2=e}}
+  rpRestore(now)}
+ // a slow device is spared: the time a frame takes is watched; when it runs long only one ring starts on
+ // its own at a time, and when it runs very long every other frame is skipped (what is drawn stays put)
+ function rpLoop(now){RP.raf=0;if(!ready||!RP.vis||document.hidden){if(ready)rpRestore();return}
+  if(!(RP.ms>30&&(RP.fr=!RP.fr))){const t0=performance.now();rpFrame(cv.getBoundingClientRect(),now/1000);RP.ms=(RP.ms||0)*.9+(performance.now()-t0)*.1}
+  RP.raf=requestAnimationFrame(rpLoop)}
+ const rpKick=()=>{if(!RP.raf&&ready&&!RM&&RP.vis)RP.raf=requestAnimationFrame(rpLoop)};
+ if(!RM&&"IntersectionObserver" in window){new IntersectionObserver(es=>{RP.vis=es[0].isIntersecting;rpKick()}).observe(box);document.addEventListener("visibilitychange",rpKick);
+  box.addEventListener("pointerdown",ev=>{if(!ready)return;const r=cv.getBoundingClientRect(),k=Wd/r.width,y=(ev.clientY-r.top)*k;if(y<0||y>=Hd)return;rpSpawn((ev.clientX-r.left)*k,y,performance.now()/1000,true);rpKick()})}
  if(!layout())return;
  MASS.note();
- const show=()=>{settle();axis();ready=true};
+ const show=()=>{settle();axis();ready=true;rpKick()};
  if(RM){show();massDone=true;return}
  reset();axis();
  const go=()=>{if(massDone)return;massDone=true;overlay();const start=performance.now();
-  (function step(now){overlay();const el=(now-start)/1000,k=frame(el);if(k>=N){$("mass-y").textContent="";if(ov){ov.remove();ov=null}ready=true;return}
+  (function step(now){overlay();const el=(now-start)/1000,k=frame(el);if(k>=N){$("mass-y").textContent="";if(ov){ov.remove();ov=null}ready=true;rpKick();return}
    const j=Math.min(ys.length-1,Math.floor(Math.min(1,el/LAUNCH)*N));$("mass-y").textContent=j>=0&&el<LAUNCH?fy(ys[j]):"";requestAnimationFrame(step)})(start)};
  // たか 2026-12-01: on a short screen the field sits below the first view, so it starts only once
  // the field itself comes into view; the total counts up on its own when it is seen.
@@ -2535,6 +2621,8 @@ function renderTotals(anim){renderCollected(anim);
  else{els.forEach(r=>r.classList.add("go"));HUM.forEach(h=>setCount($("c-"+h.k),h.v))}
 }
 function renderTimeline(){
+ const tlw=$("timeline").clientWidth||Math.min(innerWidth,1100)-48;if(tlw<560){renderTimelineRows(tlw);if(!renderTimeline.w){renderTimeline.w=1;onWidth(renderTimeline)}return}
+ if(!renderTimeline.w){renderTimeline.w=1;onWidth(renderTimeline)}
  const W=1040,H=240,pl=64,pt=20,pb=36,nb=BINS.length,bw=(W-pl)/nb;
  const DS=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat?DBSTATS:null;let counts,unk=0;
  if(DS){counts=BINS.map(()=>0);for(const c in DS.byYearCat){const m=DS.byYearCat[c];for(const y in m){if(y==="?"){unk+=m[y];continue}const i=BINS.findIndex(b=>+y>=b[1]&&+y<=b[2]);if(i>=0)counts[i]+=m[y];else unk+=m[y]}}}
@@ -2547,6 +2635,15 @@ function renderTimeline(){
  s+=`<line class="base" x1="${pl}" x2="${W}" y1="${y(0)+.5}" y2="${y(0)+.5}"/>`;
  $("timeline").innerHTML=s+"</svg>";
 }
+// たか 2026-12-03: on a phone the 9 columns ran off the right edge (only 5 showed). Narrow screens get one row per period.
+function tlCounts(){const DS=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byYearCat?DBSTATS:null;let counts,unk=0;
+ if(DS){counts=BINS.map(()=>0);for(const c in DS.byYearCat){const m=DS.byYearCat[c];for(const y in m){if(y==="?"){unk+=m[y];continue}const i=BINS.findIndex(b=>+y>=b[1]&&+y<=b[2]);if(i>=0)counts[i]+=m[y];else unk+=m[y]}}}
+ else counts=BINS.map(b=>E.filter(e=>e.bin===b[0]).length);return [counts,unk]}
+function renderTimelineRows(W){const [counts,unk]=tlCounts();$("m-time").textContent=L().tNote(n(counts.reduce((a,b)=>a+b,0)),n(unk));
+ const rh=30,pl=84,pr=52,H=counts.length*rh,max=Math.max(1,...counts),bw=v=>(W-pl-pr)*v/max;
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="rows" role="img" aria-label="${esc(L().hTime)}">`;
+ counts.forEach((c,i)=>{const y=i*rh;s+=`<text class="axis" x="0" y="${y+rh/2+4}">${binName(BINS[i][0])}</text><rect class="bar" style="--i:${i}" x="${pl}" y="${y+7}" width="${Math.max(c?1:0,bw(c))}" height="${rh-14}"><title>${binName(BINS[i][0])}: ${c}</title></rect><text class="value" style="--i:${i}" x="${pl+bw(c)+6}" y="${y+rh/2+4}">${n(c)}</text>`});
+ s+=`<line class="base" x1="${pl-.5}" x2="${pl-.5}" y1="0" y2="${H}"/>`;$("timeline").innerHTML=s+"</svg>"}
 let map=null,mapMode="";
 function renderMap(){
  const pts=E.map(e=>({name:fmtYear(e)+" "+nameOf(e),coords:[e.lat,e.lon]}));
@@ -3417,9 +3514,16 @@ function renderRain(){const sec=$("rain");if(!sec)return;const a=metVal("wikiped
 // seconds one in view turns black and is read below in full: the original, and the translation in the
 // reader's language when one exists. A tap lights that one instead; nothing on the wall stops.
 const QU={list:null,loading:false,on:null,next:0,run:false,vis:true,items:[],lanes:[]};
-const QUF={};const quFetch=()=>QUF[lang]||(QUF[lang]=API("/api/portal/quotes?lang="+lang).then(j=>{if(!j)delete QUF[lang];return j}));
+// たか 2026-12-03: the section must never vanish. Heading and gathering dots show while the list loads;
+// a cold list can take over 20 s, so this fetch waits up to 60 s and tries three times (5 s, 15 s apart).
+const QUF={};const quFetch=()=>QUF[lang]||(QUF[lang]=(async()=>{const u="/api/portal/quotes?lang="+lang;
+ for(let i=0;i<3;i++){const c=new AbortController(),tm=setTimeout(()=>c.abort(),60000);
+  try{const r=await fetch(u,{signal:c.signal});clearTimeout(tm);if(r.ok){const j=await r.json();if(j&&(j.length||j.quotes&&j.quotes.length))return j}}catch(_){clearTimeout(tm)}
+  await new Promise(f=>setTimeout(f,i?15000:5000))}
+ delete QUF[lang];return null})());
+{const pf=()=>(window.requestIdleCallback||setTimeout)(()=>{if($("quotes"))quFetch()},{timeout:1500});document.readyState==="complete"?pf():addEventListener("load",pf,{once:true})}
 async function renderQuotes(){const sec=$("quotes");if(!sec)return;
- if(!QU.list&&!QU.loading){QU.loading=true;const j=await quFetch();QU.loading=false;QU.list=((j&&(j.quotes||j))||[]).slice();QU.lang=lang;
+ if(!QU.list&&!QU.loading){QU.loading=true;const j=await GATHER.wait($("qwall"),600,quFetch());QU.loading=false;QU.list=((j&&(j.quotes||j))||[]).slice();QU.lang=lang;
   for(let i=QU.list.length-1;i>0;i--){const k=(Math.random()*(i+1))|0;[QU.list[i],QU.list[k]]=[QU.list[k],QU.list[i]]}QU.built=false}
  else if(QU.list&&QU.lang!==lang){QU.list=null;return renderQuotes()}
  if(!QU.list||!QU.list.length){sec.hidden=true;return}sec.hidden=false;$("quo-note").textContent=L().quoNote(n(QU.list.length));
@@ -3487,7 +3591,10 @@ async function renderNames(){const sec=$("names");if(!sec||PGK==="names")return;
 // Map: every record with a place, lit in order of year; continents come out of the points themselves
 const GEO={pts:null,done:false,lang:null};
 async function renderGeo(){const NM=PGK==="places";if(NM&&GEO.done&&GEO.lang!==lang){GEO.done=false;GEO.pts=null}const again=GEO.done;if(!again){GEO.done=true;GEO.lang=lang;const j=await API(NM?`/api/portal/geo?names=1&lang=${lang}`:"/api/portal/geo");const raw=Array.isArray(j)?j:(j&&j.points)||null;
- GEO.pts=raw?raw.filter(p=>p[0]!=null&&p[1]!=null).sort((a,b)=>(a[2]==null?1e9:a[2])-(b[2]==null?1e9:b[2])):null}
+ GEO.pts=raw?raw.filter(p=>p[0]!=null&&p[1]!=null).sort((a,b)=>(a[2]==null?1e9:a[2])-(b[2]==null?1e9:b[2])):null;
+  // 2026-12-03: when the full list could not be read (the database stalled), the map kept only the sample points.
+  // Try again later (30 s, 1 min, 2 min, 4 min, 8 min) instead of leaving it that way.
+  if(!GEO.pts||GEO.pts.length<=E.length){GEO.done=false;GEO.tries=(GEO.tries||0)+1;if(GEO.tries<=5)setTimeout(renderGeo,15000*2**GEO.tries);return false}}
  // the map is rebuilt when the language changes; the points are drawn again from the loaded list, without the build-up
  if(!GEO.pts||GEO.pts.length<=E.length)return false;const pts=GEO.pts;
  const box=$("map"),onJ=mapMode==="jvm"&&map&&typeof map.coordsToPoint==="function";
