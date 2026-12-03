@@ -42,8 +42,9 @@ async function dataverse(run) {
 
 async function zenodo(run) {
   const rows = [];
-  // Zenodo answers 400 to anonymous pages over 25 rows; each word pair is searched on its own.
-  for (const q of ["peace survey", "love survey", "peace questionnaire", "love questionnaire", "peace poll", "peace attitudes"])
+  // Zenodo answers 400 to anonymous pages over 25 rows, and its default operator is OR,
+  // so each pair is searched on its own with both words required (+).
+  for (const q of ["+peace +survey", "+love +survey", "+peace +questionnaire", "+love +questionnaire", "+peace +poll", "+peace +attitudes"])
   for (let page = 1; page * 25 <= MAX; page++) {
     const j = await getJSON(`https://zenodo.org/api/records?q=${encodeURIComponent(q)}&type=dataset&size=25&page=${page}`);
     const hits = j.hits?.hits ?? [];
