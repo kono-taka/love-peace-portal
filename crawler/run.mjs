@@ -21,6 +21,7 @@ import * as duplicates from "./sources/duplicates.mjs";
 import * as translate from "./sources/translate.mjs";
 import * as reportPeople from "./sources/report-people.mjs";
 import * as reportOg from "./sources/report-og.mjs";
+import * as reportMore from "./sources/report-more.mjs";
 import * as categories from "./sources/categories.mjs";
 import * as reportDemo from "./sources/report-demo.mjs";
 import * as imagesHeritage from "./sources/images-heritage.mjs";
@@ -73,6 +74,7 @@ const SOURCES = [
   { key: "report:dupes", description: "Read-only report: entries that look like the same trace more than once (run with --only)", run: reportDupes.crawl, enabled: false },
   { key: "report:demo", description: "Read-only sample of large candidate sources (run with --only)", run: reportDemo.crawl, enabled: false },
   { key: "report:asia", description: "Read-only probe of open-licence holdings in Asian cultural portals (run with --only)", run: reportAsia.crawl, enabled: false },
+  { key: "report:more", description: "Read-only probe of further sources for symbols, places, organisations, surveys and events (run with --only)", run: reportMore.crawl, enabled: false },
   { key: "report:og", description: "Read-only report of source pages and their og:image (run with --only)", run: reportOg.crawl, enabled: false },
   // Last, so the site's own totals include today's collection.
   { key: "counts:daily", description: "Daily counts: outside sources and this site's own totals", run: counts.crawl },
