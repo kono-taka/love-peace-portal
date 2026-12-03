@@ -936,7 +936,7 @@ html:not(.pgm) #qw-in span{cursor:default}
 
   <section class="sec" id="days" aria-labelledby="h-dy">
     <div class="sh"><h2 id="h-dy"></h2></div>
-    <div class="dy-big"><div><b class="dy-n" id="dy-n">0</b><span id="dy-nk"></span></div><div><b id="dy-all">0</b><span id="dy-ak"></span></div></div>
+    <div class="dy-big"><div><b class="dy-n" id="dy-n">&nbsp;</b><span id="dy-nk"></span></div><div><b id="dy-all">&nbsp;</b><span id="dy-ak"></span></div></div>
     <div class="dy-f" id="dy-f"><canvas id="dy-cv" role="img"></canvas></div>
     <div class="dy-ax mono" id="dy-ax"></div>
     <div class="dy-out"><div><div class="dy-dt" id="dy-dt"></div><div class="dy-cnt" id="dy-cnt"></div><p class="wall-foot dy-src" id="dy-src"></p></div><ul class="dy-ts" id="dy-ts"></ul></div>
@@ -2413,7 +2413,10 @@ function trYear(y){if(y==null)return(TRT[lang]||TRT.en)[3];if(lang==="ja")return
 function trLoad(){const k=lang==="ja"?"ja":"en";if(TR.by[k])return Promise.resolve(TR.by[k]);const P=TR.p||(TR.p={});if(P[k])return P[k];
  if(window.TREATIES){const D={total:TREATIES.rows.length,rows:TREATIES.rows.map(r=>[r[0],k==="ja"?r[1]:r[2]])};TR.by[k]=D;return Promise.resolve(D)}
  return P[k]=fetch("/api/portal/titles?cat=treaty&lang="+k).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.total)TR.by[k]=d;else delete P[k];return d}).catch(()=>{delete P[k];return null})}
-function renderTreaties(){const sec=$("treaties");if(!sec)return;trLoad().then(D=>{if(!D||!D.total){sec.hidden=true;return}
+// たか 2026-12-03: the heading shows at once; while the names are on their way the band area shows LOADING:GATHER, never a 0.
+function trHead(){const h=$("h-tr");if(h)h.textContent=(TRT[lang]||TRT.en)[0]}
+function renderTreaties(){const sec=$("treaties");if(!sec)return;trHead();const bc=typeof DBSTATS!=="undefined"&&DBSTATS&&DBSTATS.byCat?DBSTATS.byCat.treaty:0;
+ GATHER.wait($("tr-f"),bc||240,trLoad()).then(D=>{if(!D||!D.total){sec.hidden=true;return}
  const t=TRT[lang]||TRT.en;$("h-tr").textContent=t[0];$("tr-k").textContent=t[1];$("tr-ok").textContent=t[2];$("tr-src").textContent=t[6];$("tr-cv").setAttribute("aria-label",t[0]);
  const dated=D.rows.filter(r=>r[0]!=null),undated=D.rows.filter(r=>r[0]==null);TR.D=D;TR.dated=dated;TR.undated=undated;
  $("tr-old").textContent=dated.length?trYear(dated[0][0]):"";
@@ -2500,7 +2503,7 @@ function trBand(dated,undated,tx,t,D){const cv=$("tr-cv"),box=$("tr-f"),ctx=cv.g
  if(B.ready)return;B.ready=true;onWidth(()=>{layout();if(RM)draw(performance.now())});
  new IntersectionObserver(es=>{B.vis=es[0].isIntersecting;if(B.vis)go()},{threshold:.1}).observe(box);
  inView(box,()=>{B.seen=true;if(!B.counted){B.counted=true;cu($("tr-all"),D.total)}go()})}
-{const ra=renderAll;renderAll=function(first){ra(first);lazy("treaties",renderTreaties)}}
+{const ra=renderAll;renderAll=function(first){ra(first);trHead();lazy("treaties",renderTreaties)}}
 {const pf=()=>(window.requestIdleCallback||setTimeout)(()=>{if($("treaties"))trLoad()},{timeout:1500});document.readyState==="complete"?pf():addEventListener("load",pf,{once:true})}
 // ---- days (愛と平和に関する日) -------------------------------------------------------------
 // The year as 366 calendar days (29 February included). Every trace dated to the day is one
@@ -2520,11 +2523,13 @@ const DY={lists:{},hover:-1,cur:-1,t0:null,run:false,vis:false,ready:false};
 const DYML=[31,29,31,30,31,30,31,31,30,31,30,31],DYMD=[];DYML.forEach((c,m)=>{for(let d=1;d<=c;d++)DYMD.push(String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"))});
 function dyLoad(){if(DY.counts)return Promise.resolve(DY.counts);
  if(window.DAYS){DY.counts=DYMD.map(k=>(DAYS.by[k]||[]).length);DY.total=DAYS.total;return Promise.resolve(DY.counts)}
- return fetch("/api/portal/days").then(r=>r.ok?r.json():null).then(d=>{if(d&&d.total){DY.counts=DYMD.map(k=>d.counts[k]||0);DY.total=d.total}return DY.counts||null}).catch(()=>null)}
+ if(DY.p)return DY.p;
+ return DY.p=fetch("/api/portal/days").then(r=>r.ok?r.json():null).then(d=>{if(d&&d.total){DY.counts=DYMD.map(k=>d.counts[k]||0);DY.total=d.total}DY.p=null;return DY.counts||null}).catch(()=>{DY.p=null;return null})}
+function dyHead(){const h=$("h-dy");if(h)h.textContent=(DYT[lang]||DYT.en)[0]}
 function dyList(k){const L2=lang==="ja"?"ja":"en",key=L2+k;if(DY.lists[key])return Promise.resolve(DY.lists[key]);
  if(window.DAYS){const r=(DAYS.by[k]||[]).map(x=>[x[0],x[1]]);DY.lists[key]=r;return Promise.resolve(r)}
  return fetch("/api/portal/days?md="+k+"&lang="+L2).then(r=>r.ok?r.json():null).then(d=>{const r=d&&d.rows||[];DY.lists[key]=r;return r}).catch(()=>[])}
-function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C){sec.hidden=true;return}
+function renderDays(){const sec=$("days");if(!sec)return;dyHead();GATHER.wait(PGK?$("dy-f"):sec.querySelector(".dy-out"),240,dyLoad()).then(C=>{if(!C){sec.hidden=true;return}
  const t=DYT[lang]||DYT.en,loc=isX()?X[lang].locale:lang==="ja"?"ja-JP":"en-US";
  $("h-dy").textContent=t[0];$("dy-nk").textContent=t[1];$("dy-ak").textContent=t[2];$("dy-src").textContent=t[5];$("dy-cv").setAttribute("aria-label",t[0]);
  const dfmt=new Intl.DateTimeFormat(loc,{month:"long",day:"numeric",timeZone:"UTC"}),mfmt=new Intl.DateTimeFormat(loc,{month:"short",timeZone:"UTC"});
@@ -2564,7 +2569,9 @@ function renderDays(){const sec=$("days");if(!sec)return;dyLoad().then(C=>{if(!C
  const io=new IntersectionObserver(es=>{DY.vis=es[0].isIntersecting;if(DY.vis)go()},{threshold:.1});io.observe(box);
  inView(box,()=>{DY.seen=true;if(!DY.counted){DY.counted=true;cu($("dy-n"),366);cu($("dy-all"),DY.total)}go()});
  if(RM)draw(performance.now())})}
-{const ra=renderAll;renderAll=function(first){ra(first);lazy("days",renderDays)}}
+{const ra=renderAll;renderAll=function(first){ra(first);dyHead();lazy("days",renderDays)}}
+// the day counts are fetched once the page has loaded, as the treaties are, so the section rarely waits when it is reached
+{const pf=()=>(window.requestIdleCallback||setTimeout)(()=>{if($("days"))dyLoad()},{timeout:1500});document.readyState==="complete"?pf():addEventListener("load",pf,{once:true})}
 renderAll(true);heroGo();if(window.__lpBoot)__lpBoot.done();
 document.querySelector(".hero").classList.add("go");
 document.querySelectorAll(".sec").forEach(s=>{s.classList.add("pre");once(s,()=>s.classList.add("go"))});
