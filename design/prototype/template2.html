@@ -522,7 +522,13 @@ footer{margin-top:var(--space-24);padding-top:var(--space-4);border-top:var(--ha
 .qf{position:absolute;inset:0;font-size:15px;line-height:1.2;font-weight:500;color:var(--data-3)}
 @media (max-width:640px){.qf{font-size:13px}}
 .qf span{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;cursor:pointer;transition:color var(--dur-base) var(--ease-out)}
-.qf span:hover{color:var(--ink-2)}
+@media (hover:hover){.qf span:hover{color:var(--ink-2)}}
+/* top page: a click or tap on a quotation opens it here, with the translation; it closes on the next click */
+.qcard[hidden]{display:none}
+.qcard{position:absolute;z-index:3;width:min(440px,calc(100% - 32px));max-height:calc(100% - 16px);overflow:auto;background:var(--paper);border:1px solid var(--ink);padding:var(--space-4);display:grid;gap:var(--space-2);animation:ncIn 160ms var(--ease-out) both}
+.qcard blockquote{margin:0;font-size:17px;line-height:1.6;font-weight:700;overflow-wrap:anywhere}
+.qcard .tr{margin:0;font-size:14px;line-height:1.75;font-weight:500}.qcard .tr.none{font-size:11px;color:var(--ink-3)}
+.qcard .by{margin:0;font-size:11px;line-height:1.6;color:var(--ink-3);font-weight:500}.qcard .by a{color:inherit}
 .qf span.on{color:var(--ink);font-weight:700}
 .quo{min-height:12em;display:grid;align-content:start;gap:var(--space-3);margin-top:var(--space-6)}
 .quo-ctl{margin-top:var(--space-2)}
@@ -706,7 +712,6 @@ html[data-pg="web"] #pages{display:none}
 .pa-lc{border-top:1px solid var(--rule-strong)}
 /* top page = a preview; the detail page has the rest (たか 2026-12-02) */
 html:not(.pgm) #songs .sr-out,html:not(.pgm) #quo-box,html:not(.pgm) #quotes .quo-ctl,#treaties.tr-top .tr-out,#treaties.tr-top .tr-tip,#days.dy-top .dy-f,#days.dy-top .dy-ax{display:none}
-html:not(.pgm) #qw-in span{cursor:default}
 #days.dy-top .dy-out{margin-top:var(--space-4)}
 .pa-bars .pa-y{grid-template-columns:9em 1fr}
 .pa-bs{display:grid;gap:3px;align-content:center}
@@ -1938,7 +1943,7 @@ window.PG_NAV=()=>PG_CROSS.map(([s])=>[s,pageName(s),pageHref(s)]).concat([["",p
   const s=document.createElement("section");s.className="sec";s.id="cats";s.setAttribute("aria-labelledby","h-cats");
   s.innerHTML=`<div class="sh"><h2 id="h-cats"></h2></div><div class="pg-cats" id="pg-cats"></div>`;($("place")||$("top")).after(s);
   const MORE={images:"images",pages:"web",chrono:"chronology",songs:"music",treaties:"treaties",days:"observances",place:"places",quotes:"words",names:"names"};
-  Object.entries(MORE).forEach(([id,slug])=>{const sec=$(id);if(!sec)return;const p=document.createElement("p");p.className="pg-more";p.innerHTML=`<a href="${pageHref(slug)}" data-pg="${slug}"></a>`;sec.appendChild(p)})}
+  Object.entries(MORE).forEach(([id,slug])=>{const sec=$(id);if(!sec)return;const p=document.createElement("p");p.className="pg-more";p.innerHTML=`<a href="${pageHref(slug)}" data-pg="${slug}" data-sec="${id}"></a>`;sec.appendChild(p)})}
  // page index at the foot of every page
  const idx=document.createElement("nav");idx.className="pg-idx";idx.id="pg-idx";const f=document.querySelector("#dk .foot");f.parentNode.insertBefore(idx,f);
 })();
@@ -1948,7 +1953,7 @@ function pageText(){const t=pageS(),tot=pageCatTot();
  if($("pg-cats")){$("h-cats").textContent=t.catsH;
   const mx=Math.max(1,...CATS.map(c=>tot[c[0]]||0));
   $("pg-cats").innerHTML=CATS.map(c=>{const k=tot[c[0]]||0;return `<a href="${pageHref(PG_SLUG[c[0]])}"${k?"":' aria-disabled="true" tabindex="-1"'}><b>${esc(catName(c[0]))}</b><span>${n(k)}</span><i aria-hidden="true">→</i><s style="--w:${(Math.sqrt(k/mx)*100).toFixed(1)}%"></s></a>`}).join("")}
- document.querySelectorAll(".pg-more a").forEach(a=>{a.textContent=pageName(a.dataset.pg)+" →"});
+ document.querySelectorAll(".pg-more a").forEach(a=>{a.textContent=(a.dataset.sec==="quotes"&&L().quoMore?L().quoMore:pageName(a.dataset.pg))+" →"});
  const tl=CATS.filter(c=>tot[c[0]]).map(c=>[PG_SLUG[c[0]],catName(c[0])]),cr=PG_CROSS.map(([s])=>[s,pageName(s)]);
  const ln=([s,l])=>`<a href="${pageHref(s)}"${s===PGK?' aria-current="page"':""}>${esc(l)}</a>`;
  $("pg-idx").innerHTML=`<p>${ln(["","LOVE & PEACE PORTAL"])}${tl.map(ln).join("")}</p><p>${cr.map(ln).join("")}${PGK?`<a href="${PG_LIVE?"/#policy":pageHref("")}">${esc(L().gnPol||"")}</a><a href="${PG_LIVE?"/#method":pageHref("")}">${esc(L().gnMet||"")}</a>`:""}</p>`;splitHeads()}
@@ -2322,7 +2327,8 @@ const quRtl=l=>/^(ar|he|fa|ur)/.test(l||"")?' dir="rtl"':"";
 function quBuild(){const inn=$("qw-in");QU.built=true;inn.textContent="";QU.items=[];QU.k=0;QU.on=null;QU.next=performance.now()+1500;quLanes();
  if(!QU.run){QU.run=true;const wall=$("qwall");
   if("IntersectionObserver" in window)new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!QU.vis){QU.vis=true;QU.last=performance.now();requestAnimationFrame(quTick)}else QU.vis=v}).observe(wall);
-  inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(sp&&PGK){const d=quMark(sp);QU.next=performance.now()+Math.max(20000,d*2)}});
+  inn.addEventListener("click",e=>{const sp=e.target.closest("span");if(PGK){if(sp){const d=quMark(sp);QU.next=performance.now()+Math.max(20000,d*2)}}else if(sp)quCard(sp,e);else quCardClose()});
+  document.addEventListener("click",e=>{if(QU.card&&!e.target.closest("#qwall"))quCardClose()});document.addEventListener("keydown",e=>{if(e.key==="Escape")quCardClose()});
   $("quo-stop").addEventListener("click",()=>{QU.paused=!QU.paused;if(!QU.paused)QU.next=Math.max(QU.next,performance.now()+2000);quBtn()});
   const box=$("quo-box");box.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")QU.hold=true});box.addEventListener("pointerleave",()=>{QU.hold=false;QU.next=Math.max(QU.next,performance.now()+3000)});
   let rw=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>40){rw=innerWidth;quBuild()}});
@@ -2352,11 +2358,18 @@ function quPick(){const W=QU.W,ok=it=>it.el!==QU.on;let c=QU.items.filter(it=>ok
 function quMark(sp){if(QU.on)QU.on.classList.remove("on");QU.on=sp;sp.classList.add("on");const k=+sp.dataset.k;quShow(k);
  const q=QU.list[k],same=q.olang&&q.olang.split("-")[0]===lang,c=[...String(q.text)].length+(same||!q.tr?0:[...String(q.tr)].length);
  const d=Math.min(45000,Math.max(7000,3000+c*70));QU.next=performance.now()+d;return d}
-function quShow(k){const q=QU.list&&QU.list[k];if(!q)return;const t=L(),box=$("quo-box");
- const same=q.olang&&q.olang.split("-")[0]===lang;const tr=same?null:q.tr;const rtl=quRtl;
- box.classList.remove("in");void box.offsetWidth;
- box.innerHTML=`<blockquote${[...String(q.text)].length>180?' class="long"':""} lang="${esc(q.olang||"")}"${rtl(q.olang)}>${esc(q.text)}</blockquote>${tr?`<p class="tr"${rtl(lang)}>${esc(tr)}${q.tr_src==="machine"?` <span class="cnt-tag">${esc(t.quoMT)}</span>`:""}</p>`:same?"":`<p class="tr none">${esc(t.quoOrig)}</p>`}<p class="by">${esc(q.by||"")}${q.year!=null?` · ${esc(fmtYear({year:q.year}))}`:""}${q.src?` · <a href="${esc(q.src)}" target="_blank" rel="noopener">${esc(t.source)} ↗</a>`:""}</p>`;
- box.classList.add("in")}
+function quHTML(q){const t=L(),same=q.olang&&q.olang.split("-")[0]===lang,tr=same?null:q.tr,rtl=quRtl;
+ return `<blockquote${[...String(q.text)].length>180?' class="long"':""} lang="${esc(q.olang||"")}"${rtl(q.olang)}>${esc(q.text)}</blockquote>${tr?`<p class="tr"${rtl(lang)}>${esc(tr)}${q.tr_src==="machine"?` <span class="cnt-tag">${esc(t.quoMT)}</span>`:""}</p>`:same?"":`<p class="tr none">${esc(t.quoOrig)}</p>`}<p class="by">${esc(q.by||"")}${q.year!=null?` · ${esc(fmtYear({year:q.year}))}`:""}${q.src?` · <a href="${esc(q.src)}" target="_blank" rel="noopener">${esc(t.source)} ↗</a>`:""}</p>`}
+function quShow(k){const q=QU.list&&QU.list[k];if(!q)return;const box=$("quo-box");
+ box.classList.remove("in");void box.offsetWidth;box.innerHTML=quHTML(q);box.classList.add("in")}
+// Top page: the clicked quotation opens in a card beside where it was clicked; the wall keeps moving
+function quCard(sp,e){const q=QU.list&&QU.list[+sp.dataset.k];if(!q)return;const wall=$("qwall");
+ if(!QU.card){QU.card=document.createElement("div");QU.card.className="qcard";QU.card.setAttribute("role","dialog");wall.appendChild(QU.card);QU.card.addEventListener("click",ev=>ev.stopPropagation())}
+ if(QU.on)QU.on.classList.remove("on");QU.on=sp;sp.classList.add("on");const c=QU.card;c.hidden=false;c.innerHTML=quHTML(q);
+ const r=wall.getBoundingClientRect(),W=r.width,H=r.height,cw=c.offsetWidth,ch=c.offsetHeight,px=e.clientX-r.left,py=e.clientY-r.top;
+ const x=Math.max(16,Math.min(W-cw-16,px-cw*.3));let y=py+QU.lh;if(y+ch>H-8)y=py-ch-QU.lh*.6;y=Math.max(8,Math.min(H-ch-8,y));
+ c.style.left=x+"px";c.style.top=y+"px";c.style.animation="none";void c.offsetWidth;c.style.animation=""}
+function quCardClose(){if(!QU.card||QU.card.hidden)return;QU.card.hidden=true;if(QU.on){QU.on.classList.remove("on");QU.on=null}}
 // Credits roll: every name, drifting upward in columns, without end
 const NM={list:null,off:0,run:false,hold:false};
 async function renderNames(){const sec=$("names");if(!sec||PGK==="names")return;
@@ -2731,4 +2744,5 @@ function renderStmt(){const h=STMH[lang]||STMH.en,t=STMT[lang]||STMT.ja,b=$("stm
  // sections above grow as they come into view, so jump and re-check until the statement stays at the top
  const open=()=>{const s=$("statement");s.hidden=false;const go=k=>{s.scrollIntoView({behavior:"auto"});if(k)setTimeout(()=>{if(Math.abs(s.getBoundingClientRect().top-(($("gn")||{}).offsetHeight||0))>40)go(k-1)},300)};go(8)};
  document.addEventListener("click",e=>{if(!e.target.closest('a[href="#statement"]'))return;e.preventDefault();open();history.replaceState(null,"",location.pathname+location.search+"#statement")});
- if(location.hash==="#statement")requestAnimationFrame(op
+ if(location.hash==="#statement")requestAnimationFrame(open)}
+</script>
