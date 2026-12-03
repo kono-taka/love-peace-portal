@@ -16,7 +16,7 @@ const HEX = "0123456789abcdef";
 // Free (NANO) database that queued past the statement timeout, nothing got cached, and the next
 // visitor started the same reads again. 2026-12-03 01:00-02:00 UTC the site's lists stopped
 // that way even after a restart.
-const MAX_READS = 4;
+const MAX_READS = 8;
 let active = 0;
 const waiting: (() => void)[] = [];
 async function slot<T>(read: () => Promise<T>): Promise<T> {
