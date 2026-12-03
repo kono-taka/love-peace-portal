@@ -21,6 +21,7 @@ import * as duplicates from "./sources/duplicates.mjs";
 import * as translate from "./sources/translate.mjs";
 import * as reportPeople from "./sources/report-people.mjs";
 import * as reportOg from "./sources/report-og.mjs";
+import * as surveys from "./sources/surveys.mjs";
 import * as reportMore from "./sources/report-more.mjs";
 import * as categories from "./sources/categories.mjs";
 import * as reportDemo from "./sources/report-demo.mjs";
@@ -46,6 +47,7 @@ const SOURCES = [
   ...Object.entries(wikidata.SEARCH_SOURCES).map(([key, q]) => ({ key, description: q.description, run: wikidata.crawlSearch })),
   { key: "wikiquote:themes", description: "Quotations on Wikiquote theme pages (peace, love, nonviolence …) with speaker and source", run: wikiquote.crawl },
   { key: "wikidata:mottos", description: "Mottos (P1451) of organisations, universities, cities … that name peace or love", run: mottos.crawl },
+  { key: "surveys:datasets", description: "Survey and poll datasets that name peace or love (Harvard Dataverse, Zenodo, World Bank and UNHCR microdata): title, year and link", run: surveys.crawl },
   { key: "news:headlines", description: "News whose headline names peace or love (UN News, ReliefWeb): headline, date and link only", run: news.crawl },
   { key: "news:gdelt-day", description: "Every news article GDELT lists for the last 24 hours that mentions peace or love: headline, language and link, as one file a day in Storage", run: newsGdelt.crawl },
   // Off by default until the database plan is decided (hundreds of thousands of rows).
@@ -74,6 +76,7 @@ const SOURCES = [
   { key: "report:dupes", description: "Read-only report: entries that look like the same trace more than once (run with --only)", run: reportDupes.crawl, enabled: false },
   { key: "report:demo", description: "Read-only sample of large candidate sources (run with --only)", run: reportDemo.crawl, enabled: false },
   { key: "report:asia", description: "Read-only probe of open-licence holdings in Asian cultural portals (run with --only)", run: reportAsia.crawl, enabled: false },
+  { key: "report:surveys", description: "Read-only check of the survey datasets source (run with --only)", run: surveys.dryRun, enabled: false },
   { key: "report:more", description: "Read-only probe of further sources for symbols, places, organisations, surveys and events (run with --only)", run: reportMore.crawl, enabled: false },
   { key: "report:og", description: "Read-only report of source pages and their og:image (run with --only)", run: reportOg.crawl, enabled: false },
   // Last, so the site's own totals include today's collection.

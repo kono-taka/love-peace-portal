@@ -47,6 +47,12 @@ const LABEL_TERMS = {
   de: ["Frieden", "Liebe"],
   ru: ["мир", "любовь"],
   hi: ["शांति", "प्रेम"],
+  // Added 2026-12-03 (report:more): items still need a label in a site language to be kept.
+  it: ["pace", "amore"], nl: ["vrede", "liefde"], pl: ["pokój", "miłość"], tr: ["barış", "aşk", "sevgi"],
+  // Swedish "fred" (peace) is left out: it matches the name Fred.
+  sv: ["kärlek"], he: ["שלום", "אהבה"], fa: ["صلح", "عشق"], id: ["damai", "cinta"],
+  uk: ["мир", "любов"], el: ["ειρήνη", "αγάπη"], la: ["pax"], eo: ["paco"], bn: ["শান্তি"], ur: ["امن"],
+  sw: ["amani"], th: ["สันติภาพ", "ความรัก"], vi: ["hòa bình"],
 };
 
 // Search words for "peace"/"love" in many languages, for type-restricted searches.
@@ -72,6 +78,24 @@ const TYPED_SEARCHES = {
   "games": ["art", `haswbstatement:P31=Q7889 (${PEACE_Q} OR ${LOVE_Q})`],
   "photographs": ["art", `haswbstatement:P31=Q125191 (${PEACE_Q} OR ${LOVE_Q})`],
   "songs:love": ["music", `haswbstatement:P31=Q7366 ${LOVE_Q}`],
+  // Added 2026-12-03 (report:more): places, organisations and events.
+  "places:named-after": ["place", "haswbstatement:P138=Q454 OR haswbstatement:P138=Q316"],
+  "places:churches": ["place", `haswbstatement:P31=Q16970 ${PEACE_Q}`],
+  "places:cemeteries": ["place", `haswbstatement:P31=Q39614 ${PEACE_Q}`],
+  "places:buildings": ["place", `(haswbstatement:P31=Q41176 OR haswbstatement:P31=Q811979 OR haswbstatement:P31=Q12518) ${PEACE_Q}`],
+  "orgs:field-peace": ["org", "haswbstatement:P101=Q454 OR haswbstatement:P101=Q708312 OR haswbstatement:P101=Q58848 OR haswbstatement:P101=Q76611 OR haswbstatement:P101=Q826745"],
+  "orgs:peace-movement": ["org", "haswbstatement:P31=Q708312"],
+  "orgs:nonprofits": ["org", `(haswbstatement:P31=Q163740 OR haswbstatement:P31=Q79913 OR haswbstatement:P31=Q43229 OR haswbstatement:P31=Q484652) ${PEACE_Q}`],
+  "orgs:parties": ["org", `haswbstatement:P31=Q7278 ${PEACE_Q}`],
+  "orgs:institutes": ["org", `(haswbstatement:P31=Q31855 OR haswbstatement:P31=Q157031 OR haswbstatement:P31=Q15911314 OR haswbstatement:P31=Q1530022 OR haswbstatement:P31=Q48204) ${PEACE_Q}`],
+  "orgs:mayors-for-peace": ["org", "haswbstatement:P463=Q747279"],
+  "events:concerts": ["music", `haswbstatement:P31=Q182832 (${PEACE_Q} OR ${LOVE_Q})`],
+  "events:music-festivals": ["day", `haswbstatement:P31=Q868557 (${PEACE_Q} OR ${LOVE_Q})`],
+  "events:conferences": ["research", `haswbstatement:P31=Q2020153 (${PEACE_Q} OR ${LOVE_Q})`],
+  "events:protests": ["history", `(haswbstatement:P31=Q273120 OR haswbstatement:P31=Q175331 OR haswbstatement:P31=Q6857262) (${PEACE_Q} OR ${LOVE_Q})`],
+  "events:peace-making": ["history", "haswbstatement:P31=Q7157512 OR haswbstatement:P31=Q1456892 OR haswbstatement:P31=Q208383 OR haswbstatement:P31=Q107706"],
+  "events:summits": ["history", `haswbstatement:P31=Q1072326 ${PEACE_Q}`],
+  "events:exhibitions": ["art", `haswbstatement:P31=Q464980 (${PEACE_Q} OR ${LOVE_Q})`],
 };
 
 export const SEARCH_SOURCES = {
@@ -123,6 +147,14 @@ const TYPE_MAP = {
   // symbols, law, history, news
   Q80071: ["symbol", "image"], Q820655: ["law", "text"], Q7748: ["law", "text"],
   Q1656682: ["history", "event"], Q1190554: ["history", "event"], Q5707594: ["observe", "text"],
+  // 2026-12-03: events, more organisations and places (report:more)
+  Q182832: ["music", "event"], Q868557: ["day", "event"], Q2020153: ["research", "event"],
+  Q273120: ["history", "event"], Q175331: ["history", "event"], Q6857262: ["history", "event"],
+  Q7157512: ["history", "event"], Q1456892: ["history", "event"], Q208383: ["history", "event"], Q107706: ["treaty", "text"],
+  Q1072326: ["history", "event"], Q464980: ["art", "event"], Q708312: ["org", "org"],
+  Q484652: ["org", "org"], Q31855: ["org", "org"], Q157031: ["org", "org"],
+  Q15911314: ["org", "org"], Q1530022: ["org", "org"], Q48204: ["org", "org"],
+  Q16970: ["place", "place"], Q39614: ["place", "place"], Q41176: ["place", "place"], Q12518: ["place", "place"],
 };
 // Category of a set of Wikidata types (P31), or null.
 export const categoryOf = (types) => types.map((t) => TYPE_MAP[t]).find(Boolean)?.[0] ?? null;
