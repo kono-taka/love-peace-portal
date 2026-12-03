@@ -15,6 +15,9 @@ jobs:
   warm:
     if: github.event_name == 'workflow_dispatch' || (github.event.state == 'success' && github.event.context == 'Vercel' && contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-24.04
+    # たか 2026-12-03: no failure mails. A failed job still shows as failed in the jobs list and is
+    # reported in the project thread when it repeats, but the run itself ends green.
+    continue-on-error: true
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -39,13 +42,16 @@ jobs:
             echo "$p"
           done | xargs -P 6 -I{} sh -c 'for try in 1 2 3; do c=$(curl -s -o /dev/null -w "%{http_code} %{time_total}s" --max-time 90 "https://lovepeace.hinoharahiro.com{}" || echo 000); echo "{} try $try: $c"; [ "${c%% *}" = 200 ] && break; sleep 5; done'
   # たか 2026-12-01: a Safari-only crash went unnoticed for an hour. Open the pages in WebKit and
-  # Chromium after every deploy; a crash fails this job (GitHub mails the failure).
+  # Chromium after every deploy; a crash fails this job (reported in the project thread; no mail since 2026-12-03).
   browsers:
     needs: warm
     # Run the browsers even when warming failed or ran out of time (a slow API is not a reason
     # to skip the crash check); skip only when warm itself was skipped (not a production deploy).
     if: ${{ always() && needs.warm.result != 'skipped' }}
     runs-on: ubuntu-24.04
+    # たか 2026-12-03: no failure mails. A failed job still shows as failed in the jobs list and is
+    # reported in the project thread when it repeats, but the run itself ends green.
+    continue-on-error: true
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
