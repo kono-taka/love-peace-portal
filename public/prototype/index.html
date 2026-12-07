@@ -3059,7 +3059,7 @@ function dfTick(now){if(innerWidth<640&&(DF.sk=!DF.sk)){if(DF.vis!==false)reques
  if(vis){for(const c of DF.cards){c.z-=DF.speed*dt*(.25+c.z*.9);if(c.z<=0)Object.assign(c,dfSpawn(1))}
   for(const c of DF.bg){c.z-=DF.speed*dt*.5;if(c.z<=.25)Object.assign(c,dfSpawnBg(1))}
   ctx.clearRect(0,0,DF.W,DF.H);DF.cards.sort((a,b)=>b.z-a.z);DF.bg.sort((a,b)=>b.z-a.z);
-  for(const c of DF.bg){let im=DF.imgs.get(c.e.id);if((!im||!im.complete||!im.naturalWidth)&&DF.ok.length){c.e=DF.ok[(Math.random()*DF.ok.length)|0];im=DF.imgs.get(c.e.id)}if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c),k=1.5,w=p.w*k,h=p.h*k;
+  for(const c of DF.bg){let im=DF.imgs.get(c.e.id);const nk=DF.ok.length;if(nk&&((!im||!im.complete||!im.naturalWidth)||((c.k||0)<64&&nk>=2*(c.k||0)))){c.e=DF.ok[(Math.random()*nk)|0];c.k=nk;im=DF.imgs.get(c.e.id)}if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c),k=1.5,w=p.w*k,h=p.h*k;
    ctx.globalAlpha=Math.min(1,(1-c.z)/.25,(c.z-.25)/.12)*(DF.hover?.2:.6);ctx.drawImage(DF.sm.get(c.e.id)||im,p.x+p.w/2-w/2,p.y+p.h/2-h/2,w,h)}
   for(const c of DF.cards){const im=DF.imgs.get(c.e.id);if(!im||!im.complete||!im.naturalWidth)continue;const p=dfProj(c);c.p=p;
    if(c===DF.hover)continue;let a=dfAlpha(c);if(DF.hover)a*=.35;ctx.globalAlpha=a;ctx.drawImage(p.w<110&&p.h<140&&DF.sm.get(c.e.id)||(DF.md&&DF.md.get(c.e.id))||im,p.x,p.y,p.w,p.h)}
