@@ -190,11 +190,20 @@ export async function buildPortalData() {
     // pageviews right after midnight UTC) keeps its newest earlier value, up to a week back.
     const since = new Date(Date.parse(metrics.day + "T00:00:00Z") - 7 * 864e5).toISOString().slice(0, 10);
     const { data: ms } = await db.from("metrics_daily").select("metric, subject, value, day").gte("day", since).order("day", { ascending: false }).limit(20000);
+    // Stock counts that are part of the top total ("集めた痕跡") never fall back to nothing: when a
+    // source has failed for over a week, its newest value of any age is kept (2026-12-10 the paper
+    // count had failed for 8 days, dropped out of the 7-day window, and the total fell by ~150,000).
+    const STOCK = ["openalex:peace_works", "musicbrainz:release_groups_title", "pax:agreements"];
+    const old = await Promise.all(STOCK.map((k) => db.from("metrics_daily").select("metric, subject, value, day").eq("metric", k).eq("subject", "*").order("day", { ascending: false }).limit(1)));
     for (const m of ms ?? []) {
       if (m.metric === "mayors_for_peace:member_cities") continue; // known bad pattern on 2026-11-30
       if (m.metric === "wikipedia:pageviews_all_languages" && !Number(m.value)) continue; // day not published yet when it ran
       const byS = (metrics.v[m.metric] ??= {});
       if (!(m.subject in byS)) byS[m.subject] = Number(m.value);
+    }
+    for (const r of old) {
+      const m = r.data?.[0];
+      if (m && !(metrics.v[m.metric]?.["*"] > 0)) (metrics.v[m.metric] ??= {})["*"] = Number(m.value);
     }
   }
   return { raw, imgs, dates, rels: relsOut, news, metrics, stats: { total: count ?? 0, plottable: plottable ?? 0, linked: linkedIds.length, byCat, byYearCat, sample: raw.length, asof: new Date().toISOString() } };

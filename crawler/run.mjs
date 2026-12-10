@@ -66,7 +66,6 @@ const SOURCES = [
   { key: "deepl:quotes", description: "Machine translation of quotations within the DeepL Free quota", run: translate.crawl },
   { key: "wikidata:native-names", description: "Names of people in their own language and script (P1559)", run: nativenames.crawl },
   { key: "wikidata:people", description: "People (humans) named by records as author, composer, performer, director … (weekly)", run: people.crawl },
-  { key: "openalex:authors", description: "Authors of the counted peace-titled scholarly works, for the names roll: a list in Storage, no rows (weekly)", run: peopleOpenalex.crawl },
   { key: "report:people", description: "Read-only report of people named by records (run with --only)", run: reportPeople.crawl, enabled: false },
   { key: "report:catdump", description: "Read-only dump of one category (CAT env; run with --only)", run: reportCatdump.crawl, enabled: false },
   { key: "report:days", description: "Read-only probe of peace/love days in the calendar (run with --only)", run: reportDays.crawl, enabled: false },
@@ -81,6 +80,9 @@ const SOURCES = [
   { key: "report:og", description: "Read-only report of source pages and their og:image (run with --only)", run: reportOg.crawl, enabled: false },
   // Last, so the site's own totals include today's collection.
   { key: "counts:daily", description: "Daily counts: outside sources and this site's own totals", run: counts.crawl },
+  // After the counts: the author scan spends the rest of the day's OpenAlex budget, and run before
+  // the counts it left openalex:peace_works failing with 429 every night (2026-12-02..12-09).
+  { key: "openalex:authors", description: "Authors of the counted peace-titled scholarly works, for the names roll: a list in Storage, no rows (weekly)", run: peopleOpenalex.crawl },
 ];
 
 let failed = 0;
