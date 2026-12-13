@@ -25,10 +25,12 @@ const NIGHT_MINUTES = Number(process.env.EXPLORE_MINUTES ?? 45);
 const REVISIT_DAYS = 30;
 const FRONTIER_DAYS = 7;
 
-// peace, love. Close concepts are looked up by their English name (the report prints what each
-// name resolved to, so a wrong match shows up there).
-const SEED_IDS = ["Q454", "Q316"];
-const SEED_NAMES = ["nonviolence", "pacifism", "reconciliation", "peacebuilding", "world peace", "inner peace", "friendship", "compassion", "peace movement", "romance"];
+// peace, love and close concepts. Fixed ids: looking them up by English name matched
+// "reconciliation" to record linkage (2026-12-13 dry run).
+const SEEDS = {
+  Q454: "peace", Q316: "love", Q76611: "nonviolence", Q58848: "pacifism", Q139812077: "peacebuilding",
+  Q238651: "world peace", Q2615915: "inner peace", Q491: "friendship", Q1412160: "compassion", Q708312: "peace movement",
+};
 // Words that also mean something else common (мир = world, pokój = room, fred = the name Fred).
 const AMBIGUOUS = new Set(["мир", "мір", "fred", "pokój", "mir"].map((w) => w.toLowerCase()));
 const CONCEPT_PROBES = ["P921", "P136", "P101", "P138", "P180", "P31"];
@@ -39,22 +41,14 @@ async function sparql(q) {
   return r.results.bindings;
 }
 
-async function seedConcepts() {
-  const out = SEED_IDS.map((q) => ({ q, why: "seed" }));
-  for (const name of SEED_NAMES) {
-    const r = await getJSON(`${API}?action=wbsearchentities&format=json&language=en&type=item&limit=1&search=${encodeURIComponent(name)}`);
-    const hit = r.search?.[0];
-    if (hit) out.push({ q: hit.id, label: hit.label, why: `seed:${name}` });
-    await sleep(200);
-  }
-  return out;
-}
+const seedConcepts = () => Object.entries(SEEDS).map(([q, label]) => ({ q, label, why: "seed" }));
 
 async function conceptsUnder(seeds) {
   const values = seeds.map((s) => `wd:${s.q}`).join(" ");
-  // One path query per step kind: the combined 3-step path timed out (500) on 2026-12-13.
+  // One step only. Deeper subclass chains reached far from peace and love (surgical nurse,
+  // digital abuse … in the 2026-12-13 dry run), and the deeper paths timed out.
   const rows = [];
-  for (const path of ["wdt:P279+", "wdt:P1269/wdt:P279*", "wdt:P361/wdt:P279*"]) {
+  for (const path of ["wdt:P279", "wdt:P1269", "wdt:P361"]) {
     try {
       rows.push(...await sparql(`SELECT DISTINCT ?c ?cLabel WHERE { VALUES ?seed { ${values} } ?c ${path} ?seed . SERVICE wikibase:label { bd:serviceParam wikibase:language "ja,en". } } LIMIT 3000`));
     } catch (e) { console.error(`explore: concepts under the seeds by ${path} failed`, e?.message ?? e); }
@@ -100,7 +94,7 @@ async function classesNamed(words, deadline) {
 }
 
 async function buildFrontier(deadline) {
-  const seeds = await seedConcepts();
+  const seeds = seedConcepts();
   const under = await conceptsUnder(seeds);
   const words = await wordsFromLabels();
   const classes = await classesNamed(words, deadline);
@@ -108,7 +102,7 @@ async function buildFrontier(deadline) {
   const frontier = [];
   for (const c of [...seeds, ...under, ...classes]) if (!seen.has(c.q)) { seen.add(c.q); frontier.push(c); }
   console.log(`explore: frontier ${frontier.length} concepts (seeds ${seeds.length}, under ${under.length}, named classes ${classes.length}; ${words.length} words)`);
-  for (const s of seeds) console.log(`  seed ${s.q} ${s.label ?? ""} (${s.why})`);
+  for (const c of under) console.log(`  under ${c.q} ${c.label ?? ""}`);
   return frontier;
 }
 
