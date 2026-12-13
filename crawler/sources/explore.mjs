@@ -34,8 +34,6 @@ const AMBIGUOUS = new Set(["мир", "мір", "fred", "pokój", "mir"].map((w) 
 const CONCEPT_PROBES = ["P921", "P136", "P101", "P138", "P180", "P31"];
 const CLASS_PROBES = ["P31"];
 
-const STEP = "(wdt:P279|wdt:P1269|wdt:P361)";
-
 async function sparql(q) {
   const r = await getJSON(`${SPARQL}?format=json&query=${encodeURIComponent(q)}`);
   return r.results.bindings;
@@ -54,7 +52,14 @@ async function seedConcepts() {
 
 async function conceptsUnder(seeds) {
   const values = seeds.map((s) => `wd:${s.q}`).join(" ");
-  const rows = await sparql(`SELECT DISTINCT ?c ?cLabel WHERE { VALUES ?seed { ${values} } ?c ${STEP}/${STEP}?/${STEP}? ?seed . SERVICE wikibase:label { bd:serviceParam wikibase:language "ja,en". } } LIMIT 3000`);
+  // One path query per step kind: the combined 3-step path timed out (500) on 2026-12-13.
+  const rows = [];
+  for (const path of ["wdt:P279+", "wdt:P1269/wdt:P279*", "wdt:P361/wdt:P279*"]) {
+    try {
+      rows.push(...await sparql(`SELECT DISTINCT ?c ?cLabel WHERE { VALUES ?seed { ${values} } ?c ${path} ?seed . SERVICE wikibase:label { bd:serviceParam wikibase:language "ja,en". } } LIMIT 3000`));
+    } catch (e) { console.error(`explore: concepts under the seeds by ${path} failed`, e?.message ?? e); }
+    await sleep(2000);
+  }
   return rows.map((b) => ({ q: b.c.value.split("/").pop(), label: b.cLabel?.value, why: "under" }));
 }
 
@@ -81,17 +86,22 @@ async function classesNamed(words, deadline) {
   for (const { lang, w } of words) {
     if (Date.now() > deadline) break;
     let n = 0;
-    for await (const ids of searchIds(`haswbstatement:P279 inlabel:${w}@${lang}`)) {
-      for (const q of ids) if (!out.has(q)) out.set(q, { q, why: `class:${lang}:${w}` });
-      if ((n += ids.length) >= 1000) break;
-    }
+    // Search is rate-limited (429 after ~100 quick searches on 2026-12-13): pace it, and on a
+    // refusal wait and go on with the next word rather than lose the whole frontier.
+    try {
+      for await (const ids of searchIds(`haswbstatement:P279 inlabel:${w}@${lang}`)) {
+        for (const q of ids) if (!out.has(q)) out.set(q, { q, why: `class:${lang}:${w}` });
+        if ((n += ids.length) >= 1000) break;
+      }
+    } catch (e) { console.error(`explore: classes named ${lang}:${w} skipped`, e?.message ?? e); await sleep(30000); }
+    await sleep(1500);
   }
   return [...out.values()];
 }
 
 async function buildFrontier(deadline) {
   const seeds = await seedConcepts();
-  const under = await conceptsUnder(seeds).catch((e) => { console.error("explore: concepts under the seeds failed", e?.message ?? e); return []; });
+  const under = await conceptsUnder(seeds);
   const words = await wordsFromLabels();
   const classes = await classesNamed(words, deadline);
   const seen = new Set();
@@ -148,14 +158,22 @@ async function walk(run, { dry }) {
     if (Date.now() > deadline || run.inserted >= room) break;
     const before = run.inserted;
     let found = 0, fresh = 0;
-    for await (const ids of searchIds(`haswbstatement:${t.p}=${t.c.q}`)) {
-      found += ids.length;
-      const ids2 = await notInDb(ids);
-      fresh += ids2.length;
-      const left = room - run.inserted;
-      if (ids2.length && left > 0) await ingest(run, ids2.slice(0, left), null, { extraRaw: { found_by: `explore:${t.c.q}|${t.p}` }, dry });
-      if (run.inserted >= room || Date.now() > deadline) break;
+    try {
+      for await (const ids of searchIds(`haswbstatement:${t.p}=${t.c.q}`)) {
+        found += ids.length;
+        const ids2 = await notInDb(ids);
+        fresh += ids2.length;
+        const left = room - run.inserted;
+        if (ids2.length && left > 0) await ingest(run, ids2.slice(0, left), null, { extraRaw: { found_by: `explore:${t.c.q}|${t.p}` }, dry });
+        if (run.inserted >= room || Date.now() > deadline) break;
+      }
+    } catch (e) {
+      // Left unmarked, so it is asked again next night.
+      console.error(`explore: ${t.k} skipped`, e?.message ?? e);
+      await sleep(30000);
+      continue;
     }
+    await sleep(1000);
     const added = run.inserted - before;
     state.done[t.k] = { at: new Date().toISOString(), found, added };
     asked++;
