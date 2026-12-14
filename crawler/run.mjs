@@ -35,6 +35,7 @@ import * as reportGenres from "./sources/report-genres.mjs";
 import * as reportDupes from "./sources/report-dupes.mjs";
 import * as people from "./sources/people.mjs";
 import * as peopleOpenalex from "./sources/people-openalex.mjs";
+import * as explore from "./sources/explore.mjs";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), [])
@@ -50,6 +51,10 @@ const SOURCES = [
   { key: "surveys:datasets", description: "Survey and poll datasets that name peace or love (Harvard Dataverse, Zenodo, World Bank and UNHCR microdata): title, year and link", run: surveys.crawl },
   { key: "news:headlines", description: "News whose headline names peace or love (UN News, ReliefWeb): headline, date and link only", run: news.crawl },
   { key: "news:gdelt-day", description: "Every news article GDELT lists for the last 24 hours that mentions peace or love: headline, language and link, as one file a day in Storage", run: newsGdelt.crawl },
+  // たか 2026-12-13: look somewhere new every night (concepts under peace/love, classes named by
+  // peace/love words in every language). Before the maintenance steps, so new entries get
+  // categories, dates and images the same night. Capped per night and in all (DB free tier).
+  { key: "explore:frontier", description: "Each night, items not yet collected that Wikidata ties to concepts under peace or love, or to classes named by a peace/love word in any language (capped)", run: explore.crawl },
   // Off by default until the database plan is decided (hundreds of thousands of rows).
   { key: "openalex:peace", description: "Scholarly works with peace-related titles (OpenAlex)", run: openalex.crawl, enabled: process.env.OPENALEX_ENABLED === "1" },
   { key: "maintenance:name-matches", description: "Hide people collected only because their name contains a search word", run: namematches.crawl },
@@ -77,6 +82,7 @@ const SOURCES = [
   { key: "report:asia", description: "Read-only probe of open-licence holdings in Asian cultural portals (run with --only)", run: reportAsia.crawl, enabled: false },
   { key: "report:surveys", description: "Read-only check of the survey datasets source (run with --only)", run: surveys.dryRun, enabled: false },
   { key: "report:more", description: "Read-only probe of further sources for symbols, places, organisations, surveys and events (run with --only)", run: reportMore.crawl, enabled: false },
+  { key: "report:explore", description: "Read-only dry run of explore:frontier: what each probe would add and its size (run with --only)", run: explore.dryRun, enabled: false },
   { key: "report:og", description: "Read-only report of source pages and their og:image (run with --only)", run: reportOg.crawl, enabled: false },
   // Last, so the site's own totals include today's collection.
   { key: "counts:daily", description: "Daily counts: outside sources and this site's own totals", run: counts.crawl },

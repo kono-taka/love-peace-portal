@@ -35,7 +35,7 @@ export const SPARQL_SOURCES = {
   },
 };
 
-const LABEL_TERMS = {
+export const LABEL_TERMS = {
   en: ["peace", "love", "nonviolence", "pacifism", "reconciliation", "harmony"],
   ja: ["平和", "愛", "非暴力", "和解"],
   zh: ["和平", "爱", "愛"],
@@ -159,15 +159,15 @@ const TYPE_MAP = {
 // Category of a set of Wikidata types (P31), or null.
 export const categoryOf = (types) => types.map((t) => TYPE_MAP[t]).find(Boolean)?.[0] ?? null;
 
-const SPARQL = "https://query.wikidata.org/sparql";
+export const SPARQL = "https://query.wikidata.org/sparql";
 const API = "https://www.wikidata.org/w/api.php";
 
-async function sparqlIds(sparql) {
+export async function sparqlIds(sparql) {
   const r = await getJSON(`${SPARQL}?format=json&query=${encodeURIComponent(sparql)}`);
   return r.results.bindings.map((b) => b.item.value.split("/").pop());
 }
 
-async function* searchIds(query) {
+export async function* searchIds(query) {
   for (let offset = 0; offset < 10000; ) {
     const r = await getJSON(`${API}?action=query&format=json&list=search&srnamespace=0&srlimit=500&srprop=&sroffset=${offset}&srsearch=${encodeURIComponent(query)}`);
     const ids = (r.query?.search ?? []).map((x) => x.title);
@@ -252,7 +252,7 @@ export function humanHasReason(ent) {
   return Object.values(ent.descriptions ?? {}).some((d) => HUMAN_REASON.test(d.value ?? ""));
 }
 
-async function ingest(run, ids, fallbackCategory, { nameSearch = false } = {}) {
+export async function ingest(run, ids, fallbackCategory, { nameSearch = false, extraRaw = null, dry = false } = {}) {
   for (let i = 0; i < ids.length; i += 50) {
     const batch = ids.slice(i, i + 50);
     const r = await getJSON(`${API}?action=wbgetentities&format=json&props=labels|descriptions|claims&languages=${LANGS.join("|")}&ids=${batch.join("|")}`);
@@ -262,9 +262,11 @@ async function ingest(run, ids, fallbackCategory, { nameSearch = false } = {}) {
       run.fetched++;
       if (nameSearch && isHuman(ent) && !humanHasReason(ent)) continue;
       const e = toEntry(ent, fallbackCategory);
-      if (e) rows.push(e);
+      if (e) rows.push(extraRaw ? { ...e, raw: { ...e.raw, ...extraRaw } } : e);
     }
-    await upsertMany(run, rows);
+    // Dry runs (report:explore) count what would be added and its size, and write nothing.
+    if (dry) { run.inserted += rows.length; run.bytes = (run.bytes ?? 0) + JSON.stringify(rows).length; }
+    else await upsertMany(run, rows);
     await sleep(300);
   }
 }
