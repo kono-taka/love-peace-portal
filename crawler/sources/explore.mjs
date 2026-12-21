@@ -140,7 +140,11 @@ async function walk(run, { dry }) {
   const cur = (await getCursor(run.sourceKey)) ?? {};
   const state = { frontier: cur.frontier ?? [], frontierAt: cur.frontierAt ?? null, done: cur.done ?? {}, added: cur.added ?? 0 };
   if (dry || !state.frontierAt || start - Date.parse(state.frontierAt) > FRONTIER_DAYS * 86400000) {
-    state.frontier = await buildFrontier(start + 15 * 60000);
+    // Keep last week's concepts too: when a part of the rebuild fails (query.wikidata.org
+    // answered 403 for a few minutes on 2026-12-21), its concepts are not lost.
+    const fresh = await buildFrontier(start + 15 * 60000);
+    const have = new Set(fresh.map((c) => c.q));
+    state.frontier = [...fresh, ...state.frontier.filter((c) => !have.has(c.q))];
     state.frontierAt = new Date().toISOString();
   }
   const room = dry ? Infinity : Math.max(0, Math.min(NIGHT_CAP, TOTAL_CAP - state.added));
