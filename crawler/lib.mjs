@@ -41,6 +41,24 @@ export async function rawOf(ids) {
   return out;
 }
 
+// Which of these source_keys are not in the database yet (reads the keys only).
+export async function notStored(keys) {
+  const have = new Set();
+  for (let i = 0; i < keys.length; i += 100) {
+    const { data, error } = await db.from("entries").select("source_key").in("source_key", keys.slice(i, i + 100));
+    if (error) throw error;
+    for (const r of data) have.add(r.source_key);
+  }
+  return new Set(keys.filter((k) => !have.has(k)));
+}
+
+// The upkeep steps look at every entry on a refresh night (run.refresh, see run.mjs) and at the
+// entries first seen in the last days on the others: long enough to retry what failed the night
+// before; anything older waits for the next refresh.
+const RECENT_DAYS = 8;
+export const scope = (run, q) =>
+  run.refresh ? q : q.gte("first_seen_at", new Date(Date.now() - RECENT_DAYS * 864e5).toISOString());
+
 // --- run log ---------------------------------------------------------------
 export async function startRun(sourceKey, mode, description) {
   await db.from("crawl_sources").upsert({ key: sourceKey, description }, { onConflict: "key", ignoreDuplicates: false });
@@ -97,9 +115,15 @@ export async function upsertEntry(run, e) {
 
 // --- bulk version: one round trip per table per batch -----------------------------
 // Use for large sources. Duplicate source_keys inside a batch are merged (last wins).
+// Entries already stored are written again only on a refresh night: rewriting ~90,000 rows every
+// night to add ~100 used most of the database's monthly egress (2026-12-27).
 export async function upsertMany(run, list) {
   const byKey = new Map(list.map((e) => [e.source_key, e]));
-  const all = [...byKey.values()];
+  let all = [...byKey.values()];
+  if (!run.refresh) {
+    const fresh = await notStored([...byKey.keys()]);
+    all = all.filter((e) => fresh.has(e.source_key));
+  }
   // Keep each request small: the existence check puts keys in the URL.
   for (let i = 0; i < all.length; i += 100) await upsertChunk(run, all.slice(i, i + 100));
 }

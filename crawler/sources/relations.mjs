@@ -37,6 +37,8 @@ async function allEntries() {
 }
 
 export async function crawl(run, _key, { limit } = {}) {
+  // Needs every entry and its statements, new ones included: weekly.
+  if (!run.refresh) { console.log("relations: only on refresh nights"); return; }
   let entries = await allEntries();
   const byQ = new Map(entries.map((e) => [e.wikidata_id, e]));
   if (limit) entries = entries.slice(0, limit);

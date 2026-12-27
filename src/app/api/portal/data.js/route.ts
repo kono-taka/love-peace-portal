@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { buildPortalData, getPortalData } from "@/lib/portal-data";
 import { COUNTED } from "@/lib/counted";
-import { cached, storageText } from "@/lib/page-all";
+import { cached, dbFailed, storageText } from "@/lib/page-all";
 
 // Not prerendered at build time: reading the whole database there made deployments
 // fail when it ran long.
@@ -43,7 +43,12 @@ export async function GET(req: Request) {
   if (fresh && (!secret || req.headers.get("authorization") !== `Bearer ${secret}`)) {
     return new Response("unauthorized", { status: 401 });
   }
-  const base = (!fresh && (await fromSnapshot())) || (await fromDatabase(fresh));
+  let base: string;
+  try {
+    base = (!fresh && (await fromSnapshot())) || (await fromDatabase(fresh));
+  } catch (e) {
+    return dbFailed(e); // the workflow prints the answer, so its log shows the cause
+  }
   // COUNTED comes from files in the repository, so it is added on every normal request and never
   // kept in the Storage snapshot (scripts/snapshot-data.sh saves the ?fresh=1 response as is).
   // A snapshot that somehow holds it already is stripped first: declaring it twice breaks the script.
