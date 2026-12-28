@@ -64,6 +64,8 @@ export async function findDuplicates() {
 }
 
 export async function crawl(run) {
+  // Compares everything with everything, so it reads every title: weekly.
+  if (!run.refresh) { console.log("duplicates: only on refresh nights"); return; }
   const hide = await findDuplicates();
   const raws = await rawOf(hide.map((h) => h.row.id));
   for (let i = 0; i < hide.length; i += 100) {

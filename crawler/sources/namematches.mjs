@@ -2,15 +2,15 @@
 // (たか 2026-11-30: 名前だけ一致の人物を外す). Same rule as at collection time
 // (humanHasReason in wikidata.mjs). Hidden records stay in the database with
 // status 'hidden' and raw.hidden_reason = 'name_match', so the decision is reversible.
-import { db, getJSON, sleep, rawOf } from "../lib.mjs";
+import { db, getJSON, sleep, rawOf, scope } from "../lib.mjs";
 import { LANGS, isHuman, humanHasReason } from "./wikidata.mjs";
 
 export async function crawl(run) {
   const todo = [];
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {
-    const { data, error } = await db.from("entries").select("id, source_key, media, wikidata_id, status")
-      .like("source_key", "wikidata:Q%").neq("status", "hidden").filter("raw->types", "cs", '["Q5"]')
+    const { data, error } = await scope(run, db.from("entries").select("id, source_key, media, wikidata_id, status")
+      .like("source_key", "wikidata:Q%").neq("status", "hidden").filter("raw->types", "cs", '["Q5"]'))
       .gt("id", after).order("id").limit(1000);
     if (error) throw error;
     todo.push(...data);

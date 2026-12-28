@@ -1,14 +1,14 @@
 // A person's name in their own language and script (Wikidata P1559 "name in native
 // language"), stored as raw.native = {text, lang}, for the credits roll of names.
 // Persons without P1559 keep their site-language label.
-import { db, getJSON, sleep, rawOf } from "../lib.mjs";
+import { db, getJSON, sleep, rawOf, scope } from "../lib.mjs";
 
 export async function crawl(run, _key, { mode } = {}) {
   // Reads only the columns it tests and fetches raw for the hits only (see pageimages.mjs).
   let todo = [];
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {
-    const { data, error } = await db.from("entries").select("id, source_key, media, wikidata_id, nc:raw->>native_checked")
+    const { data, error } = await scope(run, db.from("entries").select("id, source_key, media, wikidata_id, nc:raw->>native_checked"))
       .eq("category", "person").not("wikidata_id", "is", null).gt("id", after).order("id").limit(1000);
     if (error) throw error;
     todo.push(...data.filter((r) => mode === "full" || r.nc == null));

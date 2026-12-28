@@ -15,6 +15,8 @@ export async function crawl(run) {
   console.log(`dates: cleared ${bad.length} out-of-range years`);
   run.updated += bad.length;
 
+  // An undated item was just read when it was collected; ask again weekly.
+  if (!run.refresh) { console.log("dates: only on refresh nights"); return; }
   const todo = [];
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {

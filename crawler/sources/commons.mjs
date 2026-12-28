@@ -2,7 +2,7 @@
 // read the file's licence, author and credit, and store them with the asset.
 // Only PD, CC0, CC BY and CC BY-SA are marked 'ok' (only 'ok' assets are publicly
 // readable). Logos, coats of arms, flags and album/record covers are always excluded.
-import { db, getJSON, sleep } from "../lib.mjs";
+import { db, getJSON, sleep, scope } from "../lib.mjs";
 
 const API = "https://commons.wikimedia.org/w/api.php";
 const FREE = [/^CC0/i, /^Public domain/i, /^PD/i, /^CC BY(-SA)? \d/i, /^CC BY(-SA)?$/i];
@@ -10,14 +10,14 @@ const EXCLUDE = /\b(logo|logos|coat[s]? of arms|flag[s]?|album cover|record cove
 const strip = (h) => (h ? h.replace(/<[^>]+>/g, "").trim() : null);
 const norm = (t) => t.replace(/_/g, " ").replace(/^File:/i, "");
 
-async function pending(limit) {
+async function pending(run, limit) {
   const out = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await db
+    const { data, error } = await scope(run, db
       .from("entries")
       // Only the file name: the whole raw JSON of every record with an image was most of this read.
       .select("id, image:raw->>image, assets(id)")
-      .not("raw->>image", "is", null)
+      .not("raw->>image", "is", null))
       .order("id")
       .range(from, from + 999);
     if (error) throw error;
@@ -27,7 +27,7 @@ async function pending(limit) {
 }
 
 export async function crawl(run, _key, { limit } = {}) {
-  const todo = await pending(limit);
+  const todo = await pending(run, limit);
   for (let i = 0; i < todo.length; i += 50) {
     const batch = todo.slice(i, i + 50);
     const titles = batch.map((r) => `File:${r.image}`);

@@ -10,7 +10,7 @@
 //     without og:image are skipped. A removal request is honoured by setting
 //     rights_status = 'rejected' on the asset (the crawler never re-adds a checked page).
 // Pages: the item's official website (Wikidata P856).
-import { db, getJSON, sleep, UA, rawOf } from "../lib.mjs";
+import { db, getJSON, sleep, UA, rawOf, scope } from "../lib.mjs";
 
 const robotsCache = new Map();
 async function allowed(url) {
@@ -74,11 +74,11 @@ export function readOg(html, base) {
 }
 
 // Reads only the columns it tests and fetches raw for the hits only (see pageimages.mjs).
-async function todo(mode) {
+async function todo(run, mode) {
   const out = [];
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {
-    const { data, error } = await db.from("entries").select("id, source_key, media, wikidata_id, oc:raw->>ogimage_checked, assets(id)")
+    const { data, error } = await scope(run, db.from("entries").select("id, source_key, media, wikidata_id, oc:raw->>ogimage_checked, assets(id)"))
       .not("wikidata_id", "is", null).gt("id", after).order("id").limit(1000);
     if (error) throw error;
     out.push(...data.filter((r) => !r.assets?.length && (mode === "full" || r.oc == null)));
@@ -97,7 +97,7 @@ export async function crawl(run, _key, { mode, limit } = {}) {
     .select("id");
   if (we) throw we;
   if (withdrawn.length) console.log(`og-image: withdrew ${withdrawn.length} logo/icon previews`);
-  let list = await todo(mode);
+  let list = await todo(run, mode);
   if (limit) list = list.slice(0, limit);
   const today = new Date().toISOString().slice(0, 10);
   for (let i = 0; i < list.length; i += 50) {

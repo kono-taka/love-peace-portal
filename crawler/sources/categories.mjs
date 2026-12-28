@@ -1,14 +1,14 @@
 // Gives a category to entries that have none, from their Wikidata item types (P31)
 // and the same TYPE_MAP used at collection time. Only fills empty categories;
 // never changes one that is already set. Writes no new rows.
-import { db } from "../lib.mjs";
+import { db, scope } from "../lib.mjs";
 import { categoryOf } from "./wikidata.mjs";
 
 export async function crawl(run) {
   const byCat = new Map();
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {
-    const { data, error } = await db.from("entries").select("id, raw->types").is("category", null)
+    const { data, error } = await scope(run, db.from("entries").select("id, raw->types").is("category", null))
       .gt("id", after).order("id").limit(1000);
     if (error) throw error;
     for (const r of data) {

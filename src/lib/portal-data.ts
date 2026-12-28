@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "@/lib/supabase";
 import { commonsThumb, imageRatio } from "@/lib/entry-row";
-import { retry } from "@/lib/page-all";
+import { pageEntries, retry } from "@/lib/page-all";
 
 // Feeds the design prototype (template2.html) with live rows, in the prototype's own
 // data format, so design and data can move independently.
@@ -61,8 +61,11 @@ export async function buildPortalData() {
   // first so the pages can be fetched several at a time: one after another, the ~80
   // requests made a cold load take over 10 s (after every deploy the CDN copy is gone).
   async function readAll<T>(table: string, cols: string, order: string[], head: () => PromiseLike<{ count: number | null; error: unknown }>) {
-    const { count: n, error } = await head();
-    if (error) throw error;
+    const n = await retry(async () => {
+      const { count, error } = await head();
+      if (error) throw error;
+      return count;
+    });
     const pages = Math.ceil((n ?? 0) / 1000) + 1; // +1: rows added while reading
     const out: T[][] = new Array(pages);
     let next = 0;
@@ -86,26 +89,14 @@ export async function buildPortalData() {
     .eq("category", "observe").not("date_iso", "is", null)
     .order("date_iso", { ascending: false }).order("first_seen_at", { ascending: false }).limit(40));
   const lastQ = Promise.resolve(db.from("metrics_daily").select("day").order("day", { ascending: false }).limit(1));
-  const plottableQ = Promise.resolve(db.from("entries").select("id", { count: "exact", head: true })
-    .not("year_start", "is", null).not("category", "is", null));
-  const byCatP = (async () => {
-    const { data: cats } = await db.from("categories").select("key");
-    const out: Record<string, number> = {};
-    await Promise.all((cats ?? []).map(async ({ key }) => {
-      const { count: n } = await db.from("entries").select("id", { count: "exact", head: true }).eq("category", key);
-      out[key] = n ?? 0;
-    }));
-    return out;
-  })();
+  const catsQ = Promise.resolve(db.from("categories").select("key"));
   // Relations stated on Wikidata (crawler/sources/relations.mjs).
-  const relsP = readAll<{ from_id: string; to_id: string; kind: string }>("relations", "from_id, to_id, kind", ["from_id", "to_id", "kind"],
+  // The entries first, then the relations, and the counts come from the entries read here: with both
+  // tables and 19 counting queries at once, the first build after the crawl answered 500 on all six
+  // nights checked (2026-12-27; the cause was not logged, load is the likely one).
+  const all = await pageEntries<{ id: string; category: string | null; year_start: number | null }>(db, "id, category, year_start", (q) => q);
+  const rels = await readAll<{ from_id: string; to_id: string; kind: string }>("relations", "from_id, to_id, kind", ["from_id", "to_id", "kind"],
     () => db.from("relations").select("from_id", { count: "exact", head: true }));
-  const allP = readAll<{ id: string; category: string | null; year_start: number | null }>("entries", "id, category, year_start", ["id"],
-    () => db.from("entries").select("id", { count: "exact", head: true }));
-  const [rels, allRaw] = await Promise.all([relsP, allP]);
-  // Pages read at the same time can overlap by a row or two if rows were added meanwhile.
-  const seenId = new Set<string>();
-  const all = allRaw.filter((e) => !seenId.has(e.id) && !!seenId.add(e.id));
   const linked = new Set<string>();
   for (const r of rels) { linked.add(r.from_id); linked.add(r.to_id); }
   // Sample: entries with a year and a category, in random-UUID order. Entries that have
@@ -127,11 +118,14 @@ export async function buildPortalData() {
   for (let i = 0; i < chosen.length; i += 100) chunks.push(chosen.slice(i, i + 100));
   for (let i = 0; i < chunks.length; i += 10) {
     await Promise.all(chunks.slice(i, i + 10).map(async (ids) => {
-      const { data, error } = await db
-        .from("entries")
-        .select("id, category, media, year_start, approx, lat, lon, date_iso, month_day, first_seen_at, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)")
-        .in("id", ids);
-      if (error) throw error;
+      const data = await retry(async () => {
+        const { data, error } = await db
+          .from("entries")
+          .select("id, category, media, year_start, approx, lat, lon, date_iso, month_day, first_seen_at, entry_texts(lang,title,summary), sources(url), assets(file_url,original_url,license,author,width,height)")
+          .in("id", ids);
+        if (error) throw error;
+        return data;
+      });
       for (const r of data as Row[]) byId.set(r.id, r);
     }));
   }
@@ -139,8 +133,10 @@ export async function buildPortalData() {
   // Whole-database counts, so the page can state what the sample is drawn from.
   // byCat: entries per category (any year); plottable: entries with both a year and a category.
   const count = all.length;
-  const byCat = await byCatP;
-  const { count: plottable } = await plottableQ;
+  const byCat: Record<string, number> = {};
+  const { data: cats } = await catsQ;
+  for (const { key } of cats ?? []) byCat[key] = Object.values(byYearCat[key] ?? {}).reduce((a, b) => a + b, 0);
+  const plottable = ids.length;
 
   const srcCount = new Map<string, number>();
   for (const r of rows) { const u = r.sources[0]?.url ?? ""; srcCount.set(u, (srcCount.get(u) ?? 0) + 1); }
@@ -206,5 +202,5 @@ export async function buildPortalData() {
       if (m && !(metrics.v[m.metric]?.["*"] > 0)) (metrics.v[m.metric] ??= {})["*"] = Number(m.value);
     }
   }
-  return { raw, imgs, dates, rels: relsOut, news, metrics, stats: { total: count ?? 0, plottable: plottable ?? 0, linked: linkedIds.length, byCat, byYearCat, sample: raw.length, asof: new Date().toISOString() } };
+  return { raw, imgs, dates, rels: relsOut, news, metrics, stats: { total: count, plottable, linked: linkedIds.length, byCat, byYearCat, sample: raw.length, asof: new Date().toISOString() } };
 }

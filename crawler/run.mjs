@@ -1,4 +1,7 @@
-// Entry point: node crawler/run.mjs [--mode full|incremental] [--only key|prefix] [--limit n]
+// Entry point: node crawler/run.mjs [--mode full|incremental] [--only key|prefix] [--limit n] [--refresh 1]
+// Every night adds what is new. Once a week (the run that starts on Saturday UTC, Sunday 02:37 JST),
+// with --mode full, or with --refresh 1, entries already stored are collected again too and the upkeep
+// steps go through the whole database.
 // Runs every enabled source in order, logging each run to crawl_runs.
 // --only matches keys exactly or as prefixes, comma-separated (e.g. --only wikidata:label,counts).
 import { startRun, finishRun } from "./lib.mjs";
@@ -41,6 +44,7 @@ const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), [])
 );
 const mode = args.mode === "full" ? "full" : "incremental";
+const refresh = mode === "full" || args.refresh === "1" || new Date().getUTCDay() === 6;
 const limit = args.limit ? Number(args.limit) : undefined;
 
 const SOURCES = [
@@ -92,6 +96,7 @@ const SOURCES = [
 ];
 
 let failed = 0;
+console.log(refresh ? "refresh night: stored entries are collected again" : "new entries only");
 for (const s of SOURCES) {
   const only = args.only ? args.only.split(",").map((x) => x.trim()).filter(Boolean) : null;
   if (only ? !only.some((o) => s.key === o || s.key.startsWith(o)) : s.enabled === false) continue;
@@ -103,6 +108,7 @@ for (const s of SOURCES) {
     catch (e) { console.error(`run log for ${s.key} failed (try ${t + 1})`, e?.message ?? e); await new Promise((r) => setTimeout(r, 30000 * (t + 1))); }
   }
   if (!run) { failed++; console.error(`fail ${s.key}  (could not start its run log)`); continue; }
+  run.refresh = refresh;
   try {
     const cursor = await s.run(run, s.key, { limit, mode });
     await finishRun(run, null, cursor).catch((e2) => console.error(`run log for ${s.key} not closed`, e2?.message ?? e2));

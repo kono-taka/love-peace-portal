@@ -6,7 +6,7 @@
 // is used up the source only reads usage and translates nothing.
 // Order: ja for every quote not already in Japanese, then en, then zh.
 // A quote already in the target language, or already translated into it, is skipped.
-import { db, sleep, UA } from "../lib.mjs";
+import { db, sleep, UA, scope } from "../lib.mjs";
 
 const API = "https://api-free.deepl.com/v2";
 const TARGETS = [["ja", "JA"], ["en", "EN-US"], ["zh", "ZH-HANS"]];
@@ -28,7 +28,7 @@ export async function crawl(run) {
   const quotes = [];
   let after = "00000000-0000-0000-0000-000000000000";
   for (;;) {
-    const { data, error } = await db.from("entries").select("id, entry_texts(lang,title,is_original)")
+    const { data, error } = await scope(run, db.from("entries").select("id, entry_texts(lang,title,is_original)"))
       .like("source_key", "wikiquote:%").gt("id", after).order("id").limit(1000);
     if (error) throw error;
     quotes.push(...data);

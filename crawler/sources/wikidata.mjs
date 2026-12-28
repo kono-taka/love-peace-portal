@@ -7,7 +7,7 @@
 // Details (labels in every language, dates, coordinates, image) come from
 // wbgetentities, so adding a site language needs no query change.
 // Add sources freely: collection is meant to keep growing.
-import { getJSON, sleep, upsertMany } from "../lib.mjs";
+import { getJSON, notStored, sleep, upsertMany } from "../lib.mjs";
 
 export const LANGS = ["ja", "en", "zh", "ko", "es", "fr", "pt", "ar"];
 
@@ -253,6 +253,11 @@ export function humanHasReason(ent) {
 }
 
 export async function ingest(run, ids, fallbackCategory, { nameSearch = false, extraRaw = null, dry = false } = {}) {
+  // Off refresh nights, items already stored are not asked for again.
+  if (!run.refresh && !dry) {
+    const fresh = await notStored(ids.map((q) => `wikidata:${q}`));
+    ids = ids.filter((q) => fresh.has(`wikidata:${q}`));
+  }
   for (let i = 0; i < ids.length; i += 50) {
     const batch = ids.slice(i, i + 50);
     const r = await getJSON(`${API}?action=wbgetentities&format=json&props=labels|descriptions|claims&languages=${LANGS.join("|")}&ids=${batch.join("|")}`);
